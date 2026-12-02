@@ -163,3 +163,5 @@
 .ll-addrhelp{font-size:.85rem;margin:4px 0;line-height:1.4}.ll-sortname small{display:block;font-weight:400;opacity:.75}
 .ll-mags summary{cursor:pointer;font-weight:600}
 .ll-mags .ll-trace li small{text-transform:none;font-size:.82rem}
+/* Narrow screens: let panels shrink to the side column instead of overflowing it */
+.ll-side>*{min-width:0}.ll-sortlist li,.ll-sortlist li>*{min-width:0}.ll-sortname{overflow-wrap:anywhere}
