@@ -2,12 +2,13 @@
  * Lantern Line apprenticeship interface. The scene is the workspace; panels open when needed.
  * Every state shown here comes from the derived engine view. The UI never decides success.
  */
+import {parseIPv4} from '../engine.js';
 import {mentorLine,staffLines,MENTOR,GOALS,phoneMessages} from './mentor.js';
 import {HANDBOOK} from './handbook.js';
 
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
 const ROLE_LABEL={'role.reception':'Desk computer','role.records':'Service host','infra.switch':'Network switch','infra.ap':'Wireless access point','role.nurse':'Ana’s tablet'};
-const ART_BUILD='0.11.0';
+const ART_BUILD='0.12.0';
 const BENCH_LABEL={'role.reception':'Bench computer','infra.switch':'Bench switch','role.records':'Bench service host'};
 const SLOT_LABEL={'role.reception':'fixed booking desk','role.records':'service host for every computer'};
 const ROLE_ROOM={'role.reception':'reception','role.records':'closet','infra.switch':'closet','infra.ap':'corridor','role.nurse':'examA'};
@@ -38,6 +39,19 @@ const PART_JOB_LABEL={input:'Input',process:'Process',memory:'Working memory',st
 const KIND_LABEL={desktop:'Desktop',laptop:'Laptop',tablet:'Tablet',server:'Server',wearable:'Wearable'};
 const CARD_TITLE={'card.cables':'Cable wall','card.addressing':'Network rack','card.parts':'Parts bench','card.devices':'Device locker'};
 const unlockText=u=>u.length?u.map(x=>x==='van'?'Needed for your own van':`Unlocks visit ${x.slice(-1)}`).join(' · '):'';
+const PREDICT_LABEL={talk:'They talk directly','different-network':'Different networks',conflict:'Address conflict'};
+/** Street (network part) and house number (device part), split by a whole-number mask; null if not splittable. */
+export function halves(address,mask){
+  // Trim exactly as the settings form does before it submits.
+  address=typeof address==='string'?address.trim():address;mask=typeof mask==='string'?mask.trim():mask;
+  // Same grammar as the model (no spaces, no leading zeroes), so the helper never praises an address the game rejects.
+  const ok=x=>typeof x==='string'&&parseIPv4(x)!==null;
+  if(!ok(address)||!ok(mask))return null;
+  const m=mask.trim().split('.').map(Number);if(!m.every(n=>n===255||n===0))return {odd:true};
+  const k=m.filter(n=>n===255).length;if(!m.slice(0,k).every(n=>n===255)||k===0||k===4)return {odd:true};
+  const a=address.split('.');return {street:a.slice(0,k).join('.'),house:a.slice(k).join('.'),k};
+}
+const splitHtml=(address,mask)=>{const h=halves(address,mask);if(!h||h.odd)return esc(address);return `<span class="ll-street">${esc(h.street)}</span>.<span class="ll-house">${esc(h.house)}</span>`;};
 const VERDICT_LABEL={usable:'Usable','network':'Network address',broadcast:'Broadcast',taken:'Already taken','other-network':'Other network'};
 
 function fallbackScene(view,kind){
@@ -48,7 +62,7 @@ function fallbackScene(view,kind){
 
 export function mountApprenticeUI(root,handlers){
   const {getView,send,onExport,onImport,onReset,onClear,onTakeControl,onRecover}=handlers;
-  let station=null;
+  let station=null,maskView='24',magsStep=0;
   let view=getView(),panel=null,selected=null,closed=false,busy=false,modal=null,status=null,driving=false,ceremony=false,lastLineKey='',draft=null,addrDraft={};
   root.innerHTML=`<div class="ll-game"><a class="ll-skip" href="#ll-panel-region">Skip to controls</a><header class="ll-hud" data-r="hud"></header><div class="ll-storage" data-r="storage"></div><main class="ll-stage" id="ll-main"><section class="ll-scene-wrap" aria-label="Scene"><div class="ll-scene" data-r="scene"></div><div class="ll-hotspots" data-r="hotspots"></div><div class="ll-bubbles" data-r="bubbles" aria-hidden="true"></div><div class="ll-bag" data-r="bag"></div></section><aside class="ll-side"><section class="ll-mentor" data-r="mentor" aria-label="Mags, your mentor"></section><section class="ll-panel" id="ll-panel-region" data-r="panel" tabindex="-1"></section></aside></main><div class="ll-live" aria-live="polite" data-r="live"></div><div data-r="overlay"></div></div>`;
   const R=n=>root.querySelector(`[data-r=${n}]`);
@@ -64,7 +78,7 @@ export function mountApprenticeUI(root,handlers){
     if(!sig)return;const el=[...root.querySelectorAll('[data-act],[name]')].find(x=>focusSignature(x)===sig);
     if(el&&!el.disabled&&document.activeElement!==el)el.focus({preventScroll:true});
     else if(!el&&(!document.activeElement||document.activeElement===document.body)){
-      const kind=sig.split('|')[0],next=['sort','classify','sort-part','trace','match'].includes(kind)?R('panel').querySelector(`[data-act="${kind}"]:not([disabled])`):null;
+      const kind=sig.split('|')[0],next=['sort','classify','sort-part','trace','match','predict','why'].includes(kind)?R('panel').querySelector(`[data-act="${kind}"]:not([disabled])`):null;
       (next||R('panel'))?.focus({preventScroll:true});
     }
   }
@@ -229,7 +243,21 @@ export function mountApprenticeUI(root,handlers){
   }
   function addressForm(d){
     const key=d.id,val=addrDraft[key]||{address:d.address,mask:d.mask};
-    return `<form class="ll-form" data-form="address" data-device="${esc(d.id)}"><h3>Network settings</h3><p class="ll-help">Compare with the <button type="button" class="ll-link" data-act="panel" data-panel="card">network card</button>.</p><label>IP address<input name="address" inputmode="decimal" autocomplete="off" spellcheck="false" value="${esc(val.address)}" ${dis()}></label><label>Subnet mask<input name="mask" inputmode="decimal" autocomplete="off" spellcheck="false" value="${esc(val.mask)}" ${dis()}></label><button class="ll-btn ll-primary" ${dis()}>Apply settings</button></form>`;
+    return `<form class="ll-form" data-form="address" data-device="${esc(d.id)}"><h3>Network settings</h3><p class="ll-help">Compare with the <button type="button" class="ll-link" data-act="panel" data-panel="card">network card</button>.</p><label>IP address<input name="address" inputmode="decimal" autocomplete="off" spellcheck="false" value="${esc(val.address)}" ${dis()}></label><label>Subnet mask<input name="mask" inputmode="decimal" autocomplete="off" spellcheck="false" value="${esc(val.mask)}" ${dis()}></label><p class="ll-addrhelp" data-r="addrhelp" aria-live="polite">${addrHelp(val.address,val.mask,d)}</p><button class="ll-btn ll-primary" ${dis()}>Apply settings</button></form>`;
+  }
+  /** Live reading of the typed settings against the card: street part, house number, and what the card says is taken. */
+  function addrHelp(address,mask,d){
+    const n=view.network,h=halves(address,mask);
+    if(!h)return 'Type four numbers from 0 to 255, separated by dots, with no spaces or leading zeros (40, not 040), for both the address and the mask.';
+    if(h.odd)return 'This game’s networks use whole-number masks such as 255.255.255.0.';
+    const cardMask=mask.trim()===n.mask,street=h.street===n.base;
+    const taken=[n.serverAddress,n.receptionAddress,n.inheritedNurseAddress].filter(x=>x&&x!==d.address&&view.devices.some(v=>v.address===x&&v.id!==d.id));
+    const house=Number(h.house),addr=address.trim();
+    const houseMsg=h.k!==3?'':house===0?'.0 is the street’s own name, not a house':house===255?'.255 means everyone on the street, not one house':taken.includes(addr)?'that house number is already used':`house number .${house} looks free`;
+    const parts=`Street <span class="ll-street">${esc(h.street)}</span>, house <span class="ll-house">.${esc(h.house)}</span>`;
+    if(!cardMask)return `${parts}. The mask differs from the card (${esc(n.mask)}), so the street is measured differently. Use the card’s mask.`;
+    if(!street)return `${parts}. The street <b>does not match</b> the card street ${esc(n.base)}. Fix the street first.`;
+    return `${parts}. The street <b>matches</b> the card${houseMsg?`; ${houseMsg}`:''}.`;
   }
   function wifiForm(d){
     const ap=dev('infra.ap');
@@ -275,7 +303,7 @@ export function mountApprenticeUI(root,handlers){
   function phonePanel(){return `<header class="ll-panel-head"><h2>Phone</h2><p>Messages from clients and Mags.</p>${btn('close-panel','Close','aria-label="Close panel"','ll-btn ll-text')}</header>${phoneCard(phoneMessages(view),20)}`;}
   function overviewPanel(){
     const t=view.training;
-    return `<header class="ll-panel-head"><h2>Training Centre</h2><p>Earn a training card at each open station. Each card opens a ride-along with Mags${t.gate==='full'?', or your own van':''}.</p></header><ul class="ll-stations">${t.stations.map(st=>`<li class="${st.earned?'done':''} ${st.open?'':'locked'}">${btn('station',`<b>${esc(st.title)}</b><small>${esc(st.lesson)}${st.open?'':' · opens later in the course'}</small><span class="ll-tag ${st.earned?'ok':''}">${st.earned?'Card earned':st.open?(unlockText(st.unlocks)||'Extra practice'):'Handbook only'}</span>`,`data-station="${st.id}"`,'ll-stationbtn')}</li>`).join('')}</ul>${t.gate?'':'<p class="ll-fine">Your saved progress started before the Training Centre, so training is optional for you.</p>'}${btn('yard','Back to the depot',dis(),'ll-btn ll-quiet')}`;
+    return `<header class="ll-panel-head"><h2>Training Centre</h2><p>Earn a training card at each open station. Each card opens a ride-along with Mags${String(t.gate).startsWith('full')?', or your own van':''}.</p></header><ul class="ll-stations">${t.stations.map(st=>`<li class="${st.earned?'done':''} ${st.open?'':'locked'}">${btn('station',`<b>${esc(st.title)}</b><small>${esc(st.lesson)}${st.open?'':' · opens later in the course'}</small><span class="ll-tag ${st.earned?'ok':''}">${st.earned?'Card earned':st.open?(unlockText(st.unlocks)||'Extra practice'):'Handbook only'}</span>`,`data-station="${st.id}"`,'ll-stationbtn')}</li>`).join('')}</ul>${t.gate?'':'<p class="ll-fine">Your saved progress started before the Training Centre, so training is optional for you.</p>'}${btn('yard','Back to the depot',dis(),'ll-btn ll-quiet')}`;
   }
   function stationPanel(){
     const t=view.training,st=t.stations.find(x=>x.id===station);if(!st)return overviewPanel();
@@ -291,12 +319,33 @@ export function mountApprenticeUI(root,handlers){
     }else if(st.id==='station.devices'){
       part1=`<h3>1 · Match the job ${st.parts.match?'✓':''}</h3><p class="ll-help">Which type of computer is built for each job? Think about who uses it, where, and for how long.</p><ul class="ll-sortlist ll-joblist">${t.deviceJobs.map(j=>`<li class="${j.done?'done':''}"><span class="ll-sortname">${esc(j.text)}</span>${j.done?`<span class="ll-tag ok">${esc(KIND_LABEL[j.kind])} ✓</span>`:`<span class="ll-choicebar" role="group" aria-label="Computer for: ${esc(j.text)}">${Object.entries(KIND_LABEL).map(([kind,l])=>btn('match',esc(l),`data-job="${j.id}" data-kind="${kind}" ${dis()}`,'ll-chip')).join('')}</span>`}</li>`).join('')}</ul>`;
     }else{
-      part1=`<h3>1 · Read the practice card ${st.parts.classify?'✓':''}</h3><p class="ll-help">Practice network ${esc(view.network.cidr)}, mask 255.255.255.0. The service host already uses .10. Classify each address.</p><ul class="ll-sortlist">${t.candidates.map(c=>`<li class="${c.done?'done':''}"><span class="ll-sortname ll-mono">${esc(c.address)}</span>${c.done?`<span class="ll-tag ok">${esc(VERDICT_LABEL[t.classified[c.address]])} ✓</span>`:`<span class="ll-choicebar" role="group" aria-label="Verdict for ${esc(c.address)}">${Object.entries(VERDICT_LABEL).map(([v,l])=>btn('classify',esc(l),`data-address="${esc(c.address)}" data-verdict="${v}" ${dis()}`,'ll-chip')).join('')}</span>`}</li>`).join('')}</ul>`;
+      part1=`${halvesPart()}<h3>2 · Read the practice card ${st.parts.classify?'✓':''}</h3><p class="ll-help">Practice network ${esc(view.network.cidr)}, mask 255.255.255.0. The service host already uses .10. Classify each address.</p><ul class="ll-sortlist">${t.candidates.map(c=>`<li class="${c.done?'done':''}"><span class="ll-sortname ll-mono">${splitHtml(c.address,'255.255.255.0')}</span>${c.done?`<span class="ll-tag ok">${esc(VERDICT_LABEL[t.classified[c.address]])} ✓</span>`:`<span class="ll-choicebar" role="group" aria-label="Verdict for ${esc(c.address)}">${Object.entries(VERDICT_LABEL).map(([v,l])=>btn('classify',esc(l),`data-address="${esc(c.address)}" data-verdict="${v}" ${dis()}`,'ll-chip')).join('')}</span>`}</li>`).join('')}</ul>`;
     }
     const drill=t.drills.find(d=>d.stationId===st.id),active=drill&&t.inDrill&&t.drillId===drill.id;
-    const part2=drill?`<h3>2 · Bench drill ${drill.completed?'✓':''}</h3><p class="ll-help">${esc(drill.title)}.</p>${btn('drill',drill.completed?'Do the drill again':active?'Continue the drill':'Start the bench drill',`data-drill="${drill.id}" ${dis()}`,drill.completed?'ll-btn ll-quiet':'ll-btn ll-primary')}`:st.id==='station.parts'?tracePart():'';
+    const n0=st.id==='station.addressing'?4:2;
+    const part2=(st.id==='station.addressing'?predictPart():'')+(drill?`<h3>${n0} · Bench drill ${drill.completed?'✓':''}</h3><p class="ll-help">${esc(drill.title)}.</p>${btn('drill',drill.completed?'Do the drill again':active?'Continue the drill':'Start the bench drill',`data-drill="${drill.id}" ${dis()}`,drill.completed?'ll-btn ll-quiet':'ll-btn ll-primary')}`:st.id==='station.parts'?tracePart():'')+(st.id==='station.addressing'?whyPart():'');
     const card=st.earned?`<p class="ll-cardearned">Training card earned. ${st.unlocks.filter(u=>u!=='van').length?`Visit ${st.unlocks.filter(u=>u!=='van').map(u=>u.slice(-1)).join(', ')} needs it at the depot.`:''}${st.unlocks.includes('van')?' Mags will hand over your van once your three visits are done.':''}</p>`:'';
     return `${head}${card}${read}${part1}${part2}<details class="ll-details ll-ican"><summary>I-can goals</summary><ul>${(page?.ican||[]).map(i=>`<li>${esc(i.text)}</li>`).join('')}</ul><p class="ll-fine">Proposed goals for reflection with your teacher; not official IB codes and not a grade.</p></details>`;
+  }
+  /** Network rack teaching: the two halves of an address, a worked example from Mags, predictions and the reason the fix worked. */
+  function halvesPart(){
+    const m=maskView==='16'?'255.255.0.0':'255.255.255.0';
+    const steps=[
+      ['The rack computer says 192.168.0.25. The card says 172.20.8.0/24.','With a /24 mask the street is the first three numbers. 192.168.0 is not 172.20.8, so it’s on the wrong street.'],
+      ['Keep the card’s street: 172.20.8.','Only the house number is mine to choose.'],
+      ['Pick a free house number: not .0 (the street’s name), not .255 (everyone), not .10 (the host).','I’ll take .77. Mask exactly as the card: 255.255.255.0. Then test: the tester proves it, not me.']];
+    const i=Math.min(magsStep,steps.length-1);
+    return `<h3>1 · Two halves of an address</h3><p class="ll-help">An address is a <span class="ll-street">street</span> and a <span class="ll-house">house number</span>. The mask says where the street ends. Devices on the same street talk through the switch; another street needs a router.</p>
+      <div class="ll-halves"><p class="ll-mono ll-big">${splitHtml('172.20.8.77',m)}</p><p class="ll-fine">Mask ${m} (${maskView==='16'?'/16: street is 2 numbers':'/24: street is 3 numbers'})</p><div class="ll-choicebar" role="group" aria-label="Choose a mask to compare">${btn('maskview','/24 mask',`data-mask="24" aria-pressed="${maskView!=='16'}"`,'ll-chip')}${btn('maskview','/16 mask',`data-mask="16" aria-pressed="${maskView==='16'}"`,'ll-chip')}</div></div>
+      <details class="ll-details ll-mags" ${magsStep?'open':''}><summary>Watch Mags fix one</summary><ol class="ll-trace">${steps.slice(0,i+1).map(([a,b])=>`<li class="done"><span>${esc(a)}</span><small>${esc(b)}</small></li>`).join('')}</ol>${i<steps.length-1?btn('mags-step','Next step',`data-step="${i+1}"`,'ll-btn ll-quiet'):'<p class="ll-fine">Your turn on the bench in step 4.</p>'}</details>`;
+  }
+  function predictPart(){
+    const r=view.training.rack,done=r.pairs.every(p=>p.done);
+    return `<h3>3 · Predict: will they talk? ${done?'✓':''}${r.required?'':' <small>(extra practice)</small>'}</h3><p class="ll-help">For each pair, find the street using the mask, then decide.</p><ul class="ll-sortlist">${r.pairs.map(p=>`<li class="${p.done?'done':''}"><span class="ll-sortname ll-mono">${splitHtml(p.a,p.mask)} ↔ ${splitHtml(p.b,p.mask)} <small>mask ${esc(p.mask)}</small></span>${p.done?`<span class="ll-tag ok">${esc(PREDICT_LABEL[p.prediction])} ✓</span>`:`<span class="ll-choicebar" role="group" aria-label="Prediction for ${esc(p.a)} and ${esc(p.b)}">${Object.entries(PREDICT_LABEL).map(([k,l])=>btn('predict',esc(l),`data-pair="${p.id}" data-prediction="${k}" ${dis()}`,'ll-chip')).join('')}</span>`}</li>`).join('')}</ul>`;
+  }
+  function whyPart(){
+    const r=view.training.rack;
+    return `<h3>5 · Explain why it worked ${r.explained?'✓':''}${r.required?'':' <small>(extra practice)</small>'}</h3>${!r.explainOpen?'<p class="ll-help">Finish the bench drill first.</p>':r.explained?'<p class="ll-help">You named the reason the tester agreed with.</p>':`<p class="ll-help">Your fix passed the test. Why did it work?</p><div class="ll-trace-pick" role="group" aria-label="Why did the fix work?">${r.reasons.map(x=>btn('why',esc(x.text),`data-reason="${x.id}" ${dis()}`,'ll-chip ll-step')).join('')}</div>`}`;
   }
   /** Booking trace: choose the next step from fixed shuffled cards; wrong picks are advice, not penalties. */
   function tracePart(){
@@ -363,7 +412,7 @@ export function mountApprenticeUI(root,handlers){
     for(const el of [R('hud'),R('storage'),root.querySelector('.ll-stage'),root.querySelector('.ll-skip')])if(el){if(dialog)el.setAttribute('inert','');else el.removeAttribute('inert');}
     if(dialog&&!dialog.contains(document.activeElement))dialog.querySelector('button,input')?.focus();
   }
-  function focusSignature(el){return [el.dataset.act,el.dataset.panel,el.dataset.item,el.dataset.device,el.dataset.socket,el.dataset.cable,el.dataset.topic,el.dataset.test,el.dataset.visit,el.dataset.station,el.dataset.job,el.dataset.address,el.dataset.verdict,el.dataset.drill,el.dataset.part,el.dataset.step,el.dataset.kind,el.getAttribute('name')].join('|');}
+  function focusSignature(el){return [el.dataset.act,el.dataset.panel,el.dataset.item,el.dataset.device,el.dataset.socket,el.dataset.cable,el.dataset.topic,el.dataset.test,el.dataset.visit,el.dataset.station,el.dataset.job,el.dataset.address,el.dataset.verdict,el.dataset.drill,el.dataset.part,el.dataset.step,el.dataset.kind,el.dataset.pair,el.dataset.prediction,el.dataset.reason,el.dataset.mask,el.getAttribute('name')].join('|');}
   function openPanel(name){panel=name;render();R('panel').focus({preventScroll:true});}
 
   // ---------- EVENTS ----------
@@ -380,6 +429,10 @@ export function mountApprenticeUI(root,handlers){
     if(a==='station'){station=d.station;return openPanel('station');}
     if(a==='sort')return act({type:'SORT_CABLE',cableType:d.cable,job:d.job});
     if(a==='classify')return act({type:'CLASSIFY_ADDRESS',address:d.address,verdict:d.verdict});
+    if(a==='predict')return act({type:'PREDICT_PAIR',pairId:d.pair,prediction:d.prediction});
+    if(a==='why')return act({type:'EXPLAIN_FIX',reasonId:d.reason});
+    if(a==='maskview'){maskView=d.mask;return render();}
+    if(a==='mags-step'){magsStep=Number(d.step);return render();}
     if(a==='sort-part')return act({type:'SORT_PART',partId:d.part,job:d.job});
     if(a==='trace')return act({type:'TRACE_STEP',stepId:d.step});
     if(a==='match')return act({type:'MATCH_DEVICE',jobId:d.job,kind:d.kind});
@@ -425,7 +478,7 @@ export function mountApprenticeUI(root,handlers){
   });
   root.addEventListener('input',e=>{
     const f=e.target.closest('form[data-form]');if(!f)return;
-    if(f.dataset.form==='address'){addrDraft[f.dataset.device]={address:f.address.value,mask:f.mask.value};}
+    if(f.dataset.form==='address'){addrDraft[f.dataset.device]={address:f.address.value,mask:f.mask.value};const help=f.querySelector('[data-r="addrhelp"]'),d=byId(f.dataset.device);if(help&&d)help.innerHTML=addrHelp(f.address.value,f.mask.value,d);}
     if(f.dataset.form==='explain'&&e.target.name==='text')draft=e.target.value;
   });
   root.addEventListener('keydown',e=>{

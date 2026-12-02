@@ -72,6 +72,13 @@ export const HANDBOOK = [
         ]
       },
       {
+        heading: 'A street and a house number',
+        paragraphs: [
+          'A helpful picture: the network part of an address is the street, and the host part is the house number. The mask says where the street ends. With 255.255.255.0 the street is 172.20.8 and the house number is the last group, so 172.20.8.20 and 172.20.8.77 are neighbours that talk directly through the switch. Change the mask to 255.255.0.0 and the street becomes 172.20, so 172.20.9.5 is a neighbour too.',
+          'A device on a different street can only be reached through a router. A computer that keeps an address from another office therefore cannot reach the local service host, even with a perfect cable: it looks for a router that is not there. Re-addressing it means keeping the local street and choosing a free house number. The picture is an analogy; real masks can also split inside a number group, which this game does not use.'
+        ]
+      },
+      {
         heading: 'Names and hardware identifiers',
         paragraphs: [
           'People often use domain names instead of numeric addresses. DNS translates a domain name into an IP address, but the game does not perform DNS lookups. A MAC address identifies a network interface at the hardware-link level. The lesson explains MAC addresses, but the game does not ask you to inspect or use one.'

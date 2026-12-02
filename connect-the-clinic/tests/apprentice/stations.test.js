@@ -6,6 +6,7 @@ import {createApprenticeship,deriveApprenticeship,createApprenticeshipEvidence} 
 import {createProgramme,deriveProgramme,dispatchProgramme,validateProgrammeSave,serializeProgrammeProgress} from '../../dist/opening/programme.js';
 import {mentorLine} from '../../dist/apprentice/mentor.js';
 import {engineDriver,programmeDriver,parts,power,cable,visit1,visit2,visit3,PART_ANSWERS,TRACE_ORDER,DEVICE_ANSWERS} from './helpers.js';
+import {rack,PAIR_ANSWERS} from './helpers.js';
 
 const fixture=name=>fs.readFileSync(new URL(`./fixtures/${name}`,import.meta.url),'utf8');
 const dev=(d,roleId)=>d.view.devices.find(x=>x.roleId===roleId);
@@ -67,12 +68,12 @@ test('asking Mags and "show me" in the device drill never choose equipment',()=>
 
 test('full rules: visit 1 needs the Device locker card too, and the van needs the Parts bench card',()=>{
   const d=programmeDriver(createProgramme({campaignId:'p.full'}));
-  assert.equal(d.state.apprenticeRules,'gated-full');
+  assert.equal(d.state.apprenticeRules,'gated-full-rack');
   assert.deepEqual(d.view.training.stations.find(s=>s.id==='station.devices').unlocks,['visit.1']);
   assert.deepEqual(d.view.training.stations.find(s=>s.id==='station.parts').unlocks,['van']);
   // Earn everything except the Parts bench card.
   d.act({type:'OPEN_TRAINING'});
-  const t=d.view.training;assert.equal(t.gate,'full');
+  const t=d.view.training;assert.equal(t.gate,'full-rack');
   for(const itemId of ['item.patch-cable','item.power-cord','item.link-tester','item.port-light']){d.act({type:'RETURN_TO_YARD'});d.act({type:'PACK_ITEM',itemId});}
   const r=dispatchProgramme(d.state,{type:'APP_ACTION',action:{type:'START_VISIT',visitId:'visit.1'}});
   assert.equal(r.code,'TRAINING_CARD_REQUIRED');assert.match(r.message,/Cable wall and Device locker training cards/);
@@ -87,6 +88,7 @@ test('full rules: three visits without the Parts bench card do not open independ
   for(const [address,verdict] of [['172.20.8.0','network'],['172.20.8.77','usable'],['172.20.8.10','taken'],['172.20.9.5','other-network'],['172.20.8.255','broadcast'],['10.12.1.40','other-network']])d.act({type:'CLASSIFY_ADDRESS',address,verdict});
   d.act({type:'START_DRILL',drillId:'drill.addressing.bench'});const pc=dev(d,'role.reception');
   d.act({type:'NETWORK_ACTION',action:{type:'SET_STATIC_ADDRESS',deviceId:pc.id,address:'172.20.8.77',mask:'255.255.255.0'}});d.act({type:'INSPECT_DEVICE',deviceId:pc.id});d.act({type:'RUN_TEST',testId:'reception'});d.act({type:'FINISH_VISIT'});
+  rack(d);
   for(const [jobId,kind] of DEVICE_ANSWERS)d.act({type:'MATCH_DEVICE',jobId,kind});
   d.act({type:'START_DRILL',drillId:'drill.devices.bench'});
   for(const [roleId,kind] of [['role.reception','desktop'],['role.records','server']]){d.act({type:'NETWORK_ACTION',action:{type:'CHOOSE_DEVICE',roleId,kind}});power(d,dev(d,roleId));}
@@ -105,7 +107,7 @@ test('full rules: three visits without the Parts bench card do not open independ
 test('a real 0.10 save keeps its two-card rules: visit 1 stays done and visit 2 needs only the Network rack card',()=>{
   const r=validateProgrammeSave(fixture('v010-cables-visit1.json'));
   assert.equal(r.valid,true,r.error);assert.equal(r.migrated,true);
-  assert.equal(r.state.buildVersion,'0.11.0');assert.equal(r.state.apprenticeRules,'gated');
+  assert.equal(r.state.buildVersion,'0.12.0');assert.equal(r.state.apprenticeRules,'gated');
   const v=deriveProgramme(r.state).apprentice;
   assert.deepEqual(v.completedVisitIds,['visit.1']);assert.equal(v.training.gate,true);
   assert.equal(v.training.stations.find(s=>s.id==='station.devices').earned,false,'no new card is invented');
@@ -118,4 +120,40 @@ test('a real 0.10 save keeps its two-card rules: visit 1 stays done and visit 2 
   assert.equal(validateProgrammeSave(JSON.stringify(promoted)).valid,false,'a 0.10 save cannot claim rules it never had');
   const forged=JSON.parse(serializeProgrammeProgress(s));forged.apprentice.training.kit.parts['part.ram']='memory';
   assert.equal(validateProgrammeSave(JSON.stringify(forged)).valid,false,'edited station progress is rejected by replay');
+});
+
+test('Network rack 0.12: predictions use the model rule, the card needs predictions and the explanation, and wrong tries are evidence',()=>{
+  const d=engineDriver(createApprenticeship({campaignId:'t.rack',trainingGate:'full-rack'}));d.act({type:'OPEN_TRAINING'});
+  d.act({type:'PREDICT_PAIR',pairId:'pair.wide',prediction:'different-network'});
+  assert.equal(d.view.training.rack.pairs.find(p=>p.id==='pair.wide').done,false);
+  assert.match(mentorLine(d.view).text,/street/);
+  d.act({type:'EXPLAIN_FIX',reasonId:'why.match'},false);
+  for(const [address,verdict] of [['172.20.8.0','network'],['172.20.8.77','usable'],['172.20.8.10','taken'],['172.20.9.5','other-network'],['172.20.8.255','broadcast'],['10.12.1.40','other-network']])d.act({type:'CLASSIFY_ADDRESS',address,verdict});
+  d.act({type:'START_DRILL',drillId:'drill.addressing.bench'});const pc=dev(d,'role.reception');
+  d.act({type:'INSPECT_DEVICE',deviceId:pc.id});d.act({type:'RUN_TEST',testId:'reception'});
+  assert.equal(d.view.latestTest.code,'ADDRESS_WRONG_SUBNET');
+  assert.match(mentorLine(d.view).text,/192\.168\.0.*172\.20\.8/,'Mags names both streets from the real addresses');
+  d.act({type:'NETWORK_ACTION',action:{type:'SET_STATIC_ADDRESS',deviceId:pc.id,address:'172.20.8.77',mask:'255.255.255.0'}});d.act({type:'RUN_TEST',testId:'reception'});d.act({type:'FINISH_VISIT'});
+  const st=()=>d.view.training.stations.find(s=>s.id==='station.addressing');
+  assert.equal(st().earned,false,'classify + drill is not enough under 0.12 rules');
+  for(const [pairId,prediction] of PAIR_ANSWERS)d.act({type:'PREDICT_PAIR',pairId,prediction});
+  assert.equal(st().earned,false,'the explanation is still needed');
+  d.act({type:'EXPLAIN_FIX',reasonId:'why.bigger'});assert.equal(st().earned,false);
+  d.act({type:'EXPLAIN_FIX',reasonId:'why.match'});assert.equal(st().earned,true);
+  const text=createApprenticeshipEvidence(d.state).text;
+  assert.match(text,/predictions wrong first: wide→different-network/);assert.match(text,/bigger, match \(matches the model\)/);
+});
+
+test('a real 0.11 save keeps its four-card rules: the Network rack card it earned stays earned',()=>{
+  const r=validateProgrammeSave(fixture('v011-full-visit1.json'));
+  assert.equal(r.valid,true,r.error);assert.equal(r.migrated,true);
+  assert.equal(r.state.buildVersion,'0.12.0');assert.equal(r.state.apprenticeRules,'gated-full');
+  const v=deriveProgramme(r.state).apprentice;
+  assert.deepEqual(v.completedVisitIds,['visit.1']);
+  assert.equal(v.training.stations.find(s=>s.id==='station.addressing').earned,true,'no new requirement is added to an earned card');
+  assert.equal(v.training.rack.required,false);
+  let s=r.state;for(const action of [{type:'OPEN_TRAINING'},{type:'PREDICT_PAIR',pairId:'pair.same',prediction:'talk'}]){const x=dispatchProgramme(s,{type:'APP_ACTION',action});assert.equal(x.accepted,true);s=x.state;}
+  const again=validateProgrammeSave(serializeProgrammeProgress(s));assert.equal(again.valid,true,again.error);assert.equal(again.state.apprenticeRules,'gated-full');
+  const promoted=JSON.parse(fixture('v011-full-visit1.json'));promoted.apprenticeRules='gated-full-rack';
+  assert.equal(validateProgrammeSave(JSON.stringify(promoted)).valid,false,'a 0.11 save cannot claim 0.12 rules');
 });

@@ -20,9 +20,12 @@ export function train(d){
   for(const [address,verdict] of [['172.20.8.0','network'],['172.20.8.77','usable'],['172.20.8.10','taken'],['172.20.9.5','other-network'],['172.20.8.255','broadcast'],['10.12.1.40','other-network']])d.act({type:'CLASSIFY_ADDRESS',address,verdict});
   d.act({type:'START_DRILL',drillId:'drill.addressing.bench'});const pc=dev(d,'role.reception');d.act({type:'INSPECT_DEVICE',deviceId:pc.id});
   d.act({type:'NETWORK_ACTION',action:{type:'SET_STATIC_ADDRESS',deviceId:pc.id,address:'172.20.8.77',mask:'255.255.255.0'}});d.act({type:'RUN_TEST',testId:'reception'});d.act({type:'FINISH_VISIT'});
-  parts(d);devices(d);
+  rack(d);parts(d);devices(d);
   d.act({type:'RETURN_TO_YARD'});return d;
 }
+export const PAIR_ANSWERS=[['pair.same','talk'],['pair.street','different-network'],['pair.office','different-network'],['pair.clash','conflict'],['pair.wide','talk']];
+/** Network rack (0.12): predict each pair, then explain why the rack fix worked. */
+export function rack(d){for(const [pairId,prediction] of PAIR_ANSWERS)d.act({type:'PREDICT_PAIR',pairId,prediction});d.act({type:'EXPLAIN_FIX',reasonId:'why.match'});return d;}
 export const PART_ANSWERS=[['part.keyboard','input'],['part.cpu','process'],['part.ram','memory'],['part.ssd','storage'],['part.screen','output'],['part.psu','power']];
 export const TRACE_ORDER=['trace.type','trace.cpu','trace.send','trace.lookup','trace.show'];
 export const DEVICE_ANSWERS=[['job.front-desk','desktop'],['job.rounds','tablet'],['job.shared','server'],['job.reports','laptop'],['job.wristband','wearable']];
