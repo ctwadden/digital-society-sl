@@ -80,7 +80,7 @@ function nextStep(view,level){
     'kit.cable':['They’re on islands.','Each computer needs Ethernet to the switch.','Patch cable: computer RJ45 → a free switch port. Do it for both.'],
     'kit.pass':['Prove the kit works.','Run the booking test from the desk computer.','Open the tester and choose “Test from the desk computer”.'],
     'rack.inspect':['Look before you change anything.','Inspect the rack computer and compare its address with the practice card.','Use the inspection light on the rack computer. Compare with 172.20.8.0/24.'],
-    'rack.address':['That address came from another office.','Choose a valid, unused address on the practice network and apply it with the card’s mask.','Keep 172.20.8 for this /24, choose an unused last number from 1 to 254 (not .10), mask 255.255.255.0.'],
+    'rack.address':['That address came from another office.','Two halves: the street must match the card, 172.20.8, and the house number must be free. The settings box shows both halves as you type.','Type 172.20.8, then a free house number from 1 to 254 that isn’t .10, with mask 255.255.255.0.'],
     'rack.mask':['Check the mask matches the card.','The practice card says 255.255.255.0.','Set the mask to exactly 255.255.255.0.'],
     'rack.pass':['Test after your change.','Run the service test from the rack computer.','Choose “Test from the desk computer” in the tester.'],
     'explain':['Tell me what you did.','Write what was wrong, what you changed, and who it helps or restricts.','Two or three sentences in the job sheet. Or mark it to explain aloud to your teacher.']
@@ -99,7 +99,7 @@ function why(view){
 
 const TOPICS={
   cables:'Ethernet patch cable: RJ45 plug — this job’s network link. Power cord: power only. HDMI: picture to a screen. USB: peripherals such as keyboards and drives. Phone cord: RJ11, narrower than RJ45 — not a network link here.',
-  address:'Read the network card: network 10.12.1.0, mask 255.255.255.0 (/24). With this /24 mask, the first three numbers stay 10.12.1 and you pick the last one: 1–254, not one already in use. That shortcut only works because the mask is /24 — another mask changes the rule. In my notebook I use 192.168.5.0/24 as an example: 192.168.5.42 would be fine there, but not here.',
+  address:'Think of an address as a street and a house number. The mask tells you where the street ends. With 255.255.255.0 (/24), the first three numbers are the street and the last one is the house. Devices on the same street talk directly through the switch; a different street needs a router. Every house number on a street must be different, and .0 (the street’s name) and .255 (everyone) aren’t houses. Read the network card: network 10.12.1.0, mask 255.255.255.0 (/24). With this /24 mask, the first three numbers stay 10.12.1 and you pick the last one: 1–254, not one already in use. That shortcut only works because the mask is /24 — another mask changes the rule. In my notebook I use 192.168.5.0/24 as an example: 192.168.5.42 would be fine there, but not here.',
   wireless:'Three separate things: the access point needs power, it needs an Ethernet uplink to the switch, and the tablet must associate (join) with it. Then test where the person actually works — room A isn’t room B.',
   devices:'Match the computer to the job. Who uses it, where, and for how long? A fixed desk suits a desktop. Moving between rooms suits a tablet. Long typing on the move suits a laptop. If everyone relies on it and nobody sits at it, use a server. A wristband doing one job is an embedded wearable. Every choice has a cost: name it.',
   parts:'Follow the data. Input comes in (keyboard), the CPU processes it, RAM holds what’s in use right now and forgets it without power, storage like an SSD keeps it for later, output shows the result (screen). The power supply feeds them all.',
@@ -114,11 +114,28 @@ const SORT_LINES={
   usb:{ok:'Peripherals — keyboards, drives, that sort of thing.',bad:'USB is for peripherals like keyboards and drives.'},
   phone:{ok:'Phone line. RJ11 looks like RJ45 but it’s narrower — the trap that catches everyone once.',bad:'Look at the plug: RJ11, narrower than Ethernet. It’s a phone cord.'}};
 const VERDICT_LINES={
-  usable:'On the network, not .0 or .255, and nobody else has it. Usable.',
-  network:'.0 names the network itself. No device gets that one.',
-  broadcast:'.255 is the broadcast address on a /24 — it means “everyone”.',
-  taken:'The card says .10 is the service host. Two devices can’t share an address.',
-  'other-network':'With a /24 mask the first three numbers must match 172.20.8. That one doesn’t — different network.'};
+  usable:'Right street, 172.20.8, and house number .77 is free. Usable.',
+  network:'.0 is the street’s own name, not a house. No device gets that one.',
+  broadcast:'.255 is a letter to every house on the street at once. It’s the broadcast address, not a device.',
+  taken:'House .10 already has someone living there: the service host. Two devices can’t share an address.',
+  'other-network':'Wrong street. With a /24 mask the street is the first three numbers, and they must be 172.20.8.'};
+/** Network rack predictions: why each pair can or can’t talk directly, in street and house-number terms. */
+const PAIR_LINES={
+  'pair.same':'Same street, 172.20.8, different house numbers, .20 and .77. They talk directly through the switch.',
+  'pair.street':'With a /24 mask the street is the first three numbers: 172.20.8 versus 172.20.9. Different streets. They’d need a router, and there isn’t one here.',
+  'pair.office':'192.168.0 versus 172.20.8: a completely different street. That’s the computer from the other office.',
+  'pair.clash':'Same street and the same house number. Two devices at one address is a conflict, so replies get lost.',
+  'pair.wide':'Look at the mask: 255.255.0.0 means the street is only the first two numbers, 172.20. Both match, so they talk. The mask decides where the street ends.'};
+const PAIR_HINT={
+  talk:'Look again. Find the street part using the mask, then check: same street, different house numbers?',
+  'different-network':'Look again. Which numbers does the mask say are the street? Do both addresses have the same street?',
+  conflict:'Look again. Are the two addresses exactly the same, or only on the same street?'};
+const WHY_LINES={
+  'why.cable':'The cable was fine the whole time. We checked that before we touched the address.',
+  'why.match':'Exactly. Same street as the host, and a house number nobody else uses. That’s all an address needs on one network.',
+  'why.bigger':'Bigger doesn’t matter. .5 would have worked too, as long as nobody else had it.',
+  'why.any':'Power gets it running, but the address still has to be on the host’s street.'};
+const PAIR_ANSWER={'pair.same':'talk','pair.street':'different-network','pair.office':'different-network','pair.clash':'conflict','pair.wide':'talk'};
 const PART_LINES={
   'part.keyboard':{ok:'Input. Data comes in through the keyboard.',bad:'Someone presses keys — the data is coming in. Which job is that?'},
   'part.cpu':{ok:'Process. The CPU carries out the program’s instructions.',bad:'The CPU doesn’t keep anything for later. It follows instructions and changes data.'},
@@ -142,11 +159,13 @@ function trainingLine(view){
   const t=view.training,last=t?.last;
   if(!last){
     const cards=t.stations.filter(s=>s.card&&(t.gate!==true||s.unlocks.length)),earned=cards.filter(s=>s.earned).length;
-    if(t.gate==='full'&&!earned)return {mood:'explaining',text:'Training Centre. Before you ride with me, you earn cards here: the Cable wall and Device locker open the first visit, the Network rack opens the second, and the Parts bench comes before your own van. Read the handbook page, do the practical, ask me anything. Nothing here costs you.'};
+    if(t.gate?.startsWith?.('full')&&!earned)return {mood:'explaining',text:'Training Centre. Before you ride with me, you earn cards here: the Cable wall and Device locker open the first visit, the Network rack opens the second, and the Parts bench comes before your own van. Read the handbook page, do the practical, ask me anything. Nothing here costs you.'};
     if(!earned)return {mood:'explaining',text:'Training Centre. Before you ride with me, you earn two cards: the Cable wall and the Network rack. Read the handbook page, do the practical, and ask me anything. Nothing here costs you.'};
     if(earned<cards.length)return {mood:'pleased',text:`${earned} of ${cards.length} cards earned. Each one opens something at the depot.`};
-    return {mood:'pleased',text:t.gate==='full'?'Every card I need from you. You’re ready to ride along.':'Both cards. You’re ready to ride along. The other stations are extra practice.'};
+    return {mood:'pleased',text:t.gate?.startsWith?.('full')?'Every card I need from you. You’re ready to ride along.':'Both cards. You’re ready to ride along. The other stations are extra practice.'};
   }
+  if(last.kind==='predict')return {mood:last.code==='PREDICT_OK'?'pleased':'thinking',text:last.code==='PREDICT_OK'?PAIR_LINES[last.pairId]:PAIR_HINT[PAIR_ANSWER[last.pairId]]};
+  if(last.kind==='why')return {mood:last.code==='WHY_OK'?'pleased':'thinking',text:WHY_LINES[last.reasonId]};
   if(last.kind==='part'){const l=PART_LINES[last.partId];return {mood:last.code==='PART_OK'?'pleased':'thinking',text:last.code==='PART_OK'?l.ok:l.bad};}
   if(last.kind==='trace'){
     if(last.code==='TRACE_OK')return {mood:'pleased',text:t.trace.done?'Keyboard, CPU, network, host storage, screen. Input, process, storage, output — and the network in the middle. That’s every booking Theo makes.':'Yes. What happens next?'};
@@ -191,6 +210,11 @@ export function mentorLine(view){
       if(v.id==='visit.1')return {mood:'pleased',text:`${base} Look at Theo.`};
       if(r.testId==='nurse'&&t)return {mood:'pleased',text:`Tablet works in ${t.locationId==='location.exam-b'?'room B':'room A'}. ${unmet(view)?.id==='test.roomB'?'Now the other room.':''}`.trim()};
       return {mood:'pleased',text:level===0?'Good. Keep going.':base};
+    }
+    if(r.code==='ADDRESS_WRONG_SUBNET'&&t){
+      const src=view.devices.find(d=>d.id===t.sourceDeviceId)||dev(view,'role.reception');
+      const street=src?.address?src.address.split('.').slice(0,3).join('.'):null;
+      if(street&&street!==view.network.base)return {mood:'thinking',text:`The cable path is fine. This computer’s street is ${street}; the host’s street is ${view.network.base}. It thinks the host is on another network and looks for a router to get there. There’s no router here, so the request never leaves. Put it on the host’s street with a free house number.`};
     }
     if(v.id==='visit.3'&&r.code==='PORT_DISCONNECTED'&&view.addressChange&&!view.fault.repair)return {mood:'concerned',text:'You changed the tablet’s address, and the tester still says the cable path is incomplete. An address change can’t replace a missing cable. Where does the route stop?'};
     if(level===0)return {mood:'thinking',text:r.code==='PORT_DISCONNECTED'&&v.id==='visit.3'?'So — where does the route stop? What would you check first?':'What does that result tell you?'};
@@ -263,7 +287,7 @@ function yardLine(view){
   if(view.truckEarned)return {mood:'pleased',text:'Three visits, all your own work. Come round the side of the shed — there’s something with your unit number on it.'};
   const done=view.completedVisitIds.length;
   const needCards=view.training?.gate&&view.training.stations.some(s=>s.card&&!s.earned);
-  if(!view.packed.length&&!done&&needCards)return {mood:'explaining',text:view.training.gate==='full'?'Morning. I’m Mags. Nobody rides in my van until they’ve passed the Training Centre: cables and devices first, then addresses. Head inside. Pack the tool bag while you’re out here, too.':'Morning. I’m Mags. Nobody rides in my van until they’ve passed the Training Centre — cables first, then addresses. Head inside. Pack the tool bag while you’re out here, too.'};
+  if(!view.packed.length&&!done&&needCards)return {mood:'explaining',text:view.training.gate?.startsWith?.('full')?'Morning. I’m Mags. Nobody rides in my van until they’ve passed the Training Centre: cables and devices first, then addresses. Head inside. Pack the tool bag while you’re out here, too.':'Morning. I’m Mags. Nobody rides in my van until they’ve passed the Training Centre — cables first, then addresses. Head inside. Pack the tool bag while you’re out here, too.'};
   if(!view.packed.length&&!done)return {mood:'explaining',text:'Morning. I’m Mags. You’re riding with me this week. First job: pack the tool bag. Take what we need — not everything on the shelf.'};
   const last=view.yardLog.at(-1);
   if(last&&!view.bagReady){

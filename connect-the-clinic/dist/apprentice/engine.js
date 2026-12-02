@@ -58,7 +58,9 @@ export const STATIONS=Object.freeze([
   {id:'station.speed',title:'Speed lab',card:null,lesson:'Course 3.4 Networks',open:false,unlocks:[]},
   {id:'station.security',title:'Security desk',card:null,lesson:'Course 3.4 Networks',open:false,unlocks:[]}
 ]);
-/** Training rules: gate false (0.9 saves), true (0.10 saves: two cards) or 'full' (0.11+: four cards, Parts bench before the van). */
+/** Training rules: gate false (0.9 saves), true (0.10 saves: two cards), 'full' (0.11 saves: four cards, Parts bench before the van)
+ *  or 'full-rack' (0.12+: as 'full', and the Network rack card also needs the predictions and the explanation). */
+const isFull=g=>g==='full'||g==='full-rack';
 export const VISIT_CARDS=Object.freeze({'visit.1':['card.cables'],'visit.2':['card.addressing'],'visit.3':['card.cables','card.addressing']});
 export const VISIT_CARDS_FULL=Object.freeze({'visit.1':['card.cables','card.devices'],'visit.2':['card.addressing'],'visit.3':['card.cables','card.addressing']});
 export const VAN_CARDS_FULL=Object.freeze(['card.parts']);
@@ -89,6 +91,23 @@ export const PRACTICE_NETWORK=Object.freeze({base:'172.20.8',cidr:'172.20.8.0/24
 export const ADDRESS_CANDIDATES=Object.freeze([
   {address:'172.20.8.0',verdict:'network'},{address:'172.20.8.77',verdict:'usable'},{address:'172.20.8.10',verdict:'taken'},
   {address:'172.20.9.5',verdict:'other-network'},{address:'172.20.8.255',verdict:'broadcast'},{address:'10.12.1.40',verdict:'other-network'}]);
+/** Network rack: predict whether two addresses can talk directly, using the mask. Answers come from the same rule the model uses. */
+const ip4=a=>a.split('.').reduce((n,x)=>n*256+Number(x),0);
+const netPart=(a,mask)=>(ip4(a)&ip4(mask))>>>0;
+export function pairVerdict(a,b,mask){return a===b?'conflict':netPart(a,mask)===netPart(b,mask)?'talk':'different-network';}
+export const PREDICT_PAIRS=Object.freeze([
+  {id:'pair.same',a:'172.20.8.20',b:'172.20.8.77',mask:'255.255.255.0'},
+  {id:'pair.street',a:'172.20.8.20',b:'172.20.9.5',mask:'255.255.255.0'},
+  {id:'pair.office',a:'172.20.8.20',b:'192.168.0.25',mask:'255.255.255.0'},
+  {id:'pair.clash',a:'172.20.8.10',b:'172.20.8.10',mask:'255.255.255.0'},
+  {id:'pair.wide',a:'172.20.8.20',b:'172.20.9.5',mask:'255.255.0.0'}].map(p=>Object.freeze({...p,answer:pairVerdict(p.a,p.b,p.mask)})));
+export const PREDICTIONS=Object.freeze(['talk','different-network','conflict']);
+/** After the rack drill: choose why the fix worked. Exactly one reason matches what the model checked. */
+export const FIX_REASONS=Object.freeze([
+  {id:'why.cable',text:'Changing the address reconnected the cable.',correct:false},
+  {id:'why.match',text:'Its network part now matches 172.20.8, so it is on the same network as the host, and .77 is a device number nobody else uses.',correct:true},
+  {id:'why.bigger',text:'The new number is bigger than the service host’s number.',correct:false},
+  {id:'why.any',text:'Any address works once the computer has power.',correct:false}]);
 export const ADDRESS_VERDICTS=Object.freeze(['usable','network','broadcast','taken','other-network']);
 export const DRILLS=Object.freeze([
   {id:'drill.cables.bench',stationId:'station.cables',number:0,support:'alongside',title:'Bench fault: find the dead link',
@@ -106,7 +125,7 @@ export const DRILLS=Object.freeze([
 ]);
 const visit=id=>VISITS.find(v=>v.id===id)||DRILLS.find(d=>d.id===id);
 const isDrill=id=>DRILLS.some(d=>d.id===id);
-const ACTION_FIELDS={OPEN_TRAINING:[],START_DRILL:['drillId'],SORT_CABLE:['cableType','job'],CLASSIFY_ADDRESS:['address','verdict'],SORT_PART:['partId','job'],TRACE_STEP:['stepId'],MATCH_DEVICE:['jobId','kind'],PACK_ITEM:['itemId'],UNPACK_ITEM:['itemId'],START_VISIT:['visitId'],RESTART_VISIT:[],RETURN_TO_YARD:[],HOLD_CABLE:['cableType'],RELEASE_CABLE:[],PLUG:['deviceId','socketId'],NETWORK_ACTION:['action'],INSPECT_DEVICE:['deviceId'],RUN_TEST:['testId'],ASK_MENTOR:['topic'],SAVE_EXPLANATION:['text','oral'],FINISH_VISIT:[],CLAIM_TRUCK:[]};
+const ACTION_FIELDS={OPEN_TRAINING:[],START_DRILL:['drillId'],SORT_CABLE:['cableType','job'],CLASSIFY_ADDRESS:['address','verdict'],SORT_PART:['partId','job'],PREDICT_PAIR:['pairId','prediction'],EXPLAIN_FIX:['reasonId'],TRACE_STEP:['stepId'],MATCH_DEVICE:['jobId','kind'],PACK_ITEM:['itemId'],UNPACK_ITEM:['itemId'],START_VISIT:['visitId'],RESTART_VISIT:[],RETURN_TO_YARD:[],HOLD_CABLE:['cableType'],RELEASE_CABLE:[],PLUG:['deviceId','socketId'],NETWORK_ACTION:['action'],INSPECT_DEVICE:['deviceId'],RUN_TEST:['testId'],ASK_MENTOR:['topic'],SAVE_EXPLANATION:['text','oral'],FINISH_VISIT:[],CLAIM_TRUCK:[]};
 const NETWORK_FIELDS={CHOOSE_DEVICE:['roleId','kind'],POWER_DEVICE:['deviceId','on'],CONNECT_PORTS:['fromDeviceId','fromPortId','toDeviceId','toPortId'],DISCONNECT_CABLE:['cableId'],SET_STATIC_ADDRESS:['deviceId','address','mask'],ASSOCIATE_WIFI:['deviceId','apDeviceId'],MOVE_NURSE:['locationId'],SET_PERMISSIONS:['policyId']};
 const MENTOR_TOPICS=['next','why','show','cables','address','wireless','access','devices','parts'];
 const SOCKET_KINDS=['ethernet','power','hdmi','usb','audio'];
@@ -117,7 +136,7 @@ const recordsFor=(s,id)=>s.completionRecords.filter(r=>r.visitId===id);
 const completedVisitIds=s=>[...new Set(s.completionRecords.map(r=>r.visitId))];
 const unlockedIndex=s=>Math.min(VISITS.length-1,VISITS.findIndex(v=>!completedVisitIds(s).includes(v.id))<0?VISITS.length-1:VISITS.findIndex(v=>!completedVisitIds(s).includes(v.id)));
 const visitsDone=s=>VISITS.every(v=>recordsFor(s,v.id).some(r=>r.origin==='learner-practice'));
-export const truckEarned=s=>visitsDone(s)&&(training(s).gate!=='full'||VAN_CARDS_FULL.every(c=>cardEarned(s,c)));
+export const truckEarned=s=>visitsDone(s)&&(!isFull(training(s).gate)||VAN_CARDS_FULL.every(c=>cardEarned(s,c)));
 const EMPTY_KIT=()=>({parts:{},trace:[],devices:{}});
 const training=s=>s.training||{gate:false,current:null,sorted:{},classified:{},log:[],records:[],support:[],kit:EMPTY_KIT()};
 /** 0.10 saves have no kit record; their replay creates one only when the learner uses the new stations. */
@@ -125,14 +144,16 @@ const kit=s=>training(s).kit||EMPTY_KIT();
 const partsDone=s=>PARTS.every(p=>kit(s).parts[p.id]===p.job);
 const traceDone=s=>kit(s).trace.length===TRACE_STEPS.length;
 const devicesMatched=s=>DEVICE_JOBS.every(j=>kit(s).devices[j.id]===j.kind);
-const visitCards=(s,visitId)=>((training(s).gate==='full'?VISIT_CARDS_FULL:VISIT_CARDS)[visitId]||[]);
+const rack=s=>training(s).rack||{predicted:{},explained:false};
+const predictionsDone=s=>PREDICT_PAIRS.every(p=>rack(s).predicted[p.id]===p.answer);
+const visitCards=(s,visitId)=>((isFull(training(s).gate)?VISIT_CARDS_FULL:VISIT_CARDS)[visitId]||[]);
 const sortDone=s=>Object.entries(SORT_ANSWER).every(([type,job])=>training(s).sorted[type]===job);
 const classifyDone=s=>ADDRESS_CANDIDATES.every(c=>training(s).classified[c.address]===c.verdict);
 const drillDone=(s,id)=>training(s).records.some(r=>r.visitId===id&&r.origin==='learner-practice');
 /** Cards come only from the learner's own sorting/classifying plus a completed bench drill. */
 export function cardEarned(s,cardId){
   if(cardId==='card.cables')return sortDone(s)&&drillDone(s,'drill.cables.bench');
-  if(cardId==='card.addressing')return classifyDone(s)&&drillDone(s,'drill.addressing.bench');
+  if(cardId==='card.addressing')return classifyDone(s)&&drillDone(s,'drill.addressing.bench')&&(training(s).gate!=='full-rack'||(predictionsDone(s)&&rack(s).explained));
   if(cardId==='card.parts')return partsDone(s)&&traceDone(s);
   if(cardId==='card.devices')return devicesMatched(s)&&drillDone(s,'drill.devices.bench');
   return false;
@@ -141,10 +162,10 @@ const visitGateOpen=(s,visitId)=>!training(s).gate||visitCards(s,visitId).every(
 const cardTitle=c=>STATIONS.find(x=>x.card===c).title;
 
 export function createApprenticeship({campaignId='apprentice.local',trainingGate='full'}={}){
-  need([true,false,'full'].includes(trainingGate),'TRAINING_RULES','Unknown training rules.');
+  need([true,false,'full','full-rack'].includes(trainingGate),'TRAINING_RULES','Unknown training rules.');
   need(typeof campaignId==='string'&&/^[A-Za-z0-9._:-]{1,120}$/.test(campaignId),'CAMPAIGN_INVALID','Use an anonymous campaign identifier.');
   return {appId:APP_ID,schemaVersion:1,campaignId,revision:0,at:'yard',packed:[],yardLog:[],attemptSequence:0,current:null,completionRecords:[],truck:{claimed:false,claimedRevision:null},
-    training:{gate:trainingGate,current:null,sorted:{},classified:{},log:[],records:[],support:[],...(trainingGate==='full'?{kit:EMPTY_KIT()}:{})}};
+    training:{gate:trainingGate,current:null,sorted:{},classified:{},log:[],records:[],support:[],...(isFull(trainingGate)?{kit:EMPTY_KIT()}:{})}};
 }
 
 function event(a,type,payload={},origin='learner'){
@@ -444,6 +465,22 @@ function apply(s,action){
       if(T.log.length>300)T.log.splice(0,T.log.length-300);
       return{code:T.last.code,message:T.last.code.endsWith('OK')?'Correct.':'Not quite — try again. Retries are free.'};
     }
+    case 'PREDICT_PAIR':case 'EXPLAIN_FIX':{
+      need(T&&s.at==='training','TRAINING_REQUIRED','Open the Training Centre first.');
+      if(!T.rack)T.rack={predicted:{},explained:false};const R=T.rack;let entry;
+      if(action.type==='PREDICT_PAIR'){
+        const p=PREDICT_PAIRS.find(x=>x.id===action.pairId);need(p&&PREDICTIONS.includes(action.prediction),'PREDICT_INVALID','Choose a listed pair and a prediction.');
+        const ok=p.answer===action.prediction;if(ok)R.predicted[p.id]=action.prediction;
+        entry={type:'PREDICT_PAIR',pairId:p.id,prediction:action.prediction,correct:ok};T.last={kind:'predict',code:ok?'PREDICT_OK':'PREDICT_WRONG',pairId:p.id,prediction:action.prediction};
+      }else{
+        need(drillDone(s,'drill.addressing.bench'),'DRILL_FIRST','Fix the rack computer first, then explain why your fix worked.');
+        const r=FIX_REASONS.find(x=>x.id===action.reasonId);need(r,'EXPLAIN_INVALID','Choose one of the listed reasons.');
+        if(r.correct)R.explained=true;
+        entry={type:'EXPLAIN_FIX',reasonId:r.id,correct:r.correct};T.last={kind:'why',code:r.correct?'WHY_OK':'WHY_WRONG',reasonId:r.id};
+      }
+      T.log.push({...entry,revision:s.revision+1});if(T.log.length>300)T.log.splice(0,T.log.length-300);
+      return{code:T.last.code,message:T.last.code.endsWith('OK')?'Correct.':'Not quite — try again. Retries are free.'};
+    }
     case 'SORT_PART':case 'TRACE_STEP':case 'MATCH_DEVICE':{
       need(T&&s.at==='training','TRAINING_REQUIRED','Open the Training Centre first.');
       if(!T.kit)T.kit=EMPTY_KIT();const K=T.kit;let entry;
@@ -580,14 +617,16 @@ function trainingView(s){
   const T=s.training;if(!T)return null;
   const K=kit(s);
   // What each card opens under this save's rules (0.10 saves keep their two-card gate).
-  const unlocks=card=>{if(!T.gate)return[];const first=VISITS.find(v=>visitCards(s,v.id).includes(card));return [...(first?[first.id]:[]),...(T.gate==='full'&&VAN_CARDS_FULL.includes(card)?['van']:[])];};
-  const partsOf={'station.cables':{sort:sortDone(s),bench:drillDone(s,'drill.cables.bench')},'station.addressing':{classify:classifyDone(s),bench:drillDone(s,'drill.addressing.bench')},
+  const unlocks=card=>{if(!T.gate)return[];const first=VISITS.find(v=>visitCards(s,v.id).includes(card));return [...(first?[first.id]:[]),...(isFull(T.gate)&&VAN_CARDS_FULL.includes(card)?['van']:[])];};
+  const partsOf={'station.cables':{sort:sortDone(s),bench:drillDone(s,'drill.cables.bench')},'station.addressing':{classify:classifyDone(s),predict:predictionsDone(s),bench:drillDone(s,'drill.addressing.bench'),explain:rack(s).explained},
     'station.parts':{sort:partsDone(s),trace:traceDone(s)},'station.devices':{match:devicesMatched(s),bench:drillDone(s,'drill.devices.bench')}};
   return {gate:T.gate,inDrill:!!T.current&&!T.current.finished,drillId:T.current?.visitId||null,sorted:clone(T.sorted),classified:clone(T.classified),last:clone(T.last||null),log:clone(T.log.slice(-30)),support:clone(T.support),
     kit:clone(K),parts:PARTS.map(p=>({id:p.id,label:p.label,done:K.parts[p.id]===p.job,job:K.parts[p.id]===p.job?p.job:null})),
     trace:{placed:K.trace.map(id=>clone(TRACE_STEPS.find(x=>x.id===id))),remaining:TRACE_DISPLAY.filter(id=>!K.trace.includes(id)).map(id=>({id,text:TRACE_STEPS.find(x=>x.id===id).text})),done:traceDone(s)},
+    rack:{required:T.gate==='full-rack',pairs:PREDICT_PAIRS.map(p=>({id:p.id,a:p.a,b:p.b,mask:p.mask,done:rack(s).predicted[p.id]===p.answer,prediction:rack(s).predicted[p.id]===p.answer?p.answer:null})),
+      reasons:FIX_REASONS.map(r=>({id:r.id,text:r.text})),explainOpen:drillDone(s,'drill.addressing.bench'),explained:rack(s).explained},
     deviceJobs:DEVICE_JOBS.map(j=>({id:j.id,text:j.text,done:K.devices[j.id]===j.kind,kind:K.devices[j.id]===j.kind?j.kind:null})),
-    vanCards:T.gate==='full'?clone(VAN_CARDS_FULL):[],
+    vanCards:isFull(T.gate)?clone(VAN_CARDS_FULL):[],
     stations:STATIONS.map(st=>({...clone(st),unlocks:st.card?unlocks(st.card):[],earned:st.card?cardEarned(s,st.card):false,parts:partsOf[st.id]||null})),
     drills:DRILLS.map(d=>({id:d.id,stationId:d.stationId,title:d.title,completed:drillDone(s,d.id)})),
     candidates:ADDRESS_CANDIDATES.map(c=>({address:c.address,done:T.classified[c.address]===c.verdict})),records:T.records.map(r=>({id:r.id,visitId:r.visitId}))};
@@ -667,6 +706,7 @@ export function createApprenticeshipEvidence(state){
     const wrongSorts=T.log.filter(x=>x.type==='SORT_CABLE'&&!x.correct).map(x=>`${x.cableType}→${x.job}`),wrongAddr=T.log.filter(x=>x.type==='CLASSIFY_ADDRESS'&&!x.correct).map(x=>`${x.address}→${x.verdict}`);
     lines.push(`  Cable sorting first-try errors: ${wrongSorts.join(', ')||'none'}. Address classification errors: ${wrongAddr.join(', ')||'none'}.`);
     const wrong=type=>T.log.filter(x=>x.type===type&&!x.correct);
+    lines.push(`  Network rack predictions wrong first: ${wrong('PREDICT_PAIR').map(x=>`${x.pairId.slice(5)}→${x.prediction}`).join(', ')||'none'}. Reasons chosen for the rack fix: ${T.log.filter(x=>x.type==='EXPLAIN_FIX').map(x=>`${x.reasonId.slice(4)}${x.correct?' (matches the model)':''}`).join(', ')||'none yet'}.`);
     lines.push(`  Parts sorting errors: ${wrong('SORT_PART').map(x=>`${x.partId.slice(5)}→${x.job}`).join(', ')||'none'}. Booking-trace steps placed too early: ${wrong('TRACE_STEP').map(x=>`${x.stepId.slice(6)} at step ${x.position}`).join(', ')||'none'}. Device matching errors: ${wrong('MATCH_DEVICE').map(x=>`${x.jobId.slice(4)}→${x.kind}`).join(', ')||'none'}.`);
     for(const r of T.records)lines.push(`  ${DRILLS.find(d=>d.id===r.visitId)?.title||r.visitId}: completed; tests ${r.observations.map(o=>o.code).join(' → ')}${r.addressChange?`; address ${r.addressChange.from} → ${r.addressChange.to}`:''}${r.visitId==='drill.devices.bench'?`; final choice ${r.devices.filter(d=>['role.reception','role.records'].includes(d.roleId)).map(d=>d.kind).join(' and ')}`:''}.`);
     if(!T.gate)lines.push('  This progress began before the Training Centre existed, so its supervised visits were not gated by training cards.');
