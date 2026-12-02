@@ -2,6 +2,7 @@
  * Lantern Line apprenticeship interface. The scene is the workspace; panels open when needed.
  * Every state shown here comes from the derived engine view. The UI never decides success.
  */
+import {parseIPv4} from '../engine.js';
 import {mentorLine,staffLines,MENTOR,GOALS,phoneMessages} from './mentor.js';
 import {HANDBOOK} from './handbook.js';
 
@@ -40,12 +41,15 @@ const CARD_TITLE={'card.cables':'Cable wall','card.addressing':'Network rack','c
 const unlockText=u=>u.length?u.map(x=>x==='van'?'Needed for your own van':`Unlocks visit ${x.slice(-1)}`).join(' · '):'';
 const PREDICT_LABEL={talk:'They talk directly','different-network':'Different networks',conflict:'Address conflict'};
 /** Street (network part) and house number (device part), split by a whole-number mask; null if not splittable. */
-function halves(address,mask){
-  const ok=x=>typeof x==='string'&&/^\d{1,3}(\.\d{1,3}){3}$/.test(x.trim())&&x.trim().split('.').every(n=>Number(n)<=255);
+export function halves(address,mask){
+  // Trim exactly as the settings form does before it submits.
+  address=typeof address==='string'?address.trim():address;mask=typeof mask==='string'?mask.trim():mask;
+  // Same grammar as the model (no spaces, no leading zeroes), so the helper never praises an address the game rejects.
+  const ok=x=>typeof x==='string'&&parseIPv4(x)!==null;
   if(!ok(address)||!ok(mask))return null;
   const m=mask.trim().split('.').map(Number);if(!m.every(n=>n===255||n===0))return {odd:true};
   const k=m.filter(n=>n===255).length;if(!m.slice(0,k).every(n=>n===255)||k===0||k===4)return {odd:true};
-  const a=address.trim().split('.');return {street:a.slice(0,k).join('.'),house:a.slice(k).join('.'),k};
+  const a=address.split('.');return {street:a.slice(0,k).join('.'),house:a.slice(k).join('.'),k};
 }
 const splitHtml=(address,mask)=>{const h=halves(address,mask);if(!h||h.odd)return esc(address);return `<span class="ll-street">${esc(h.street)}</span>.<span class="ll-house">${esc(h.house)}</span>`;};
 const VERDICT_LABEL={usable:'Usable','network':'Network address',broadcast:'Broadcast',taken:'Already taken','other-network':'Other network'};
@@ -244,7 +248,7 @@ export function mountApprenticeUI(root,handlers){
   /** Live reading of the typed settings against the card: street part, house number, and what the card says is taken. */
   function addrHelp(address,mask,d){
     const n=view.network,h=halves(address,mask);
-    if(!h)return 'Type four numbers from 0 to 255 for the address and the mask.';
+    if(!h)return 'Type four numbers from 0 to 255, separated by dots, with no spaces or leading zeros (40, not 040), for both the address and the mask.';
     if(h.odd)return 'This game’s networks use whole-number masks such as 255.255.255.0.';
     const cardMask=mask.trim()===n.mask,street=h.street===n.base;
     const taken=[n.serverAddress,n.receptionAddress,n.inheritedNurseAddress].filter(x=>x&&x!==d.address&&view.devices.some(v=>v.address===x&&v.id!==d.id));
