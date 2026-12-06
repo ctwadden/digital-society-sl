@@ -23,11 +23,17 @@ export function train(d){
   for(const [address,verdict] of [['172.20.8.0','network'],['172.20.8.77','usable'],['172.20.8.10','taken'],['172.20.9.5','other-network'],['172.20.8.255','broadcast'],['10.12.1.40','other-network']])d.act({type:'CLASSIFY_ADDRESS',address,verdict});
   d.act({type:'START_DRILL',drillId:'drill.addressing.bench'});const pc=dev(d,'role.reception');d.act({type:'INSPECT_DEVICE',deviceId:pc.id});
   d.act({type:'NETWORK_ACTION',action:{type:'SET_STATIC_ADDRESS',deviceId:pc.id,address:'172.20.8.77',mask:'255.255.255.0'}});d.act({type:'RUN_TEST',testId:'reception'});d.act({type:'FINISH_VISIT'});
-  rack(d);parts(d);devices(d);
+  rack(d);parts(d);
+  const m2=!!d.view.training?.modules?.['module.devices']?.required;
+  if(m2)for(const [questionId,optionId] of MODULE2_CARD_ANSWERS)d.act({type:'ANSWER_MODULE',questionId,optionId});
+  devices(d);
+  if(m2)for(const [questionId,optionId] of MODULE2_EXIT_ANSWERS)d.act({type:'ANSWER_MODULE',questionId,optionId});
   d.act({type:'RETURN_TO_YARD'});return d;
 }
 export const MODULE1_CARD_ANSWERS=[['check.cables.jobs','hdmi'],['check.cables.plugs','rj11'],['check.cables.route','no'],['check.cables.proof','power-only']];
 export const MODULE1_EXIT_ANSWERS=[['exit.cables.wall','stops'],['exit.cables.next','retest'],['exit.cables.proof','test']];
+export const MODULE2_CARD_ANSWERS=[['check.devices.built','tablet'],['check.devices.server','everyone'],['check.devices.tradeoff','typing']];
+export const MODULE2_EXIT_ANSWERS=[['exit.devices.hospital','server'],['exit.devices.weekend','server'],['exit.devices.office','desktop']];
 export const PAIR_ANSWERS=[['pair.same','talk'],['pair.street','different-network'],['pair.office','different-network'],['pair.clash','conflict'],['pair.wide','talk']];
 /** Network rack (0.12): predict each pair, then explain why the rack fix worked. */
 export function rack(d){for(const [pairId,prediction] of PAIR_ANSWERS)d.act({type:'PREDICT_PAIR',pairId,prediction});d.act({type:'EXPLAIN_FIX',reasonId:'why.match'});return d;}

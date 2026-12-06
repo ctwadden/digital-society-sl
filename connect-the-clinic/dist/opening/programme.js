@@ -4,7 +4,9 @@ import {createBootcamp,dispatchBootcamp,deriveBootcamp,createBootcampEvidence} f
 import {createApprenticeship,dispatchApprenticeship,deriveApprenticeship,createApprenticeshipEvidence} from '../apprentice/engine.js';
 
 const APP_ID='riverbend.clinic.programme';
-const VERSION='0.13.0';
+const VERSION='0.14.0';
+/** 0.13 saves (Module 1 at the Cable wall) replay under their own rules. */
+const LESSONS_VERSION='0.13.0';
 // 0.12 saves keep the Network rack rules without the 0.13 Module 1 lessons ('gated-full-rack').
 const RACK_VERSION='0.12.0';
 // 0.11 saves keep four-card rules without the 0.12 Network rack additions ('gated-full').
@@ -14,8 +16,8 @@ const TWO_CARD_VERSION='0.10.0';
 const LEGACY_VERSION='0.8.0';
 // 0.9 saves predate the Training Centre: they replay with ungated visits and keep that rule.
 const UNGATED_VERSION='0.9.0';
-const APPRENTICE_RULES=['gated-full-lessons','gated-full-rack','gated-full','gated','ungated'];
-const TRAINING_GATE={'gated-full-lessons':'full-lessons','gated-full-rack':'full-rack','gated-full':'full',gated:true,ungated:false};
+const APPRENTICE_RULES=['gated-full-modules','gated-full-lessons','gated-full-rack','gated-full','gated','ungated'];
+const TRAINING_GATE={'gated-full-modules':'full-modules','gated-full-lessons':'full-lessons','gated-full-rack':'full-rack','gated-full':'full',gated:true,ungated:false};
 const APPRENTICE_ORIGINS=['new','legacy'];
 const MAX_BYTES=1048576;
 const MAX_ACTIONS=1200;
@@ -47,7 +49,7 @@ function rebuildField(campaignId,seed){
 
 // 'legacy' programmes started before the apprenticeship (0.8 or earlier field saves). They keep
 // their original bootcamp route into fieldwork; the apprenticeship is added without any completion.
-function fromSeed(campaignId,seed,apprenticeOrigin='new',apprenticeRules='gated-full-lessons'){
+function fromSeed(campaignId,seed,apprenticeOrigin='new',apprenticeRules='gated-full-modules'){
   need(APPRENTICE_RULES.includes(apprenticeRules),'SAVE_SEED','Unknown apprenticeship rules.');
   need(APPRENTICE_ORIGINS.includes(apprenticeOrigin),'SAVE_SEED','Unknown apprenticeship origin.');
   const field=rebuildField(campaignId,seed),existing=seed.origin==='opening-0.7';
@@ -137,9 +139,9 @@ export function validateProgrammeSave(raw){
       const checked=validateShiftSave(saved);if(!checked.valid)return checked;
       return{valid:true,state:migrated(checked.state),migrated:true};
     }
-    need(saved.appId===APP_ID&&saved.schemaVersion===1&&[VERSION,RACK_VERSION,FOUR_CARD_VERSION,TWO_CARD_VERSION,UNGATED_VERSION,LEGACY_VERSION].includes(saved.buildVersion),'SAVE_VERSION','This is not supported Opening Shift progress. Evidence files are not restorable progress.');
-    const legacySave=saved.buildVersion===LEGACY_VERSION,ungatedSave=saved.buildVersion===UNGATED_VERSION,twoCardSave=saved.buildVersion===TWO_CARD_VERSION,fourCardSave=saved.buildVersion===FOUR_CARD_VERSION,rackSave=saved.buildVersion===RACK_VERSION;
-    need(twoCardSave?['gated','ungated'].includes(saved.apprenticeRules):rackSave?['gated-full-rack','gated-full','gated','ungated'].includes(saved.apprenticeRules):fourCardSave?['gated-full','gated','ungated'].includes(saved.apprenticeRules):saved.buildVersion!==VERSION||APPRENTICE_RULES.includes(saved.apprenticeRules),'SAVE_FORMAT','The apprenticeship rules are missing from this progress file.');
+    need(saved.appId===APP_ID&&saved.schemaVersion===1&&[VERSION,LESSONS_VERSION,RACK_VERSION,FOUR_CARD_VERSION,TWO_CARD_VERSION,UNGATED_VERSION,LEGACY_VERSION].includes(saved.buildVersion),'SAVE_VERSION','This is not supported Opening Shift progress. Evidence files are not restorable progress.');
+    const legacySave=saved.buildVersion===LEGACY_VERSION,ungatedSave=saved.buildVersion===UNGATED_VERSION,twoCardSave=saved.buildVersion===TWO_CARD_VERSION,fourCardSave=saved.buildVersion===FOUR_CARD_VERSION,rackSave=saved.buildVersion===RACK_VERSION,lessonsSave=saved.buildVersion===LESSONS_VERSION;
+    need(twoCardSave?['gated','ungated'].includes(saved.apprenticeRules):lessonsSave?['gated-full-lessons','gated-full-rack','gated-full','gated','ungated'].includes(saved.apprenticeRules):rackSave?['gated-full-rack','gated-full','gated','ungated'].includes(saved.apprenticeRules):fourCardSave?['gated-full','gated','ungated'].includes(saved.apprenticeRules):saved.buildVersion!==VERSION||APPRENTICE_RULES.includes(saved.apprenticeRules),'SAVE_FORMAT','The apprenticeship rules are missing from this progress file.');
     need(legacySave?saved.apprentice===undefined&&saved.apprenticeOrigin===undefined:APPRENTICE_ORIGINS.includes(saved.apprenticeOrigin),'SAVE_FORMAT','The apprenticeship record is missing or does not match this progress version.');
     need(plain(saved.seed)&&Array.isArray(saved.actions)&&saved.actions.length<=MAX_ACTIONS,'SAVE_ACTION_LIMIT','The programme seed/action log is missing or exceeds its replay limit.');
     need(saved.imported===undefined||typeof saved.imported==='boolean','SAVE_PROVENANCE','Import provenance is invalid.');
@@ -158,9 +160,10 @@ export function validateProgrammeSave(raw){
     if(twoCardSave)expected.buildVersion=TWO_CARD_VERSION;
     if(fourCardSave)expected.buildVersion=FOUR_CARD_VERSION;
     if(rackSave)expected.buildVersion=RACK_VERSION;
+    if(lessonsSave)expected.buildVersion=LESSONS_VERSION;
     need(canonical(comparison)===canonical(expected),'SAVE_REPLAY_MISMATCH','Saved training, network, evidence or payment does not match the actual action replay. Current work is unchanged.');
     reconstructed.imported=saved.imported??false;reconstructed.importProvenance=saved.importProvenance??'none';
-    return legacySave||ungatedSave||twoCardSave||fourCardSave||rackSave?{valid:true,state:reconstructed,migrated:true}:{valid:true,state:reconstructed};
+    return legacySave||ungatedSave||twoCardSave||fourCardSave||rackSave||lessonsSave?{valid:true,state:reconstructed,migrated:true}:{valid:true,state:reconstructed};
   }catch(error){return{valid:false,code:error.code||'SAVE_INVALID',error:error.code?error.message:'This is not valid bounded programme JSON. Current progress is unchanged.'};}
 }
 

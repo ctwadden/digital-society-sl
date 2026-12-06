@@ -86,9 +86,46 @@ test('a 0.12 programme save still loads, and is reported as migrated',()=>{
   assert.equal(r.valid,true,r.error);assert.equal(r.migrated,true);
 });
 
-test('a new 0.13 programme save with module answers replays exactly',()=>{
+test('a new programme save with module answers replays exactly',()=>{
   const d=programmeDriver(createProgramme({campaignId:'m.5'}));
   train(d);
   const r=validateProgrammeSave(serializeProgrammeProgress(d.state));
   assert.equal(r.valid,true,r.error);assert.equal(r.migrated,undefined);
+});
+
+// ---------- 0.14 Module 2: the right computer for the job ----------
+test('Module 2: its exit check opens only after the Device locker drill',()=>{
+  let s=run(createApprenticeship({campaignId:'m2.1',trainingGate:'full-modules'}),{type:'OPEN_TRAINING'}).state;
+  assert.equal(v(s).training.modules['module.devices'].required,true);
+  assert.equal(answer(s,'exit.devices.hospital','server',false).code,'DRILL_FIRST');
+  const wrong=answer(s,'check.devices.built','desktop');assert.equal(wrong.code,'MODULE_WRONG');
+  s=answer(wrong.state,'check.devices.built','tablet').state;
+  assert.equal(v(s).training.modules['module.devices'].answered['check.devices.built'],'tablet');
+});
+
+test('Module 2: under the modules rules the Device locker card needs the module',()=>{
+  const d=engineDriver(createApprenticeship({campaignId:'m2.2',trainingGate:'full-modules'}));
+  train(d);
+  assert.equal(d.view.training.stations.find(x=>x.id==='station.devices').earned,true);
+  assert.equal(d.view.training.modules['module.devices'].done,true);
+  const text=createApprenticeshipEvidence(d.state).text;
+  assert.match(text,/Module 1 \(cables\): 7 of 7/);assert.match(text,/Module 2 \(devices\): 6 of 6/);
+});
+
+test('Module 2 is extra practice under the 0.13 lessons rules',()=>{
+  const d=engineDriver(createApprenticeship({campaignId:'m2.3',trainingGate:'full-lessons'}));
+  train(d);
+  assert.equal(d.view.training.modules['module.devices'].required,false);
+  assert.equal(d.view.training.modules['module.cables'].required,true);
+  assert.ok(d.view.training.stations.filter(x=>x.card).every(x=>x.earned));
+});
+
+test('a 0.13 programme save still loads, and is reported as migrated',()=>{
+  const d=programmeDriver(createProgramme({campaignId:'m2.4'}));
+  d.state.apprenticeRules='gated-full-lessons';d.state.apprentice.training.gate='full-lessons';
+  train(d);
+  const saved=JSON.parse(serializeProgrammeProgress(d.state));saved.buildVersion='0.13.0';
+  const r=validateProgrammeSave(saved);
+  assert.equal(r.valid,true,r.error);assert.equal(r.migrated,true);
+  assert.equal(r.state.apprentice.training.gate,'full-lessons');
 });

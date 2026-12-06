@@ -2,7 +2,8 @@
  * Lantern Line learning modules: short teaching cards before a station's practice.
  * Module 1 (Cable wall): four idea cards, each with one check, then a prediction in the bench drill
  * and a three-question exit check. The engine marks answers from this data; the screen only shows it.
- * Course reference: IB DS 3.4 Networks and the internet. Finer outcome codes: ALIGNMENT PENDING.
+ * Module 2 (Device locker): three cards and a three-question exit check (no prediction).
+ * Course references: IB DS 3.4 (Module 1), IB DS 3.3 (Module 2). Finer outcome codes: ALIGNMENT PENDING.
  */
 
 const q=(id,text,options)=>Object.freeze({id,text,options:Object.freeze(options.map(([oid,label,correct,feedback])=>Object.freeze({id:oid,label,correct,feedback})))});
@@ -10,6 +11,8 @@ const q=(id,text,options)=>Object.freeze({id,text,options:Object.freeze(options.
 export const MODULE_CABLES=Object.freeze({
   id:'module.cables',
   stationId:'station.cables',
+  drillId:'drill.cables.bench',
+  number:1,
   title:'Module 1 · Cables and connections',
   ican:'I can pick the right cable for a job, and explain why a power light doesn’t prove the network works.',
   cards:Object.freeze([
@@ -67,5 +70,52 @@ export const MODULE_CABLES=Object.freeze({
   ])
 });
 
-export const MODULES=Object.freeze([MODULE_CABLES]);
+export const MODULE_DEVICES=Object.freeze({
+  id:'module.devices',
+  stationId:'station.devices',
+  drillId:'drill.devices.bench',
+  number:2,
+  title:'Module 2 · The right computer for the job',
+  ican:'I can choose a computer for a job and explain one trade-off against another choice.',
+  cards:Object.freeze([
+    Object.freeze({id:'devices.built',title:'Built for the job',picture:'devices',
+      body:'A desktop stays at one desk and has a big screen and keyboard. A laptop folds up and travels. A tablet is light and works in your hand. A server sits in a closet and stays on all day so other computers can use it.',
+      analogy:'A delivery van and a bike both carry things. Each one suits a different job.',
+      check:q('check.devices.built','A PE teacher takes attendance on the field, walking between groups. Which suits that job?',[
+        ['desktop','A desktop',false,'A desktop needs a desk and a power socket. It can’t walk around the field.'],
+        ['tablet','A tablet',true,'Right. It’s light, works in one hand, and goes wherever the teacher goes.'],
+        ['server','A server',false,'A server stays in a closet and serves other computers. Nobody carries it.']])}),
+    Object.freeze({id:'devices.server',title:'A server is a role',picture:'server-role',
+      body:'A server provides a service, like bookings or shared files, to other computers. Nobody sits at it. If it stops, every computer that uses its service stops working too, even though they still have power and cables.',
+      analogy:'Like the school office: everyone goes there for the same records. If the office is locked, nobody gets their records.',
+      check:q('check.devices.server','The clinic’s service host is switched off. Who is affected?',[
+        ['host-only','Only the service host.',false,'The host’s job is to serve others. When it stops, they can’t get bookings.'],
+        ['nobody','Nobody, because the desk computers still have power.',false,'Power isn’t the service. The desks have power but nothing to ask for bookings.'],
+        ['everyone','Every computer that uses its bookings service.',true,'Yes. One server, many users: that’s why it must stay on and be built for it.']])}),
+    Object.freeze({id:'devices.tradeoff',title:'Every choice costs something',picture:'tradeoff',
+      body:'There is no best computer, only the best one for a job. A tablet moves with you but is slow to type on and has a small screen. A desktop is cheap and powerful for its price, but it stays put. Choosing one means giving something up.',
+      analogy:'Trading a big backpack for a small one: easier to carry, but it holds less.',
+      check:q('check.devices.tradeoff','Which is a real trade-off of giving a nurse a tablet instead of a desktop?',[
+        ['always-better','There’s no trade-off: a tablet is better at everything.',false,'Every choice gives something up. What is harder on a tablet?'],
+        ['typing','It’s easier to carry, but slower to type long notes on.',true,'Right. She gains moving between rooms and gives up fast typing and a big screen.'],
+        ['no-network','It can’t connect to any network.',false,'Tablets join the network over Wi-Fi. The trade-off is about size and typing.']])})
+  ]),
+  exit:Object.freeze([
+    q('exit.devices.hospital','A hospital’s patient-records system must be reachable from every ward, day and night. What should run it?',[
+      ['laptop','A laptop at the nurses’ station.',false,'A laptop can be closed, unplugged or carried away. Every ward depends on this.'],
+      ['tablet','A tablet that the head nurse carries.',false,'If she goes home, the records go too. The service needs a computer that stays put and stays on.'],
+      ['server','A server in the equipment room.',true,'Right. It stays on all day and night and serves every ward.']]),
+    q('exit.devices.weekend','The school’s file server is switched off for the weekend. A teacher at home can open her laptop and browse the web, but she can’t open the shared files. Why?',[
+      ['server','The shared files live on the server, and it’s off.',true,'Yes. Her laptop is fine. The service it needs is off.'],
+      ['laptop','Her laptop is broken.',false,'It browses the web, so it works. The files are on a different computer.'],
+      ['wifi','Her Wi-Fi is too slow.',false,'Slow Wi-Fi would still open the files, slowly. The service itself is switched off.']]),
+    q('exit.devices.office','A school office worker sits at one desk all day and types a lot. Which choice fits, and what is given up?',[
+      ['tablet','A tablet: it’s the newest, so nothing is given up.',false,'New isn’t the same as suitable. Typing all day on a tablet is hard.'],
+      ['server','A server: it’s the most powerful.',false,'A server serves other computers. It isn’t built to be someone’s desk computer.'],
+      ['desktop','A desktop: big screen and keyboard at a lower cost, but it can’t move.',true,'Right. The job never moves, so giving up mobility costs nothing here.']])
+  ])
+});
+
+export const MODULES=Object.freeze([MODULE_CABLES,MODULE_DEVICES]);
+export const MODULE_BY_STATION=Object.freeze(Object.fromEntries(MODULES.map(m=>[m.stationId,m])));
 export const MODULE_QUESTIONS=Object.freeze(Object.fromEntries(MODULES.flatMap(m=>[...m.cards.map(c=>c.check),...m.exit].map(x=>[x.id,{...x,moduleId:m.id,exit:m.exit.includes(x)}]))));

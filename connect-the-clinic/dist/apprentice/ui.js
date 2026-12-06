@@ -5,11 +5,11 @@
 import {parseIPv4} from '../engine.js';
 import {mentorLine,staffLines,MENTOR,GOALS,phoneMessages} from './mentor.js';
 import {HANDBOOK} from './handbook.js';
-import {MODULE_CABLES} from './modules.js';
+import {MODULE_CABLES,MODULE_DEVICES} from './modules.js';
 
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
 const ROLE_LABEL={'role.reception':'Desk computer','role.records':'Service host','infra.switch':'Network switch','infra.ap':'Wireless access point','role.nurse':'Ana’s tablet'};
-const ART_BUILD='0.13.0';
+const ART_BUILD='0.14.0';
 const BENCH_LABEL={'role.reception':'Bench computer','infra.switch':'Bench switch','role.records':'Bench service host'};
 const SLOT_LABEL={'role.reception':'fixed booking desk','role.records':'service host for every computer'};
 const ROLE_ROOM={'role.reception':'reception','role.records':'closet','infra.switch':'closet','infra.ap':'corridor','role.nurse':'examA'};
@@ -63,7 +63,7 @@ function fallbackScene(view,kind){
 
 export function mountApprenticeUI(root,handlers){
   const {getView,send,onExport,onImport,onReset,onClear,onTakeControl,onRecover}=handlers;
-  let station=null,maskView='24',magsStep=0,moduleCard=null,predDraft={choice:null,reasonId:null},cam=null;
+  let station=null,maskView='24',magsStep=0,moduleCard={},predDraft={choice:null,reasonId:null},cam=null;
   let view=getView(),panel=null,selected=null,closed=false,busy=false,modal=null,status=null,driving=false,ceremony=false,lastLineKey='',draft=null,addrDraft={};
   root.innerHTML=`<div class="ll-game"><a class="ll-skip" href="#ll-panel-region">Skip to controls</a><header class="ll-hud" data-r="hud"></header><div class="ll-storage" data-r="storage"></div><main class="ll-stage" id="ll-main"><section class="ll-scene-wrap" aria-label="Scene"><div class="ll-scene" data-r="scene"></div><div class="ll-hotspots" data-r="hotspots"></div><div class="ll-bubbles" data-r="bubbles" aria-hidden="true"></div><div class="ll-bag" data-r="bag"></div></section><aside class="ll-side"><section class="ll-mentor" data-r="mentor" aria-label="Mags, your mentor"></section><section class="ll-panel" id="ll-panel-region" data-r="panel" tabindex="-1"></section></aside></main><div class="ll-live" aria-live="polite" data-r="live"></div><div data-r="overlay"></div></div>`;
   const R=n=>root.querySelector(`[data-r=${n}]`);
@@ -348,7 +348,7 @@ export function mountApprenticeUI(root,handlers){
     return `<header class="ll-panel-head"><h2>Training Centre</h2><p>Earn a training card at each open station. Each card opens a ride-along with Mags${String(t.gate).startsWith('full')?', or your own van':''}.</p></header><ul class="ll-stations">${t.stations.map(st=>`<li class="${st.earned?'done':''} ${st.open?'':'locked'}">${btn('station',`<b>${esc(st.title)}</b><small>${esc(st.lesson)}${st.open?'':' · opens later in the course'}</small><span class="ll-tag ${st.earned?'ok':''}">${st.earned?'Card earned':st.open?(unlockText(st.unlocks)||'Extra practice'):'Handbook only'}</span>`,`data-station="${st.id}"`,'ll-stationbtn')}</li>`).join('')}</ul>${t.gate?'':'<p class="ll-fine">Your saved progress started before the Training Centre, so training is optional for you.</p>'}${btn('yard','Back to the depot',dis(),'ll-btn ll-quiet')}`;
   }
   // ---------- MODULE 1 (Cable wall) ----------
-  const M1=MODULE_CABLES;
+  const M1=MODULE_CABLES,M2=MODULE_DEVICES;
   const rightOf=x=>x.options.find(o=>o.correct);
   /** One check question: buttons until answered right; feedback from the engine's last marked answer. */
   function questionBlock(x,{num=null}={}){
@@ -362,8 +362,29 @@ export function mountApprenticeUI(root,handlers){
   function modulePicture(kind){
     if(kind==='cables')return `<ul class="ll-m-cables">${[['ethernet','Ethernet','network data'],['power','Power cord','runs the device'],['hdmi','HDMI','picture to a screen'],['usb','USB','keyboards, drives']].map(([k,l,j])=>`<li><i class="s-${k}" aria-hidden="true"></i><b>${l}</b><span>${j}</span></li>`).join('')}</ul>`;
     if(kind==='plugs')return `<svg viewBox="0 0 360 150" class="ll-m-svg" role="img" aria-label="An RJ45 Ethernet plug is wider, with 8 contacts. An RJ11 phone plug is narrower, with 4 contacts."><g transform="translate(40 20)"><rect width="120" height="80" rx="8" fill="#3f6f8f"/><rect x="14" y="10" width="92" height="22" rx="3" fill="#e9eef1"/>${Array.from({length:8},(_,i)=>`<rect x="${19+i*11}" y="13" width="6" height="16" fill="#c8a640"/>`).join('')}<rect x="45" y="80" width="30" height="24" fill="#2b4f66"/><text x="60" y="58" text-anchor="middle" font-size="17" font-weight="700" fill="#fff">RJ45</text></g><g transform="translate(220 34)"><rect width="84" height="64" rx="8" fill="#9a8f7a"/><rect x="14" y="10" width="56" height="20" rx="3" fill="#e9eef1"/>${Array.from({length:4},(_,i)=>`<rect x="${22+i*11}" y="13" width="6" height="14" fill="#c8a640"/>`).join('')}<rect x="30" y="64" width="24" height="20" fill="#6f6656"/><text x="42" y="52" text-anchor="middle" font-size="15" font-weight="700" fill="#fff">RJ11</text></g><text x="100" y="146" text-anchor="middle" font-size="13" fill="#173b40">Ethernet · 8 contacts</text><text x="262" y="146" text-anchor="middle" font-size="13" fill="#173b40">Phone · 4 contacts</text></svg>`;
+    if(kind==='devices')return deviceTiles();
+    if(kind==='server-role')return serverRole();
+    if(kind==='tradeoff')return `<div class="ll-m-trade" role="img" aria-label="Tablet: moves with you, but a small screen and slow typing. Desktop: big screen, keyboard and lower cost, but it stays at the desk.">${[['tablet','Tablet',['Moves with you','Light, works in one hand'],['Small screen','Slow to type long notes']],['desktop','Desktop',['Big screen and keyboard','Lower cost for its power'],['Stays at one desk','Needs a socket']]].map(([k,t,plus,minus])=>`<div class="ll-m-side"><div class="ll-m-dev">${deviceIcon(k)}</div><b>${t}</b><ul>${plus.map(x=>`<li class="plus">${x}</li>`).join('')}${minus.map(x=>`<li class="minus">${x}</li>`).join('')}</ul></div>`).join('<span class="ll-m-vs" aria-hidden="true">or</span>')}</div>`;
     if(kind==='route-gap')return routeDiagram({links:[true,false],switchOn:true,stopAt:1,label:'The request reaches the switch. No cable to the host, so it stops.'});
     return routeDiagram({links:[false,true],switchOn:true,stopAt:0,label:'The switch light is on, but the desk has no cable. The request never leaves the desk.'});
+  }
+  /** Simple device drawings: the same four kinds as the Device locker. */
+  function deviceIcon(k){
+    if(k==='desktop')return `<svg viewBox="0 0 80 60" aria-hidden="true"><rect x="6" y="4" width="48" height="32" rx="3" fill="#14353a"/><rect x="10" y="8" width="40" height="24" fill="#7fd3e0"/><rect x="26" y="36" width="8" height="8" fill="#5b6b6d"/><rect x="16" y="44" width="28" height="4" rx="2" fill="#5b6b6d"/><rect x="60" y="10" width="16" height="38" rx="3" fill="#3f4a4c"/><circle cx="68" cy="18" r="2" fill="#7be08f"/><rect x="8" y="52" width="44" height="5" rx="2" fill="#9aa5a6"/></svg>`;
+    if(k==='laptop')return `<svg viewBox="0 0 80 60" aria-hidden="true"><rect x="16" y="8" width="48" height="32" rx="3" fill="#14353a"/><rect x="20" y="12" width="40" height="24" fill="#7fd3e0"/><path d="M8,42 H72 L66,50 H14Z" fill="#9aa5a6"/></svg>`;
+    if(k==='tablet')return `<svg viewBox="0 0 80 60" aria-hidden="true"><rect x="24" y="4" width="32" height="50" rx="5" fill="#14353a"/><rect x="27" y="9" width="26" height="38" fill="#7fd3e0"/><circle cx="40" cy="51" r="1.8" fill="#9aa5a6"/></svg>`;
+    return `<svg viewBox="0 0 80 60" aria-hidden="true"><rect x="18" y="4" width="44" height="52" rx="4" fill="#3f4a4c"/>${[0,1,2].map(i=>`<rect x="22" y="${9+i*15}" width="36" height="11" rx="2" fill="#5b6b6d"/><circle cx="52" cy="${14.5+i*15}" r="2" fill="#7be08f"/><rect x="26" y="${13+i*15}" width="16" height="3" fill="#2b3335"/>`).join('')}</svg>`;
+  }
+  function deviceTiles(){
+    return `<ul class="ll-m-devices">${[['desktop','Desktop','stays at one desk'],['laptop','Laptop','folds up and travels'],['tablet','Tablet','light, in your hand'],['server','Server','serves others, always on']].map(([k,l,j])=>`<li>${deviceIcon(k)}<b>${l}</b><span>${j}</span></li>`).join('')}</ul>`;
+  }
+  /** One server, many users: requests travel in from three computers and answers go back. */
+  function serverRole(){
+    const S={x:180,y:78},C=[{x:50,y:30,t:'Front desk'},{x:50,y:126,t:'Exam room'},{x:310,y:78,t:'Office'}];
+    const lines=C.map(c=>`<line x1="${c.x}" y1="${c.y}" x2="${S.x}" y2="${S.y}" stroke="#3f6f8f" stroke-width="4" stroke-linecap="round"/>`).join('');
+    const dots=reduceMotion()?'':C.map((c,i)=>`<circle r="5" fill="#22d3ee"><animateMotion dur="2.2s" begin="-${(i*.7).toFixed(1)}s" repeatCount="indefinite" path="M${c.x},${c.y} L${S.x},${S.y} L${c.x},${c.y}"/></circle>`).join('');
+    const comp=C.map(c=>`<g transform="translate(${c.x-24} ${c.y-18})"><rect width="48" height="30" rx="4" fill="#fff" stroke="#14353a" stroke-width="2"/><rect x="5" y="5" width="38" height="18" fill="#7fd3e0"/></g><text x="${c.x}" y="${c.y+28}" text-anchor="middle" font-size="11" fill="#173b40">${c.t}</text>`).join('');
+    return `<figure class="ll-m-fig"><svg viewBox="0 0 360 160" class="ll-m-svg" role="img" aria-label="Three computers send requests to one server, and it answers each of them.">${lines}${dots}${comp}<g transform="translate(${S.x-26} ${S.y-34})"><rect width="52" height="68" rx="5" fill="#3f4a4c"/>${[0,1,2].map(i=>`<rect x="5" y="${6+i*20}" width="42" height="14" rx="2" fill="#5b6b6d"/><circle cx="40" cy="${13+i*20}" r="2.4" fill="#7be08f"/>`).join('')}</g><text x="${S.x}" y="${S.y+50}" text-anchor="middle" font-size="12" font-weight="700" fill="#14353a">Server: bookings</text></svg><figcaption>Nobody sits at the server. Everyone uses it.</figcaption></figure>`;
   }
   function routeDiagram({links,switchOn,stopAt,label}){
     const X=[60,180,300],Y=70,box=(x,t,on)=>`<g><rect x="${x-42}" y="${Y-26}" width="84" height="52" rx="10" fill="#fff" stroke="#14353a" stroke-width="2"/><text x="${x}" y="${Y+4}" text-anchor="middle" font-size="13" font-weight="700" fill="#14353a">${t}</text>${on===undefined?'':`<circle cx="${x+30}" cy="${Y-16}" r="5" fill="${on?'#4fd17f':'#5b646b'}"/>`}</g>`;
@@ -373,21 +394,21 @@ export function mountApprenticeUI(root,handlers){
     const dots=reduceMotion()?`<circle cx="${end}" cy="${Y}" r="6" fill="#22d3ee"/>`:[0,1,2].map(i=>`<circle r="6" fill="#22d3ee"><animateMotion dur="1.6s" begin="-${i*.5}s" repeatCount="indefinite" path="${path}"/></circle>`).join('');
     return `<figure class="ll-m-fig"><svg viewBox="0 0 360 140" class="ll-m-svg" role="img" aria-label="${esc(label)}">${wire(0)}${wire(1)}${box(X[0],'Desk')}${box(X[1],'Switch',switchOn)}${box(X[2],'Host')}${dots}<g transform="translate(${X[stopAt]+(stopAt===0?30:0)} ${Y-40})"><circle r="11" fill="#fff" stroke="#c0432f" stroke-width="3"/><path d="M-5,-5 l10,10 M5,-5 l-10,10" stroke="#c0432f" stroke-width="3"/></g></svg><figcaption>${esc(label)}</figcaption></figure>`;
   }
-  function modulePart(){
-    const m=view.training.module,cards=M1.cards,learnt=cards.filter(c=>m.answered[c.check.id]===rightOf(c.check).id).length;
-    const first=cards.findIndex(x=>m.answered[x.check.id]!==rightOf(x.check).id),i=Math.max(0,Math.min(moduleCard??(first<0?0:first),cards.length-1)),c=cards[i],ok=m.answered[c.check.id]===rightOf(c.check).id;
-    return `<section class="ll-module" aria-label="${esc(M1.title)}"><h3>1 · Learn ${learnt===cards.length?'✓':''}${m.required?'':' <small>(extra practice)</small>'}</h3>
-      <p class="ll-help">${esc(M1.ican)}</p>
+  function modulePart(M=M1,doneText='Cards done: now sort the wall'){
+    const m=view.training.modules?.[M.id]||view.training.module,cards=M.cards,learnt=cards.filter(c=>m.answered[c.check.id]===rightOf(c.check).id).length;
+    const first=cards.findIndex(x=>m.answered[x.check.id]!==rightOf(x.check).id),i=moduleCard[M.id]=Math.max(0,Math.min(moduleCard[M.id]??(first<0?0:first),cards.length-1)),c=cards[i],ok=m.answered[c.check.id]===rightOf(c.check).id;
+    return `<section class="ll-module" aria-label="${esc(M.title)}"><h3>1 · Learn ${learnt===cards.length?'✓':''}${m.required?'':' <small>(extra practice)</small>'}</h3>
+      <p class="ll-help">${esc(M.ican)}</p>
       <div class="ll-m-card"><div class="ll-m-dots" aria-hidden="true">${cards.map((x,j)=>`<i class="${m.answered[x.check.id]===rightOf(x.check).id?'done':''} ${j===i?'now':''}"></i>`).join('')}</div>
         <p class="ll-m-count">Card ${i+1} of ${cards.length}</p><h4>${esc(c.title)}</h4>${modulePicture(c.picture)}<p>${esc(c.body)}</p>
         <div class="ll-m-analogy"><b>Picture it</b>${esc(c.analogy)}</div>
         ${questionBlock(c.check)}
-        <div class="ll-m-nav">${i?btn('module-card','◂ Back','data-card="'+(i-1)+'"','ll-btn ll-quiet'):'<span></span>'}${i<cards.length-1?btn('module-card','Next card ▸',`data-card="${i+1}" ${ok?'':'disabled'}`,'ll-btn ll-primary'):ok?'<span class="ll-tag ok">Cards done: now sort the wall</span>':''}</div>
+        <div class="ll-m-nav">${i?btn('module-card','◂ Back',`data-module="${M.id}" data-card="${i-1}"`,'ll-btn ll-quiet'):'<span></span>'}${i<cards.length-1?btn('module-card','Next card ▸',`data-module="${M.id}" data-card="${i+1}" ${ok?'':'disabled'}`,'ll-btn ll-primary'):ok?`<span class="ll-tag ok">${doneText}</span>`:''}</div>
       </div></section>`;
   }
-  function exitPart(){
-    const m=view.training.module,done=M1.exit.every(x=>m.answered[x.id]===rightOf(x).id);
-    return `<h3>4 · Exit check ${done?'✓':''}${m.required?'':' <small>(extra practice)</small>'}</h3>${!m.exitOpen?'<p class="ll-help">Finish the bench drill first. Then three new situations check what you remember.</p>':`<p class="ll-help">Three new situations. Use what you learned at the bench.</p>${M1.exit.map((x,j)=>questionBlock(x,{num:j+1})).join('')}${done?'<p class="ll-m-next"><b>Next:</b> your teacher will post the Module 1 check-in on Google Classroom. Answer it from memory.</p>':''}`}`;
+  function exitPart(M=M1,n=4){
+    const m=view.training.modules?.[M.id]||view.training.module,done=M.exit.every(x=>m.answered[x.id]===rightOf(x).id);
+    return `<h3>${n} · Exit check ${done?'✓':''}${m.required?'':' <small>(extra practice)</small>'}</h3>${!m.exitOpen?'<p class="ll-help">Finish the bench drill first. Then three new situations check what you remember.</p>':`<p class="ll-help">Three new situations. Use what you learned at the bench.</p>${M.exit.map((x,j)=>questionBlock(x,{num:j+1})).join('')}${done?`<p class="ll-m-next"><b>Next:</b> your teacher will post the Module ${M.number} check-in on Google Classroom. Answer it from memory.</p>`:''}`}`;
   }
   /** Where a bench request stopped, read from the current equipment: a symptom, not a diagnosis. */
   function benchStop(){
@@ -412,13 +433,13 @@ export function mountApprenticeUI(root,handlers){
     }else if(st.id==='station.parts'){
       part1=`<h3>1 · Sort the parts ${st.parts.sort?'✓':''}</h3><p class="ll-help">What does each part do in a computer? Wrong answers are not counted against you; try again.</p><ul class="ll-sortlist">${t.parts.map(p=>`<li class="${p.done?'done':''}"><span class="ll-sortname">${esc(p.label)}</span>${p.done?`<span class="ll-tag ok">${esc(PART_JOB_LABEL[p.job])} ✓</span>`:`<span class="ll-choicebar" role="group" aria-label="Job for ${esc(p.label)}">${Object.entries(PART_JOB_LABEL).map(([job,l])=>btn('sort-part',esc(l),`data-part="${p.id}" data-job="${job}" ${dis()}`,'ll-chip')).join('')}</span>`}</li>`).join('')}</ul>`;
     }else if(st.id==='station.devices'){
-      part1=`<h3>1 · Match the job ${st.parts.match?'✓':''}</h3><p class="ll-help">Which type of computer is built for each job? Think about who uses it, where, and for how long.</p><ul class="ll-sortlist ll-joblist">${t.deviceJobs.map(j=>`<li class="${j.done?'done':''}"><span class="ll-sortname">${esc(j.text)}</span>${j.done?`<span class="ll-tag ok">${esc(KIND_LABEL[j.kind])} ✓</span>`:`<span class="ll-choicebar" role="group" aria-label="Computer for: ${esc(j.text)}">${Object.entries(KIND_LABEL).map(([kind,l])=>btn('match',esc(l),`data-job="${j.id}" data-kind="${kind}" ${dis()}`,'ll-chip')).join('')}</span>`}</li>`).join('')}</ul>`;
+      part1=`${modulePart(M2,'Cards done: now match the jobs')}<h3>2 · Match the job ${st.parts.match?'✓':''}</h3><p class="ll-help">Which type of computer is built for each job? Think about who uses it, where, and for how long.</p><ul class="ll-sortlist ll-joblist">${t.deviceJobs.map(j=>`<li class="${j.done?'done':''}"><span class="ll-sortname">${esc(j.text)}</span>${j.done?`<span class="ll-tag ok">${esc(KIND_LABEL[j.kind])} ✓</span>`:`<span class="ll-choicebar" role="group" aria-label="Computer for: ${esc(j.text)}">${Object.entries(KIND_LABEL).map(([kind,l])=>btn('match',esc(l),`data-job="${j.id}" data-kind="${kind}" ${dis()}`,'ll-chip')).join('')}</span>`}</li>`).join('')}</ul>`;
     }else{
       part1=`${halvesPart()}<h3>2 · Read the practice card ${st.parts.classify?'✓':''}</h3><p class="ll-help">Practice network ${esc(view.network.cidr)}, mask 255.255.255.0. The service host already uses .10. Classify each address.</p><ul class="ll-sortlist">${t.candidates.map(c=>`<li class="${c.done?'done':''}"><span class="ll-sortname ll-mono">${splitHtml(c.address,'255.255.255.0')}</span>${c.done?`<span class="ll-tag ok">${esc(VERDICT_LABEL[t.classified[c.address]])} ✓</span>`:`<span class="ll-choicebar" role="group" aria-label="Verdict for ${esc(c.address)}">${Object.entries(VERDICT_LABEL).map(([v,l])=>btn('classify',esc(l),`data-address="${esc(c.address)}" data-verdict="${v}" ${dis()}`,'ll-chip')).join('')}</span>`}</li>`).join('')}</ul>`;
     }
     const drill=t.drills.find(d=>d.stationId===st.id),active=drill&&t.inDrill&&t.drillId===drill.id;
-    const n0=st.id==='station.addressing'?4:st.id==='station.cables'?3:2;
-    const part2=(st.id==='station.addressing'?predictPart():'')+(drill?`<h3>${n0} · Bench drill ${drill.completed?'✓':''}</h3><p class="ll-help">${esc(drill.title)}.</p>${btn('drill',drill.completed?'Do the drill again':active?'Continue the drill':'Start the bench drill',`data-drill="${drill.id}" ${dis()}`,drill.completed?'ll-btn ll-quiet':'ll-btn ll-primary')}`:st.id==='station.parts'?tracePart():'')+(st.id==='station.addressing'?whyPart():'')+(st.id==='station.cables'?exitPart():'');
+    const n0=st.id==='station.addressing'?4:st.id==='station.cables'||st.id==='station.devices'?3:2;
+    const part2=(st.id==='station.addressing'?predictPart():'')+(drill?`<h3>${n0} · Bench drill ${drill.completed?'✓':''}</h3><p class="ll-help">${esc(drill.title)}.</p>${btn('drill',drill.completed?'Do the drill again':active?'Continue the drill':'Start the bench drill',`data-drill="${drill.id}" ${dis()}`,drill.completed?'ll-btn ll-quiet':'ll-btn ll-primary')}`:st.id==='station.parts'?tracePart():'')+(st.id==='station.addressing'?whyPart():'')+(st.id==='station.cables'?exitPart():'')+(st.id==='station.devices'?exitPart(M2,4):'');
     const card=st.earned?`<p class="ll-cardearned">Training card earned. ${st.unlocks.filter(u=>u!=='van').length?`Visit ${st.unlocks.filter(u=>u!=='van').map(u=>u.slice(-1)).join(', ')} needs it at the depot.`:''}${st.unlocks.includes('van')?' Mags will hand over your van once your three visits are done.':''}</p>`:'';
     return `${head}${card}${read}${part1}${part2}<details class="ll-details ll-ican"><summary>I-can goals</summary><ul>${(page?.ican||[]).map(i=>`<li>${esc(i.text)}</li>`).join('')}</ul><p class="ll-fine">Proposed goals for reflection with your teacher; not official IB codes and not a grade.</p></details>`;
   }
@@ -529,7 +550,7 @@ export function mountApprenticeUI(root,handlers){
     if(a==='why')return act({type:'EXPLAIN_FIX',reasonId:d.reason});
     if(a==='maskview'){maskView=d.mask;return render();}
     if(a==='module-answer')return act({type:'ANSWER_MODULE',questionId:d.question,optionId:d.option});
-    if(a==='module-card'){moduleCard=Number(d.card)||0;render();R('panel').querySelector('.ll-module')?.scrollIntoView({block:'start'});return;}
+    if(a==='module-card'){moduleCard[d.module]=Number(d.card)||0;render();R('panel').querySelector('.ll-module')?.scrollIntoView({block:'start'});return;}
     if(a==='mags-step'){magsStep=Number(d.step);return render();}
     if(a==='sort-part')return act({type:'SORT_PART',partId:d.part,job:d.job});
     if(a==='trace')return act({type:'TRACE_STEP',stepId:d.step});
