@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>House Rules · run the family router</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;800;900&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand"><span class="logo" aria-hidden="true">⌂</span><div><b>House Rules</b><small>You run the Haddad-Lee family's router</small></div></div>
+  <div class="clock" id="clock" aria-live="off">Thursday · 06:00</div>
+  <div class="runs" id="runs">Day 1</div>
+</header>
+
+<main class="layout">
+  <section class="stage" aria-label="The house">
+    <svg id="scene" role="img" aria-label="Cross-section of the family's house. The router is in the hall. Dots travel from the router to each device that is using the internet."></svg>
+    <div class="meter" id="meter" aria-hidden="true">
+      <div class="meter-label"><span>Internet use</span><b id="meterText">0 of 25 Mbps</b></div>
+      <div class="meter-bar"><div class="meter-fill" id="meterFill"></div><div class="meter-over" id="meterOver"></div></div>
+    </div>
+  </section>
+
+  <aside class="panel" id="panel" aria-live="polite"></aside>
+</main>
+
+<script type="module" src="game.js"></script>
+</body>
+</html>
