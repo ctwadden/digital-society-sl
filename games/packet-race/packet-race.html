@@ -1,0 +1,245 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Packet Race</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&display=swap">
+<link rel="stylesheet" href="base.css">
+<style>
+  :root {
+    --font: "Space Grotesk", system-ui, sans-serif;
+    --bg: radial-gradient(1200px 600px at 50% -10%, #23145c 0%, #0b0820 55%, #05040f 100%);
+    --ink: #eef0ff; --panel: #151233; --line: #2e2a66; --focus: #39f3ff;
+    --chip: #39f3ff; --chip-ink: #05040f;
+    --o1: #e0306f; --o2: #2a6cf5; --o3: #12a36b; --o4: #b56a00; --opt-ink: #fff;
+    --right: #3dffa8; --right-soft: rgba(61,255,168,.14); --right-text: #3dffa8;
+    --wrong: #ff4f7b; --wrong-soft: rgba(255,79,123,.14);
+    --radius: 14px; --btn-radius: 10px;
+    --shadow: 0 0 0 1px rgba(57,243,255,.15), 0 18px 50px rgba(0,0,0,.45);
+  }
+  body { background: var(--bg); background-attachment: fixed; }
+  .grid-floor { position: fixed; inset: 0; pointer-events: none; opacity: .18;
+    background-image: linear-gradient(#39f3ff 1px, transparent 1px), linear-gradient(90deg, #39f3ff 1px, transparent 1px);
+    background-size: 48px 48px; mask-image: linear-gradient(to bottom, transparent, #000 70%); }
+  .title { color: #39f3ff; text-shadow: 0 0 12px #39f3ff; }
+  .track { position: relative; max-width: 760px; margin: 0 auto 14px; padding: 10px 16px; }
+  .lane { position: relative; height: 54px; margin: 6px 0; border-radius: 10px; background: linear-gradient(90deg, rgba(57,243,255,.06), rgba(57,243,255,.02)); border: 1px solid rgba(57,243,255,.18); overflow: visible; }
+  .lane.me { border-color: #39f3ff; box-shadow: inset 0 0 18px rgba(57,243,255,.25); }
+  .lane::after { content: ""; position: absolute; right: 8px; top: 6px; bottom: 6px; width: 10px; border-radius: 3px;
+    background: repeating-linear-gradient(#fff 0 6px, #111 6px 12px); opacity: .7; }
+  .lname { position: absolute; left: 10px; top: 50%; transform: translateY(-50%); font-size: .75rem; font-weight: 700; opacity: .6; letter-spacing: .08em; text-transform: uppercase; }
+  .packet { position: absolute; top: 50%; left: 0; width: 46px; height: 34px; margin-top: -17px; transition: left .9s cubic-bezier(.2,.9,.25,1.15); will-change: left; }
+  .packet svg { width: 100%; height: 100%; overflow: visible; filter: drop-shadow(0 0 8px var(--c)); }
+  .packet .trail { position: absolute; right: 80%; top: 50%; height: 4px; width: 0; margin-top: -2px; border-radius: 4px; background: linear-gradient(90deg, transparent, var(--c)); transition: width .2s; }
+  .packet.boost .trail { width: 120px; transition: width .05s; }
+  .packet.boost svg { animation: zoom .9s ease-out; }
+  @keyframes zoom { 0% { transform: scale(1); } 30% { transform: scale(1.25) skewX(-12deg); } 100% { transform: scale(1); } }
+  .packet.bonk svg { animation: bonk .5s; }
+  @keyframes bonk { 25% { transform: rotate(-14deg); } 75% { transform: rotate(10deg); } }
+  .place { position: absolute; left: 10px; top: 3px; font-weight: 700; font-size: .72rem; color: #ffd400; }
+  .lane:has(.place) .lname { top: 68%; }
+  .streak { color: #ffd400; }
+  .streak.hot { text-shadow: 0 0 10px #ff8a00; animation: pulse 1s infinite; }
+  @keyframes pulse { 50% { transform: scale(1.1); } }
+  .toast { position: fixed; left: 50%; top: 26%; transform: translate(-50%, -50%) scale(.6); opacity: 0; font-size: clamp(2rem, 7vw, 3.6rem); font-weight: 700; color: #ffd400; text-shadow: 0 0 24px #ff8a00, 0 4px 0 #000; pointer-events: none; z-index: 10; }
+  .toast.show { animation: toast 1.1s ease-out; }
+  @keyframes toast { 15% { opacity: 1; transform: translate(-50%, -50%) scale(1.1); } 70% { opacity: 1; transform: translate(-50%, -50%) scale(1); } 100% { opacity: 0; transform: translate(-50%, -80%) scale(1); } }
+  .podium { display: flex; justify-content: center; align-items: flex-end; gap: 10px; margin: 8px 0 18px; }
+  .podium div { width: 90px; border-radius: 10px 10px 0 0; text-align: center; font-weight: 700; padding-top: 8px; background: linear-gradient(#2e2a66, #151233); border: 1px solid #39f3ff55; }
+  /* The route: real devices a web request passes on the way to a website */
+  .route { position: relative; height: 58px; margin: 0 0 4px; }
+  .route::before { content: ""; position: absolute; left: 23px; right: 51px; top: 13px; height: 2px; background: repeating-linear-gradient(90deg, #39f3ff 0 8px, transparent 8px 14px); opacity: .35; }
+  .hop { position: absolute; top: 0; width: 80px; margin-left: -40px; text-align: center; font-size: .68rem; font-weight: 700; color: #8f8cc4; transition: color .3s; }
+  .hop i { display: block; width: 26px; height: 26px; margin: 0 auto 4px; border-radius: 8px; border: 2px solid #3a3680; background: #0b0820; transition: all .3s; }
+  .hop.on { color: #eef0ff; }
+  .hop.on i { border-color: #39f3ff; background: #39f3ff; box-shadow: 0 0 14px #39f3ff; }
+  .hop.on.now i { animation: ping .9s ease-out; }
+  @keyframes ping { 0% { box-shadow: 0 0 0 0 rgba(57,243,255,.9); } 100% { box-shadow: 0 0 0 16px rgba(57,243,255,0); } }
+  @media (max-width: 560px) { .hop { font-size: .58rem; width: 52px; margin-left: -26px; } .hop i { width: 18px; height: 18px; } }
+  .hopcard { max-width: 728px; width: calc(100% - 32px); margin: 0 auto 10px; padding: 8px 14px; border-radius: 10px; background: rgba(57,243,255,.09); border: 1px solid rgba(57,243,255,.35); font-size: .92rem; line-height: 1.4; min-height: 2.4em; }
+  .hopcard b { color: #39f3ff; }
+  .toast.small { font-size: clamp(1.3rem, 4.5vw, 2.2rem); color: #ff4f7b; text-shadow: 0 0 18px #ff4f7b, 0 3px 0 #000; }
+  .start .logo { width: 120px; height: 90px; margin: 0 auto; display: block; filter: drop-shadow(0 0 18px #39f3ff); animation: float 2.4s ease-in-out infinite; }
+  @keyframes float { 50% { transform: translateY(-10px) rotate(-3deg); } }
+</style>
+</head>
+<body>
+<div class="grid-floor"></div>
+
+<section class="start" id="start">
+  <svg class="logo" viewBox="0 0 60 44" aria-hidden="true"><use href="#pkt" style="--c:#39f3ff;color:#39f3ff"/></svg>
+  <h1 class="title">PACKET RACE</h1>
+  <p>You're a data packet on its way from a school laptop to a website. Each right answer moves you to the next device on the route: switch, router, modem, ISP, DNS, web server. Get three in a row for a <b class="streak">turbo</b>. The other packets move only when you answer, so take your time and think.</p>
+  <button class="go" id="go">Start race ▸</button>
+  <p class="proto-note">Solo practice · <span class="setname">3.4 Networks</span> questions · Keys 1–4 answer</p>
+</section>
+
+<div id="game" class="hidden">
+  <div class="topbar">
+    <span class="title">PACKET RACE</span>
+    <span class="pill">Streak <span class="streak" id="streak">0</span></span>
+    <button class="mute" id="mute" aria-pressed="false">🔊 Sound on</button>
+  </div>
+  <div class="track" id="track" aria-label="Race track"><div class="route" id="route"></div></div>
+  <div class="hopcard" id="hopcard" aria-live="polite"><b>Start:</b> your request leaves the laptop. Answer correctly to move along the route.</div>
+  <div class="qmount" id="q"></div>
+</div>
+<div class="toast" id="toast" aria-hidden="true"></div>
+
+<svg width="0" height="0" style="position:absolute">
+  <symbol id="pkt" viewBox="0 0 60 44">
+    <rect x="4" y="6" width="44" height="32" rx="8" fill="#0b0820" stroke="currentColor" stroke-width="3"/>
+    <path d="M48 14 L58 22 L48 30 Z" fill="currentColor"/>
+    <rect x="10" y="12" width="14" height="5" rx="2" fill="currentColor" opacity=".7"/>
+    <rect x="10" y="20" width="26" height="4" rx="2" fill="currentColor" opacity=".45"/>
+    <rect x="10" y="27" width="20" height="4" rx="2" fill="currentColor" opacity=".45"/>
+    <circle cx="38" cy="15" r="3" fill="#fff"/>
+  </symbol>
+</svg>
+
+<script src="questions.js"></script>
+<script src="questions-networks.js"></script>
+<script src="engine.js"></script>
+<script>
+(function () {
+  const E = window.ReviewEngine;
+  const FINISH = 14; // steps to the finish line
+  const racers = [
+    { name: "You", color: "#39f3ff", me: true, pos: 0 },
+    { name: "Ping", color: "#ff4fd8", pos: 0 },
+    { name: "Byte", color: "#ffd400", pos: 0 },
+    { name: "Router 7", color: "#3dffa8", pos: 0 }
+  ];
+  // One device every two steps. Plain-language jobs, checked against IBDS 3.4B–C.
+  const HOPS = [
+    { at: 2, name: "Card", job: "The network interface card turns your data into a signal the network can carry." },
+    { at: 4, name: "Switch", job: "The switch sends your packet only to the device it is meant for on the school LAN, not to everyone like a hub." },
+    { at: 6, name: "Router", job: "The router forwards your packet from the school network toward the next network, along the best route." },
+    { at: 8, name: "Modem", job: "The modem converts the signal so it can travel over the internet provider's line." },
+    { at: 10, name: "ISP", job: "Your internet service provider connects the school to the rest of the internet." },
+    { at: 12, name: "DNS", job: "A DNS server turns the website's name into its IP address, so the request knows where to go." },
+    { at: 14, name: "Server", job: "You reached the web server! It sends the page back as packets, and TCP puts them back in order." }
+  ];
+  const routeEl = document.getElementById("route");
+  HOPS.forEach(h => {
+    const d = E.el("div", "hop");
+    d.style.left = `calc(23px + ${h.at / FINISH} * (100% - 74px))`;
+    d.innerHTML = `<i></i>${h.name}`;
+    h.el = d;
+    routeEl.appendChild(d);
+  });
+  function lightHops(pos) {
+    let newest = null;
+    HOPS.forEach(h => {
+      if (pos >= h.at && !h.el.classList.contains("on")) { h.el.classList.add("on"); newest = h; }
+      h.el.classList.remove("now");
+    });
+    if (newest) {
+      newest.el.classList.add("now");
+      const card = document.getElementById("hopcard");
+      card.innerHTML = `<b></b> <span></span>`;
+      card.querySelector("b").textContent = newest.name === "Card" ? "Network card:" : newest.name === "Server" ? "Web server:" : newest.name + ":";
+      card.querySelector("span").textContent = newest.job;
+    }
+  }
+
+  const finishOrder = [];
+  const track = document.getElementById("track");
+  const qMount = document.getElementById("q");
+  const streakEl = document.getElementById("streak");
+  let session;
+
+  racers.forEach(r => {
+    const lane = E.el("div", "lane" + (r.me ? " me" : ""));
+    lane.innerHTML = `<span class="lname">${r.name}</span><div class="packet" style="--c:${r.color}"><span class="trail"></span>` +
+      `<svg viewBox="0 0 60 44" style="color:${r.color}"><use href="#pkt"/></svg></div>`;
+    r.lane = lane;
+    r.el = lane.querySelector(".packet");
+    track.appendChild(lane);
+  });
+
+  function place(r) {
+    const pct = Math.min(r.pos / FINISH, 1);
+    r.el.style.left = `calc(${pct} * (100% - 74px))`;
+    if (r.pos >= FINISH && !finishOrder.includes(r)) {
+      finishOrder.push(r);
+      const tag = E.el("span", "place");
+      tag.textContent = ["1st", "2nd", "3rd", "4th"][finishOrder.length - 1];
+      r.lane.appendChild(tag);
+    }
+  }
+
+  function move(r, steps, boosted) {
+    if (r.pos >= FINISH || steps <= 0) return;
+    r.pos = Math.min(FINISH, r.pos + steps);
+    r.el.classList.remove("boost");
+    void r.el.offsetWidth;
+    if (boosted) r.el.classList.add("boost");
+    place(r);
+    setTimeout(() => r.el.classList.remove("boost"), 900);
+  }
+
+  function toast(text, small) {
+    const t = document.getElementById("toast");
+    t.textContent = text;
+    t.classList.toggle("small", !!small);
+    t.classList.remove("show"); void t.offsetWidth; t.classList.add("show");
+  }
+
+  function onAnswered(res) {
+    const me = racers[0];
+    streakEl.textContent = res.streak;
+    streakEl.classList.toggle("hot", res.streak >= 3);
+    if (res.correct) {
+      const turbo = res.streak >= 3;
+      move(me, turbo ? 2 : 1, true);
+      lightHops(me.pos);
+      if (turbo) { toast("TURBO!"); E.sfx.reward(); }
+    } else {
+      me.el.classList.remove("bonk"); void me.el.offsetWidth; me.el.classList.add("bonk");
+      toast("Packet lost: TCP resends it", true);
+    }
+    // Bots move on your turn, not on a clock: a thoughtful player is never punished.
+    racers.slice(1).forEach((b, i) => {
+      const roll = Math.random();
+      setTimeout(() => move(b, roll < .3 ? 0 : roll < .85 ? 1 : 2, roll >= .85), 250 + i * 160);
+    });
+  }
+
+  function next() {
+    if (session.done || racers[0].pos >= FINISH) return finish();
+    E.askQuestion(qMount, session, onAnswered, next);
+  }
+
+  function finish() {
+    // Anyone not finished is ranked by distance.
+    const rest = racers.filter(r => !finishOrder.includes(r)).sort((a, b) => b.pos - a.pos);
+    const order = finishOrder.concat(rest);
+    const myPlace = order.indexOf(racers[0]) + 1;
+    E.renderResults(qMount, session, myPlace === 1 ? "🏁 You won the race!" : `You finished ${["1st", "2nd", "3rd", "4th"][myPlace - 1]}`);
+    const podium = E.el("div", "podium");
+    [1, 0, 2].forEach(i => {
+      const r = order[i];
+      const d = E.el("div");
+      d.style.height = [110, 80, 60][i] + "px";
+      d.style.color = r.color;
+      d.textContent = `${i + 1}. ${r.name}`;
+      podium.appendChild(d);
+    });
+    qMount.querySelector(".results").insertBefore(podium, qMount.querySelector(".rscore").nextSibling);
+    if (myPlace === 1) E.sfx.reward();
+  }
+
+  document.getElementById("go").addEventListener("click", () => {
+    document.getElementById("start").classList.add("hidden");
+    document.getElementById("game").classList.remove("hidden");
+    session = E.createSession(E.pickSet(), {});
+    racers.forEach(place);
+    next();
+  });
+  E.muteButton(document.getElementById("mute"));
+})();
+</script>
+</body>
+</html>

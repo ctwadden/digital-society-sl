@@ -1,0 +1,19 @@
+{
+  "rules": {
+    "rooms": {
+      "$code": {
+        ".read": "auth != null",
+        ".write": "auth != null && data.child('meta/host').val() === auth.uid",
+        "meta": {
+          ".write": "auth != null && (!data.exists() || data.child('host').val() === auth.uid)"
+        },
+        "players": {
+          "$pid": {
+            ".write": "auth != null && ($pid === auth.uid || root.child('rooms').child($code).child('meta/host').val() === auth.uid)",
+            ".validate": "newData.child('name').isString() && newData.child('name').val().length <= 24"
+          }
+        }
+      }
+    }
+  }
+}
