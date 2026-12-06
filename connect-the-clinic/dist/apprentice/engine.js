@@ -6,6 +6,7 @@
  */
 import {createGame,dispatch as dispatchNetwork,derive as deriveNetwork,maskPrefix} from '../engine.js';
 import {CATALOG,POLICIES} from '../catalog.js';
+import {MODULE_CABLES,MODULE_QUESTIONS} from './modules.js';
 
 const APP_ID='lanternline.apprenticeship';
 const clone=x=>JSON.parse(JSON.stringify(x));
@@ -59,8 +60,10 @@ export const STATIONS=Object.freeze([
   {id:'station.security',title:'Security desk',card:null,lesson:'Course 3.4 Networks',open:false,unlocks:[]}
 ]);
 /** Training rules: gate false (0.9 saves), true (0.10 saves: two cards), 'full' (0.11 saves: four cards, Parts bench before the van)
- *  or 'full-rack' (0.12+: as 'full', and the Network rack card also needs the predictions and the explanation). */
-const isFull=g=>g==='full'||g==='full-rack';
+ *  'full-rack' (0.12: as 'full', and the Network rack card also needs the predictions and the explanation)
+ *  or 'full-lessons' (0.13+: as 'full-rack', and the Cable wall card also needs Module 1: its card checks, a drill prediction and the exit check). */
+const isFull=g=>g==='full'||g==='full-rack'||g==='full-lessons';
+const rackRules=g=>g==='full-rack'||g==='full-lessons';
 export const VISIT_CARDS=Object.freeze({'visit.1':['card.cables'],'visit.2':['card.addressing'],'visit.3':['card.cables','card.addressing']});
 export const VISIT_CARDS_FULL=Object.freeze({'visit.1':['card.cables','card.devices'],'visit.2':['card.addressing'],'visit.3':['card.cables','card.addressing']});
 export const VAN_CARDS_FULL=Object.freeze(['card.parts']);
@@ -125,7 +128,7 @@ export const DRILLS=Object.freeze([
 ]);
 const visit=id=>VISITS.find(v=>v.id===id)||DRILLS.find(d=>d.id===id);
 const isDrill=id=>DRILLS.some(d=>d.id===id);
-const ACTION_FIELDS={OPEN_TRAINING:[],START_DRILL:['drillId'],SORT_CABLE:['cableType','job'],CLASSIFY_ADDRESS:['address','verdict'],SORT_PART:['partId','job'],PREDICT_PAIR:['pairId','prediction'],EXPLAIN_FIX:['reasonId'],TRACE_STEP:['stepId'],MATCH_DEVICE:['jobId','kind'],PACK_ITEM:['itemId'],UNPACK_ITEM:['itemId'],START_VISIT:['visitId'],RESTART_VISIT:[],RETURN_TO_YARD:[],HOLD_CABLE:['cableType'],RELEASE_CABLE:[],PLUG:['deviceId','socketId'],NETWORK_ACTION:['action'],INSPECT_DEVICE:['deviceId'],RUN_TEST:['testId'],ASK_MENTOR:['topic'],SAVE_EXPLANATION:['text','oral'],FINISH_VISIT:[],CLAIM_TRUCK:[]};
+const ACTION_FIELDS={OPEN_TRAINING:[],START_DRILL:['drillId'],SORT_CABLE:['cableType','job'],CLASSIFY_ADDRESS:['address','verdict'],SORT_PART:['partId','job'],PREDICT_PAIR:['pairId','prediction'],ANSWER_MODULE:['questionId','optionId'],PREDICT_TEST:['choice','reasonId'],EXPLAIN_FIX:['reasonId'],TRACE_STEP:['stepId'],MATCH_DEVICE:['jobId','kind'],PACK_ITEM:['itemId'],UNPACK_ITEM:['itemId'],START_VISIT:['visitId'],RESTART_VISIT:[],RETURN_TO_YARD:[],HOLD_CABLE:['cableType'],RELEASE_CABLE:[],PLUG:['deviceId','socketId'],NETWORK_ACTION:['action'],INSPECT_DEVICE:['deviceId'],RUN_TEST:['testId'],ASK_MENTOR:['topic'],SAVE_EXPLANATION:['text','oral'],FINISH_VISIT:[],CLAIM_TRUCK:[]};
 const NETWORK_FIELDS={CHOOSE_DEVICE:['roleId','kind'],POWER_DEVICE:['deviceId','on'],CONNECT_PORTS:['fromDeviceId','fromPortId','toDeviceId','toPortId'],DISCONNECT_CABLE:['cableId'],SET_STATIC_ADDRESS:['deviceId','address','mask'],ASSOCIATE_WIFI:['deviceId','apDeviceId'],MOVE_NURSE:['locationId'],SET_PERMISSIONS:['policyId']};
 const MENTOR_TOPICS=['next','why','show','cables','address','wireless','access','devices','parts'];
 const SOCKET_KINDS=['ethernet','power','hdmi','usb','audio'];
@@ -150,10 +153,14 @@ const visitCards=(s,visitId)=>((isFull(training(s).gate)?VISIT_CARDS_FULL:VISIT_
 const sortDone=s=>Object.entries(SORT_ANSWER).every(([type,job])=>training(s).sorted[type]===job);
 const classifyDone=s=>ADDRESS_CANDIDATES.every(c=>training(s).classified[c.address]===c.verdict);
 const drillDone=(s,id)=>training(s).records.some(r=>r.visitId===id&&r.origin==='learner-practice');
+/** Module 1: created only when the learner first answers or predicts, so older saves replay unchanged. */
+const lessons=s=>training(s).lessons||{answered:{},predicted:false};
+const moduleQuestionsDone=(s,m)=>[...m.cards.map(c=>c.check),...m.exit].every(x=>lessons(s).answered[x.id]===x.options.find(o=>o.correct).id);
+const cablesModuleDone=s=>moduleQuestionsDone(s,MODULE_CABLES)&&lessons(s).predicted;
 /** Cards come only from the learner's own sorting/classifying plus a completed bench drill. */
 export function cardEarned(s,cardId){
-  if(cardId==='card.cables')return sortDone(s)&&drillDone(s,'drill.cables.bench');
-  if(cardId==='card.addressing')return classifyDone(s)&&drillDone(s,'drill.addressing.bench')&&(training(s).gate!=='full-rack'||(predictionsDone(s)&&rack(s).explained));
+  if(cardId==='card.cables')return sortDone(s)&&drillDone(s,'drill.cables.bench')&&(training(s).gate!=='full-lessons'||cablesModuleDone(s));
+  if(cardId==='card.addressing')return classifyDone(s)&&drillDone(s,'drill.addressing.bench')&&(!rackRules(training(s).gate)||(predictionsDone(s)&&rack(s).explained));
   if(cardId==='card.parts')return partsDone(s)&&traceDone(s);
   if(cardId==='card.devices')return devicesMatched(s)&&drillDone(s,'drill.devices.bench');
   return false;
@@ -162,7 +169,7 @@ const visitGateOpen=(s,visitId)=>!training(s).gate||visitCards(s,visitId).every(
 const cardTitle=c=>STATIONS.find(x=>x.card===c).title;
 
 export function createApprenticeship({campaignId='apprentice.local',trainingGate='full'}={}){
-  need([true,false,'full','full-rack'].includes(trainingGate),'TRAINING_RULES','Unknown training rules.');
+  need([true,false,'full','full-rack','full-lessons'].includes(trainingGate),'TRAINING_RULES','Unknown training rules.');
   need(typeof campaignId==='string'&&/^[A-Za-z0-9._:-]{1,120}$/.test(campaignId),'CAMPAIGN_INVALID','Use an anonymous campaign identifier.');
   return {appId:APP_ID,schemaVersion:1,campaignId,revision:0,at:'yard',packed:[],yardLog:[],attemptSequence:0,current:null,completionRecords:[],truck:{claimed:false,claimedRevision:null},
     training:{gate:trainingGate,current:null,sorted:{},classified:{},log:[],records:[],support:[],...(isFull(trainingGate)?{kit:EMPTY_KIT()}:{})}};
@@ -481,6 +488,28 @@ function apply(s,action){
       T.log.push({...entry,revision:s.revision+1});if(T.log.length>300)T.log.splice(0,T.log.length-300);
       return{code:T.last.code,message:T.last.code.endsWith('OK')?'Correct.':'Not quite — try again. Retries are free.'};
     }
+    case 'ANSWER_MODULE':{
+      need(T&&s.at==='training','TRAINING_REQUIRED','Open the Training Centre first.');
+      const x=MODULE_QUESTIONS[action.questionId];need(x,'MODULE_INVALID','Choose a listed question.');
+      const o=x.options.find(y=>y.id===action.optionId);need(o,'MODULE_INVALID','Choose one of the listed answers.');
+      if(x.exit)need(drillDone(s,'drill.cables.bench'),'DRILL_FIRST','Finish the bench drill first, then try the exit check.');
+      if(!T.lessons)T.lessons={answered:{},predicted:false};
+      if(o.correct)T.lessons.answered[x.id]=o.id;
+      T.last={kind:'module',code:o.correct?'MODULE_OK':'MODULE_WRONG',questionId:x.id,optionId:o.id};
+      T.log.push({type:'ANSWER_MODULE',questionId:x.id,optionId:o.id,correct:o.correct,revision:s.revision+1});if(T.log.length>300)T.log.splice(0,T.log.length-300);
+      return{code:T.last.code,message:o.feedback};
+    }
+    case 'PREDICT_TEST':{
+      need(T&&s.at==='training','TRAINING_REQUIRED','Open the Training Centre first.');
+      const a=T.current;need(a&&!a.finished&&a.visitId==='drill.cables.bench','PREDICT_NOT_HERE','Predictions are made at the Cable wall bench drill.');
+      need(!a.prediction,'PREDICT_DONE','You already made a prediction for this drill.');
+      need(!a.observations.some(o=>o.origin==='learner'),'PREDICT_TOO_LATE','Predict before your first test.');
+      need(MODULE_CABLES.prediction.choices.some(([id])=>id===action.choice)&&MODULE_CABLES.prediction.reasons.some(([id])=>id===action.reasonId),'PREDICT_INVALID','Choose a prediction and a reason.');
+      a.prediction={choice:action.choice,reasonId:action.reasonId,technicalRevision:a.technicalRevision};
+      if(!T.lessons)T.lessons={answered:{},predicted:false};T.lessons.predicted=true;
+      T.log.push({type:'PREDICT_TEST',choice:action.choice,reasonId:action.reasonId,revision:s.revision+1});if(T.log.length>300)T.log.splice(0,T.log.length-300);
+      return{code:'PREDICTED',message:'Prediction saved. Now test it.'};
+    }
     case 'SORT_PART':case 'TRACE_STEP':case 'MATCH_DEVICE':{
       need(T&&s.at==='training','TRAINING_REQUIRED','Open the Training Centre first.');
       if(!T.kit)T.kit=EMPTY_KIT();const K=T.kit;let entry;
@@ -623,9 +652,10 @@ function trainingView(s){
   return {gate:T.gate,inDrill:!!T.current&&!T.current.finished,drillId:T.current?.visitId||null,sorted:clone(T.sorted),classified:clone(T.classified),last:clone(T.last||null),log:clone(T.log.slice(-30)),support:clone(T.support),
     kit:clone(K),parts:PARTS.map(p=>({id:p.id,label:p.label,done:K.parts[p.id]===p.job,job:K.parts[p.id]===p.job?p.job:null})),
     trace:{placed:K.trace.map(id=>clone(TRACE_STEPS.find(x=>x.id===id))),remaining:TRACE_DISPLAY.filter(id=>!K.trace.includes(id)).map(id=>({id,text:TRACE_STEPS.find(x=>x.id===id).text})),done:traceDone(s)},
-    rack:{required:T.gate==='full-rack',pairs:PREDICT_PAIRS.map(p=>({id:p.id,a:p.a,b:p.b,mask:p.mask,done:rack(s).predicted[p.id]===p.answer,prediction:rack(s).predicted[p.id]===p.answer?p.answer:null})),
+    rack:{required:rackRules(T.gate),pairs:PREDICT_PAIRS.map(p=>({id:p.id,a:p.a,b:p.b,mask:p.mask,done:rack(s).predicted[p.id]===p.answer,prediction:rack(s).predicted[p.id]===p.answer?p.answer:null})),
       reasons:FIX_REASONS.map(r=>({id:r.id,text:r.text})),explainOpen:drillDone(s,'drill.addressing.bench'),explained:rack(s).explained},
     deviceJobs:DEVICE_JOBS.map(j=>({id:j.id,text:j.text,done:K.devices[j.id]===j.kind,kind:K.devices[j.id]===j.kind?j.kind:null})),
+    module:{required:T.gate==='full-lessons',answered:clone(lessons(s).answered),predicted:lessons(s).predicted,exitOpen:drillDone(s,'drill.cables.bench'),done:cablesModuleDone(s)},
     vanCards:isFull(T.gate)?clone(VAN_CARDS_FULL):[],
     stations:STATIONS.map(st=>({...clone(st),unlocks:st.card?unlocks(st.card):[],earned:st.card?cardEarned(s,st.card):false,parts:partsOf[st.id]||null})),
     drills:DRILLS.map(d=>({id:d.id,stationId:d.stationId,title:d.title,completed:drillDone(s,d.id)})),
@@ -664,6 +694,7 @@ export function deriveApprenticeship(state){
     visit:v?{...clone(v),attemptId:a.id,finished:a.finished}:null,
     network:clone(n?.network||(state.at==='training'?PRACTICE_NETWORK:SITE_NETWORK)),devices:clone(child?.devices||[]),cables:(child?.cables||[]).map(c=>({...clone(c),state:cableState(c)})),
     policy:clone(child?.policy||POLICIES['policy.roles-separated']),policies:Object.values(POLICIES).map(p=>({id:p.id,label:p.label,description:p.description,acceptable:ACCEPTABLE_POLICIES.includes(p.id)})),
+    prediction:clone(a?.prediction||null),
     held:a?.held||null,pendingEnd:clone(a?.pendingEnd||null),highlight:clone(a?.highlight||null),lastResult:clone(a?.lastResult||null),
     lastRun:a?(()=>{const id=[...a.observations].reverse().find(o=>o.origin==='learner')?.eventId;return id?a.observations.filter(o=>o.eventId===id).map(o=>({...clone(o),stale:o.testedTechnicalRevision!==a.technicalRevision})):[];})():[],
     observations,latestTest:latest?{...clone(latest),stale:latest.testedTechnicalRevision!==a.technicalRevision}:null,currentResults:clone(current),
@@ -706,6 +737,8 @@ export function createApprenticeshipEvidence(state){
     const wrongSorts=T.log.filter(x=>x.type==='SORT_CABLE'&&!x.correct).map(x=>`${x.cableType}→${x.job}`),wrongAddr=T.log.filter(x=>x.type==='CLASSIFY_ADDRESS'&&!x.correct).map(x=>`${x.address}→${x.verdict}`);
     lines.push(`  Cable sorting first-try errors: ${wrongSorts.join(', ')||'none'}. Address classification errors: ${wrongAddr.join(', ')||'none'}.`);
     const wrong=type=>T.log.filter(x=>x.type===type&&!x.correct);
+    {const L=T.lessons;if(L){const wrongM=T.log.filter(x=>x.type==='ANSWER_MODULE'&&!x.correct).map(x=>`${x.questionId}→${x.optionId}`),pred=T.log.filter(x=>x.type==='PREDICT_TEST').map(x=>`${x.choice} (${x.reasonId.slice(7)})`);
+      lines.push(`  Module 1 (cables): ${Object.keys(L.answered).length} of ${MODULE_CABLES.cards.length+MODULE_CABLES.exit.length} questions answered correctly. Wrong first tries: ${wrongM.join(', ')||'none'}. Drill predictions before testing: ${pred.join(', ')||'none yet'}.`);}}
     lines.push(`  Network rack predictions wrong first: ${wrong('PREDICT_PAIR').map(x=>`${x.pairId.slice(5)}→${x.prediction}`).join(', ')||'none'}. Reasons chosen for the rack fix: ${T.log.filter(x=>x.type==='EXPLAIN_FIX').map(x=>`${x.reasonId.slice(4)}${x.correct?' (matches the model)':''}`).join(', ')||'none yet'}.`);
     lines.push(`  Parts sorting errors: ${wrong('SORT_PART').map(x=>`${x.partId.slice(5)}→${x.job}`).join(', ')||'none'}. Booking-trace steps placed too early: ${wrong('TRACE_STEP').map(x=>`${x.stepId.slice(6)} at step ${x.position}`).join(', ')||'none'}. Device matching errors: ${wrong('MATCH_DEVICE').map(x=>`${x.jobId.slice(4)}→${x.kind}`).join(', ')||'none'}.`);
     for(const r of T.records)lines.push(`  ${DRILLS.find(d=>d.id===r.visitId)?.title||r.visitId}: completed; tests ${r.observations.map(o=>o.code).join(' → ')}${r.addressChange?`; address ${r.addressChange.from} → ${r.addressChange.to}`:''}${r.visitId==='drill.devices.bench'?`; final choice ${r.devices.filter(d=>['role.reception','role.records'].includes(d.roleId)).map(d=>d.kind).join(' and ')}`:''}.`);

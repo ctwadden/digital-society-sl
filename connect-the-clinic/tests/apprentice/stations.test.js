@@ -5,7 +5,7 @@ import fs from 'node:fs';
 import {createApprenticeship,deriveApprenticeship,createApprenticeshipEvidence} from '../../dist/apprentice/engine.js';
 import {createProgramme,deriveProgramme,dispatchProgramme,validateProgrammeSave,serializeProgrammeProgress} from '../../dist/opening/programme.js';
 import {mentorLine} from '../../dist/apprentice/mentor.js';
-import {engineDriver,programmeDriver,parts,power,cable,visit1,visit2,visit3,PART_ANSWERS,TRACE_ORDER,DEVICE_ANSWERS} from './helpers.js';
+import {engineDriver,programmeDriver,parts,power,cable,visit1,visit2,visit3,PART_ANSWERS,TRACE_ORDER,DEVICE_ANSWERS,MODULE1_CARD_ANSWERS,MODULE1_EXIT_ANSWERS} from './helpers.js';
 import {rack,PAIR_ANSWERS} from './helpers.js';
 
 const fixture=name=>fs.readFileSync(new URL(`./fixtures/${name}`,import.meta.url),'utf8');
@@ -68,12 +68,12 @@ test('asking Mags and "show me" in the device drill never choose equipment',()=>
 
 test('full rules: visit 1 needs the Device locker card too, and the van needs the Parts bench card',()=>{
   const d=programmeDriver(createProgramme({campaignId:'p.full'}));
-  assert.equal(d.state.apprenticeRules,'gated-full-rack');
+  assert.equal(d.state.apprenticeRules,'gated-full-lessons');
   assert.deepEqual(d.view.training.stations.find(s=>s.id==='station.devices').unlocks,['visit.1']);
   assert.deepEqual(d.view.training.stations.find(s=>s.id==='station.parts').unlocks,['van']);
   // Earn everything except the Parts bench card.
   d.act({type:'OPEN_TRAINING'});
-  const t=d.view.training;assert.equal(t.gate,'full-rack');
+  const t=d.view.training;assert.equal(t.gate,'full-lessons');
   for(const itemId of ['item.patch-cable','item.power-cord','item.link-tester','item.port-light']){d.act({type:'RETURN_TO_YARD'});d.act({type:'PACK_ITEM',itemId});}
   const r=dispatchProgramme(d.state,{type:'APP_ACTION',action:{type:'START_VISIT',visitId:'visit.1'}});
   assert.equal(r.code,'TRAINING_CARD_REQUIRED');assert.match(r.message,/Cable wall and Device locker training cards/);
@@ -84,7 +84,9 @@ test('full rules: three visits without the Parts bench card do not open independ
   // Train every station except Parts by hand.
   d.act({type:'OPEN_TRAINING'});
   for(const [cableType,job] of [['ethernet','network'],['power','power'],['hdmi','display'],['usb','peripheral'],['phone','phone-line']])d.act({type:'SORT_CABLE',cableType,job});
-  d.act({type:'START_DRILL',drillId:'drill.cables.bench'});d.act({type:'RUN_TEST',testId:'reception'});power(d,dev(d,'infra.switch'));cable(d,dev(d,'role.reception'),1,dev(d,'infra.switch'),2);d.act({type:'RUN_TEST',testId:'reception'});d.act({type:'FINISH_VISIT'});
+  for(const [questionId,optionId] of MODULE1_CARD_ANSWERS)d.act({type:'ANSWER_MODULE',questionId,optionId});
+  d.act({type:'START_DRILL',drillId:'drill.cables.bench'});d.act({type:'PREDICT_TEST',choice:'no',reasonId:'reason.cable'});d.act({type:'RUN_TEST',testId:'reception'});power(d,dev(d,'infra.switch'));cable(d,dev(d,'role.reception'),1,dev(d,'infra.switch'),2);d.act({type:'RUN_TEST',testId:'reception'});d.act({type:'FINISH_VISIT'});
+  for(const [questionId,optionId] of MODULE1_EXIT_ANSWERS)d.act({type:'ANSWER_MODULE',questionId,optionId});
   for(const [address,verdict] of [['172.20.8.0','network'],['172.20.8.77','usable'],['172.20.8.10','taken'],['172.20.9.5','other-network'],['172.20.8.255','broadcast'],['10.12.1.40','other-network']])d.act({type:'CLASSIFY_ADDRESS',address,verdict});
   d.act({type:'START_DRILL',drillId:'drill.addressing.bench'});const pc=dev(d,'role.reception');
   d.act({type:'NETWORK_ACTION',action:{type:'SET_STATIC_ADDRESS',deviceId:pc.id,address:'172.20.8.77',mask:'255.255.255.0'}});d.act({type:'INSPECT_DEVICE',deviceId:pc.id});d.act({type:'RUN_TEST',testId:'reception'});d.act({type:'FINISH_VISIT'});
@@ -107,7 +109,7 @@ test('full rules: three visits without the Parts bench card do not open independ
 test('a real 0.10 save keeps its two-card rules: visit 1 stays done and visit 2 needs only the Network rack card',()=>{
   const r=validateProgrammeSave(fixture('v010-cables-visit1.json'));
   assert.equal(r.valid,true,r.error);assert.equal(r.migrated,true);
-  assert.equal(r.state.buildVersion,'0.12.0');assert.equal(r.state.apprenticeRules,'gated');
+  assert.equal(r.state.buildVersion,'0.13.0');assert.equal(r.state.apprenticeRules,'gated');
   const v=deriveProgramme(r.state).apprentice;
   assert.deepEqual(v.completedVisitIds,['visit.1']);assert.equal(v.training.gate,true);
   assert.equal(v.training.stations.find(s=>s.id==='station.devices').earned,false,'no new card is invented');
@@ -147,7 +149,7 @@ test('Network rack 0.12: predictions use the model rule, the card needs predicti
 test('a real 0.11 save keeps its four-card rules: the Network rack card it earned stays earned',()=>{
   const r=validateProgrammeSave(fixture('v011-full-visit1.json'));
   assert.equal(r.valid,true,r.error);assert.equal(r.migrated,true);
-  assert.equal(r.state.buildVersion,'0.12.0');assert.equal(r.state.apprenticeRules,'gated-full');
+  assert.equal(r.state.buildVersion,'0.13.0');assert.equal(r.state.apprenticeRules,'gated-full');
   const v=deriveProgramme(r.state).apprentice;
   assert.deepEqual(v.completedVisitIds,['visit.1']);
   assert.equal(v.training.stations.find(s=>s.id==='station.addressing').earned,true,'no new requirement is added to an earned card');

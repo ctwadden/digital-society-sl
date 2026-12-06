@@ -5,10 +5,11 @@
 import {parseIPv4} from '../engine.js';
 import {mentorLine,staffLines,MENTOR,GOALS,phoneMessages} from './mentor.js';
 import {HANDBOOK} from './handbook.js';
+import {MODULE_CABLES} from './modules.js';
 
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
 const ROLE_LABEL={'role.reception':'Desk computer','role.records':'Service host','infra.switch':'Network switch','infra.ap':'Wireless access point','role.nurse':'Ana’s tablet'};
-const ART_BUILD='0.12.0';
+const ART_BUILD='0.13.0';
 const BENCH_LABEL={'role.reception':'Bench computer','infra.switch':'Bench switch','role.records':'Bench service host'};
 const SLOT_LABEL={'role.reception':'fixed booking desk','role.records':'service host for every computer'};
 const ROLE_ROOM={'role.reception':'reception','role.records':'closet','infra.switch':'closet','infra.ap':'corridor','role.nurse':'examA'};
@@ -62,7 +63,7 @@ function fallbackScene(view,kind){
 
 export function mountApprenticeUI(root,handlers){
   const {getView,send,onExport,onImport,onReset,onClear,onTakeControl,onRecover}=handlers;
-  let station=null,maskView='24',magsStep=0;
+  let station=null,maskView='24',magsStep=0,moduleCard=null,predDraft={choice:null,reasonId:null},cam=null;
   let view=getView(),panel=null,selected=null,closed=false,busy=false,modal=null,status=null,driving=false,ceremony=false,lastLineKey='',draft=null,addrDraft={};
   root.innerHTML=`<div class="ll-game"><a class="ll-skip" href="#ll-panel-region">Skip to controls</a><header class="ll-hud" data-r="hud"></header><div class="ll-storage" data-r="storage"></div><main class="ll-stage" id="ll-main"><section class="ll-scene-wrap" aria-label="Scene"><div class="ll-scene" data-r="scene"></div><div class="ll-hotspots" data-r="hotspots"></div><div class="ll-bubbles" data-r="bubbles" aria-hidden="true"></div><div class="ll-bag" data-r="bag"></div></section><aside class="ll-side"><section class="ll-mentor" data-r="mentor" aria-label="Mags, your mentor"></section><section class="ll-panel" id="ll-panel-region" data-r="panel" tabindex="-1"></section></aside></main><div class="ll-live" aria-live="polite" data-r="live"></div><div data-r="overlay"></div></div>`;
   const R=n=>root.querySelector(`[data-r=${n}]`);
@@ -133,7 +134,34 @@ export function mountApprenticeUI(root,handlers){
     const sorted={};SORTED_ORDER.forEach((type,i)=>{if(t.sorted[type])sorted[type]=i;});
     return trainArt.renderTraining({stations,bench,cableWall:{sorted},partsBench,locker,focus:station,mentor:{stationId:where,pose:line.mood==='pleased'?'thumbs':line.mood==='thinking'?'thinking':'pointing'},player:{stationId:where}});
   }
+  /** Workbench close-up: during a drill the camera frames the bench, keeping the scene's 16:10 shape. */
+  function benchCamera(){
+    const at=r=>trainArt?.benchSlot?.(view.visit?.stationId,r);
+    const pts=['role.reception','infra.switch','role.records'].map(at).filter(Boolean);if(!pts.length)return null;
+    const xs=pts.map(p=>p.x),ys=pts.map(p=>p.y),cx=(Math.min(...xs)+Math.max(...xs))/2,cy=(Math.min(...ys)+Math.max(...ys))/2-40;
+    const w=Math.min(1600,Math.max(820,Math.max(...xs)-Math.min(...xs)+560)),h=w/1.6;
+    return {x:Math.max(0,Math.min(1600-w,cx-w/2)),y:Math.max(0,Math.min(1000-h,cy-h/2)),w,h};
+  }
+  /** Test dots on the bench: they travel the route from the bench computer and stop where it breaks. */
+  function benchFlow(){
+    const t=view.latestTest;if(!t||t.stale)return '';
+    const at=r=>trainArt?.benchSlot?.(view.visit?.stationId,r);const P=['role.reception','infra.switch','role.records'].map(at);if(P.some(p=>!p))return '';
+    const lift=p=>({x:p.x,y:p.y-34});const [A,B,C]=P.map(lift);
+    const stop=t.pass?2:benchStop().at;const pts=[A,B,C].slice(0,stop+1);
+    const route=t.pass?[A,B,C,B,A]:stop===0?[A,{x:A.x+40,y:A.y+10}]:pts;
+    const d='M'+route.map(p=>`${Math.round(p.x)},${Math.round(p.y)}`).join(' L');
+    const col=t.pass?'#22d3ee':'#ffb547',end=route[route.length-1],dur=t.pass?3.2:1.6;
+    const dots=reduceMotion()?route.map(p=>`<circle cx="${Math.round(p.x)}" cy="${Math.round(p.y)}" r="9" fill="${col}" stroke="#14353a" stroke-width="2"/>`).join(''):[0,1,2,3].map(i=>`<circle r="9" fill="${col}" stroke="#14353a" stroke-width="2"><animateMotion dur="${dur}s" begin="-${(i*dur/4).toFixed(2)}s" repeatCount="indefinite" path="${d}"/></circle>`).join('');
+    const mark=t.pass?`<g transform="translate(${Math.round(C.x)} ${Math.round(C.y-40)})"><circle r="18" fill="#fff" stroke="#2f8f5b" stroke-width="4"/><path d="M-8,0 l5,6 11,-13" fill="none" stroke="#2f8f5b" stroke-width="4" stroke-linecap="round"/></g>`:`<g transform="translate(${Math.round(end.x)} ${Math.round(end.y-40)})"><circle r="18" fill="#fff" stroke="#c0432f" stroke-width="4"/><path d="M-7,-7 l14,14 M7,-7 l-14,14" stroke="#c0432f" stroke-width="4" stroke-linecap="round"/></g>`;
+    return `<g class="ll-flow" aria-hidden="true"><path d="${d}" fill="none" stroke="${col}" stroke-width="5" stroke-dasharray="2 12" stroke-linecap="round" opacity=".8"/>${dots}${mark}</g>`;
+  }
   function scene(){
+    cam=null;
+    if(view.at==='training'&&trainArt&&inDrill()){
+      let svg=trainingScene();cam=benchCamera();
+      if(cam)svg=svg.replace('viewBox="0 0 1600 1000"',`viewBox="${Math.round(cam.x)} ${Math.round(cam.y)} ${Math.round(cam.w)} ${Math.round(cam.h)}"`);
+      return svg.replace(/<\/svg>$/,`${benchFlow()}</svg>`);
+    }
     if(view.at==='training')return trainArt?trainingScene():`<svg viewBox="0 0 1600 1000" role="img" aria-label="Training Centre"><rect width="1600" height="1000" fill="#efe6d0"/><text x="60" y="90" font-size="32" fill="#173b40">Lantern Line Training Centre</text></svg>`;
     if(view.at==='yard'){
       const line=mentorLine(view);
@@ -142,7 +170,7 @@ export function mountApprenticeUI(root,handlers){
     return art?art.renderSite(sceneModel()):fallbackScene(view,'site');
   }
   const SORTED_ORDER=['ethernet','power','hdmi','usb','phone'];
-  function anchorPct(x,y,w=1600,h=1000){return `left:${(x/w*100).toFixed(2)}%;top:${(y/h*100).toFixed(2)}%`;}
+  function anchorPct(x,y,w=1600,h=1000){if(cam&&w===1600&&h===1000)return `left:${((x-cam.x)/cam.w*100).toFixed(2)}%;top:${((y-cam.y)/cam.h*100).toFixed(2)}%`;return `left:${(x/w*100).toFixed(2)}%;top:${(y/h*100).toFixed(2)}%`;}
   function hotspots(){
     if(view.at==='yard'){
       const items=art?.YARD_ITEMS||[];
@@ -263,13 +291,25 @@ export function mountApprenticeUI(root,handlers){
     const ap=dev('infra.ap');
     return `<div class="ll-row"><span>Wi-Fi: ${d.wifiApId?'joined to the clinic access point':'not joined'}</span>${ap&&d.wifiApId!==ap.id?btn('join','Join the clinic access point',`data-device="${esc(d.id)}" data-ap="${esc(ap.id)}" ${dis()}`,'ll-btn'):''}</div>`;
   }
+  function predictionForm(){
+    const P=M1.prediction;
+    return `<form class="ll-form ll-predict" data-form="predict"><h3>Predict first</h3><p>${esc(P.text)}</p><fieldset><legend class="ll-sr">Your prediction</legend>${P.choices.map(([id,l])=>`<label class="ll-pchoice"><input type="radio" name="choice" value="${id}" ${predDraft.choice===id?'checked':''}> ${esc(l)}</label>`).join('')}</fieldset><fieldset><legend>Why do you think so?</legend>${P.reasons.map(([id,l])=>`<label class="ll-pchoice"><input type="radio" name="reasonId" value="${id}" ${predDraft.reasonId===id?'checked':''}> ${esc(l)}</label>`).join('')}</fieldset><button class="ll-btn ll-primary" ${dis()}>Save my prediction</button><p class="ll-fine">Any answer is fine. Predicting first helps you notice what the test tells you.</p></form>`;
+  }
+  function predictionNote(t){
+    const p=view.prediction;if(!p)return '';
+    const choice=Object.fromEntries(M1.prediction.choices)[p.choice],why=Object.fromEntries(M1.prediction.reasons)[p.reasonId];
+    const first=view.observations.at(-1);const right=first?(p.choice==='yes')===first.pass:null;
+    return `<p class="ll-m-pred"><b>You predicted:</b> ${esc(choice)}, because “${esc(why)}”${first?` · The first test ${first.pass?'passed':'failed'}, so your prediction was ${right?'<b>right</b>':'<b>not right</b>: what did you miss?'}`:''}</p>`;
+  }
   function testerPanel(){
+    const benchDrill=view.visit?.id==='drill.cables.bench';
+    if(benchDrill&&!view.prediction&&!view.observations.length&&!view.visit.finished)return `<header class="ll-panel-head"><h2>Service tester</h2><p>Runs a real check through the current network.</p>${btn('close-panel','Close','aria-label="Close panel"','ll-btn ll-text')}</header>${predictionForm()}`;
     const t=view.latestTest,routeNames=(t?.pathIds||[]).filter((_,i)=>i%2===0).map(id=>ROLE_LABEL[byId(id)?.roleId]||'device');
     const history=view.observations.slice(0,8).map(o=>`<li class="${o.pass?'ok':'bad'} ${o.stale?'stale':''}"><b>${esc(o.label)}</b> ${esc(outcome(o))}${o.locationId&&o.testId==='nurse'?` · ${esc(ROOM_LABEL[o.locationId])}`:''}${o.stale?' · out of date':''}</li>`).join('');
     return `<header class="ll-panel-head"><h2>Service tester</h2><p>Runs a real check through the current network and shows the route it used.</p>${btn('close-panel','Close','aria-label="Close panel"','ll-btn ll-text')}</header>
       <div class="ll-testbtns">${view.allowedTests.map(id=>btn('test',esc(TESTS[id]),`data-test="${id}" ${view.visit.finished?'disabled':''} ${dis()}`,'ll-btn ll-primary')).join('')}</div>
-      ${t?(view.lastRun.length>1?`<div class="ll-result ${view.lastRun.every(o=>o.pass)?'ok':'bad'} ${t.stale?'stale':''}" role="status"><strong>${view.lastRun.filter(o=>o.pass).length} of ${view.lastRun.length} checks as required</strong><ul class="ll-runlist">${view.lastRun.map(o=>`<li class="${o.pass?'ok':'bad'}"><b>${esc(o.label)}</b> — ${esc(outcome(o))}</li>`).join('')}</ul>${t.stale?'<p class="ll-warn">Something changed since this check. Run it again.</p>':''}</div>`:`<div class="ll-result ${t.pass?'ok':'bad'} ${t.stale?'stale':''}" role="status"><strong>${t.pass?'✓':'✕'} ${esc(outcome(t))}</strong><p>${esc(t.message)}</p>${routeNames.length?`<p class="ll-route">Route: ${routeNames.map(esc).join(' → ')}</p>`:'<p class="ll-route">No complete route was found.</p>'}${t.stale?'<p class="ll-warn">Something changed since this test. Test again.</p>':''}</div>`):'<p class="ll-note">No tests yet. Lights and cables are clues; a test is proof.</p>'}
-      ${history?`<h3>Recent tests</h3><ul class="ll-history">${history}</ul>`:''}`;
+      ${t?(view.lastRun.length>1?`<div class="ll-result ${view.lastRun.every(o=>o.pass)?'ok':'bad'} ${t.stale?'stale':''}" role="status"><strong>${view.lastRun.filter(o=>o.pass).length} of ${view.lastRun.length} checks as required</strong><ul class="ll-runlist">${view.lastRun.map(o=>`<li class="${o.pass?'ok':'bad'}"><b>${esc(o.label)}</b> — ${esc(outcome(o))}</li>`).join('')}</ul>${t.stale?'<p class="ll-warn">Something changed since this check. Run it again.</p>':''}</div>`:`<div class="ll-result ${t.pass?'ok':'bad'} ${t.stale?'stale':''}" role="status"><strong>${t.pass?'✓':'✕'} ${benchDrill&&!t.pass?'No reply':esc(outcome(t))}</strong><p>${benchDrill&&!t.pass?(t.stale?'This test is out of date.':esc(benchStop().text)+' Select that device and use the inspection light to find out why.'):esc(t.message)}</p>${routeNames.length?`<p class="ll-route">Route: ${routeNames.map(esc).join(' → ')}</p>`:'<p class="ll-route">No complete route was found.</p>'}${t.stale?'<p class="ll-warn">Something changed since this test. Test again.</p>':''}</div>`):'<p class="ll-note">No tests yet. Lights and cables are clues; a test is proof.</p>'}
+      ${benchDrill?predictionNote(t):''}${history&&!benchDrill?`<h3>Recent tests</h3><ul class="ll-history">${history}</ul>`:''}`;
   }
   function cardPanel(){
     const n=view.network;
@@ -280,7 +320,9 @@ export function mountApprenticeUI(root,handlers){
     return `<header class="ll-panel-head"><h2>Access rules</h2><p>Who may use bookings and the clinical workspace.</p>${btn('close-panel','Close','aria-label="Close panel"','ll-btn ll-text')}</header><fieldset class="ll-policies"><legend>Choose one rule set</legend>${view.policies.map(p=>`<label class="${p.id===view.policy.id?'is-current':''}"><input type="radio" name="policy" value="${esc(p.id)}" ${p.id===view.policy.id?'checked':''} ${view.visit.finished?'disabled':''} ${dis()}><b>${esc(p.label)}</b><small>${esc(p.description)}</small></label>`).join('')}</fieldset>${btn('policy','Apply this rule set',`${view.visit.finished?'disabled':''} ${dis()}`,'ll-btn ll-primary')}<p class="ll-fine">Simulated roles only. No real accounts or clinic records.</p>`;
   }
   function jobPanel(){
-    const v=view.visit,checks=view.checks.map(c=>`<li class="${c.met?'met':''}"><span aria-hidden="true">${c.met?'✓':'○'}</span><div><b>${esc(c.label)}</b>${v.support!=='lead'||c.met?`<small>${esc(c.detail)}</small>`:''}</div><span class="ll-sr">${c.met?'done':'not yet'}</span></li>`).join('');
+    const v=view.visit,seen=code=>view.observations.some(o=>!o.pass&&o.code===code);
+    const hidden=c=>v.id==='drill.cables.bench'&&!c.met&&((c.id==='bench.power'&&!seen('SWITCH_OFF'))||(c.id==='bench.cable'&&!seen('PORT_DISCONNECTED')));
+    const checks=view.checks.map(c=>hidden(c)?`<li class="is-hidden"><span aria-hidden="true">?</span><div><b>A fault to find</b><small>Test, see where the request stops, then inspect that device.</small></div><span class="ll-sr">not found yet</span></li>`:`<li class="${c.met?'met':''}"><span aria-hidden="true">${c.met?'✓':'○'}</span><div><b>${esc(c.label)}</b>${v.support!=='lead'||c.met?`<small>${esc(c.detail)}</small>`:''}</div><span class="ll-sr">${c.met?'done':'not yet'}</span></li>`).join('');
     const x=view.explanation;
     const explain=v.id==='visit.3'?`<form class="ll-form" data-form="explain"><h3>Explain the job</h3><label>What was wrong, what you changed, and who it helps or restricts<textarea name="text" rows="5" maxlength="2000" ${v.finished?'disabled':''} ${dis()}>${esc(draft??x?.text??'')}</textarea></label><label class="ll-check"><input type="checkbox" name="oral" ${x?.oral?'checked':''} ${v.finished?'disabled':''} ${dis()}> I will explain this aloud to my teacher</label>${x?.submitted?`<p class="ll-note">${x.stale?'Saved before your last change — save again.':'Saved exactly as written.'}</p>`:''}<button class="ll-btn" ${v.finished?'disabled':''} ${dis()}>Save explanation</button></form>`:'';
     const access=v.id==='visit.3'?btn('panel','Open access rules','data-panel="access"','ll-btn ll-quiet'):'';
@@ -305,7 +347,60 @@ export function mountApprenticeUI(root,handlers){
     const t=view.training;
     return `<header class="ll-panel-head"><h2>Training Centre</h2><p>Earn a training card at each open station. Each card opens a ride-along with Mags${String(t.gate).startsWith('full')?', or your own van':''}.</p></header><ul class="ll-stations">${t.stations.map(st=>`<li class="${st.earned?'done':''} ${st.open?'':'locked'}">${btn('station',`<b>${esc(st.title)}</b><small>${esc(st.lesson)}${st.open?'':' · opens later in the course'}</small><span class="ll-tag ${st.earned?'ok':''}">${st.earned?'Card earned':st.open?(unlockText(st.unlocks)||'Extra practice'):'Handbook only'}</span>`,`data-station="${st.id}"`,'ll-stationbtn')}</li>`).join('')}</ul>${t.gate?'':'<p class="ll-fine">Your saved progress started before the Training Centre, so training is optional for you.</p>'}${btn('yard','Back to the depot',dis(),'ll-btn ll-quiet')}`;
   }
+  // ---------- MODULE 1 (Cable wall) ----------
+  const M1=MODULE_CABLES;
+  const rightOf=x=>x.options.find(o=>o.correct);
+  /** One check question: buttons until answered right; feedback from the engine's last marked answer. */
+  function questionBlock(x,{num=null}={}){
+    const m=view.training.module,done=m.answered[x.id]===rightOf(x).id,last=view.training.last;
+    const fb=last?.kind==='module'&&last.questionId===x.id?x.options.find(o=>o.id===last.optionId):null;
+    const opts=done?`<p class="ll-m-right">✓ ${esc(rightOf(x).label)}</p>`:`<div class="ll-m-opts" role="group" aria-label="${esc(x.text)}">${x.options.map(o=>btn('module-answer',esc(o.label),`data-question="${x.id}" data-option="${o.id}" ${dis()}`,`ll-m-opt ${fb?.id===o.id?(o.correct?'is-right':'is-wrong'):''}`)).join('')}</div>`;
+    const say=fb?`<p class="ll-m-fb ${fb.correct?'ok':'bad'}" role="status">${fb.correct?'':'Not quite. '}${esc(fb.feedback)}</p>`:done?`<p class="ll-m-fb ok">${esc(rightOf(x).feedback)}</p>`:'';
+    return `<div class="ll-m-check ${done?'done':''}"><p class="ll-m-q">${num?`<b>${num}.</b> `:''}${esc(x.text)}</p>${opts}${say}</div>`;
+  }
+  /** Small teaching pictures drawn in code: the same parts and colours as the bench. */
+  function modulePicture(kind){
+    if(kind==='cables')return `<ul class="ll-m-cables">${[['ethernet','Ethernet','network data'],['power','Power cord','runs the device'],['hdmi','HDMI','picture to a screen'],['usb','USB','keyboards, drives']].map(([k,l,j])=>`<li><i class="s-${k}" aria-hidden="true"></i><b>${l}</b><span>${j}</span></li>`).join('')}</ul>`;
+    if(kind==='plugs')return `<svg viewBox="0 0 360 150" class="ll-m-svg" role="img" aria-label="An RJ45 Ethernet plug is wider, with 8 contacts. An RJ11 phone plug is narrower, with 4 contacts."><g transform="translate(40 20)"><rect width="120" height="80" rx="8" fill="#3f6f8f"/><rect x="14" y="10" width="92" height="22" rx="3" fill="#e9eef1"/>${Array.from({length:8},(_,i)=>`<rect x="${19+i*11}" y="13" width="6" height="16" fill="#c8a640"/>`).join('')}<rect x="45" y="80" width="30" height="24" fill="#2b4f66"/><text x="60" y="58" text-anchor="middle" font-size="17" font-weight="700" fill="#fff">RJ45</text></g><g transform="translate(220 34)"><rect width="84" height="64" rx="8" fill="#9a8f7a"/><rect x="14" y="10" width="56" height="20" rx="3" fill="#e9eef1"/>${Array.from({length:4},(_,i)=>`<rect x="${22+i*11}" y="13" width="6" height="14" fill="#c8a640"/>`).join('')}<rect x="30" y="64" width="24" height="20" fill="#6f6656"/><text x="42" y="52" text-anchor="middle" font-size="15" font-weight="700" fill="#fff">RJ11</text></g><text x="100" y="146" text-anchor="middle" font-size="13" fill="#173b40">Ethernet · 8 contacts</text><text x="262" y="146" text-anchor="middle" font-size="13" fill="#173b40">Phone · 4 contacts</text></svg>`;
+    if(kind==='route-gap')return routeDiagram({links:[true,false],switchOn:true,stopAt:1,label:'The request reaches the switch. No cable to the host, so it stops.'});
+    return routeDiagram({links:[false,true],switchOn:true,stopAt:0,label:'The switch light is on, but the desk has no cable. The request never leaves the desk.'});
+  }
+  function routeDiagram({links,switchOn,stopAt,label}){
+    const X=[60,180,300],Y=70,box=(x,t,on)=>`<g><rect x="${x-42}" y="${Y-26}" width="84" height="52" rx="10" fill="#fff" stroke="#14353a" stroke-width="2"/><text x="${x}" y="${Y+4}" text-anchor="middle" font-size="13" font-weight="700" fill="#14353a">${t}</text>${on===undefined?'':`<circle cx="${x+30}" cy="${Y-16}" r="5" fill="${on?'#4fd17f':'#5b646b'}"/>`}</g>`;
+    const wire=(i)=>links[i]?`<line x1="${X[i]+42}" y1="${Y}" x2="${X[i+1]-42}" y2="${Y}" stroke="#3f6f8f" stroke-width="6" stroke-linecap="round"/>`:`<line x1="${X[i]+42}" y1="${Y}" x2="${X[i+1]-42}" y2="${Y}" stroke="#c0432f" stroke-width="3" stroke-dasharray="6 6"/>`;
+    const end=X[stopAt]+(stopAt===0?30:0);
+    const path=`M${X[0]},${Y} L${end},${Y}`;
+    const dots=reduceMotion()?`<circle cx="${end}" cy="${Y}" r="6" fill="#22d3ee"/>`:[0,1,2].map(i=>`<circle r="6" fill="#22d3ee"><animateMotion dur="1.6s" begin="-${i*.5}s" repeatCount="indefinite" path="${path}"/></circle>`).join('');
+    return `<figure class="ll-m-fig"><svg viewBox="0 0 360 140" class="ll-m-svg" role="img" aria-label="${esc(label)}">${wire(0)}${wire(1)}${box(X[0],'Desk')}${box(X[1],'Switch',switchOn)}${box(X[2],'Host')}${dots}<g transform="translate(${X[stopAt]+(stopAt===0?30:0)} ${Y-40})"><circle r="11" fill="#fff" stroke="#c0432f" stroke-width="3"/><path d="M-5,-5 l10,10 M5,-5 l-10,10" stroke="#c0432f" stroke-width="3"/></g></svg><figcaption>${esc(label)}</figcaption></figure>`;
+  }
+  function modulePart(){
+    const m=view.training.module,cards=M1.cards,learnt=cards.filter(c=>m.answered[c.check.id]===rightOf(c.check).id).length;
+    const first=cards.findIndex(x=>m.answered[x.check.id]!==rightOf(x.check).id),i=Math.max(0,Math.min(moduleCard??(first<0?0:first),cards.length-1)),c=cards[i],ok=m.answered[c.check.id]===rightOf(c.check).id;
+    return `<section class="ll-module" aria-label="${esc(M1.title)}"><h3>1 · Learn ${learnt===cards.length?'✓':''}${m.required?'':' <small>(extra practice)</small>'}</h3>
+      <p class="ll-help">${esc(M1.ican)}</p>
+      <div class="ll-m-card"><div class="ll-m-dots" aria-hidden="true">${cards.map((x,j)=>`<i class="${m.answered[x.check.id]===rightOf(x.check).id?'done':''} ${j===i?'now':''}"></i>`).join('')}</div>
+        <p class="ll-m-count">Card ${i+1} of ${cards.length}</p><h4>${esc(c.title)}</h4>${modulePicture(c.picture)}<p>${esc(c.body)}</p>
+        <div class="ll-m-analogy"><b>Picture it</b>${esc(c.analogy)}</div>
+        ${questionBlock(c.check)}
+        <div class="ll-m-nav">${i?btn('module-card','◂ Back','data-card="'+(i-1)+'"','ll-btn ll-quiet'):'<span></span>'}${i<cards.length-1?btn('module-card','Next card ▸',`data-card="${i+1}" ${ok?'':'disabled'}`,'ll-btn ll-primary'):ok?'<span class="ll-tag ok">Cards done: now sort the wall</span>':''}</div>
+      </div></section>`;
+  }
+  function exitPart(){
+    const m=view.training.module,done=M1.exit.every(x=>m.answered[x.id]===rightOf(x).id);
+    return `<h3>4 · Exit check ${done?'✓':''}${m.required?'':' <small>(extra practice)</small>'}</h3>${!m.exitOpen?'<p class="ll-help">Finish the bench drill first. Then three new situations check what you remember.</p>':`<p class="ll-help">Three new situations. Use what you learned at the bench.</p>${M1.exit.map((x,j)=>questionBlock(x,{num:j+1})).join('')}${done?'<p class="ll-m-next"><b>Next:</b> your teacher will post the Module 1 check-in on Google Classroom. Answer it from memory.</p>':''}`}`;
+  }
+  /** Where a bench request stopped, read from the current equipment: a symptom, not a diagnosis. */
+  function benchStop(){
+    const desk=dev('role.reception'),sw=dev('infra.switch'),host=dev('role.records');
+    const linked=(x,y)=>x&&y&&view.cables.some(c=>(c.fromDeviceId===x.id&&c.toDeviceId===y.id)||(c.fromDeviceId===y.id&&c.toDeviceId===x.id));
+    if(!desk||!desk.powered)return {at:0,text:'No reply. The request never started: the bench computer is dark.'};
+    if(!linked(desk,sw))return {at:0,text:'No reply. The request never left the bench computer.'};
+    if(!sw||!sw.powered)return {at:1,text:'No reply. The request reached the switch, then went nowhere.'};
+    if(!host||!linked(host,sw))return {at:1,text:'No reply. The request got through the switch, but nothing carried it on to the service host.'};
+    return {at:2,text:'No reply from the service host. The route is there, so look at the host and its settings.'};
+  }
   function stationPanel(){
+
     const t=view.training,st=t.stations.find(x=>x.id===station);if(!st)return overviewPanel();
     const page=HANDBOOK.find(h=>h.stationId===st.id);
     const head=`<header class="ll-panel-head"><h2>${esc(st.title)}</h2><p>${esc(page?.lessonRef||st.lesson)}</p>${btn('panel','All stations','data-panel="overview"','ll-btn ll-text')}</header>`;
@@ -313,7 +408,7 @@ export function mountApprenticeUI(root,handlers){
     if(!st.open)return `${head}${read}<p class="ll-note">This station opens later in the course. You can read its handbook page now.</p>`;
     let part1='';
     if(st.id==='station.cables'){
-      part1=`<h3>1 · Sort the cable wall ${t.stations.find(x=>x.id===st.id).parts.sort?'✓':''}</h3><p class="ll-help">Put each cable in the bin for its job. Wrong answers are not counted against you; try again.</p><ul class="ll-sortlist">${SORTED_ORDER.map(type=>{const done=t.sorted[type];return `<li class="${done?'done':''}"><span class="ll-sortname"><i class="s-${type}" aria-hidden="true"></i>${esc(CABLES.find(c=>c.type===type).label)}</span>${done?`<span class="ll-tag ok">${esc(SORT_JOB_LABEL[done])} ✓</span>`:`<span class="ll-choicebar" role="group" aria-label="Job for ${esc(CABLES.find(c=>c.type===type).label)}">${Object.entries(SORT_JOB_LABEL).map(([job,l])=>btn('sort',esc(l),`data-cable="${type}" data-job="${job}" ${dis()}`,'ll-chip')).join('')}</span>`}</li>`;}).join('')}</ul>`;
+      part1=`${modulePart()}<h3>2 · Sort the cable wall ${t.stations.find(x=>x.id===st.id).parts.sort?'✓':''}</h3><p class="ll-help">Put each cable in the bin for its job. Wrong answers are not counted against you; try again.</p><ul class="ll-sortlist">${SORTED_ORDER.map(type=>{const done=t.sorted[type];return `<li class="${done?'done':''}"><span class="ll-sortname"><i class="s-${type}" aria-hidden="true"></i>${esc(CABLES.find(c=>c.type===type).label)}</span>${done?`<span class="ll-tag ok">${esc(SORT_JOB_LABEL[done])} ✓</span>`:`<span class="ll-choicebar" role="group" aria-label="Job for ${esc(CABLES.find(c=>c.type===type).label)}">${Object.entries(SORT_JOB_LABEL).map(([job,l])=>btn('sort',esc(l),`data-cable="${type}" data-job="${job}" ${dis()}`,'ll-chip')).join('')}</span>`}</li>`;}).join('')}</ul>`;
     }else if(st.id==='station.parts'){
       part1=`<h3>1 · Sort the parts ${st.parts.sort?'✓':''}</h3><p class="ll-help">What does each part do in a computer? Wrong answers are not counted against you; try again.</p><ul class="ll-sortlist">${t.parts.map(p=>`<li class="${p.done?'done':''}"><span class="ll-sortname">${esc(p.label)}</span>${p.done?`<span class="ll-tag ok">${esc(PART_JOB_LABEL[p.job])} ✓</span>`:`<span class="ll-choicebar" role="group" aria-label="Job for ${esc(p.label)}">${Object.entries(PART_JOB_LABEL).map(([job,l])=>btn('sort-part',esc(l),`data-part="${p.id}" data-job="${job}" ${dis()}`,'ll-chip')).join('')}</span>`}</li>`).join('')}</ul>`;
     }else if(st.id==='station.devices'){
@@ -322,8 +417,8 @@ export function mountApprenticeUI(root,handlers){
       part1=`${halvesPart()}<h3>2 · Read the practice card ${st.parts.classify?'✓':''}</h3><p class="ll-help">Practice network ${esc(view.network.cidr)}, mask 255.255.255.0. The service host already uses .10. Classify each address.</p><ul class="ll-sortlist">${t.candidates.map(c=>`<li class="${c.done?'done':''}"><span class="ll-sortname ll-mono">${splitHtml(c.address,'255.255.255.0')}</span>${c.done?`<span class="ll-tag ok">${esc(VERDICT_LABEL[t.classified[c.address]])} ✓</span>`:`<span class="ll-choicebar" role="group" aria-label="Verdict for ${esc(c.address)}">${Object.entries(VERDICT_LABEL).map(([v,l])=>btn('classify',esc(l),`data-address="${esc(c.address)}" data-verdict="${v}" ${dis()}`,'ll-chip')).join('')}</span>`}</li>`).join('')}</ul>`;
     }
     const drill=t.drills.find(d=>d.stationId===st.id),active=drill&&t.inDrill&&t.drillId===drill.id;
-    const n0=st.id==='station.addressing'?4:2;
-    const part2=(st.id==='station.addressing'?predictPart():'')+(drill?`<h3>${n0} · Bench drill ${drill.completed?'✓':''}</h3><p class="ll-help">${esc(drill.title)}.</p>${btn('drill',drill.completed?'Do the drill again':active?'Continue the drill':'Start the bench drill',`data-drill="${drill.id}" ${dis()}`,drill.completed?'ll-btn ll-quiet':'ll-btn ll-primary')}`:st.id==='station.parts'?tracePart():'')+(st.id==='station.addressing'?whyPart():'');
+    const n0=st.id==='station.addressing'?4:st.id==='station.cables'?3:2;
+    const part2=(st.id==='station.addressing'?predictPart():'')+(drill?`<h3>${n0} · Bench drill ${drill.completed?'✓':''}</h3><p class="ll-help">${esc(drill.title)}.</p>${btn('drill',drill.completed?'Do the drill again':active?'Continue the drill':'Start the bench drill',`data-drill="${drill.id}" ${dis()}`,drill.completed?'ll-btn ll-quiet':'ll-btn ll-primary')}`:st.id==='station.parts'?tracePart():'')+(st.id==='station.addressing'?whyPart():'')+(st.id==='station.cables'?exitPart():'');
     const card=st.earned?`<p class="ll-cardearned">Training card earned. ${st.unlocks.filter(u=>u!=='van').length?`Visit ${st.unlocks.filter(u=>u!=='van').map(u=>u.slice(-1)).join(', ')} needs it at the depot.`:''}${st.unlocks.includes('van')?' Mags will hand over your van once your three visits are done.':''}</p>`:'';
     return `${head}${card}${read}${part1}${part2}<details class="ll-details ll-ican"><summary>I-can goals</summary><ul>${(page?.ican||[]).map(i=>`<li>${esc(i.text)}</li>`).join('')}</ul><p class="ll-fine">Proposed goals for reflection with your teacher; not official IB codes and not a grade.</p></details>`;
   }
@@ -403,6 +498,7 @@ export function mountApprenticeUI(root,handlers){
     const focusKey=keyEl&&root.contains(keyEl)?focusSignature(keyEl):null;
     set('hud',hud());set('storage',storage());
     const sceneHtml=scene();const sceneEl=R('scene');if(sceneEl.dataset.sig!==String(sceneHtml.length)+view.revision){sceneEl.innerHTML=sceneHtml;sceneEl.dataset.sig=String(sceneHtml.length)+view.revision;}
+    sceneEl.classList.toggle('is-bench',!!cam);
     set('hotspots',hotspots());set('bubbles',bubbles());set('bag',bag());set('mentor',mentor());set('panel',panelHtml());set('overlay',overlay());
     root.querySelector('.ll-game').classList.toggle('is-yard',view.at==='yard');
     root.querySelector('.ll-game').classList.toggle('is-training',view.at==='training');
@@ -412,7 +508,7 @@ export function mountApprenticeUI(root,handlers){
     for(const el of [R('hud'),R('storage'),root.querySelector('.ll-stage'),root.querySelector('.ll-skip')])if(el){if(dialog)el.setAttribute('inert','');else el.removeAttribute('inert');}
     if(dialog&&!dialog.contains(document.activeElement))dialog.querySelector('button,input')?.focus();
   }
-  function focusSignature(el){return [el.dataset.act,el.dataset.panel,el.dataset.item,el.dataset.device,el.dataset.socket,el.dataset.cable,el.dataset.topic,el.dataset.test,el.dataset.visit,el.dataset.station,el.dataset.job,el.dataset.address,el.dataset.verdict,el.dataset.drill,el.dataset.part,el.dataset.step,el.dataset.kind,el.dataset.pair,el.dataset.prediction,el.dataset.reason,el.dataset.mask,el.getAttribute('name')].join('|');}
+  function focusSignature(el){return [el.dataset.act,el.dataset.panel,el.dataset.item,el.dataset.device,el.dataset.socket,el.dataset.cable,el.dataset.topic,el.dataset.test,el.dataset.visit,el.dataset.station,el.dataset.job,el.dataset.address,el.dataset.verdict,el.dataset.drill,el.dataset.part,el.dataset.step,el.dataset.kind,el.dataset.pair,el.dataset.prediction,el.dataset.reason,el.dataset.mask,el.dataset.question,el.dataset.option,el.dataset.card,el.getAttribute('name')].join('|');}
   function openPanel(name){panel=name;render();R('panel').focus({preventScroll:true});}
 
   // ---------- EVENTS ----------
@@ -432,6 +528,8 @@ export function mountApprenticeUI(root,handlers){
     if(a==='predict')return act({type:'PREDICT_PAIR',pairId:d.pair,prediction:d.prediction});
     if(a==='why')return act({type:'EXPLAIN_FIX',reasonId:d.reason});
     if(a==='maskview'){maskView=d.mask;return render();}
+    if(a==='module-answer')return act({type:'ANSWER_MODULE',questionId:d.question,optionId:d.option});
+    if(a==='module-card'){moduleCard=Number(d.card)||0;render();R('panel').querySelector('.ll-module')?.scrollIntoView({block:'start'});return;}
     if(a==='mags-step'){magsStep=Number(d.step);return render();}
     if(a==='sort-part')return act({type:'SORT_PART',partId:d.part,job:d.job});
     if(a==='trace')return act({type:'TRACE_STEP',stepId:d.step});
@@ -474,12 +572,14 @@ export function mountApprenticeUI(root,handlers){
     const f=e.target.closest('form[data-form]');if(!f)return;e.preventDefault();
     if(f.dataset.form==='address'){const id=f.dataset.device;addrDraft[id]={address:f.address.value.trim(),mask:f.mask.value.trim()};await act({type:'NETWORK_ACTION',action:{type:'SET_STATIC_ADDRESS',deviceId:id,address:addrDraft[id].address,mask:addrDraft[id].mask}});return;}
     if(f.dataset.form==='explain'){const text=f.text.value,oral=f.oral.checked;draft=text;await act({type:'SAVE_EXPLANATION',text,oral});return;}
+    if(f.dataset.form==='predict'){const choice=f.querySelector('input[name=choice]:checked')?.value,reasonId=f.querySelector('input[name=reasonId]:checked')?.value;if(!choice||!reasonId){status={tone:'error',text:'Choose yes or no, and a reason.'};render();return;}predDraft={choice:null,reasonId:null};await act({type:'PREDICT_TEST',choice,reasonId});return;}
     if(f.dataset.form==='import'){const file=f.file.files?.[0];modal=null;await onImport(file||null);return;}
   });
   root.addEventListener('input',e=>{
     const f=e.target.closest('form[data-form]');if(!f)return;
     if(f.dataset.form==='address'){addrDraft[f.dataset.device]={address:f.address.value,mask:f.mask.value};const help=f.querySelector('[data-r="addrhelp"]'),d=byId(f.dataset.device);if(help&&d)help.innerHTML=addrHelp(f.address.value,f.mask.value,d);}
     if(f.dataset.form==='explain'&&e.target.name==='text')draft=e.target.value;
+    if(f.dataset.form==='predict'&&e.target.name)predDraft[e.target.name]=e.target.value;
   });
   root.addEventListener('keydown',e=>{
     if(e.key==='Tab'){const dialog=root.querySelector('[role=dialog],[role=alertdialog]');if(!dialog)return;const items=[...dialog.querySelectorAll('button:not([disabled]),input:not([disabled]),summary,a[href]')];if(!items.length)return;const first=items[0],last=items.at(-1);

@@ -165,3 +165,37 @@
 .ll-mags .ll-trace li small{text-transform:none;font-size:.82rem}
 /* Narrow screens: let panels shrink to the side column instead of overflowing it */
 .ll-side>*{min-width:0}.ll-sortlist li,.ll-sortlist li>*{min-width:0}.ll-sortname{overflow-wrap:anywhere}
+
+/* ---------- 0.13 Module 1: teaching cards, checks, prediction, bench close-up ---------- */
+.ll-module h3 small,.ll-panel h3 small{font-weight:600;color:var(--muted)}
+.ll-m-card{background:#fffdf7;border:2px solid #14353a1f;border-radius:14px;padding:12px 14px;display:grid;gap:10px;margin:6px 0 14px}
+.ll-m-card h4{margin:0;font-size:1.12rem;color:#14353a}
+.ll-m-card>p{margin:0;line-height:1.5}
+.ll-m-count{margin:0;font-size:.75rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.ll-m-dots{display:flex;gap:6px}.ll-m-dots i{flex:1;height:6px;border-radius:99px;background:#e4ddcc}.ll-m-dots i.done{background:#2f8f5b}.ll-m-dots i.now{outline:2px solid #e07a3a;outline-offset:1px}
+.ll-m-analogy{background:#fff1e3;border-left:4px solid #e07a3a;border-radius:8px;padding:8px 10px;line-height:1.45}
+.ll-m-analogy b{display:block;font-size:.72rem;text-transform:uppercase;letter-spacing:.06em;color:#b4561f}
+.ll-m-check{border:2px dashed #d8ccb0;border-radius:12px;padding:10px;display:grid;gap:8px;background:#fff;margin:6px 0}
+.ll-m-check.done{border-style:solid;border-color:#bfe3cd;background:#f2faf5}
+.ll-m-q{margin:0;font-weight:700;line-height:1.4}
+.ll-m-opts{display:grid;gap:6px}
+.ll-m-opt{text-align:left;border:2px solid #e4ddcc;background:#fbf8f0;border-radius:10px;padding:8px 10px;font:inherit;cursor:pointer;line-height:1.35}
+.ll-m-opt:hover{border-color:#17675f}.ll-m-opt.is-wrong{border-color:#c0432f;background:#fdeee9}.ll-m-opt.is-right{border-color:#2f8f5b;background:#e6f5ec}
+.ll-m-right{margin:0;font-weight:700;color:#1d5e3a}
+.ll-m-fb{margin:0;font-size:.9rem;line-height:1.45}.ll-m-fb.ok{color:#1d5e3a}.ll-m-fb.bad{color:#9a2f1f}
+.ll-m-nav{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.ll-m-svg{width:100%;height:auto;display:block}
+.ll-m-fig{margin:0}.ll-m-fig figcaption{font-size:.82rem;color:var(--muted);margin-top:4px}
+.ll-m-cables{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.ll-m-cables li{display:grid;grid-template-columns:auto 1fr;column-gap:8px;align-items:center;background:#f6f1e4;border-radius:10px;padding:6px 8px}
+.ll-m-cables li i{grid-row:span 2;width:26px;height:18px;border-radius:4px;display:inline-block}.ll-m-cables li span{font-size:.8rem;color:var(--muted)}
+.ll-m-next{background:#e7f4f1;border-left:4px solid #17675f;border-radius:8px;padding:8px 10px;margin:8px 0}
+.ll-m-pred{background:#f3efff;border-left:4px solid #6a5acd;border-radius:8px;padding:8px 10px;margin:10px 0 0;line-height:1.45}
+.ll-predict fieldset{border:0;padding:0;margin:0 0 8px;display:grid;gap:6px}.ll-predict legend{font-weight:700;margin-bottom:4px}
+.ll-pchoice{display:flex;gap:8px;align-items:center;background:#fbf8f0;border:2px solid #e4ddcc;border-radius:10px;padding:7px 10px;cursor:pointer}
+.ll-pchoice:has(input:checked){border-color:#17675f;background:#e7f4f1}
+.ll-checks li.is-hidden{opacity:.85}.ll-checks li.is-hidden>span:first-child{color:#6a5acd;font-weight:900}
+.ll-scene.is-bench svg{transition:none}
+@media (prefers-reduced-motion:reduce){.ll-flow animateMotion{display:none}}
+.ll-form label.ll-pchoice{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:10px;font-weight:500;padding:6px 10px}
+.ll-pchoice input{margin:0;width:18px;height:18px;accent-color:#17675f}

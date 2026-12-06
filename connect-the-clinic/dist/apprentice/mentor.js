@@ -71,7 +71,7 @@ function nextStep(view,level){
     'access.decision':['Ms. Ruiz asked for “everything open.”','Who needs bookings? Who needs the clinical workspace? Who needs neither?','Open the access rules and choose one that keeps Theo booking and the clinical workspace restricted.'],
     'access.tested':['Rules on paper aren’t rules in practice.','Run the access checks after your last change.','Choose “Check access” in the tester.'],
     'bench.fail':['Before you fix anything, find out what’s wrong.','Run a test from the bench computer and read the code.','Open the service tester and choose “Test from the desk computer”. Read the result.'],
-    'bench.power':['The tester named the problem.','Something on the route has no power. Which box is dark?','Hold a power cord and plug it into the switch’s power inlet. Then test again.'],
+    'bench.power':['The test failed. Where did the request stop?','Something on the route has no power. Which box is dark?','Hold a power cord and plug it into the switch’s power inlet. Then test again.'],
     'bench.cable':['One fault down. Test again — there may be another.','The bench computer isn’t cabled to anything.','Patch cable: bench computer RJ45 → a free switch port. Then test.'],
     'bench.pass':['Prove it works.','Run the test again after your last change.','Test from the bench computer. You want Service available.'],
     'kit.desk':['The desk spot is empty, or holds the wrong thing.','Who sits there, and do they move? Fetch the computer built for that from the locker.','Click the desk spot and choose the desktop: a fixed desk, lots of typing, and it has an Ethernet port.'],
@@ -211,6 +211,8 @@ export function mentorLine(view){
       if(r.testId==='nurse'&&t)return {mood:'pleased',text:`Tablet works in ${t.locationId==='location.exam-b'?'room B':'room A'}. ${unmet(view)?.id==='test.roomB'?'Now the other room.':''}`.trim()};
       return {mood:'pleased',text:level===0?'Good. Keep going.':base};
     }
+    // Cables drill (0.13): the learner diagnoses. Mags points at the symptom, never the fix.
+    if(v.id==='drill.cables.bench')return {mood:'thinking',text:'No reply. Look at the dots: where did the request stop? Put the inspection light on that device before you change anything.'};
     if(r.code==='ADDRESS_WRONG_SUBNET'&&t){
       const src=view.devices.find(d=>d.id===t.sourceDeviceId)||dev(view,'role.reception');
       const street=src?.address?src.address.split('.').slice(0,3).join('.'):null;

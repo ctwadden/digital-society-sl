@@ -15,14 +15,19 @@ const eth=(x,i=1)=>`${x.id}.eth${i}`;
 export function train(d){
   d.act({type:'OPEN_TRAINING'});
   for(const [cableType,job] of [['ethernet','network'],['power','power'],['hdmi','display'],['usb','peripheral'],['phone','phone-line']])d.act({type:'SORT_CABLE',cableType,job});
-  d.act({type:'START_DRILL',drillId:'drill.cables.bench'});d.act({type:'RUN_TEST',testId:'reception'});
+  const lessons=!!d.view.training?.module?.required;
+  if(lessons)for(const [questionId,optionId] of MODULE1_CARD_ANSWERS)d.act({type:'ANSWER_MODULE',questionId,optionId});
+  d.act({type:'START_DRILL',drillId:'drill.cables.bench'});if(lessons)d.act({type:'PREDICT_TEST',choice:'no',reasonId:'reason.light'});d.act({type:'RUN_TEST',testId:'reception'});
   power(d,dev(d,'infra.switch'));cable(d,dev(d,'role.reception'),1,dev(d,'infra.switch'),2);d.act({type:'RUN_TEST',testId:'reception'});d.act({type:'FINISH_VISIT'});
+  if(lessons)for(const [questionId,optionId] of MODULE1_EXIT_ANSWERS)d.act({type:'ANSWER_MODULE',questionId,optionId});
   for(const [address,verdict] of [['172.20.8.0','network'],['172.20.8.77','usable'],['172.20.8.10','taken'],['172.20.9.5','other-network'],['172.20.8.255','broadcast'],['10.12.1.40','other-network']])d.act({type:'CLASSIFY_ADDRESS',address,verdict});
   d.act({type:'START_DRILL',drillId:'drill.addressing.bench'});const pc=dev(d,'role.reception');d.act({type:'INSPECT_DEVICE',deviceId:pc.id});
   d.act({type:'NETWORK_ACTION',action:{type:'SET_STATIC_ADDRESS',deviceId:pc.id,address:'172.20.8.77',mask:'255.255.255.0'}});d.act({type:'RUN_TEST',testId:'reception'});d.act({type:'FINISH_VISIT'});
   rack(d);parts(d);devices(d);
   d.act({type:'RETURN_TO_YARD'});return d;
 }
+export const MODULE1_CARD_ANSWERS=[['check.cables.jobs','hdmi'],['check.cables.plugs','rj11'],['check.cables.route','no'],['check.cables.proof','power-only']];
+export const MODULE1_EXIT_ANSWERS=[['exit.cables.wall','stops'],['exit.cables.next','retest'],['exit.cables.proof','test']];
 export const PAIR_ANSWERS=[['pair.same','talk'],['pair.street','different-network'],['pair.office','different-network'],['pair.clash','conflict'],['pair.wide','talk']];
 /** Network rack (0.12): predict each pair, then explain why the rack fix worked. */
 export function rack(d){for(const [pairId,prediction] of PAIR_ANSWERS)d.act({type:'PREDICT_PAIR',pairId,prediction});d.act({type:'EXPLAIN_FIX',reasonId:'why.match'});return d;}
