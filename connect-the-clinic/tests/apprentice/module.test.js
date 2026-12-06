@@ -2,7 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createApprenticeship,dispatchApprenticeship,deriveApprenticeship,createApprenticeshipEvidence} from '../../dist/apprentice/engine.js';
 import {createProgramme,dispatchProgramme,validateProgrammeSave,serializeProgrammeProgress} from '../../dist/opening/programme.js';
-import {engineDriver,programmeDriver,train,MODULE1_CARD_ANSWERS,MODULE1_EXIT_ANSWERS} from './helpers.js';
+import {engineDriver,programmeDriver,train,netdevices,MODULE1_CARD_ANSWERS,MODULE1_EXIT_ANSWERS,MODULE3_CARD_ANSWERS} from './helpers.js';
+import {labReceivers} from '../../dist/apprentice/modules.js';
 
 const v=s=>deriveApprenticeship(s);
 function run(s,action,ok=true){const r=dispatchApprenticeship(s,action);assert.equal(r.accepted,ok,`${action.type} → ${r.code}: ${r.message}`);return r;}
@@ -128,4 +129,67 @@ test('a 0.13 programme save still loads, and is reported as migrated',()=>{
   const r=validateProgrammeSave(saved);
   assert.equal(r.valid,true,r.error);assert.equal(r.migrated,true);
   assert.equal(r.state.apprentice.training.gate,'full-lessons');
+});
+
+// ---------- 0.15 Module 3: hubs, switches, access points and routers ----------
+const fresh3=()=>run(createApprenticeship({campaignId:'m3.1',trainingGate:'full-modules3'}),{type:'OPEN_TRAINING'}).state;
+const labAns=(s,taskId,answer,ok=true)=>run(s,{type:'LAB_ANSWER',taskId,answer},ok);
+
+test('Lab 2 rule: a hub copies to every other device; a switch delivers only to the destination',()=>{
+  assert.deepEqual(labReceivers('hub','pc1','pc3'),['pc2','pc3','pc4','printer']);
+  assert.deepEqual(labReceivers('switch','pc1','pc3'),['pc3']);
+});
+
+test('Lab 2: answers are marked by the engine in order, and only right answers are kept',()=>{
+  let s=fresh3();
+  assert.equal(v(s).training.lab.box,'hub');
+  assert.equal(run(s,{type:'LAB_SWAP'},false).code,'LAB_ORDER','predict the hub first');
+  assert.equal(labAns(s,'lab.router','router',false).code,'LAB_ORDER');
+  const wrong=labAns(s,'lab.hub','pc3');assert.equal(wrong.code,'LAB_WRONG');
+  assert.deepEqual(v(wrong.state).training.lab.answered,{});
+  s=labAns(wrong.state,'lab.hub','printer,pc4,pc3,pc2').state;   // order of ticks doesn't matter
+  assert.equal(v(s).training.lab.answered['lab.hub'],'pc2,pc3,pc4,printer');
+  assert.equal(labAns(s,'lab.switch','pc3',false).code,'LAB_ORDER','swap first');
+  s=run(s,{type:'LAB_SWAP'}).state;assert.equal(v(s).training.lab.box,'switch');
+  assert.equal(run(s,{type:'LAB_SWAP'},false).code,'LAB_DONE');
+  labAns(s,'lab.switch','pc1',false);labAns(s,'lab.switch','',false);labAns(s,'lab.switch','pc3,pc3',false);
+  assert.equal(labAns(s,'lab.switch','pc2,pc3').code,'LAB_WRONG');
+  s=labAns(s,'lab.switch','pc3').state;
+  assert.equal(labAns(s,'lab.router','switch').code,'LAB_WRONG');
+  s=labAns(labAns(s,'lab.router','router').state,'lab.uplink','ap-switch').state;
+  assert.equal(v(s).training.lab.done,true);
+});
+
+test('Module 3 exit check opens only after the Lab 2 bench',()=>{
+  const s=fresh3();
+  assert.equal(answer(s,'exit.net.lab','switch',false).code,'DRILL_FIRST');
+  const d=engineDriver(s);netdevices(d);
+  assert.equal(answer(d.state,'exit.net.lab','switch').code,'MODULE_OK');
+});
+
+test('under the 0.15 rules the Network rack card needs Module 3; under 0.14 rules it is extra practice',()=>{
+  const d=engineDriver(createApprenticeship({campaignId:'m3.2',trainingGate:'full-modules3'}));train(d);
+  assert.equal(d.view.training.stations.find(x=>x.id==='station.addressing').earned,true);
+  assert.equal(d.view.training.modules['module.netdevices'].done,true);
+  assert.match(createApprenticeshipEvidence(d.state).text,/Lab 2 bench \(hubs and switches\): 4 of 4 tasks done; hub swapped for a switch/);
+  const old=engineDriver(createApprenticeship({campaignId:'m3.3',trainingGate:'full-modules'}));train(old);
+  assert.equal(old.view.training.modules['module.netdevices'].required,false);
+  assert.ok(old.view.training.stations.filter(x=>x.card).every(x=>x.earned));
+});
+
+test('without Module 3 the Network rack card is not earned under the 0.15 rules',()=>{
+  // Earn every card under the 0.14 rules (no Module 3), then judge the same work under the 0.15 rules.
+  const t=engineDriver(createApprenticeship({campaignId:'m3.4',trainingGate:'full-modules'}));train(t);
+  t.state.training.gate='full-modules3';
+  assert.equal(deriveApprenticeship(t.state).training.stations.find(x=>x.id==='station.addressing').earned,false);
+});
+
+test('a 0.14 programme save still loads, and is reported as migrated',()=>{
+  const d=programmeDriver(createProgramme({campaignId:'m3.5'}));
+  d.state.apprenticeRules='gated-full-modules';d.state.apprentice.training.gate='full-modules';
+  train(d);
+  const saved=JSON.parse(serializeProgrammeProgress(d.state));saved.buildVersion='0.14.0';
+  const r=validateProgrammeSave(saved);
+  assert.equal(r.valid,true,r.error);assert.equal(r.migrated,true);
+  assert.equal(r.state.apprentice.training.gate,'full-modules');
 });

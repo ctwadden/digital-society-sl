@@ -5,11 +5,11 @@
 import {parseIPv4} from '../engine.js';
 import {mentorLine,staffLines,MENTOR,GOALS,phoneMessages} from './mentor.js';
 import {HANDBOOK} from './handbook.js';
-import {MODULE_CABLES,MODULE_DEVICES} from './modules.js';
+import {MODULE_CABLES,MODULE_DEVICES,MODULE_NETWORK_DEVICES,LAB_TASKS,LAB_DEVICES,labReceivers} from './modules.js';
 
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
 const ROLE_LABEL={'role.reception':'Desk computer','role.records':'Service host','infra.switch':'Network switch','infra.ap':'Wireless access point','role.nurse':'Ana’s tablet'};
-const ART_BUILD='0.14.0';
+const ART_BUILD='0.15.0';
 const BENCH_LABEL={'role.reception':'Bench computer','infra.switch':'Bench switch','role.records':'Bench service host'};
 const SLOT_LABEL={'role.reception':'fixed booking desk','role.records':'service host for every computer'};
 const ROLE_ROOM={'role.reception':'reception','role.records':'closet','infra.switch':'closet','infra.ap':'corridor','role.nurse':'examA'};
@@ -63,7 +63,7 @@ function fallbackScene(view,kind){
 
 export function mountApprenticeUI(root,handlers){
   const {getView,send,onExport,onImport,onReset,onClear,onTakeControl,onRecover}=handlers;
-  let station=null,maskView='24',magsStep=0,moduleCard={},predDraft={choice:null,reasonId:null},cam=null;
+  let station=null,maskView='24',magsStep=0,moduleCard={},rackTab=null,labDraft={},predDraft={choice:null,reasonId:null},cam=null;
   let view=getView(),panel=null,selected=null,closed=false,busy=false,modal=null,status=null,driving=false,ceremony=false,lastLineKey='',draft=null,addrDraft={};
   root.innerHTML=`<div class="ll-game"><a class="ll-skip" href="#ll-panel-region">Skip to controls</a><header class="ll-hud" data-r="hud"></header><div class="ll-storage" data-r="storage"></div><main class="ll-stage" id="ll-main"><section class="ll-scene-wrap" aria-label="Scene"><div class="ll-scene" data-r="scene"></div><div class="ll-hotspots" data-r="hotspots"></div><div class="ll-bubbles" data-r="bubbles" aria-hidden="true"></div><div class="ll-bag" data-r="bag"></div></section><aside class="ll-side"><section class="ll-mentor" data-r="mentor" aria-label="Mags, your mentor"></section><section class="ll-panel" id="ll-panel-region" data-r="panel" tabindex="-1"></section></aside></main><div class="ll-live" aria-live="polite" data-r="live"></div><div data-r="overlay"></div></div>`;
   const R=n=>root.querySelector(`[data-r=${n}]`);
@@ -348,7 +348,7 @@ export function mountApprenticeUI(root,handlers){
     return `<header class="ll-panel-head"><h2>Training Centre</h2><p>Earn a training card at each open station. Each card opens a ride-along with Mags${String(t.gate).startsWith('full')?', or your own van':''}.</p></header><ul class="ll-stations">${t.stations.map(st=>`<li class="${st.earned?'done':''} ${st.open?'':'locked'}">${btn('station',`<b>${esc(st.title)}</b><small>${esc(st.lesson)}${st.open?'':' · opens later in the course'}</small><span class="ll-tag ${st.earned?'ok':''}">${st.earned?'Card earned':st.open?(unlockText(st.unlocks)||'Extra practice'):'Handbook only'}</span>`,`data-station="${st.id}"`,'ll-stationbtn')}</li>`).join('')}</ul>${t.gate?'':'<p class="ll-fine">Your saved progress started before the Training Centre, so training is optional for you.</p>'}${btn('yard','Back to the depot',dis(),'ll-btn ll-quiet')}`;
   }
   // ---------- MODULE 1 (Cable wall) ----------
-  const M1=MODULE_CABLES,M2=MODULE_DEVICES;
+  const M1=MODULE_CABLES,M2=MODULE_DEVICES,M3=MODULE_NETWORK_DEVICES;
   const rightOf=x=>x.options.find(o=>o.correct);
   /** One check question: buttons until answered right; feedback from the engine's last marked answer. */
   function questionBlock(x,{num=null}={}){
@@ -362,6 +362,10 @@ export function mountApprenticeUI(root,handlers){
   function modulePicture(kind){
     if(kind==='cables')return `<ul class="ll-m-cables">${[['ethernet','Ethernet','network data'],['power','Power cord','runs the device'],['hdmi','HDMI','picture to a screen'],['usb','USB','keyboards, drives']].map(([k,l,j])=>`<li><i class="s-${k}" aria-hidden="true"></i><b>${l}</b><span>${j}</span></li>`).join('')}</ul>`;
     if(kind==='plugs')return `<svg viewBox="0 0 360 150" class="ll-m-svg" role="img" aria-label="An RJ45 Ethernet plug is wider, with 8 contacts. An RJ11 phone plug is narrower, with 4 contacts."><g transform="translate(40 20)"><rect width="120" height="80" rx="8" fill="#3f6f8f"/><rect x="14" y="10" width="92" height="22" rx="3" fill="#e9eef1"/>${Array.from({length:8},(_,i)=>`<rect x="${19+i*11}" y="13" width="6" height="16" fill="#c8a640"/>`).join('')}<rect x="45" y="80" width="30" height="24" fill="#2b4f66"/><text x="60" y="58" text-anchor="middle" font-size="17" font-weight="700" fill="#fff">RJ45</text></g><g transform="translate(220 34)"><rect width="84" height="64" rx="8" fill="#9a8f7a"/><rect x="14" y="10" width="56" height="20" rx="3" fill="#e9eef1"/>${Array.from({length:4},(_,i)=>`<rect x="${22+i*11}" y="13" width="6" height="14" fill="#c8a640"/>`).join('')}<rect x="30" y="64" width="24" height="20" fill="#6f6656"/><text x="42" y="52" text-anchor="middle" font-size="15" font-weight="700" fill="#fff">RJ11</text></g><text x="100" y="146" text-anchor="middle" font-size="13" fill="#173b40">Ethernet · 8 contacts</text><text x="262" y="146" text-anchor="middle" font-size="13" fill="#173b40">Phone · 4 contacts</text></svg>`;
+    if(kind==='hub')return labScene({box:'hub',send:{from:'pc1',to:'pc3'},only:['pc1','pc2','pc3','pc4'],label:'A hub copies PC 1’s message to every other computer.'});
+    if(kind==='switch')return labScene({box:'switch',send:{from:'pc1',to:'pc3'},only:['pc1','pc2','pc3','pc4'],label:'A switch sends PC 1’s message only to PC 3.'});
+    if(kind==='ap')return labScene({box:'switch',only:['pc1'],ap:true,label:'The tablet joins the access point, but the access point has no uplink cable to the switch.'});
+    if(kind==='router')return labScene({box:'switch',only:['pc1','pc3'],router:true,send:{from:'pc1',to:'internet'},label:'A request for a website goes from PC 1 through the switch and out through the router to the internet.'});
     if(kind==='devices')return deviceTiles();
     if(kind==='server-role')return serverRole();
     if(kind==='tradeoff')return `<div class="ll-m-trade" role="img" aria-label="Tablet: moves with you, but a small screen and slow typing. Desktop: big screen, keyboard and lower cost, but it stays at the desk.">${[['tablet','Tablet',['Moves with you','Light, works in one hand'],['Small screen','Slow to type long notes']],['desktop','Desktop',['Big screen and keyboard','Lower cost for its power'],['Stays at one desk','Needs a socket']]].map(([k,t,plus,minus])=>`<div class="ll-m-side"><div class="ll-m-dev">${deviceIcon(k)}</div><b>${t}</b><ul>${plus.map(x=>`<li class="plus">${x}</li>`).join('')}${minus.map(x=>`<li class="minus">${x}</li>`).join('')}</ul></div>`).join('<span class="ll-m-vs" aria-hidden="true">or</span>')}</div>`;
@@ -386,6 +390,45 @@ export function mountApprenticeUI(root,handlers){
     const comp=C.map(c=>`<g transform="translate(${c.x-24} ${c.y-18})"><rect width="48" height="30" rx="4" fill="#fff" stroke="#14353a" stroke-width="2"/><rect x="5" y="5" width="38" height="18" fill="#7fd3e0"/></g><text x="${c.x}" y="${c.y+28}" text-anchor="middle" font-size="11" fill="#173b40">${c.t}</text>`).join('');
     return `<figure class="ll-m-fig"><svg viewBox="0 0 360 160" class="ll-m-svg" role="img" aria-label="Three computers send requests to one server, and it answers each of them.">${lines}${dots}${comp}<g transform="translate(${S.x-26} ${S.y-34})"><rect width="52" height="68" rx="5" fill="#3f4a4c"/>${[0,1,2].map(i=>`<rect x="5" y="${6+i*20}" width="42" height="14" rx="2" fill="#5b6b6d"/><circle cx="40" cy="${13+i*20}" r="2.4" fill="#7be08f"/>`).join('')}</g><text x="${S.x}" y="${S.y+50}" text-anchor="middle" font-size="12" font-weight="700" fill="#14353a">Server: bookings</text></svg><figcaption>Nobody sits at the server. Everyone uses it.</figcaption></figure>`;
   }
+  /** Lab 2 picture: four lab computers and a printer on one centre box (hub or switch); optional router, internet and access point.
+   *  send={from,to}: animated copies follow labReceivers, the engine's own rule. Amber = a copy nobody asked for. */
+  const LAB_POS={pc1:[62,108],pc2:[62,196],pc3:[318,108],pc4:[318,196],printer:[190,236],C:[190,150],router:[190,66],internet:[190,18],ap:[88,258],tablet:[88,306]};
+  function labScene({box='hub',send=null,only=null,router=false,ap=false,label='',cut=true}){
+    const P=LAB_POS,show=id=>!only||only.includes(id)||id==='printer'&&!only,nodes=LAB_DEVICES.filter(([id])=>show(id));
+    const link=(a,b,ok=true)=>`<line x1="${P[a][0]}" y1="${P[a][1]}" x2="${P[b][0]}" y2="${P[b][1]}" stroke="${ok?'#3f6f8f':'#c0432f'}" stroke-width="${ok?5:3}" ${ok?'':'stroke-dasharray="6 6"'} stroke-linecap="round"/>`;
+    const node=(id,label2,fill='#fff')=>{const wd=Math.max(60,Math.round(label2.length*7.4+14));return `<g transform="translate(${P[id][0]-wd/2} ${P[id][1]-16})"><rect width="${wd}" height="32" rx="7" fill="${fill}" stroke="#14353a" stroke-width="2"/><text x="${wd/2}" y="21" text-anchor="middle" font-size="12" font-weight="700" fill="#14353a">${label2}</text></g>`;};
+    let wires=nodes.map(([id])=>link(id,'C')).join('');
+    if(router)wires+=link('C','router')+link('router','internet');
+    if(ap)wires+=link('ap','C',!cut)+`<line x1="${P.ap[0]}" y1="${P.ap[1]}" x2="${P.tablet[0]}" y2="${P.tablet[1]}" stroke="#6a5acd" stroke-width="2" stroke-dasharray="2 5"/>`;
+    let dots='';
+    if(send){
+      const targets=send.to==='internet'?['internet']:labReceivers(box,send.from,send.to);
+      const path=t=>t==='internet'?`M${P[send.from]} L${P.C} L${P.router} L${P.internet}`:`M${P[send.from]} L${P.C} L${P[t]}`;
+      dots=targets.filter(t=>t==='internet'||show(t)).map((t,i)=>{const col=t===send.to||t==='internet'?'#22d3ee':'#ffb547';
+        return reduceMotion()?`<circle cx="${P[t][0]}" cy="${P[t][1]-22}" r="6" fill="${col}" stroke="#14353a"/>`:[0,1].map(k=>`<circle r="6" fill="${col}" stroke="#14353a"><animateMotion dur="2s" begin="-${(k*1).toFixed(1)}s" repeatCount="indefinite" path="${path(t)}"/></circle>`).join('');}).join('');
+    }
+    const boxFill=box==='hub'?'#f3d9b0':'#cfe7e3',boxLabel=box==='hub'?'Old hub':'Switch';
+    const extra=(router?node('router','Router','#e6e0f5')+`<g transform="translate(${P.internet[0]-40} ${P.internet[1]-13})"><rect width="80" height="26" rx="13" fill="#eef4ff" stroke="#3f6f8f" stroke-width="2"/><text x="40" y="17" text-anchor="middle" font-size="11" font-weight="700" fill="#173b40">Internet</text></g>`:'')
+      +(ap?node('ap','Access point','#f3efff')+node('tablet','Tablet')+(cut?`<text x="${(P.ap[0]+P.C[0])/2+6}" y="${(P.ap[1]+P.C[1])/2-6}" font-size="18" font-weight="900" fill="#c0432f">✕</text>`:''):'');
+    const keyRoom=send&&send.to!=='internet'?16:0,top=router?0:84,bottom=(ap?330:show('printer')?268:220)+keyRoom,ky=bottom-6;
+    const key=send&&send.to!=='internet'?`<g font-size="10" fill="#173b40"><circle cx="16" cy="${ky-4}" r="5" fill="#22d3ee"/><text x="25" y="${ky}">for the right device</text>${box==='hub'?`<circle cx="140" cy="${ky-4}" r="5" fill="#ffb547"/><text x="149" y="${ky}">a copy nobody asked for</text>`:''}</g>`:'';
+    return `<figure class="ll-m-fig"><svg viewBox="0 ${top} 380 ${bottom-top}" class="ll-m-svg" role="img" aria-label="${esc(label)}">${wires}${dots}${nodes.map(([id,l])=>node(id,l)).join('')}${node('C',boxLabel,boxFill)}${extra}${key}</svg></figure>`;
+  }
+  /** Lab 2 bench: predict, then see. The engine marks every answer; the picture only animates what it already recorded. */
+  function labPart(){
+    const L=view.training.lab,last=view.training.last,done=L.done;
+    const fbFor=id=>last?.kind==='lab'&&last.taskId===id&&last.code==='LAB_WRONG'?'<p class="ll-m-fb bad" role="status">Not quite. Look at the picture, read Mags’s hint, and try again.</p>':'';
+    const next=LAB_TASKS.find(t=>!L.answered[t.id]);
+    const seen=L.box==='hub'?(L.answered['lab.hub']?{from:'pc1',to:'pc3'}:null):(L.answered['lab.switch']?{from:'pc1',to:'pc3'}:null);
+    const pic=labScene({box:L.box,send:seen,router:!!L.answered['lab.switch'],ap:!!L.answered['lab.router'],cut:!L.answered['lab.uplink'],label:L.box==='hub'?'Lab 2: four computers and a printer on an old hub.':'Lab 2: four computers and a printer on a switch.'});
+    const doneList=LAB_TASKS.filter(t=>L.answered[t.id]).map(t=>`<li>✓ ${esc(t.short)} <b>${esc(t.kind==='receivers'?L.answered[t.id].split(',').map(id=>LAB_DEVICES.find(d=>d[0]===id)[1]).join(', '):t.options.find(o=>o[0]===L.answered[t.id])[1])}</b></li>`).join('');
+    let ask='';
+    if(next&&next.kind==='receivers'&&L.box!==next.box)ask=`<p class="ll-m-next">Every port got a copy. Schools replaced hubs because of this. Now swap it.</p>${btn('lab-swap','Swap the hub for a switch','','ll-btn ll-primary')}`;
+    else if(next&&next.kind==='receivers'){const opts=LAB_DEVICES.filter(([id])=>id!==next.from),d=labDraft[next.id]||[];
+      ask=`<form class="ll-form ll-predict" data-form="lab" data-task="${next.id}"><p class="ll-m-q">${esc(next.text)}</p><fieldset><legend class="ll-sr">Devices that receive a copy</legend>${opts.map(([id,l])=>`<label class="ll-pchoice"><input type="checkbox" name="rx" value="${id}" ${d.includes(id)?'checked':''} ${dis()}> ${esc(l)}</label>`).join('')}</fieldset>${fbFor(next.id)}<button class="ll-btn ll-primary" ${dis()}>Check my answer</button></form>`;}
+    else if(next)ask=`<div class="ll-m-check"><p class="ll-m-q">${esc(next.text)}</p><div class="ll-m-opts" role="group" aria-label="${esc(next.text)}">${next.options.map(([id,l])=>btn('lab-pick',esc(l),`data-task="${next.id}" data-answer="${id}" ${dis()}`,'ll-m-opt')).join('')}</div>${fbFor(next.id)}</div>`;
+    return `<h3>2 · Lab 2 bench ${done?'✓':''}${L.required?'':' <small>(extra practice)</small>'}</h3><p class="ll-help">A school computer lab. Predict first, then watch what really happens.</p>${pic}${doneList?`<ul class="ll-lab-done">${doneList}</ul>`:''}${done?'<p class="ll-m-next">Lab 2 is done. Now the exit check.</p>':ask}`;
+  }
   function routeDiagram({links,switchOn,stopAt,label}){
     const X=[60,180,300],Y=70,box=(x,t,on)=>`<g><rect x="${x-42}" y="${Y-26}" width="84" height="52" rx="10" fill="#fff" stroke="#14353a" stroke-width="2"/><text x="${x}" y="${Y+4}" text-anchor="middle" font-size="13" font-weight="700" fill="#14353a">${t}</text>${on===undefined?'':`<circle cx="${x+30}" cy="${Y-16}" r="5" fill="${on?'#4fd17f':'#5b646b'}"/>`}</g>`;
     const wire=(i)=>links[i]?`<line x1="${X[i]+42}" y1="${Y}" x2="${X[i+1]-42}" y2="${Y}" stroke="#3f6f8f" stroke-width="6" stroke-linecap="round"/>`:`<line x1="${X[i]+42}" y1="${Y}" x2="${X[i+1]-42}" y2="${Y}" stroke="#c0432f" stroke-width="3" stroke-dasharray="6 6"/>`;
@@ -408,7 +451,7 @@ export function mountApprenticeUI(root,handlers){
   }
   function exitPart(M=M1,n=4){
     const m=view.training.modules?.[M.id]||view.training.module,done=M.exit.every(x=>m.answered[x.id]===rightOf(x).id);
-    return `<h3>${n} · Exit check ${done?'✓':''}${m.required?'':' <small>(extra practice)</small>'}</h3>${!m.exitOpen?'<p class="ll-help">Finish the bench drill first. Then three new situations check what you remember.</p>':`<p class="ll-help">Three new situations. Use what you learned at the bench.</p>${M.exit.map((x,j)=>questionBlock(x,{num:j+1})).join('')}${done?`<p class="ll-m-next"><b>Next:</b> your teacher will post the Module ${M.number} check-in on Google Classroom. Answer it from memory.</p>`:''}`}`;
+    return `<h3>${n} · Exit check ${done?'✓':''}${m.required?'':' <small>(extra practice)</small>'}</h3>${!m.exitOpen?`<p class="ll-help">Finish the ${M.practice==='lab'?'Lab 2 bench':'bench drill'} first. Then three new situations check what you remember.</p>`:`<p class="ll-help">Three new situations. Use what you learned ${M.practice==='lab'?'in Lab 2':'at the bench'}.</p>${M.exit.map((x,j)=>questionBlock(x,{num:j+1})).join('')}${done?`<p class="ll-m-next"><b>Next:</b> your teacher will post the Module ${M.number} check-in on Google Classroom. Answer it from memory.</p>`:''}`}`;
   }
   /** Where a bench request stopped, read from the current equipment: a symptom, not a diagnosis. */
   function benchStop(){
@@ -420,6 +463,10 @@ export function mountApprenticeUI(root,handlers){
     if(!host||!linked(host,sw))return {at:1,text:'No reply. The request got through the switch, but nothing carried it on to the service host.'};
     return {at:2,text:'No reply from the service host. The route is there, so look at the host and its settings.'};
   }
+  /** Network rack: Part 1 is Module 3 (devices that join networks), Part 2 is addresses. Starts on the first unfinished part. */
+  function rackPartOne(){const m=view.training.modules?.['module.netdevices'];if(!m)return false;if(rackTab===null)rackTab=!m.required||(m.done&&view.training.lab.done)?'addresses':'devices';return rackTab==='devices';}
+  function rackTabs(){const m=view.training.modules['module.netdevices'],one=m.done&&view.training.lab.done;
+    return `<div class="ll-tabs" role="tablist" aria-label="Network rack parts">${[['devices',`Part 1 · Hubs, switches and routers${one?' ✓':''}`],['addresses','Part 2 · Addresses']].map(([id,l])=>`<button type="button" role="tab" class="ll-tab ${rackTab===id?'is-on':''}" aria-selected="${rackTab===id}" data-act="rack-tab" data-tab="${id}">${l}</button>`).join('')}</div>`;}
   function stationPanel(){
 
     const t=view.training,st=t.stations.find(x=>x.id===station);if(!st)return overviewPanel();
@@ -434,9 +481,12 @@ export function mountApprenticeUI(root,handlers){
       part1=`<h3>1 · Sort the parts ${st.parts.sort?'✓':''}</h3><p class="ll-help">What does each part do in a computer? Wrong answers are not counted against you; try again.</p><ul class="ll-sortlist">${t.parts.map(p=>`<li class="${p.done?'done':''}"><span class="ll-sortname">${esc(p.label)}</span>${p.done?`<span class="ll-tag ok">${esc(PART_JOB_LABEL[p.job])} ✓</span>`:`<span class="ll-choicebar" role="group" aria-label="Job for ${esc(p.label)}">${Object.entries(PART_JOB_LABEL).map(([job,l])=>btn('sort-part',esc(l),`data-part="${p.id}" data-job="${job}" ${dis()}`,'ll-chip')).join('')}</span>`}</li>`).join('')}</ul>`;
     }else if(st.id==='station.devices'){
       part1=`${modulePart(M2,'Cards done: now match the jobs')}<h3>2 · Match the job ${st.parts.match?'✓':''}</h3><p class="ll-help">Which type of computer is built for each job? Think about who uses it, where, and for how long.</p><ul class="ll-sortlist ll-joblist">${t.deviceJobs.map(j=>`<li class="${j.done?'done':''}"><span class="ll-sortname">${esc(j.text)}</span>${j.done?`<span class="ll-tag ok">${esc(KIND_LABEL[j.kind])} ✓</span>`:`<span class="ll-choicebar" role="group" aria-label="Computer for: ${esc(j.text)}">${Object.entries(KIND_LABEL).map(([kind,l])=>btn('match',esc(l),`data-job="${j.id}" data-kind="${kind}" ${dis()}`,'ll-chip')).join('')}</span>`}</li>`).join('')}</ul>`;
+    }else if(rackPartOne()){
+      part1=`${rackTabs()}${modulePart(M3,'Cards done: now try the Lab 2 bench')}${labPart()}${exitPart(M3,3)}`;
     }else{
-      part1=`${halvesPart()}<h3>2 · Read the practice card ${st.parts.classify?'✓':''}</h3><p class="ll-help">Practice network ${esc(view.network.cidr)}, mask 255.255.255.0. The service host already uses .10. Classify each address.</p><ul class="ll-sortlist">${t.candidates.map(c=>`<li class="${c.done?'done':''}"><span class="ll-sortname ll-mono">${splitHtml(c.address,'255.255.255.0')}</span>${c.done?`<span class="ll-tag ok">${esc(VERDICT_LABEL[t.classified[c.address]])} ✓</span>`:`<span class="ll-choicebar" role="group" aria-label="Verdict for ${esc(c.address)}">${Object.entries(VERDICT_LABEL).map(([v,l])=>btn('classify',esc(l),`data-address="${esc(c.address)}" data-verdict="${v}" ${dis()}`,'ll-chip')).join('')}</span>`}</li>`).join('')}</ul>`;
+      part1=`${rackTabs()}${halvesPart()}<h3>2 · Read the practice card ${st.parts.classify?'✓':''}</h3><p class="ll-help">Practice network ${esc(view.network.cidr)}, mask 255.255.255.0. The service host already uses .10. Classify each address.</p><ul class="ll-sortlist">${t.candidates.map(c=>`<li class="${c.done?'done':''}"><span class="ll-sortname ll-mono">${splitHtml(c.address,'255.255.255.0')}</span>${c.done?`<span class="ll-tag ok">${esc(VERDICT_LABEL[t.classified[c.address]])} ✓</span>`:`<span class="ll-choicebar" role="group" aria-label="Verdict for ${esc(c.address)}">${Object.entries(VERDICT_LABEL).map(([v,l])=>btn('classify',esc(l),`data-address="${esc(c.address)}" data-verdict="${v}" ${dis()}`,'ll-chip')).join('')}</span>`}</li>`).join('')}</ul>`;
     }
+    if(st.id==='station.addressing'&&rackPartOne())return `${head}${st.earned?`<p class="ll-cardearned">Training card earned.</p>`:''}${read}${part1}`;
     const drill=t.drills.find(d=>d.stationId===st.id),active=drill&&t.inDrill&&t.drillId===drill.id;
     const n0=st.id==='station.addressing'?4:st.id==='station.cables'||st.id==='station.devices'?3:2;
     const part2=(st.id==='station.addressing'?predictPart():'')+(drill?`<h3>${n0} · Bench drill ${drill.completed?'✓':''}</h3><p class="ll-help">${esc(drill.title)}.</p>${btn('drill',drill.completed?'Do the drill again':active?'Continue the drill':'Start the bench drill',`data-drill="${drill.id}" ${dis()}`,drill.completed?'ll-btn ll-quiet':'ll-btn ll-primary')}`:st.id==='station.parts'?tracePart():'')+(st.id==='station.addressing'?whyPart():'')+(st.id==='station.cables'?exitPart():'')+(st.id==='station.devices'?exitPart(M2,4):'');
@@ -549,6 +599,9 @@ export function mountApprenticeUI(root,handlers){
     if(a==='predict')return act({type:'PREDICT_PAIR',pairId:d.pair,prediction:d.prediction});
     if(a==='why')return act({type:'EXPLAIN_FIX',reasonId:d.reason});
     if(a==='maskview'){maskView=d.mask;return render();}
+    if(a==='rack-tab'){rackTab=d.tab;render();R('panel').querySelector('.ll-tabs')?.scrollIntoView({block:'start'});return;}
+    if(a==='lab-swap')return act({type:'LAB_SWAP'});
+    if(a==='lab-pick')return act({type:'LAB_ANSWER',taskId:d.task,answer:d.answer});
     if(a==='module-answer')return act({type:'ANSWER_MODULE',questionId:d.question,optionId:d.option});
     if(a==='module-card'){moduleCard[d.module]=Number(d.card)||0;render();R('panel').querySelector('.ll-module')?.scrollIntoView({block:'start'});return;}
     if(a==='mags-step'){magsStep=Number(d.step);return render();}
@@ -594,6 +647,7 @@ export function mountApprenticeUI(root,handlers){
     if(f.dataset.form==='address'){const id=f.dataset.device;addrDraft[id]={address:f.address.value.trim(),mask:f.mask.value.trim()};await act({type:'NETWORK_ACTION',action:{type:'SET_STATIC_ADDRESS',deviceId:id,address:addrDraft[id].address,mask:addrDraft[id].mask}});return;}
     if(f.dataset.form==='explain'){const text=f.text.value,oral=f.oral.checked;draft=text;await act({type:'SAVE_EXPLANATION',text,oral});return;}
     if(f.dataset.form==='predict'){const choice=f.querySelector('input[name=choice]:checked')?.value,reasonId=f.querySelector('input[name=reasonId]:checked')?.value;if(!choice||!reasonId){status={tone:'error',text:'Choose yes or no, and a reason.'};render();return;}predDraft={choice:null,reasonId:null};await act({type:'PREDICT_TEST',choice,reasonId});return;}
+    if(f.dataset.form==='lab'){const ids=[...f.querySelectorAll('input[name=rx]:checked')].map(x=>x.value);if(!ids.length){status={tone:'error',text:'Tick at least one device.'};render();return;}labDraft[f.dataset.task]=ids;await act({type:'LAB_ANSWER',taskId:f.dataset.task,answer:ids.join(',')});return;}
     if(f.dataset.form==='import'){const file=f.file.files?.[0];modal=null;await onImport(file||null);return;}
   });
   root.addEventListener('input',e=>{
@@ -601,6 +655,7 @@ export function mountApprenticeUI(root,handlers){
     if(f.dataset.form==='address'){addrDraft[f.dataset.device]={address:f.address.value,mask:f.mask.value};const help=f.querySelector('[data-r="addrhelp"]'),d=byId(f.dataset.device);if(help&&d)help.innerHTML=addrHelp(f.address.value,f.mask.value,d);}
     if(f.dataset.form==='explain'&&e.target.name==='text')draft=e.target.value;
     if(f.dataset.form==='predict'&&e.target.name)predDraft[e.target.name]=e.target.value;
+    if(f.dataset.form==='lab')labDraft[f.dataset.task]=[...f.querySelectorAll('input[name=rx]:checked')].map(x=>x.value);
   });
   root.addEventListener('keydown',e=>{
     if(e.key==='Tab'){const dialog=root.querySelector('[role=dialog],[role=alertdialog]');if(!dialog)return;const items=[...dialog.querySelectorAll('button:not([disabled]),input:not([disabled]),summary,a[href]')];if(!items.length)return;const first=items[0],last=items.at(-1);

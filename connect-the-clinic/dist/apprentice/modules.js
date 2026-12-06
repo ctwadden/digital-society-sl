@@ -3,7 +3,7 @@
  * Module 1 (Cable wall): four idea cards, each with one check, then a prediction in the bench drill
  * and a three-question exit check. The engine marks answers from this data; the screen only shows it.
  * Module 2 (Device locker): three cards and a three-question exit check (no prediction).
- * Course references: IB DS 3.4 (Module 1), IB DS 3.3 (Module 2). Finer outcome codes: ALIGNMENT PENDING.
+ * Course references: IB DS 3.4 (Modules 1 and 3), IB DS 3.3 (Module 2). Finer outcome codes: ALIGNMENT PENDING.
  */
 
 const q=(id,text,options)=>Object.freeze({id,text,options:Object.freeze(options.map(([oid,label,correct,feedback])=>Object.freeze({id:oid,label,correct,feedback})))});
@@ -116,6 +116,72 @@ export const MODULE_DEVICES=Object.freeze({
   ])
 });
 
-export const MODULES=Object.freeze([MODULE_CABLES,MODULE_DEVICES]);
+/** Module 3 (Network rack, part 1): hubs, switches, access points and routers. Practice is the Lab 2 bench
+ *  (LAB_TASKS below), a small deterministic model the engine marks: who receives a message, and which device does which job. */
+export const MODULE_NETWORK_DEVICES=Object.freeze({
+  id:'module.netdevices',
+  stationId:'station.addressing',
+  practice:'lab',
+  number:3,
+  title:'Module 3 · Switches, hubs, access points and routers',
+  ican:'I can explain what a hub, switch, access point and router each do, and why schools replaced hubs with switches.',
+  cards:Object.freeze([
+    Object.freeze({id:'net.hub',title:'The hub shouts',picture:'hub',
+      body:'A hub copies every message out of every port. Every computer receives everything, and has to ignore what isn’t for it. On a busy lab network, all those copies slow everyone down, and anyone can read what wasn’t meant for them.',
+      analogy:'A teacher reading every student’s private note aloud to the whole class.',
+      check:q('check.net.hub','30 lab computers share one hub. One computer downloads a big file. What happens to the other 29?',[
+        ['nothing','Nothing: the file only goes to the computer that asked.',false,'That’s what a switch does. A hub copies it out of every port.'],
+        ['copies','They all receive copies of it, so the whole lab slows down.',true,'Right. A hub sends every message to everyone.'],
+        ['off','They switch off to save power.',false,'Computers don’t switch off. They’re flooded with copies they don’t need.']])}),
+    Object.freeze({id:'net.switch',title:'The switch delivers',picture:'switch',
+      body:'A switch learns which device is on which port, using each device’s MAC address (a hardware ID built into its network card). Then it sends each message only to the port where it’s going.',
+      analogy:'A mail sorter putting each letter in the right mailbox, not photocopying it for everyone.',
+      check:q('check.net.switch','Why is a switch more private than a hub?',[
+        ['faster-cable','It uses faster cables.',false,'The cables can be the same. The difference is where the switch sends each message.'],
+        ['password','It asks for a password.',false,'A switch doesn’t check passwords. It sends each message only to the port it’s for.'],
+        ['only-dest','It sends each message only to the device it’s for.',true,'Yes. Other computers never receive the copy, so they can’t read it.']])}),
+    Object.freeze({id:'net.ap',title:'The access point is the Wi-Fi door',picture:'ap',
+      body:'An access point connects Wi-Fi devices, like tablets and phones, to the wired network. It needs power, and a cable (its uplink) to the switch. Without the uplink, Wi-Fi devices can join it but can’t reach anything else.',
+      analogy:'A bridge from an island to the mainland: no bridge, no way across.',
+      check:q('check.net.ap','The access point has power, but no uplink cable to the switch. Can a tablet on its Wi-Fi reach the server?',[
+        ['yes','Yes: the Wi-Fi light is on.',false,'A light shows power. With no uplink, nothing leaves the access point.'],
+        ['no','No: the access point has no way through to the switch.',true,'Right. The tablet can join the Wi-Fi, but the route stops at the access point.']])}),
+    Object.freeze({id:'net.router',title:'The router joins networks',picture:'router',
+      body:'A switch connects devices on one network, like every computer in the school. A router moves data between different networks: for example, from the school’s network out to the internet, and back.',
+      analogy:'The switch is the hallway inside the school. The router is the front door onto the street.',
+      check:q('check.net.router','The library computers can print and open shared files, but no websites load. Which device should you check first?',[
+        ['switch','The switch: it joins the library computers.',false,'Printing works, so the switch is doing its job inside the school.'],
+        ['printer','The printer.',false,'Printing works fine. The problem is reaching outside the school.'],
+        ['router','The router, or its internet connection.',true,'Right. Inside the school works; getting out to the internet doesn’t. That’s the router’s job.']])})
+  ]),
+  exit:Object.freeze([
+    q('exit.net.lab','Lab 2 slows to a crawl whenever one student downloads a big file. You find an old hub in the cupboard. What should you change?',[
+      ['wifi','Add more Wi-Fi.',false,'The lab is wired. The hub is copying every download to every computer.'],
+      ['switch','Replace the hub with a switch.',true,'Right. The switch sends each download only to the computer that asked for it.'],
+      ['addresses','Change every computer’s address.',false,'The addresses are fine. The problem is the hub copying everything everywhere.']]),
+    q('exit.net.hospital','Nurses’ tablets join the hospital ward’s Wi-Fi, but can’t open patient records. The access point’s lights are on. What is the most likely problem?',[
+      ['uplink','The access point’s uplink cable to the switch is missing or broken.',true,'Yes. Lights mean power. The route stops at the access point.'],
+      ['router','The router to the internet is down.',false,'Patient records are inside the hospital network. They don’t go through the router to the internet.'],
+      ['tablets','The tablets need new screens.',false,'The screens work. The tablets can’t reach the records server.']]),
+    q('exit.net.which','Which device moves data between the school’s network and the internet?',[
+      ['switch','A switch',false,'A switch joins devices on one network.'],
+      ['ap','An access point',false,'An access point lets Wi-Fi devices onto the wired network.'],
+      ['router','A router',true,'Right. A router joins different networks together.'],
+      ['hub','A hub',false,'A hub copies messages to every port on one network.']])
+  ])
+});
+
+/** Lab 2 bench (Module 3 practice): four lab computers and a printer on one central box, which starts as an old hub.
+ *  Who receives a message is computed by labReceivers, the same rule the cards teach. */
+export const LAB_DEVICES=Object.freeze([['pc1','PC 1'],['pc2','PC 2'],['pc3','PC 3'],['pc4','PC 4'],['printer','Printer']]);
+export function labReceivers(box,from,to){return box==='hub'?LAB_DEVICES.map(([id])=>id).filter(id=>id!==from):[to];}
+export const LAB_TASKS=Object.freeze([
+  Object.freeze({id:'lab.hub',short:'Through the hub, PC 1’s file reached:',kind:'receivers',box:'hub',from:'pc1',to:'pc3',text:'The centre box is the old hub. PC 1 sends a file to PC 3. Tick every device that receives a copy.'}),
+  Object.freeze({id:'lab.switch',short:'Through the switch, it reached:',kind:'receivers',box:'switch',from:'pc1',to:'pc3',text:'Now the centre box is a switch. PC 1 sends the same file to PC 3. Tick every device that receives a copy.'}),
+  Object.freeze({id:'lab.router',short:'Out to the internet through:',kind:'pick',text:'PC 2 opens a website. Which device sends the request out of the school to the internet?',options:Object.freeze([['switch','The switch'],['router','The router'],['ap','The access point'],['printer','The printer']]),answer:'router'}),
+  Object.freeze({id:'lab.uplink',short:'The tablet’s gap:',kind:'pick',text:'The tablet has joined the access point’s Wi-Fi, but it can’t print. The access point has power. Where is the gap?',options:Object.freeze([['ap-switch','Between the access point and the switch'],['switch-router','Between the switch and the router'],['printer-power','The printer’s power'],['tablet-screen','The tablet’s screen']]),answer:'ap-switch'})
+]);
+
+export const MODULES=Object.freeze([MODULE_CABLES,MODULE_DEVICES,MODULE_NETWORK_DEVICES]);
 export const MODULE_BY_STATION=Object.freeze(Object.fromEntries(MODULES.map(m=>[m.stationId,m])));
 export const MODULE_QUESTIONS=Object.freeze(Object.fromEntries(MODULES.flatMap(m=>[...m.cards.map(c=>c.check),...m.exit].map(x=>[x.id,{...x,moduleId:m.id,exit:m.exit.includes(x)}]))));

@@ -21,9 +21,12 @@ export function train(d){
   power(d,dev(d,'infra.switch'));cable(d,dev(d,'role.reception'),1,dev(d,'infra.switch'),2);d.act({type:'RUN_TEST',testId:'reception'});d.act({type:'FINISH_VISIT'});
   if(lessons)for(const [questionId,optionId] of MODULE1_EXIT_ANSWERS)d.act({type:'ANSWER_MODULE',questionId,optionId});
   for(const [address,verdict] of [['172.20.8.0','network'],['172.20.8.77','usable'],['172.20.8.10','taken'],['172.20.9.5','other-network'],['172.20.8.255','broadcast'],['10.12.1.40','other-network']])d.act({type:'CLASSIFY_ADDRESS',address,verdict});
+  const m3=!!d.view.training?.modules?.['module.netdevices']?.required;
+  if(m3)netdevices(d);
   d.act({type:'START_DRILL',drillId:'drill.addressing.bench'});const pc=dev(d,'role.reception');d.act({type:'INSPECT_DEVICE',deviceId:pc.id});
   d.act({type:'NETWORK_ACTION',action:{type:'SET_STATIC_ADDRESS',deviceId:pc.id,address:'172.20.8.77',mask:'255.255.255.0'}});d.act({type:'RUN_TEST',testId:'reception'});d.act({type:'FINISH_VISIT'});
   rack(d);parts(d);
+  if(m3)for(const [questionId,optionId] of MODULE3_EXIT_ANSWERS)d.act({type:'ANSWER_MODULE',questionId,optionId});
   const m2=!!d.view.training?.modules?.['module.devices']?.required;
   if(m2)for(const [questionId,optionId] of MODULE2_CARD_ANSWERS)d.act({type:'ANSWER_MODULE',questionId,optionId});
   devices(d);
@@ -34,6 +37,15 @@ export const MODULE1_CARD_ANSWERS=[['check.cables.jobs','hdmi'],['check.cables.p
 export const MODULE1_EXIT_ANSWERS=[['exit.cables.wall','stops'],['exit.cables.next','retest'],['exit.cables.proof','test']];
 export const MODULE2_CARD_ANSWERS=[['check.devices.built','tablet'],['check.devices.server','everyone'],['check.devices.tradeoff','typing']];
 export const MODULE2_EXIT_ANSWERS=[['exit.devices.hospital','server'],['exit.devices.weekend','server'],['exit.devices.office','desktop']];
+export const MODULE3_CARD_ANSWERS=[['check.net.hub','copies'],['check.net.switch','only-dest'],['check.net.ap','no'],['check.net.router','router']];
+export const MODULE3_EXIT_ANSWERS=[['exit.net.lab','switch'],['exit.net.hospital','uplink'],['exit.net.which','router']];
+/** Module 3: the four cards, then the Lab 2 bench (hub prediction, swap, switch prediction, router, uplink). */
+export function netdevices(d){
+  for(const [questionId,optionId] of MODULE3_CARD_ANSWERS)d.act({type:'ANSWER_MODULE',questionId,optionId});
+  d.act({type:'LAB_ANSWER',taskId:'lab.hub',answer:'pc2,pc3,pc4,printer'});d.act({type:'LAB_SWAP'});
+  d.act({type:'LAB_ANSWER',taskId:'lab.switch',answer:'pc3'});d.act({type:'LAB_ANSWER',taskId:'lab.router',answer:'router'});d.act({type:'LAB_ANSWER',taskId:'lab.uplink',answer:'ap-switch'});
+  return d;
+}
 export const PAIR_ANSWERS=[['pair.same','talk'],['pair.street','different-network'],['pair.office','different-network'],['pair.clash','conflict'],['pair.wide','talk']];
 /** Network rack (0.12): predict each pair, then explain why the rack fix worked. */
 export function rack(d){for(const [pairId,prediction] of PAIR_ANSWERS)d.act({type:'PREDICT_PAIR',pairId,prediction});d.act({type:'EXPLAIN_FIX',reasonId:'why.match'});return d;}

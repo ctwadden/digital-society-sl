@@ -179,6 +179,15 @@ function trainingLine(view){
   if(last.kind==='sort'){const l=SORT_LINES[last.cableType];return {mood:last.code==='SORT_OK'?'pleased':'concerned',text:last.code==='SORT_OK'?l.ok:l.bad};}
   if(last.kind==='classify'){const c=t.candidates.find(x=>x.address===last.address);const right=view.trainingAnswers?.[last.address];
     return {mood:last.code==='CLASSIFY_OK'?'pleased':'thinking',text:last.code==='CLASSIFY_OK'?VERDICT_LINES[last.verdict]:'Not that one. Check: same first three numbers as 172.20.8? Is it .0 or .255? Is it already on the card?'};}
+  if(last.kind==='lab'){
+    const L={
+      'lab.hub':['Every port got a copy. That’s the hub shouting. Now swap it for the switch.','Think about how a hub works: it doesn’t know who anything is for. Where does PC 1’s file go?'],
+      'lab.switch':['Only PC 3. The switch learned where PC 3 lives and sent it straight there.','A switch knows which port each device is on. Who actually needs this file?'],
+      'lab.router':['Right. The router is the school’s front door to the internet.','The switch keeps traffic inside the school. Which box leads outside?'],
+      'lab.uplink':['Yes. The tablet is on the Wi-Fi island, and the bridge to the switch is missing.','The access point has power and the tablet joined it. What carries the Wi-Fi traffic to the rest of the network?']};
+    if(last.code==='LAB_SWAPPED')return {mood:'pleased',text:'Same cables, same computers. Only the box in the middle changed. Send the file again and see who gets it.'};
+    const l=L[last.taskId];return {mood:last.code==='LAB_OK'?'pleased':'thinking',text:last.code==='LAB_OK'?l[0]:l[1]};
+  }
   if(last.kind==='ask')return {mood:'explaining',text:TOPICS[last.code]||why({visit:{id:'training'}})};
   return {mood:'neutral',text:''};
 }

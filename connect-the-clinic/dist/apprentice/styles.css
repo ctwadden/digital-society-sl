@@ -208,3 +208,10 @@
 .ll-m-side ul{list-style:none;margin:4px 0 0;padding:0;display:grid;gap:3px;font-size:.8rem;justify-self:stretch}
 .ll-m-side li.plus::before{content:"+ ";color:#1d5e3a;font-weight:900}.ll-m-side li.minus::before{content:"− ";color:#9a2f1f;font-weight:900}
 .ll-m-vs{align-self:center;font-weight:800;color:var(--muted);font-size:.8rem}
+/* ---------- 0.15 Module 3: rack tabs and the Lab 2 bench ---------- */
+.ll-tabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin:6px 0 12px;background:#efe6d0;border-radius:12px;padding:4px}
+.ll-tab{font:inherit;font-size:.85rem;font-weight:700;border:0;border-radius:9px;padding:8px 6px;background:transparent;color:var(--ink);cursor:pointer;line-height:1.25}
+.ll-tab.is-on{background:#fff;box-shadow:0 1px 3px #0002}
+.ll-lab-done{list-style:none;margin:6px 0;padding:0;display:grid;gap:4px;font-size:.85rem}
+.ll-lab-done li{background:#f2faf5;border-radius:8px;padding:5px 8px;color:#1d5e3a}
+.ll-predict fieldset input[type=checkbox]{margin:0;width:18px;height:18px;accent-color:#17675f}
