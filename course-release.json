@@ -122,12 +122,12 @@
     {
       "id": "sim-floor-shift",
       "title": "Floor Shift \u00b7 computer adviser",
-      "visible": false
+      "visible": true
     },
     {
       "id": "sim-cpu-bench",
       "title": "CPU Bench",
-      "visible": false
+      "visible": true
     }
   ]
 }
