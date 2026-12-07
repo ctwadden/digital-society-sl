@@ -100,11 +100,11 @@
       "videos": [
         {
           "title": "Video 1A: Networks by size (about 5 min)",
-          "youtube_id": ""
+          "youtube_id": "eDuCAx_-k_Q"
         },
         {
           "title": "Video 1B: Who holds the data? (about 5 min)",
-          "youtube_id": ""
+          "youtube_id": "VmECut7TIDE"
         }
       ],
       "workbook_url": "lessons/ibds-26-s04-d06/L1_Workbook.html",
@@ -144,7 +144,7 @@
       "videos": [
         {
           "title": "Characteristics of computing networks",
-          "youtube_id": ""
+          "youtube_id": "XLYvVjGIaOc"
         },
         {
           "title": "Code.org · Packets, routing and reliability",
@@ -152,7 +152,7 @@
         },
         {
           "title": "Part B · Layers, addresses and fair access",
-          "youtube_id": ""
+          "youtube_id": "t3Csg_ik9-Y"
         }
       ],
       "workbook_url": "lessons/ibds-26-s04-d08/L3_Workbook.html",
@@ -177,7 +177,7 @@
       "videos": [
         {
           "title": "Services, the Web and Follow the message",
-          "youtube_id": ""
+          "youtube_id": "A5_iUJ-3acA"
         }
       ],
       "workbook_url": "lessons/ibds-26-s04-d09/L4_Workbook.html",
@@ -217,7 +217,7 @@
       "videos": [
         {
           "title": "Internet dilemmas and security",
-          "youtube_id": ""
+          "youtube_id": "SZmrtkmJacc"
         }
       ],
       "workbook_url": "lessons/ibds-26-s04-d11/L6_Workbook.html",

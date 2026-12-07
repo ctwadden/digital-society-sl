@@ -90,7 +90,13 @@ def main():
             next(x for x in candidate['lessons'] if x['id'] == lesson['id'])['visible'] = visible
             assert (f'<article class="card" id="{lesson["id"]}">' in build(candidate)) == visible
     assert 'Two classes: Part A, then Part B' in build()
-    assert 'Video: coming soon' in build()
+    candidate = copy.deepcopy(data)
+    for item in candidate['lessons']:
+        for video in item['videos']:
+            video['youtube_id'] = ''
+    assert 'Video: coming soon' in build(candidate)
+    for video_id in ['eDuCAx_-k_Q', 'VmECut7TIDE', 'XLYvVjGIaOc', 't3Csg_ik9-Y', 'A5_iUJ-3acA', 'SZmrtkmJacc']:
+        assert f'https://www.youtube.com/watch?v={video_id}' in build()
     assert 'Your teacher will post the hand-in in Classroom' in build()
     candidate = copy.deepcopy(data)
     candidate['lessons'][5]['student_url'] = 'https://example.org/synthetic-form'
