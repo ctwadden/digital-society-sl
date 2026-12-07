@@ -156,6 +156,48 @@ pre.copybox{white-space:pre-wrap;background:#f3f5fa;border-radius:8px;padding:10
 .confetti{position:fixed;top:-12px;width:10px;height:14px;z-index:60;animation:fall linear forwards}
 @keyframes fall{to{transform:translateY(105vh) rotate(720deg)}}
 
+
+/* Packet School */
+.dialog.wide{max-width:960px}
+.stage{background:#132640;border-radius:14px;height:270px;position:relative;overflow:hidden;color:#fff;margin:6px 0 10px}
+.stage .it{opacity:0;transform:translateY(14px);transition:opacity .5s,transform .5s}
+.stage .it.on{opacity:1;transform:none}
+.caption{min-height:120px;font-size:1.08rem;line-height:1.45}
+.caption p{margin:.25em 0}
+.caption p.ex{background:#eef4ff;border-left:4px solid var(--hero);padding:4px 10px;border-radius:6px}
+.caption p.newest{animation:fadein .5s}
+@keyframes fadein{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.ctrl{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.ctrl .btn.ghost{color:var(--ink);border-color:#b8c4dc}
+.sdots{display:flex;gap:6px;margin-left:auto}
+.sdots i{width:12px;height:12px;border-radius:50%;background:#c9d3e6;display:inline-block}
+.sdots i.on{background:var(--hero)}
+.scene-title{display:flex;align-items:baseline;gap:10px}
+.scene-title small{color:var(--muted)}
+.road{position:absolute;left:40px;right:40px;top:150px;height:10px;background:#33476b;border-radius:5px}
+.snode{position:absolute;top:120px;width:70px;text-align:center;font-size:.8rem}
+.snode .box{width:56px;height:56px;margin:0 auto 4px;border-radius:12px;background:#24375a;border:3px solid #3f5a88;display:grid;place-items:center}
+.snode .box svg{width:36px;height:36px}
+.flowpk{position:absolute;top:140px;left:40px;width:16px;height:16px;border-radius:4px;background:var(--accent);animation:flow 4s linear infinite}
+@keyframes flow{from{transform:translateX(0)}to{transform:translateX(780px)}}
+.bigpk{position:absolute;left:30px;top:20px;width:110px}
+.tag3{position:absolute;width:250px;background:#fffdf7;color:#14213d;border-radius:10px;padding:8px 12px;font-size:.9rem}
+.tag3 b{display:block;font-size:1rem;letter-spacing:.06em;text-transform:uppercase}
+.bin{position:absolute;bottom:12px;width:46%;height:200px;border:3px dashed #7f93b8;border-radius:12px;padding:30px 8px 8px;display:flex;flex-wrap:wrap;gap:6px;align-content:flex-start}
+.bin h4{position:absolute;top:6px;left:10px;margin:0;font-size:.85rem;letter-spacing:.08em}
+.bin.proto{left:2%;border-color:#8fb3ff}.bin.pol{right:2%;border-color:#ffb703}
+.chip{background:#e8eef9;color:#14213d;border-radius:8px;padding:4px 8px;font-weight:700;font-size:.82rem;max-width:100%}
+.chip.pol{background:#fff1c9}
+.chip.card{border:2px solid var(--accent)}
+.wordgrid{position:absolute;inset:16px;display:flex;flex-wrap:wrap;gap:12px;align-content:center;justify-content:center}
+.wordgrid .chip{font-size:1.25rem;padding:10px 16px}
+.duel{position:absolute;left:20px;right:20px;display:grid;grid-template-columns:44px 1fr 30px 44px 1fr;align-items:center;gap:6px;font-weight:700;font-size:.92rem}
+.duel svg{width:40px;height:40px}
+.sbadge{position:static;display:inline-block;background:var(--accent);color:#1b1300;font-weight:800;border-radius:10px;padding:6px 12px}
+mark.pw{background:#cfe0ff;color:inherit;border-radius:4px;padding:0 2px}
+.tip{background:#eef4ff;border-radius:8px;padding:6px 10px;font-size:.92rem;margin:6px 0}
+.checkq .tile.right{background:#dff5e7;border-color:var(--good)}
+.wordbank dl{margin:0}.wordbank dt{font-weight:800;margin-top:8px}.wordbank dd{margin:0}
 /* Reduced motion */
 @media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
 body.calm *{animation:none!important;transition:none!important}
@@ -870,6 +912,88 @@ body.calm .shield svg,body.calm .demo .d-sh{opacity:1}
 }
 </script>
 
+<!-- Packet School teaching text. Facts are quoted word for word from the L4/L6 lesson files (vocab, with
+     their source) or from the card block (card refs). Other lines are plain linking text written for the game. -->
+<script id="learn-data" type="application/json">
+{
+  "vocab": [
+    {"id": "packet", "source": "L6 vocabulary.23", "text": "Packet: A small unit of data carried across a network."},
+    {"id": "device", "source": "L4 vocabulary.2", "text": "Device: Equipment processing or passing data. Example: a phone, router or server."},
+    {"id": "protocol", "source": "L4 vocabulary.3", "text": "Protocol: Agreed technical communication rules. Example: SMTP sends mail."},
+    {"id": "policy", "source": "L4 vocabulary.4", "text": "Policy: A rule people or organisations set about allowed use. Example: a spam-filter rule."},
+    {"id": "rule", "source": "L4 stages.Learn.blocks.0", "text": "A protocol tells machines how to communicate. A policy says what people allow."},
+    {"id": "https-q", "source": "L6 questions.11.prompt", "text": "A company requires HTTPS on its web portal. Which distinction is correct?"},
+    {"id": "https-a", "source": "L6 questions.11.options.2", "text": "The requirement is a policy; HTTPS is a protocol."},
+    {"id": "https-why", "source": "L6 questions.11.explain", "text": "A policy can require a communication protocol. The requirement and the protocol have different jobs. [NET-L6; storybook definitions]"},
+    {"id": "ip", "source": "L6 vocabulary.28", "text": "IP: Internet Protocol. Carries addressed packets between networks."},
+    {"id": "tcp", "source": "L4 vocabulary.11", "text": "TCP: Transmission Control Protocol supplies an ordered, reliable data stream. Example: carrying SMTP traffic."},
+    {"id": "wifi", "source": "L4 vocabulary.8", "text": "Wi-Fi: Radio networking for a local connection. Example: a phone connecting to an access point."},
+    {"id": "dns", "source": "L6 vocabulary.29", "text": "DNS: Domain Name System. Looks up an IP address for a service name."},
+    {"id": "smtp", "source": "L4 vocabulary.14", "text": "SMTP: Simple Mail Transfer Protocol submits and forwards email. Example: between mail servers."},
+    {"id": "imap", "source": "L4 vocabulary.15", "text": "IMAP: Internet Message Access Protocol accesses stored email. Example: fetching mail in an app."},
+    {"id": "https", "source": "L4 vocabulary.18", "text": "HTTPS: HTTP protected by TLS. Example: a secure connection to an online shop."},
+    {"id": "tls", "source": "L6 vocabulary.31", "text": "TLS: Transport Layer Security. Encrypts data in transit and checks the server’s identity."},
+    {"id": "firewall", "source": "L6 vocabulary.14", "text": "Firewall: A control that filters traffic using rules. It cannot guarantee protection from phishing."},
+    {"id": "spamfilter", "source": "L6 vocabulary.17", "text": "Spam filter: A tool that removes many unwanted messages from an inbox."}
+  ],
+  "protocolTerms": ["HTTPS", "HTTP", "IMAP", "SMTP", "TLS", "TCP", "DNS", "IP", "Wi-Fi"],
+  "scenes": [
+    {"title": "You are the message", "anim": "packets", "lines": [
+      {"text": "When you send a text, an email or an online order, it travels as data."},
+      {"v": "packet"},
+      {"text": "The data hops from stop to stop: phones, towers, routers and servers. That path is the route."},
+      {"text": "In Packet Run, you are that message. Your job: get there safely."}
+    ]},
+    {"title": "Every stop has three parts", "anim": "three", "lines": [
+      {"v": "device"},
+      {"v": "protocol"},
+      {"v": "policy"},
+      {"v": "rule"}
+    ]},
+    {"title": "Protocol or policy? Ask: who decides?", "anim": "sort", "lines": [
+      {"text": "Protocols are rules machines follow. They often have short names like IP, TCP, SMTP or HTTPS."},
+      {"text": "Policies are choices people or companies make. Look for words like decides, allows, rules or limits."},
+      {"card": "hop:text-1.protocol", "label": "Example from the Text route. Protocol at the sender phone"},
+      {"card": "hop:text-1.policy", "label": "Policy at the same stop. Who decides? The user and the provider"},
+      {"v": "https-q"},
+      {"v": "https-a"}
+    ]},
+    {"title": "Protocol words you will see", "anim": "words", "lines": [
+      {"v": "ip"}, {"v": "tcp"}, {"v": "wifi"}, {"v": "dns"}, {"v": "smtp"}, {"v": "imap"}, {"v": "https"}, {"v": "tls"},
+      {"text": "Your textbook calls HTTPS “secure hypertext transfer protocol”. The security part is TLS. TLS replaced an older protocol called SSL, so you may see either name."}
+    ]},
+    {"title": "Hackers and defenders", "anim": "duel", "lines": [
+      {"text": "Hackers wait at some stops. Each one tries a different attack."},
+      {"text": "Play the defender that matches the attack. Here are three matches from the game."},
+      {"text": "Every defender has a LIMIT: something it cannot stop. For example:"},
+      {"v": "firewall"},
+      {"v": "spamfilter"},
+      {"text": "Inboxes hold email, so spam filters only work on email routes."}
+    ]},
+    {"title": "How to score", "anim": "score", "lines": [
+      {"text": "Build the route in order. A wrong tile bounces back and costs a few seconds."},
+      {"text": "Unlock each gate: Device, Protocol, Policy. All three right first try builds your streak: ×2, then ×3."},
+      {"text": "Perfect gates earn coins. Coins pay for defenders."},
+      {"text": "Your first trip on each route is a training run: you study the route first, and protocol words are highlighted. Then replay to beat your best."}
+    ]}
+  ],
+  "checks": [
+    {"q": "At a tower: “Carrier decides coverage and data allowance.” Protocol or policy?", "ref": "hop:text-2.policy",
+     "options": ["Protocol", "Policy"], "answer": 1,
+     "feedback": "Policy. The carrier decides it. Look for who decides or allows."},
+    {"q": "At the sender mail server: “SMTP + TLS”. Protocol or policy?", "ref": "hop:email-2.protocol",
+     "options": ["Protocol", "Policy"], "answer": 0,
+     "feedback": "Protocol. SMTP and TLS are technical rules machines follow to send mail safely."},
+    {"q": "A company requires HTTPS on its web portal. Which part is the policy?", "ref": "vocab:https-a",
+     "options": ["HTTPS", "The company’s requirement"], "answer": 1,
+     "feedback": "The requirement is a policy; HTTPS is a protocol."},
+    {"q": "“An attacker has the messaging-account password and tries to sign in.” Which defender matches?", "ref": "threat:text-stolen",
+     "options": ["Spam filter", "Two-step sign-in", "Patching"], "answer": 1,
+     "feedback": "Two-step sign-in. Another sign-in check helps when an attacker has only the password."}
+  ]
+}
+</script>
+
 <!-- Engine: pure functions, no page access. test_data.mjs runs this in Node. -->
 <script id="engine">
 (function (root) {
@@ -1111,9 +1235,21 @@ function startRun(journeyId, boss) {
     debriefText: ''
   };
   S.max = E.maxScore(DATA, R, journey, boss);
-  setTimer(opts.relaxed ? null : (R.routeSecondsBase + hops.length * R.routeSecondsPerHop) * 1000, onDraftTimeout);
+  S.training = !boss && !loadBest()[journeyId];
+  if (S.training) {
+    S.phase = 'preview';
+    setTimer(null);
+    render();
+    say(`${S.name}. Training run. Study the route: ${hops.map(h => h.title).join(', ')}. Then build it from memory.`);
+    return;
+  }
+  beginDraft();
+}
+function beginDraft() {
+  S.phase = 'draft';
+  setTimer(opts.relaxed ? null : (R.routeSecondsBase + S.hops.length * R.routeSecondsPerHop) * 1000, onDraftTimeout);
   render();
-  say(`${S.name}. Build the route. ${hops.length} hops. Pick the hop that comes first.`);
+  say(`${S.name}. Build the route. ${S.hops.length} stops. Pick the stop that comes first.`);
 }
 
 /* ---------- timer ---------- */
@@ -1189,7 +1325,8 @@ function map() {
     const ev = S.events[h.id];
     const cls = [];
     let current = false;
-    if (S.phase === 'draft') { if (i === S.placed - 1) current = true; cls.push('done'); }
+    if (S.phase === 'preview') { if (i === 0) current = true; }
+    else if (S.phase === 'draft') { if (i === S.placed - 1) current = true; cls.push('done'); }
     else if (['arrive', 'hacker', 'debrief'].includes(S.phase)) cls.push('done');
     else if (i < S.step) cls.push('done');
     else if (i === S.step) { cls.push('now'); current = true; }
@@ -1205,6 +1342,7 @@ function map() {
 }
 
 function panel(p) {
+  if (p === 'preview') return panelPreview();
   if (p === 'draft') return panelDraft();
   if (p === 'ambush') return panelAmbush();
   if (p === 'gate') return panelGate();
@@ -1213,6 +1351,17 @@ function panel(p) {
   if (p === 'arrive') return panelArrive();
   if (p === 'debrief') return panelDebrief();
   return '';
+}
+
+/* ----- 0. training run: study the route ----- */
+function panelPreview() {
+  const list = S.hops.map((h, i) => `<li><b>${esc(h.title)}</b></li>`).join('');
+  return `<h2>Training run: study the route</h2>
+  <p class="lead">First trip on this route. Read the stops in order. Next you build it from memory, against the clock.</p>
+  ${S.journey.intro ? `<p class="muted">${esc(S.journey.intro)}</p>` : ''}
+  <ol>${list}</ol>
+  <p class="tip">Hackers are lurking on the map. On a training run, protocol words are <mark class="pw">highlighted</mark> at each gate.</p>
+  <button class="btn" data-act="preview-done" data-autofocus>I'm ready: build it ▶</button>`;
 }
 
 /* ----- 1. route draft ----- */
@@ -1357,7 +1506,7 @@ function panelGate() {
     const buttons = g.opts[key].map((o, i) => {
       const wrong = (g.wrong[key] || []).includes(i);
       const right = locked && o.ok;
-      return `<button class="tile${right ? ' right' : ''}${wrong ? ' wrong' : ''}" data-act="slot" data-slot="${key}" data-i="${i}" ${locked || wrong ? 'disabled' : ''}>${right ? lockSVG : ''}${esc(o.text)}</button>`;
+      return `<button class="tile${right ? ' right' : ''}${wrong ? ' wrong' : ''}" data-act="slot" data-slot="${key}" data-i="${i}" ${locked || wrong ? 'disabled' : ''}>${right ? lockSVG : ''}${S.training ? markTerms(o.text) : esc(o.text)}</button>`;
     }).join('');
     return `<div class="slot${locked ? ' locked' : ''}"><h3>${title}</h3><p class="muted" style="margin:0;font-size:.85rem">${esc(GAME.words[key])}</p>
       <div class="choices" role="group" aria-label="${title} options">${buttons}</div></div>`;
@@ -1365,10 +1514,13 @@ function panelGate() {
   const hint = S.boss ? '' : g.showHint
     ? `<p class="hint"><b>Hint:</b> ${esc(hop.hint)}</p>`
     : `<button class="btn ghost small" style="color:var(--ink);border-color:#b8c4dc" data-act="gate-hint">Show hint</button>`;
+  const tip = S.training ? '<p class="tip">Training run: <mark class="pw">highlighted</mark> words are protocol names. Policy = what people decide or allow.</p>' : '';
+  const bank = S.boss ? '' : '<button class="btn ghost small" style="color:var(--ink);border-color:#b8c4dc" data-act="wordbank">Word bank</button>';
   return `<h2>Gate lock ${S.step + 1} of ${S.hops.length}: ${esc(hop.title)}</h2>
     <p class="lead">Unlock the gate. All three right on the first try builds your streak.</p>
+    ${tip}
     <div class="slots">${slot('device', 'Device')}${slot('protocol', 'Protocol')}${slot('policy', 'Policy')}</div>
-    ${hint}`;
+    <div class="row" style="margin-top:8px">${hint}${bank}</div>`;
 }
 function onSlot(key, i, btn) {
   const g = S.gate;
@@ -1582,7 +1734,7 @@ function renderTitle() {
     <div>
       <h1>PACKET RUN</h1>
       <p class="lead" style="font-size:1.2rem">You <b>are</b> the message. Race across the city network, unlock every gate, and beat the hackers waiting on the way.</p>
-      <div class="row"><button class="btn" data-act="how" data-autofocus>How to play (30 seconds)</button>${toggles(false)}
+      <div class="row"><button class="btn" data-act="school" data-autofocus>🎬 Packet School (3 min)</button><button class="btn ghost" data-act="how">How to play (30 sec)</button>${toggles(false)}
         <button class="btn ghost toggle" data-act="relaxed" aria-pressed="${opts.relaxed}">Relaxed timers</button></div>
     </div>
     <div class="hero-face" style="text-align:center">${packetSVG('happy')}</div>
@@ -1591,7 +1743,7 @@ function renderTitle() {
   <div class="levels">${levels}${boss}</div>
   <p class="muted" style="color:#b9c6e0">Your best scores stay on this device only. Scores are for fun and practice, never a mark.</p>
   <details class="teacher"><summary>For teachers</summary>
-    <p>Networks L4 “Follow the message” (route, device, protocol, policy) and L6 “Security” (threats, defences and their limits). All network facts come from the Sprint 4 Route Builder card block. 15-minute use: 2 min How to play, 9 min play (Text, then Email), 4 min debrief pasted where you ask. Full notes are in the README.</p>
+    <p>Networks L4 “Follow the message” (route, device, protocol, policy) and L6 “Security” (threats, defences and their limits). All network facts come from the Sprint 4 Route Builder card block. New players see Packet School (a 3-minute animated explainer and 4 quick checks) before their first run; anyone can replay it. 15-minute use: 3 min Packet School together, 8 min play (Text, then Email), 4 min debrief pasted where you ask. Full notes are in the README.</p>
     <button class="btn ghost small" data-act="unlock">Unlock all levels for this visit</button>
   </details>`;
   const f = app.querySelector('[data-autofocus]'); if (f) f.focus();
@@ -1619,19 +1771,205 @@ function howToPlay() {
   layer.querySelector('[data-act="close-how"]').focus();
 }
 
+
+/* ---------- Packet School: animated explainer + quick check ---------- */
+const LEARN = JSON.parse(document.getElementById('learn-data').textContent);
+let school = null;
+const vocab = id => LEARN.vocab.find(v => v.id === id);
+function cardRef(ref) {
+  const [kind, rest] = ref.split(':');
+  if (kind === 'hop') {
+    const [hid, field] = rest.split('.');
+    return DATA.journeys.flatMap(j => j.hops).find(h => h.id === hid)[field];
+  }
+  if (kind === 'threat') return DATA.threats.find(t => t.id === rest).prompt;
+  if (kind === 'vocab') return vocab(rest).text;
+  return '';
+}
+function termHTML(text) {
+  const i = text.indexOf(':');
+  return i > 0 && i < 40 ? `<b>${esc(text.slice(0, i))}:</b>${esc(text.slice(i + 1))}` : esc(text);
+}
+function lineHTML(l) {
+  if (l.v) return termHTML(vocab(l.v).text);
+  if (l.card) return `<span class="muted">${esc(l.label)}:</span> <b>“${esc(cardRef(l.card))}”</b>`;
+  return esc(l.text);
+}
+function lineMs(l) {
+  const t = l.v ? vocab(l.v).text : l.card ? cardRef(l.card) + ' ' + l.label : l.text;
+  return 1600 + t.split(/\s+/).length * 330;
+}
+const PW_RE = new RegExp('\\b(' + LEARN.protocolTerms.map(t => t.replace(/[-]/g, '\\-')).join('|') + ')\\b', 'g');
+function markTerms(text) { return esc(text).replace(PW_RE, '<mark class="pw">$1</mark>'); }
+
+function stageHTML(anim) {
+  const it = (step, html, style) => `<div class="it" data-step="${step}" style="position:absolute;${style || ''}">${html}</div>`;
+  if (anim === 'packets') {
+    const names = ['Phone', 'Tower', 'Router', 'Server'];
+    const nodes = names.map((n, i) => `<div class="snode" style="left:${60 + i * 240}px"><div class="box">${nodeSVG}</div>${n}</div>`).join('');
+    const pks = [0, 1, 2, 3].map(i => `<span class="flowpk" style="animation-delay:${i * 1}s"></span>`).join('');
+    return it(0, packetSVG('happy'), 'left:20px;top:14px;width:90px') +
+      it(1, pks, 'inset:0') +
+      it(2, `<div class="road"></div>${nodes}`, 'inset:0') +
+      it(3, '<span class="sbadge">YOU = the message</span>', 'right:30px;top:24px');
+  }
+  if (anim === 'three') {
+    return `<div style="position:absolute;left:50%;top:90px;transform:translateX(-50%);text-align:center"><div class="snode" style="position:static;width:auto"><div class="box" style="width:80px;height:80px">${nodeSVG}</div>One stop</div></div>` +
+      it(0, '<div class="tag3"><b>Device</b>The machine</div>', 'left:24px;top:30px') +
+      it(1, '<div class="tag3" style="border-left:6px solid #8fb3ff"><b>Protocol</b>Rules machines follow</div>', 'right:24px;top:30px') +
+      it(2, '<div class="tag3" style="border-left:6px solid #ffb703"><b>Policy</b>What people decide or allow</div>', 'right:24px;top:150px') +
+      it(3, '<span class="sbadge">Machines → protocol · People → policy</span>', 'left:24px;bottom:24px');
+  }
+  if (anim === 'sort') {
+    const c = (step, txt, cls) => `<span class="chip it ${cls || ''}" data-step="${step}" style="position:relative">${esc(txt)}</span>`;
+    return `<div class="bin proto"><h4>PROTOCOL · machines</h4>${['IP', 'TCP', 'SMTP', 'HTTPS'].map(t => c(0, t)).join('')}${c(2, cardRef('hop:text-1.protocol'), 'card')}${c(5, 'HTTPS', 'card')}</div>
+      <div class="bin pol"><h4>POLICY · people decide</h4>${['decides', 'allows', 'rules', 'limits'].map(t => c(1, t, 'pol')).join('')}${c(3, cardRef('hop:text-1.policy'), 'pol card')}${c(5, 'Company requires HTTPS', 'pol card')}</div>`;
+  }
+  if (anim === 'words') {
+    const terms = ['ip', 'tcp', 'wifi', 'dns', 'smtp', 'imap', 'https', 'tls'];
+    return `<div class="wordgrid">${terms.map((t, i) => `<span class="chip it" data-step="${i}" style="position:relative">${esc(vocab(t).text.split(':')[0])}</span>`).join('')}
+      <span class="chip it pol" data-step="8" style="position:relative">SSL = older name</span></div>`;
+  }
+  if (anim === 'duel') {
+    const rows = [['text-phishing', 'training'], ['text-stolen', 'two-step'], ['email-evil', 'tls']].map(([tid, did], i) => {
+      const t = DATA.threats.find(x => x.id === tid), d = E.defence(DATA, did);
+      return `<div class="duel it" data-step="1" style="top:${20 + i * 56}px">${hackerSVG(t.kind)}<span>${esc(t.kind)}</span><span>→</span>${heroSVG(did)}<span>${esc(d.label)}</span></div>`;
+    }).join('');
+    return it(0, hackerSVG('man-in-the-middle', 'A hacker waiting at a stop'), 'right:30px;top:20px;width:70px') + rows +
+      it(2, '<span class="limit" style="font-size:1.2rem">LIMIT</span>', 'left:24px;bottom:60px') +
+      it(4, '<span class="sbadge">Spam filter: email only</span>', 'right:24px;bottom:24px');
+  }
+  if (anim === 'score') {
+    return it(0, `<span class="chip">${esc(cardRef('hop:text-1.title'))}</span> <span class="chip">${esc(cardRef('hop:text-2.title'))}</span> <span class="chip">…</span>`, 'left:24px;top:24px') +
+      it(1, '<span class="stat streak" style="font-size:1.3rem">Streak <i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i> <b>×3</b></span>', 'left:24px;top:90px') +
+      it(2, '<span style="font-size:1.6rem;font-weight:800"><span class="coin"></span>+1</span>', 'left:24px;top:150px') +
+      it(3, `<div style="display:flex;align-items:center;gap:12px"><div style="width:90px">${packetSVG('star')}</div><span class="sbadge" style="position:static">TRAINING RUN</span><span class="big-stars">★★★</span></div>`, 'right:24px;top:110px');
+  }
+  return '';
+}
+
+function openSchool(then) {
+  clearTimeout(school && school.t);
+  school = { scene: 0, line: 0, playing: !(opts.calm || opts.relaxed), then: then || null, check: -1, picked: {} };
+  if (!school.playing) school.line = LEARN.scenes[0].lines.length - 1;
+  renderSchool();
+  if (school.playing) schedule();
+}
+function schedule() {
+  clearTimeout(school.t);
+  if (!school.playing || school.check >= 0) return;
+  const sc = LEARN.scenes[school.scene];
+  const l = sc.lines[school.line];
+  school.t = setTimeout(() => {
+    if (!school || !school.playing) return;
+    if (school.line + 1 < sc.lines.length) { school.line++; renderSchool(true); schedule(); }
+    else if (school.scene + 1 < LEARN.scenes.length) { school.scene++; school.line = 0; renderSchool(true); schedule(); }
+    else { school.playing = false; renderSchool(true); }
+  }, lineMs(l) + (school.line + 1 === sc.lines.length ? 1500 : 0));
+}
+function renderSchool(keepFocus) {
+  if (!school) return;
+  if (school.check >= 0) return renderCheck();
+  const sc = LEARN.scenes[school.scene];
+  const shown = sc.lines.slice(0, school.line + 1);
+  const caps = shown.map((l, i) => `<p class="${l.card || l.v ? 'ex' : ''}${i === school.line ? ' newest' : ''}">${lineHTML(l)}</p>`).join('');
+  const dots = LEARN.scenes.map((_, i) => `<i class="${i <= school.scene ? 'on' : ''}"></i>`).join('');
+  const last = school.scene + 1 === LEARN.scenes.length && school.line + 1 === sc.lines.length;
+  const active = document.activeElement && document.activeElement.dataset ? document.activeElement.dataset.act : null;
+  layer.innerHTML = `<div class="overlay" role="dialog" aria-modal="true" aria-labelledby="schoolT">
+    <div class="dialog wide school">
+      <div class="scene-title"><h2 id="schoolT">Packet School: ${esc(sc.title)}</h2><small>Part ${school.scene + 1} of ${LEARN.scenes.length}</small></div>
+      <div class="stage" role="img" aria-label="Animation for: ${esc(sc.title)}. The words below say everything it shows.">${stageHTML(sc.anim)}</div>
+      <div class="caption" aria-live="polite">${caps}</div>
+      <div class="ctrl">
+        <button class="btn ghost small" data-act="sc-back" ${school.scene === 0 && school.line === 0 ? 'disabled' : ''}>◀ Back</button>
+        <button class="btn ghost small" data-act="sc-play">${school.playing ? '⏸ Pause' : '▶ Play'}</button>
+        <button class="btn ghost small" data-act="sc-next" ${last ? 'disabled' : ''}>Next ▶</button>
+        <button class="btn small" data-act="sc-check">${last ? 'Quick check ▶' : 'Skip to quick check'}</button>
+        <span class="sdots" aria-hidden="true">${dots}</span>
+      </div>
+    </div></div>`;
+  const items = [...layer.querySelectorAll('.stage .it')];
+  items.forEach(el => { if (+el.dataset.step < school.line) el.classList.add('on'); });
+  requestAnimationFrame(() => requestAnimationFrame(() => items.forEach(el => { if (+el.dataset.step <= school.line) el.classList.add('on'); })));
+  const f = (keepFocus && active && layer.querySelector(`[data-act="${active}"]:not(:disabled)`)) || layer.querySelector(last ? '[data-act="sc-check"]' : '[data-act="sc-play"]');
+  if (f) f.focus();
+}
+function schoolStep(dir) {
+  const sc = LEARN.scenes[school.scene];
+  if (dir > 0) {
+    if (school.line + 1 < sc.lines.length) school.line++;
+    else if (school.scene + 1 < LEARN.scenes.length) { school.scene++; school.line = school.playing ? 0 : LEARN.scenes[school.scene].lines.length - 1; }
+  } else {
+    if (school.line > 0 && school.playing) school.line--;
+    else if (school.scene > 0) { school.scene--; school.line = school.playing ? 0 : LEARN.scenes[school.scene].lines.length - 1; }
+    else school.line = 0;
+  }
+  renderSchool(true); schedule();
+}
+function renderCheck() {
+  const c = LEARN.checks[school.check];
+  if (!c) {
+    const anyBest = Object.keys(loadBest()).length > 0;
+    layer.innerHTML = `<div class="overlay" role="dialog" aria-modal="true" aria-labelledby="schoolT"><div class="dialog wide">
+      <h2 id="schoolT">You're ready!</h2>${packetSVG('star').replace('<svg', '<svg style="width:120px"')}
+      <p class="lead">Your first run on each route is a training run. Study the route, then build it from memory.</p>
+      <div class="ctrl"><button class="btn" data-act="sc-done">${school.then ? 'Start my first run ▶' : 'Back to the levels'}</button>
+      <button class="btn ghost small" data-act="sc-again">Watch again</button></div></div></div>`;
+    layer.querySelector('[data-act="sc-done"]').focus();
+    return;
+  }
+  const picked = school.picked[school.check] || [];
+  const solved = picked.includes(c.answer);
+  const opts2 = c.options.map((o, i) => `<button class="tile${i === c.answer && solved ? ' right' : ''}${picked.includes(i) && i !== c.answer ? ' wrong' : ''}" data-act="sc-pick" data-i="${i}" ${solved || picked.includes(i) ? 'disabled' : ''}>${esc(o)}</button>`).join('');
+  const fb = solved ? `<p class="why"><b class="good">Yes!</b> ${esc(c.feedback)}</p>`
+    : picked.length ? `<p class="why"><b class="bad">Not quite.</b> Try the other one. Tip: machines follow protocols; people decide policies.</p>` : '';
+  layer.innerHTML = `<div class="overlay" role="dialog" aria-modal="true" aria-labelledby="schoolT"><div class="dialog wide checkq">
+    <div class="scene-title"><h2 id="schoolT">Quick check ${school.check + 1} of ${LEARN.checks.length}</h2><small>Practice only. Not marked.</small></div>
+    <p class="lead">${esc(c.q)}</p>
+    <div class="choices" role="group" aria-label="Answers">${opts2}</div>
+    <div aria-live="polite">${fb}</div>
+    <div class="ctrl"><button class="btn ghost small" data-act="sc-watch">◀ Watch the explainer</button>
+    ${solved ? '<button class="btn" data-act="sc-cnext">Next ▶</button>' : ''}</div></div></div>`;
+  const f = layer.querySelector(solved ? '[data-act="sc-cnext"]' : '[data-act="sc-pick"]:not(:disabled)');
+  if (f) f.focus();
+}
+function closeSchool() { if (school) clearTimeout(school.t); school = null; layer.innerHTML = ''; }
+
+function wordBank() {
+  const ids = ['device', 'protocol', 'policy', 'ip', 'tcp', 'wifi', 'dns', 'smtp', 'imap', 'https', 'tls'];
+  const items = ids.map(id => { const t = vocab(id).text, i = t.indexOf(':'); return `<dt>${esc(t.slice(0, i))}</dt><dd>${esc(t.slice(i + 1).trim())}</dd>`; }).join('');
+  layer.innerHTML = `<div class="overlay" role="dialog" aria-modal="true" aria-labelledby="wbT"><div class="dialog wordbank">
+    <h2 id="wbT">Word bank</h2><p class="tip">${esc(vocab('rule').text)}</p><dl>${items}</dl>
+    <div class="ctrl" style="margin-top:12px"><button class="btn" data-act="wb-close">Back to the gate</button></div></div></div>`;
+  layer.querySelector('[data-act="wb-close"]').focus();
+}
 /* ---------- events ---------- */
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-act]');
   if (!b || b.disabled) return;
   const act = b.dataset.act, id = b.dataset.id;
   switch (act) {
+    case 'school': openSchool(null); break;
+    case 'sc-play': school.playing = !school.playing; if (school.playing && school.line + 1 >= LEARN.scenes[school.scene].lines.length && school.scene + 1 >= LEARN.scenes.length) { school.scene = 0; school.line = 0; } renderSchool(true); schedule(); break;
+    case 'sc-next': schoolStep(1); break;
+    case 'sc-back': schoolStep(-1); break;
+    case 'sc-check': clearTimeout(school.t); school.playing = false; school.check = 0; renderSchool(); break;
+    case 'sc-watch': school.check = -1; school.playing = false; renderSchool(); break;
+    case 'sc-pick': { const i = +b.dataset.i, c = LEARN.checks[school.check]; (school.picked[school.check] = school.picked[school.check] || []).push(i); i === c.answer ? sfx.snap() : sfx.bounce(); renderCheck(); break; }
+    case 'sc-cnext': school.check++; renderCheck(); break;
+    case 'sc-again': openSchool(school.then); break;
+    case 'sc-done': { const then = school.then; opts.schoolDone = true; closeSchool(); if (then) then(); else renderTitle(); break; }
+    case 'wordbank': wordBank(); break;
+    case 'wb-close': layer.innerHTML = ''; (app.querySelector('.slot button:not(:disabled)') || app.querySelector('button'))?.focus(); break;
+    case 'preview-done': beginDraft(); break;
     case 'how': howToPlay(); break;
     case 'close-how': layer.innerHTML = ''; (app.querySelector('[data-act="how"]') || app.querySelector('button'))?.focus(); break;
     case 'sound': opts.sound = !opts.sound; S ? render() : renderTitle(); if (opts.sound) sfx.coin(); break;
     case 'calm': opts.calm = !opts.calm; document.body.classList.toggle('calm', opts.calm); S ? render() : renderTitle(); break;
     case 'relaxed': opts.relaxed = !opts.relaxed; renderTitle(); app.querySelector('[data-act="relaxed"]').focus(); break;
     case 'unlock': opts.teacherUnlock = true; renderTitle(); break;
-    case 'play': startRun(id, false); break;
+    case 'play': if (!Object.keys(loadBest()).length && !opts.schoolDone) openSchool(() => startRun(id, false)); else startRun(id, false); break;
     case 'boss': startRun(null, true); break;
     case 'quit': S = null; clearInterval(timer); renderTitle(); break;
     case 'again': { const boss = S.boss, j = S.journey.id; startRun(j, boss); break; }
@@ -1655,7 +1993,7 @@ document.addEventListener('click', e => {
 });
 document.addEventListener('input', e => { if (e.target.id === 'mine' && S) S.debriefText = e.target.value; });
 document.addEventListener('keydown', e => {
-  if (e.key === 'Escape' && layer.innerHTML) { layer.innerHTML = ''; return; }
+  if (e.key === 'Escape' && layer.innerHTML) { if (school) closeSchool(); else layer.innerHTML = ''; return; }
   if (!['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(e.key)) return;
   const group = document.activeElement && document.activeElement.closest('.choices, .levels');
   if (!group) return;

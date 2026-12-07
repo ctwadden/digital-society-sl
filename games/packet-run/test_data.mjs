@@ -156,7 +156,64 @@ check('scoring: best possible score is positive and stars run 1 to 3', () => {
   }
 });
 
-// ---------- 5. offline and private ----------
+// ---------- 5. Packet School teaches from the lessons and the card block ----------
+const LEARN = JSON.parse(block(html, 'learn-data'));
+const LESSONS = join(homedir(), 'App/.scratch/ibds-s04-computers/lessons');
+function lessonStrings(id) {
+  const out = new Set();
+  const walk = o => { if (typeof o === 'string') out.add(o); else if (o && typeof o === 'object') Object.values(o).forEach(walk); };
+  walk(JSON.parse(readFileSync(join(LESSONS, id, 'content.json'), 'utf8')));
+  return out;
+}
+function cardRefText(ref) {
+  const [kind, rest] = ref.split(':');
+  if (kind === 'hop') { const [hid, f] = rest.split('.'); const h = allHops.find(x => x.id === hid); assert.ok(h && h[f], `bad ref ${ref}`); return h[f]; }
+  if (kind === 'threat') { const t = DATA.threats.find(x => x.id === rest); assert.ok(t, `bad ref ${ref}`); return t; }
+  if (kind === 'vocab') { const v = LEARN.vocab.find(x => x.id === rest); assert.ok(v, `bad ref ${ref}`); return v.text; }
+  assert.fail(`unknown ref ${ref}`);
+}
+check('every Packet School definition is quoted word for word from the L4/L6 lesson files', () => {
+  if (!existsSync(LESSONS)) { console.log('      (lesson files not on this machine; skipped)'); return; }
+  const L = { L4: lessonStrings('ibds-26-s04-d09'), L6: lessonStrings('ibds-26-s04-d11') };
+  for (const v of LEARN.vocab) {
+    const lesson = v.source.split(' ')[0];
+    assert.ok(L[lesson], `${v.id}: unknown source ${v.source}`);
+    assert.ok(L[lesson].has(v.text), `${v.id} is not word for word in ${lesson}: "${v.text}"`);
+  }
+});
+check('every Packet School line and check points at real vocab or card-block text', () => {
+  for (const sc of LEARN.scenes) for (const l of sc.lines) {
+    if (l.v) assert.ok(LEARN.vocab.some(v => v.id === l.v), `missing vocab ${l.v}`);
+    if (l.card) cardRefText(l.card);
+    assert.ok(l.v || l.card || l.text);
+  }
+  for (const c of LEARN.checks) {
+    cardRefText(c.ref);
+    assert.ok(c.answer >= 0 && c.answer < c.options.length);
+  }
+});
+check('the quick-check answers agree with the card block and lessons', () => {
+  const [c1, c2, c3, c4] = LEARN.checks;
+  assert.ok(c1.q.includes(cardRefText(c1.ref)) && c1.options[c1.answer] === 'Policy');
+  assert.ok(c2.q.includes(cardRefText(c2.ref)) && c2.options[c2.answer] === 'Protocol');
+  assert.equal(c3.feedback, cardRefText(c3.ref));
+  const t = cardRefText(c4.ref);
+  assert.ok(c4.q.includes(t.prompt));
+  const right = DATA.defences.find(d => d.label === c4.options[c4.answer]);
+  assert.ok(right && t.accepted.some(a => a.defence_id === right.id), 'check 4 answer is not accepted by the card block');
+  for (const [i, o] of c4.options.entries()) if (i !== c4.answer) {
+    const d = DATA.defences.find(x => x.label === o);
+    assert.ok(d && !t.accepted.some(a => a.defence_id === d.id), `check 4 wrong option "${o}" would also work`);
+  }
+});
+check('every protocol word highlighted at the gates is defined in the word bank', () => {
+  for (const term of LEARN.protocolTerms) {
+    if (term === 'HTTP') continue; // shown inside the HTTPS definition
+    assert.ok(LEARN.vocab.some(v => v.text.startsWith(term + ':')), `${term} has no definition`);
+  }
+});
+
+// ---------- 6. offline and private ----------
 check('no network calls, no outside files', () => {
   for (const bad of [/\bfetch\s*\(/, /XMLHttpRequest/, /WebSocket/, /EventSource/, /sendBeacon/, /import\s*\(/, /https?:\/\//, /<link\b/i, /\ssrc=/i, /@import/])
     assert.ok(!bad.test(html.replace(cardRaw, '')), `found ${bad}`);

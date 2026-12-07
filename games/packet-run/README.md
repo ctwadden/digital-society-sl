@@ -5,8 +5,28 @@ A single-player game for IB Digital Society, Sprint 4 Networks: L4 "Follow the m
 You are the message. Build the route, unlock each gate (Device · Protocol · Policy), and stop the hackers waiting on the way. A run takes 3 to 5 minutes.
 
 - **Play:** open `index.html`. It is one file and works offline, from a USB stick or from the course site.
-- **Test:** `node games/packet-run/test_data.mjs` (18 checks, Node 18 or later, no installs).
+- **Test:** `node games/packet-run/test_data.mjs` (22 checks, Node 18 or later, no installs).
 - **Build notes:** `SPEC.md`.
+
+## How students learn the terms first
+
+Most of the route words (SMTP, IMAP, TLS, "policy") are not in the textbook; they come from the L4 and L6 lessons. So the game teaches them before testing them:
+
+1. **Packet School (3 minutes).** An animated explainer with captions, in six parts:
+   - you are the message;
+   - every stop has a device, a protocol and a policy;
+   - protocol or policy: ask who decides;
+   - protocol words (IP, TCP, Wi-Fi, DNS, SMTP, IMAP, HTTPS, TLS, and the textbook's SSL);
+   - hackers, defenders and limits;
+   - how to score.
+
+   It plays like a video, with pause, back and next. Four quick checks follow (practice only, not marked). Anyone who has not finished a level sees it before their first run. It can be replayed from the title screen.
+2. **Training run.** The first trip on each route starts with the whole route to study. At each gate, protocol words are highlighted. Replays drop both, so a higher score means remembering.
+3. **Word bank.** At every gate except the Boss run, the word bank shows the lesson definitions.
+
+Every definition in Packet School is quoted word for word from the L4/L6 lesson files, and the test checks each one against the files. Its examples come from the card block. The linking sentences are plain game text.
+
+The SSL line is the only fact taken from neither source. The textbook mentions HTTPS but not TLS, so the explainer says TLS replaced an older protocol called SSL.
 
 ## Where the facts come from
 
@@ -31,7 +51,7 @@ Route Builder guardrails, which still apply:
 ## Privacy
 
 - No login and no names. Nothing is sent anywhere: the page's Content Security Policy blocks all network connections.
-- The only thing saved is each level's best score and stars, in this browser's localStorage under `packetRun.best.v1`.
+- The only thing saved is each level's best score and stars, in this browser's localStorage under `packetRun.best.v1`. Whether Packet School has been seen is worked out from those scores, so nothing extra is stored.
 - The debrief text is never saved. **Copy my debrief** puts it on the clipboard, and the student pastes it where the teacher asks.
 - The score is for practice and replay. It is never a mark, and it is not part of the debrief.
 
@@ -64,8 +84,8 @@ Route Builder guardrails, which still apply:
 
 ### 15-minute class use (after L6)
 
-1. **2 min.** Project the title screen and run How to play together.
-2. **9 min.** Students play Text, then Email. Fast finishers replay for 3 stars or go on to Amazon order.
+1. **3 min.** Project Packet School and watch it together. Pause on part 3 (who decides?) and ask the class to sort one example.
+2. **8 min.** Students play Text, then Email. Fast finishers replay for 3 stars or go on to Amazon order.
 3. **4 min.** Each student writes the debrief and pastes it where you ask, for example a Classroom question. Take two "defence and limit" sentences into a quick class discussion.
 
 Use **Unlock all levels for this visit** (under *For teachers* on the title screen) to demo a later level. It is not saved.
