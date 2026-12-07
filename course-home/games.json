@@ -40,6 +40,17 @@
       "learn_first": "Ten lesson cards on the Learn first page"
     },
     {
+      "id": "game-packet-run",
+      "category": "quick",
+      "title": "Packet Run",
+      "description": "You are the message. Build the route, unlock each gate, and stop hackers with the right defender. Then try the Boss run, where you play the hacker too.",
+      "url": "games/packet-run/",
+      "topics": ["3.4 Networks", "Security"],
+      "play": "On your own",
+      "time": "5 minutes a run",
+      "learn_first": "Play after Networks lessons L4 and L6. Starts with a 30-second How to play"
+    },
+    {
       "id": "sim-floor-shift",
       "category": "lab",
       "title": "Floor Shift · computer adviser",

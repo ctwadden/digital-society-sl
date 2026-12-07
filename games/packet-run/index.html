@@ -1,0 +1,1675 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Packet Run · IB Digital Society Networks</title>
+<style>
+:root{
+  --bg:#0f1b2d; --bg2:#16263f; --card:#fffdf7; --ink:#14213d; --muted:#5b6475;
+  --road:#33476b; --accent:#ffb703; --good:#1f9d55; --bad:#d64545; --hero:#2a6fdb;
+  --hack:#7b2cbf; --focus:#ffd166; --radius:14px;
+  font-family: "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:#fff;min-height:100%}
+body{font-size:17px;line-height:1.4}
+button{font:inherit;cursor:pointer;border:0;border-radius:10px}
+button:disabled{cursor:not-allowed;opacity:.45}
+:focus-visible{outline:4px solid var(--focus);outline-offset:3px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.wrap{max-width:1200px;margin:0 auto;padding:14px 18px 40px}
+h1,h2,h3{margin:.2em 0 .4em;line-height:1.15}
+h1{font-size:2.6rem;letter-spacing:.02em}
+.btn{background:var(--accent);color:#1b1300;padding:.65em 1.1em;font-weight:700;box-shadow:0 3px 0 #b07d00}
+.btn:active{transform:translateY(2px);box-shadow:0 1px 0 #b07d00}
+.btn.ghost{background:transparent;color:#fff;border:2px solid #5d7299;box-shadow:none}
+.btn.small{padding:.35em .7em;font-size:.9rem}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.spacer{flex:1}
+
+/* HUD */
+.hud{display:flex;gap:14px;align-items:center;flex-wrap:wrap;background:var(--bg2);border-radius:var(--radius);padding:8px 14px;margin-bottom:10px}
+.hud .lvl{font-weight:800}
+.hud .stat{background:#0c1626;border-radius:10px;padding:4px 10px;font-weight:700}
+.streak{display:flex;align-items:center;gap:4px}
+.streak i{width:14px;height:22px;border-radius:4px;background:#2b3c5c;display:inline-block}
+.streak i.on{background:var(--accent);box-shadow:0 0 8px var(--accent)}
+.streak b{min-width:2.2em;text-align:center}
+.coin{display:inline-block;width:1em;height:1em;border-radius:50%;background:radial-gradient(circle at 35% 35%,#ffe9a3,#f4b400 60%,#b07d00);vertical-align:-.12em;margin-right:4px}
+.timer{flex:1;min-width:140px;display:flex;align-items:center;gap:8px}
+.timer .bar{flex:1;height:12px;border-radius:6px;background:#2b3c5c;overflow:hidden}
+.timer .fill{height:100%;background:linear-gradient(90deg,var(--good),var(--accent));width:100%}
+.timer.low .fill{background:var(--bad)}
+
+/* Map */
+.city{position:relative;background:
+  radial-gradient(circle at 20% 30%,#1d3252 0 2px,transparent 3px) 0 0/38px 38px,
+  linear-gradient(#132640,#0f2036);border-radius:var(--radius);padding:44px 10px 10px;margin-bottom:12px;overflow:hidden}
+.map{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:22px 0;justify-content:center}
+.map li{position:relative;width:104px;display:flex;flex-direction:column;align-items:center;text-align:center}
+.map li:not(:last-child)::after{content:"";position:absolute;top:30px;left:72px;width:64px;height:8px;background:var(--road);border-radius:4px;
+  background-image:repeating-linear-gradient(90deg,#c7d2e6 0 8px,transparent 8px 16px);background-size:100% 2px;background-repeat:no-repeat;background-position:0 3px}
+.node{width:62px;height:62px;border-radius:14px;background:#24375a;border:3px solid #3f5a88;display:grid;place-items:center;position:relative;z-index:1}
+.node svg{width:40px;height:40px}
+.map li.empty .node{border-style:dashed;background:transparent;color:#7f93b8;font-size:1.6rem;font-weight:800}
+.map li.done .node{border-color:var(--good)}
+.map li.now .node{border-color:var(--accent);box-shadow:0 0 0 4px #ffb70355}
+.map li.blocked .node::after{content:"";position:absolute;right:-10px;top:-10px;width:24px;height:28px;background:var(--hero);clip-path:polygon(50% 0,100% 18%,92% 70%,50% 100%,8% 70%,0 18%)}
+.map li.breached .node{border-color:var(--bad);background:repeating-linear-gradient(135deg,#3a2030 0 6px,#24375a 6px 12px)}
+.map .label{font-size:.78rem;margin-top:6px;color:#dbe4f5;max-width:104px}
+.map .lurk{position:absolute;top:-16px;left:-8px;width:30px;height:30px;z-index:2;animation:roam 2.4s ease-in-out infinite}
+.map .packet-spot{position:absolute;top:-42px;z-index:3;width:64px;height:56px;animation:land .45s ease-out}
+@keyframes roam{0%,100%{transform:translate(0,0)}50%{transform:translate(10px,-6px)}}
+@keyframes land{0%{transform:translateY(-26px) scale(.8)}70%{transform:translateY(3px)}100%{transform:none}}
+
+/* Panel */
+.panel{background:var(--card);color:var(--ink);border-radius:var(--radius);padding:18px 20px;min-height:280px;position:relative}
+.panel h2{font-size:1.45rem}
+.panel .lead{font-size:1.05rem;color:#283350}
+.muted{color:var(--muted)}
+.choices{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0}
+.tile{background:#e8eef9;color:var(--ink);padding:.7em 1em;font-weight:700;border:2px solid #c3d0ea;min-width:150px;text-align:left}
+.tile:hover:not(:disabled){border-color:var(--hero)}
+.tile.right{background:#dff5e7;border-color:var(--good);animation:snap .3s ease-out}
+.tile.wrong{background:#fde2e2;border-color:var(--bad);animation:shake .4s}
+@keyframes snap{0%{transform:scale(1.12)}100%{transform:scale(1)}}
+@keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-8px)}40%{transform:translateX(8px)}60%{transform:translateX(-5px)}80%{transform:translateX(5px)}}
+.shake{animation:shake .45s}
+.hint{background:#fff4d6;border-left:5px solid var(--accent);padding:8px 12px;border-radius:8px;margin:8px 0}
+.slots{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.slot{border:2px solid #d4ddee;border-radius:12px;padding:10px}
+.slot h3{font-size:1rem;letter-spacing:.08em;text-transform:uppercase;margin:0 0 4px;color:#3a4a6b}
+.slot.locked{border-color:var(--good);background:#f2fbf5}
+.slot .choices{flex-direction:column;margin:6px 0 0}
+.slot .tile{min-width:0;width:100%;font-weight:600;font-size:.95rem}
+.lock{display:inline-block;width:22px;height:22px;vertical-align:-5px;margin-right:6px}
+.why{background:#eef4ff;border-left:5px solid var(--hero);padding:10px 14px;border-radius:8px;margin:10px 0}
+.limit{display:inline-block;background:#ffe3a3;color:#5a3c00;font-weight:800;border-radius:6px;padding:2px 8px;margin-right:6px;animation:flash 1s 3}
+@keyframes flash{50%{background:#ff9f1c;color:#fff}}
+.bad{color:var(--bad);font-weight:800}.good{color:var(--good);font-weight:800}
+
+/* Ambush */
+.ambush{display:grid;grid-template-columns:170px 1fr;gap:18px;align-items:start}
+.villain{text-align:center}
+.villain svg{width:130px;height:130px;animation:sway 1.6s ease-in-out infinite}
+@keyframes sway{50%{transform:rotate(-6deg) translateY(-4px)}}
+.bubble{background:#2b1a40;color:#fff;border-radius:14px;padding:8px 12px;font-weight:700;position:relative;margin-top:6px}
+.heroes{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px;margin-top:10px}
+.hero{background:#eaf1ff;border:2px solid #b8cbf2;color:var(--ink);text-align:left;padding:8px;display:grid;grid-template-columns:44px 1fr;gap:4px 8px;align-items:center}
+.hero svg{width:44px;height:48px;grid-row:span 2}
+.hero .nm{font-weight:800;font-size:.95rem}
+.hero .lb{font-size:.82rem;color:#34405c}
+.hero .cost{grid-column:2;font-size:.85rem;font-weight:700}
+.hero:hover:not(:disabled){border-color:var(--hero)}
+.hero.pass{background:#f3f3f3;border:2px dashed #b9b9b9;color:#333;display:block;text-align:center;font-weight:700}
+.shield{position:absolute;inset:0;pointer-events:none;display:grid;place-items:center}
+.shield svg{width:180px;height:200px;animation:pop .7s ease-out forwards;opacity:0}
+@keyframes pop{0%{transform:scale(.3);opacity:0}40%{transform:scale(1.15);opacity:.95}100%{transform:scale(1);opacity:0}}
+
+/* Title */
+.title{display:grid;grid-template-columns:1.1fr 1fr;gap:24px;align-items:center;margin-top:12px}
+.hero-face svg{width:min(320px,80%);height:auto;animation:bob 2.4s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-10px) rotate(-3deg)}}
+.levels{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px;margin:16px 0}
+.level{background:var(--bg2);color:#fff;border:2px solid #34507d;text-align:left;padding:12px 14px;border-radius:14px}
+.level b{display:block;font-size:1.15rem}
+.level .best{font-size:.85rem;color:#c7d4ee}
+.level.boss{border-color:#a44bff;background:linear-gradient(135deg,#2b1745,#16263f)}
+.stars{color:var(--accent);letter-spacing:2px}
+details.teacher{background:var(--bg2);border-radius:12px;padding:10px 14px;margin-top:14px}
+details.teacher summary{cursor:pointer;font-weight:700}
+.toggles{display:flex;gap:8px;flex-wrap:wrap}
+.toggle[aria-pressed="true"]{background:#2a6fdb;color:#fff;border-color:#2a6fdb}
+
+/* Results */
+.big-stars{font-size:3rem;color:var(--accent);letter-spacing:6px}
+.score-table{border-collapse:collapse;margin:8px 0}
+.score-table td{padding:3px 12px 3px 0}
+.score-table td:last-child{text-align:right;font-weight:700}
+.badge{display:inline-block;background:var(--accent);color:#1b1300;font-weight:800;border-radius:999px;padding:2px 10px;margin-left:8px}
+textarea{width:100%;font:inherit;padding:10px;border-radius:10px;border:2px solid #b8c4dc;min-height:80px}
+pre.copybox{white-space:pre-wrap;background:#f3f5fa;border-radius:8px;padding:10px;font-size:.9rem}
+
+/* Overlay */
+.overlay{position:fixed;inset:0;background:#000a;display:grid;place-items:center;z-index:50;padding:16px}
+.dialog{background:var(--card);color:var(--ink);border-radius:18px;max-width:640px;width:100%;padding:20px 22px;max-height:92vh;overflow:auto}
+.demo{background:#132640;border-radius:12px;height:120px;position:relative;margin:10px 0;overflow:hidden}
+.demo .d-slot{position:absolute;top:58px;width:54px;height:40px;border:2px dashed #7f93b8;border-radius:8px}
+.demo .d-tile{position:absolute;width:54px;height:40px;border-radius:8px;background:#e8eef9;color:#14213d;font-size:.7rem;font-weight:800;display:grid;place-items:center}
+.demo .d-pk{position:absolute;top:12px;left:30px;width:44px;height:40px}
+.demo .d-hk{position:absolute;top:8px;left:250px;width:38px;height:38px}
+.demo .d-sh{position:absolute;top:6px;left:206px;width:30px;height:36px;opacity:0}
+.demo .t1{left:20px;top:6px;animation:t1 6s infinite}
+.demo .t2{left:120px;top:6px;animation:t2 6s infinite}
+.demo .t3{left:220px;top:64px;animation:t3 6s infinite}
+@keyframes t1{0%,10%{transform:translate(260px,0)}25%,100%{transform:translate(10px,52px)}}
+@keyframes t2{0%,25%{transform:translate(220px,58px)}40%,100%{transform:translate(0,52px)}}
+@keyframes t3{0%,40%{transform:translate(110px,-58px)}55%,100%{transform:translate(0,-6px)}}
+.demo .d-pk{animation:pk 6s infinite}
+@keyframes pk{0%,55%{transform:translate(0,0)}70%{transform:translate(100px,0)}85%,100%{transform:translate(180px,0)}}
+.demo .d-sh{animation:sh 6s infinite}
+@keyframes sh{0%,70%{opacity:0}78%,95%{opacity:1}100%{opacity:0}}
+
+/* Confetti */
+.confetti{position:fixed;top:-12px;width:10px;height:14px;z-index:60;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(105vh) rotate(720deg)}}
+
+/* Reduced motion */
+@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
+body.calm *{animation:none!important;transition:none!important}
+body.calm .shield svg,body.calm .demo .d-sh{opacity:1}
+
+@media (max-width:820px){
+  .title{grid-template-columns:1fr}.slots{grid-template-columns:1fr}.ambush{grid-template-columns:1fr}
+  h1{font-size:2rem}.map li{width:84px}.map li:not(:last-child)::after{left:62px;width:44px}
+}
+</style>
+</head>
+<body>
+<div id="app" class="wrap"></div>
+<div id="say" class="sr" aria-live="polite"></div>
+<div id="layer"></div>
+
+<!-- The card block below is copied byte for byte from the Route Builder (games/route-builder/index.html).
+     Every hop, label, threat and defence in this game comes from it. test_data.mjs checks the copy. -->
+<script id="card-data" type="application/json">
+{
+  "version": 1,
+  "connection": {
+    "sprint_id": "ibds-26-s04",
+    "lesson_ids": [
+      "ibds-26-s04-d09",
+      "ibds-26-s04-d11"
+    ],
+    "assessment_id": "ibds-26-s04-bundle",
+    "resource_key": "ibds-26-s04",
+    "outcome_ids": [
+      "ALIGNMENT PENDING"
+    ],
+    "skill_ids": [
+      "ds-technical-mechanism",
+      "ds-terminology",
+      "ds-stakeholder-analysis"
+    ]
+  },
+  "sources": {
+    "L4": "../../lessons/ibds-26-s04-d09/content.json",
+    "L6": "../../lessons/ibds-26-s04-d11/content.json",
+    "textbook": "../../sources-7dec/Networks.txt, 3.4C–G"
+  },
+  "budget": 6,
+  "defences": [
+    {
+      "id": "tls",
+      "label": "TLS",
+      "cost": 2,
+      "why": "Protects data in transit and checks the server’s identity.",
+      "limit": "Does not fix a compromised endpoint, dishonest request or traffic flood."
+    },
+    {
+      "id": "two-step",
+      "label": "Two-step sign-in",
+      "cost": 2,
+      "why": "Adds another check after the password.",
+      "limit": "Does not approve an invoice; users also need an accessible recovery route."
+    },
+    {
+      "id": "firewall",
+      "label": "Firewall / provider traffic filtering",
+      "cost": 3,
+      "why": "Filters traffic using rules; involve the hosting provider for a flood.",
+      "limit": "One small firewall can itself be overwhelmed."
+    },
+    {
+      "id": "patch",
+      "label": "Patching",
+      "cost": 1,
+      "why": "Installs a fix for a known software flaw.",
+      "limit": "Does not make a dishonest request trustworthy."
+    },
+    {
+      "id": "spam",
+      "label": "Spam filter",
+      "cost": 1,
+      "why": "Filters unwanted mail before it fills an inbox.",
+      "limit": "Some unwanted messages may still pass."
+    },
+    {
+      "id": "training",
+      "label": "Training and verification",
+      "cost": 1,
+      "why": "Check unexpected requests using a known contact or bookmark.",
+      "limit": "People can still be misled; combine this with technical controls."
+    },
+    {
+      "id": "backup",
+      "label": "Protected, tested backup",
+      "cost": 2,
+      "why": "Helps restore data or service state after loss.",
+      "limit": "Does not prevent the initial exposure or remove an ongoing traffic flood."
+    }
+  ],
+  "journeys": [
+    {
+      "id": "text",
+      "title": "Text · iMessage",
+      "intro": "Use L4’s cellular iMessage model with different carriers at each end. SMS uses a carrier SMS service instead; these are different services. Wi-Fi is another possible access route.",
+      "hops": [
+        {
+          "id": "text-1",
+          "title": "Sender phone",
+          "device": "Sender phone",
+          "protocol": "iMessage over an IP data connection",
+          "policy": "User enables iMessage; provider grants data access.",
+          "hint": "Think about where the sender creates a message.",
+          "why": "iMessage over an IP data connection describes communication; user enables iMessage; provider grants data access.",
+          "source": "L4 stages.Learn.blocks.7.rows.0"
+        },
+        {
+          "id": "text-2",
+          "title": "Tower radio equipment",
+          "device": "Tower radio equipment",
+          "protocol": "Cellular radio carries IP data",
+          "policy": "Carrier decides coverage and data allowance.",
+          "hint": "Radio carries data away from the sender.",
+          "why": "Cellular radio carries IP data describes communication; carrier decides coverage and data allowance.",
+          "source": "L4 stages.Learn.blocks.7.rows.1"
+        },
+        {
+          "id": "text-3",
+          "title": "Carrier core / internet routers",
+          "device": "Carrier core / internet routers",
+          "protocol": "IP forwarding to the internet",
+          "policy": "Carrier decides service access and traffic rules.",
+          "hint": "Consider how carrier traffic reaches the wider internet.",
+          "why": "IP forwarding to the internet describes communication; carrier decides service access and traffic rules.",
+          "source": "L4 stages.Learn.blocks.7.rows.2"
+        },
+        {
+          "id": "text-4",
+          "title": "Apple messaging service computers",
+          "device": "Apple messaging service computers",
+          "protocol": "iMessage delivery over the internet",
+          "policy": "Service sets account and message-handling rules.",
+          "hint": "The messaging service handles the message between access networks.",
+          "why": "iMessage delivery over the internet describes communication; service sets account and message-handling rules.",
+          "source": "L4 stages.Learn.blocks.7.rows.3"
+        },
+        {
+          "id": "text-5",
+          "title": "Recipient carrier core / routers",
+          "device": "Recipient carrier core / routers",
+          "protocol": "IP forwarding from the internet",
+          "policy": "Recipient provider decides data access.",
+          "hint": "Consider which provider serves the receiving end.",
+          "why": "IP forwarding from the internet describes communication; recipient provider decides data access.",
+          "source": "L4 stages.Learn.blocks.7.rows.4"
+        },
+        {
+          "id": "text-6",
+          "title": "Recipient tower radio equipment",
+          "device": "Recipient tower radio equipment",
+          "protocol": "Cellular radio carries IP data",
+          "policy": "Carrier decides coverage and radio access.",
+          "hint": "Radio access is needed at the receiving end too.",
+          "why": "Cellular radio carries IP data describes communication; carrier decides coverage and radio access.",
+          "source": "L4 stages.Learn.blocks.7.rows.5"
+        },
+        {
+          "id": "text-7",
+          "title": "Recipient phone",
+          "device": "Recipient phone",
+          "protocol": "iMessage receives the message",
+          "policy": "Recipient decides which senders to block.",
+          "hint": "Think about who finally reads the message.",
+          "why": "iMessage receives the message describes communication; recipient decides which senders to block.",
+          "source": "L4 stages.Learn.blocks.7.rows.6"
+        }
+      ],
+      "order": [
+        "text-1",
+        "text-2",
+        "text-3",
+        "text-4",
+        "text-5",
+        "text-6",
+        "text-7"
+      ],
+      "threats": [
+        "text-stolen",
+        "text-phishing",
+        "text-flaw"
+      ],
+      "surprise": false
+    },
+    {
+      "id": "email",
+      "title": "Email",
+      "intro": "Assume TLS on each mail connection, as L4 does. DNS is a side lookup by the sender mail server. The email body stays on the mail route. TLS on separate legs is not sender-to-reader end-to-end encryption.",
+      "hops": [
+        {
+          "id": "email-1",
+          "title": "Sender device → Wi-Fi access point/router",
+          "device": "Wi-Fi access point/router",
+          "protocol": "Wi-Fi; IP forwards traffic; SMTP over TLS goes through",
+          "policy": "Network owner decides who may connect.",
+          "hint": "Think about the sender’s first network connection.",
+          "why": "The access point connects the sender; SMTP/TLS traffic passes through under network access rules.",
+          "source": "L4 Try route table; decks.0.slides.3; video text_fallback"
+        },
+        {
+          "id": "email-2",
+          "title": "Sender mail server",
+          "device": "Sender mail server",
+          "protocol": "SMTP + TLS",
+          "policy": "sending-limit policy",
+          "hint": "The sending service must accept the message before forwarding.",
+          "why": "SMTP submits mail to this server; sending limits decide what it accepts.",
+          "source": "L4 Try route table; decks.0.slides.3; video text_fallback"
+        },
+        {
+          "id": "email-3",
+          "title": "DNS lookup",
+          "device": "DNS server",
+          "protocol": "DNS MX lookup",
+          "policy": "domain owner chooses mail provider",
+          "hint": "A separate request finds information about the destination.",
+          "why": "DNS returns MX information about the mail provider; it never carries the message body.",
+          "source": "L4 Try route table; decks.0.slides.3; video text_fallback"
+        },
+        {
+          "id": "email-4",
+          "title": "Recipient mail server",
+          "device": "Recipient mail server",
+          "protocol": "IP; SMTP + new TLS connection",
+          "policy": "spam rules",
+          "hint": "Think about the service that accepts forwarded mail.",
+          "why": "SMTP forwards mail over a separate TLS connection; spam rules may still reject it.",
+          "source": "L4 Try route table; decks.0.slides.4; video text_fallback"
+        },
+        {
+          "id": "email-5",
+          "title": "Mail storage",
+          "device": "Mail server/storage",
+          "protocol": "SMTP delivery",
+          "policy": "mailbox/retention limits",
+          "hint": "Stored mail can wait for its reader.",
+          "why": "SMTP delivery leaves mail in storage, where mailbox and retention limits apply.",
+          "source": "L4 Try route table; decks.0.slides.4; video text_fallback"
+        },
+        {
+          "id": "email-6",
+          "title": "Recipient access network",
+          "device": "Routers/access point",
+          "protocol": "IP/Wi-Fi carrying IMAP + TLS",
+          "policy": "network access policy",
+          "hint": "The reader needs a network connection too.",
+          "why": "The access network carries IMAP/TLS traffic under network access policy.",
+          "source": "L4 Try route table; decks.0.slides.4; video text_fallback"
+        },
+        {
+          "id": "email-7",
+          "title": "Recipient device",
+          "device": "Recipient device",
+          "protocol": "IMAP + TLS",
+          "policy": "sync/blocking settings",
+          "hint": "Which action fetches stored mail for the reader?",
+          "why": "IMAP fetches stored mail; the recipient chooses sync and blocking settings.",
+          "source": "L4 Try route table; decks.0.slides.4; video text_fallback"
+        }
+      ],
+      "order": [
+        "email-1",
+        "email-2",
+        "email-3",
+        "email-4",
+        "email-5",
+        "email-6",
+        "email-7"
+      ],
+      "threats": [
+        "email-evil",
+        "email-mitm",
+        "email-phishing"
+      ],
+      "surprise": false
+    },
+    {
+      "id": "amazon",
+      "title": "Amazon order",
+      "intro": "Use L4’s successful-payment teaching model. This is not a verified map of Amazon’s infrastructure. DNS is a side exchange and may be cached. Payment labels name exchanges, not undisclosed internal protocols. The parcel travels separately.",
+      "hops": [
+        {
+          "id": "amazon-1",
+          "title": "DNS lookup",
+          "device": "DNS server",
+          "protocol": "DNS",
+          "policy": "domain destination choice",
+          "hint": "The browser needs destination information unless it is cached.",
+          "why": "DNS returns an address; the domain destination is a human choice.",
+          "source": "L4 decks.0.slides.5; teacher_notes.11"
+        },
+        {
+          "id": "amazon-2",
+          "title": "HTTPS connection",
+          "device": "Browser → routers",
+          "protocol": "IP; TCP then TLS",
+          "policy": "ISP service terms",
+          "hint": "Think about establishing a protected browser connection.",
+          "why": "IP, TCP and TLS carry this connection; ISP terms govern service access.",
+          "source": "L4 decks.0.slides.5; teacher_notes.11"
+        },
+        {
+          "id": "amazon-3",
+          "title": "Amazon load balancer",
+          "device": "Amazon load balancer",
+          "protocol": "HTTPS/TLS entrance",
+          "policy": "distribution rules",
+          "hint": "Consider where incoming web requests are distributed.",
+          "why": "The HTTPS/TLS entrance accepts requests; distribution rules decide where they go.",
+          "source": "L4 decks.0.slides.5; teacher_notes.11"
+        },
+        {
+          "id": "amazon-4",
+          "title": "Amazon web server",
+          "device": "Amazon web server",
+          "protocol": "HTTP/internal IP",
+          "policy": "account/order rules",
+          "hint": "Think about which service handles the shopping request.",
+          "why": "HTTP/internal IP carries requests; account and order rules govern acceptance.",
+          "source": "L4 decks.0.slides.5; teacher_notes.11"
+        },
+        {
+          "id": "amazon-5",
+          "title": "Database server",
+          "device": "Database server",
+          "protocol": "database requests/internal IP",
+          "policy": "stock/retention rules",
+          "hint": "Shopping records support the request before payment.",
+          "why": "Internal database requests supply records; stock and retention rules govern handling.",
+          "source": "L4 decks.0.slides.5; teacher_notes.11"
+        },
+        {
+          "id": "amazon-6",
+          "title": "Payment processor",
+          "device": "Processor computers",
+          "protocol": "protected payment messages",
+          "policy": "transaction checks",
+          "hint": "Payment crosses organisations before the bank replies.",
+          "why": "Protected payment messages carry this exchange; transaction checks are policy decisions.",
+          "source": "L4 decks.0.slides.6; teacher_notes.11"
+        },
+        {
+          "id": "amazon-7",
+          "title": "Card network",
+          "device": "Card network computers",
+          "protocol": "network/payment messaging",
+          "policy": "network payment rules",
+          "hint": "Consider the payment network between processor and bank.",
+          "why": "Agreed payment messaging carries the exchange; card-network rules govern its use.",
+          "source": "L4 decks.0.slides.6; teacher_notes.11"
+        },
+        {
+          "id": "amazon-8",
+          "title": "Bank approval reply",
+          "device": "Bank computers → service",
+          "protocol": "approval reply",
+          "policy": "bank authorization decision",
+          "hint": "The model assumes a successful payment, before order acceptance.",
+          "why": "An approval reply communicates the bank’s decision; approval itself is policy, not TLS.",
+          "source": "L4 decks.0.slides.6; teacher_notes.11"
+        },
+        {
+          "id": "amazon-9",
+          "title": "Order system",
+          "device": "Order-system computers",
+          "protocol": "order messages/internal IP",
+          "policy": "acceptance/allocation rules",
+          "hint": "Payment approval alone does not ship the order.",
+          "why": "Internal IP carries order messages; acceptance and allocation rules govern the next action.",
+          "source": "L4 decks.0.slides.7; teacher_notes.11"
+        },
+        {
+          "id": "amazon-10",
+          "title": "Warehouse",
+          "device": "Warehouse computers/scanners",
+          "protocol": "network instructions",
+          "policy": "picking/dispatch rules",
+          "hint": "Distinguish instructions from the physical parcel.",
+          "why": "Network instructions reach warehouse devices; picking and dispatch rules govern physical work.",
+          "source": "L4 decks.0.slides.7; teacher_notes.11"
+        },
+        {
+          "id": "amazon-11",
+          "title": "Tracking update",
+          "device": "Tracking servers → browser",
+          "protocol": "updates; HTTPS/TLS",
+          "policy": "update/data-use rules",
+          "hint": "The customer checks progress separately from the parcel.",
+          "why": "HTTPS/TLS carries tracking updates; update and data-use rules decide what is shown.",
+          "source": "L4 decks.0.slides.7; teacher_notes.11"
+        }
+      ],
+      "order": [
+        "amazon-1",
+        "amazon-2",
+        "amazon-3",
+        "amazon-4",
+        "amazon-5",
+        "amazon-6",
+        "amazon-7",
+        "amazon-8",
+        "amazon-9",
+        "amazon-10",
+        "amazon-11"
+      ],
+      "threats": [
+        "amazon-dns",
+        "amazon-ddos",
+        "amazon-flaw"
+      ],
+      "surprise": false
+    },
+    {
+      "id": "video",
+      "title": "Surprise · video call",
+      "intro": "A video call replaces a text. Use this one simplified Wi-Fi route. IP carries packets both ways continuously; losing access interrupts the call. A service may relay media, so real routes can vary. Work alone; feedback comes at the end.",
+      "hops": [
+        {
+          "id": "video-1",
+          "title": "Device",
+          "device": "Sender device",
+          "protocol": "IP",
+          "policy": "call-access rules",
+          "hint": "Think about where the caller starts.",
+          "why": "The device sends call packets using IP; call-access rules decide permitted use.",
+          "source": "L4 questions check-8 key; vocabulary VoIP; video text_fallback"
+        },
+        {
+          "id": "video-2",
+          "title": "Access network",
+          "device": "Wi-Fi access point/router",
+          "protocol": "IP",
+          "policy": "Network owner decides who may connect.",
+          "hint": "The caller needs local access before reaching the provider.",
+          "why": "IP packets cross the access network under its owner’s connection rules.",
+          "source": "L4 questions check-8 key; vocabulary VoIP; video text_fallback"
+        },
+        {
+          "id": "video-3",
+          "title": "ISP/mobile core",
+          "device": "Carrier core / internet routers",
+          "protocol": "IP",
+          "policy": "Carrier decides service access and traffic rules.",
+          "hint": "Consider the provider connecting local access to the internet.",
+          "why": "IP carries packets through the provider; access and traffic rules are policy choices.",
+          "source": "L4 questions check-8 key; vocabulary VoIP; video text_fallback"
+        },
+        {
+          "id": "video-4",
+          "title": "Calling service and internet route",
+          "device": "Calling service computers / internet routers",
+          "protocol": "IP",
+          "policy": "call-access rules",
+          "hint": "The call needs a service and an internet route between access networks.",
+          "why": "IP carries two-way call packets; the service decides call access and may relay media.",
+          "source": "L4 questions check-8 key; vocabulary VoIP; video text_fallback"
+        },
+        {
+          "id": "video-5",
+          "title": "Recipient access/device",
+          "device": "Recipient access point / device",
+          "protocol": "IP",
+          "policy": "blocked-contact rules",
+          "hint": "Think about where ongoing two-way delivery reaches the other caller.",
+          "why": "IP carries call packets to the receiving end; blocked-contact rules decide permitted callers.",
+          "source": "L4 questions check-8 key; vocabulary VoIP; video text_fallback"
+        }
+      ],
+      "order": [
+        "video-1",
+        "video-2",
+        "video-3",
+        "video-4",
+        "video-5"
+      ],
+      "threats": [
+        "video-mitm",
+        "video-stolen",
+        "video-phishing"
+      ],
+      "surprise": true
+    }
+  ],
+  "threats": [
+    {
+      "id": "text-stolen",
+      "kind": "stolen password",
+      "hop_id": "text-4",
+      "prompt": "An attacker has the messaging-account password and tries to sign in.",
+      "accepted": [
+        {
+          "defence_id": "two-step",
+          "why": "Another sign-in check helps when an attacker has only the password.",
+          "limit": "It does not make a deceptive payment request honest; plan accessible account recovery."
+        }
+      ],
+      "source": "L6 videos.0.text_fallback; questions.3.key; questions.8; questions.12.key"
+    },
+    {
+      "id": "text-phishing",
+      "kind": "phishing",
+      "hop_id": "text-7",
+      "prompt": "A deceptive message asks the recipient to follow a sign-in link.",
+      "accepted": [
+        {
+          "defence_id": "training",
+          "why": "Verifying the request with a known contact can interrupt the deception.",
+          "limit": "People can still be misled; use technical layers too."
+        }
+      ],
+      "source": "L6 videos.0.text_fallback; questions.3.key; questions.8; questions.12.key"
+    },
+    {
+      "id": "text-flaw",
+      "kind": "malware/unpatched flaw",
+      "hop_id": "text-1",
+      "prompt": "Harmful software tries to exploit a known, unpatched flaw on the sender device.",
+      "accepted": [
+        {
+          "defence_id": "patch",
+          "why": "The relevant update closes the known flaw being exploited.",
+          "limit": "Patching is not a promise that all flaws or harmful requests disappear."
+        }
+      ],
+      "source": "L6 videos.0.text_fallback; questions.3.key; questions.8; questions.12.key"
+    },
+    {
+      "id": "email-evil",
+      "kind": "evil-twin Wi-Fi",
+      "hop_id": "email-1",
+      "prompt": "A fake access point imitates trusted Wi-Fi at the sender’s first link.",
+      "accepted": [
+        {
+          "defence_id": "tls",
+          "why": "Correctly checked TLS still protects traffic even through a fake access point.",
+          "limit": "It does not remove the fake access point; verify the network and heed certificate warnings."
+        },
+        {
+          "defence_id": "training",
+          "why": "Checking the network before joining can help avoid the fake access point.",
+          "limit": "A person may still join it; correctly checked TLS remains another layer."
+        }
+      ],
+      "source": "L6 videos.0.text_fallback; questions.3.key; questions.8; questions.12.key"
+    },
+    {
+      "id": "email-mitm",
+      "kind": "man-in-the-middle",
+      "hop_id": "email-6",
+      "prompt": "An attacker intercepts traffic on the recipient’s access network.",
+      "accepted": [
+        {
+          "defence_id": "tls",
+          "why": "Correctly checked TLS protects this connection’s data in transit and checks server identity.",
+          "limit": "It does not fix compromised endpoints or make a dishonest request trustworthy."
+        }
+      ],
+      "source": "L6 videos.0.text_fallback; questions.3.key; questions.8; questions.12.key"
+    },
+    {
+      "id": "email-phishing",
+      "kind": "phishing",
+      "hop_id": "email-7",
+      "prompt": "A deceptive email asks the recipient to trust an unexpected payment request.",
+      "accepted": [
+        {
+          "defence_id": "training",
+          "why": "Verifying the request with a known contact can interrupt the deception.",
+          "limit": "People can still be misled; use technical layers too."
+        },
+        {
+          "defence_id": "spam",
+          "why": "A spam filter may catch the deceptive message before it is read.",
+          "limit": "Some phishing passes filters; verify unexpected requests anyway."
+        }
+      ],
+      "source": "L6 videos.0.text_fallback; questions.3.key; questions.8; questions.12.key"
+    },
+    {
+      "id": "amazon-dns",
+      "kind": "DNS hijack",
+      "hop_id": "amazon-1",
+      "prompt": "A lookup has been altered and sends the browser to the wrong destination.",
+      "accepted": [
+        {
+          "defence_id": "tls",
+          "why": "Checking the intended name and TLS warnings adds an identity-checking layer.",
+          "limit": "TLS does not repair DNS or prove a lookalike site is the intended site."
+        }
+      ],
+      "source": "L6 videos.0.text_fallback; questions.3.key; questions.8; questions.12.key"
+    },
+    {
+      "id": "amazon-ddos",
+      "kind": "DDoS",
+      "hop_id": "amazon-3",
+      "prompt": "Many attacking devices flood the service so shoppers cannot reach it.",
+      "accepted": [
+        {
+          "defence_id": "firewall",
+          "why": "Provider traffic filtering can reduce attack traffic reaching the service.",
+          "limit": "A small firewall may be overwhelmed; coordinate protection with the hosting provider."
+        }
+      ],
+      "source": "L6 videos.0.text_fallback; questions.3.key; questions.8; questions.12.key"
+    },
+    {
+      "id": "amazon-flaw",
+      "kind": "malware/unpatched flaw",
+      "hop_id": "amazon-4",
+      "prompt": "An attacker targets service software through a known flaw that has a fix.",
+      "accepted": [
+        {
+          "defence_id": "patch",
+          "why": "The relevant update closes the known flaw being exploited.",
+          "limit": "Patching is not a promise that all flaws or harmful requests disappear."
+        }
+      ],
+      "source": "L6 videos.0.text_fallback; questions.3.key; questions.8; questions.12.key"
+    },
+    {
+      "id": "video-mitm",
+      "kind": "man-in-the-middle",
+      "hop_id": "video-2",
+      "prompt": "An attacker intercepts traffic at the caller’s Wi-Fi access network.",
+      "accepted": [
+        {
+          "defence_id": "tls",
+          "why": "Correctly checked TLS protects this connection’s data in transit and checks server identity.",
+          "limit": "It does not fix compromised endpoints or make a dishonest request trustworthy."
+        }
+      ],
+      "source": "L6 videos.0.text_fallback; questions.3.key; questions.8; questions.12.key"
+    },
+    {
+      "id": "video-stolen",
+      "kind": "stolen password",
+      "hop_id": "video-4",
+      "prompt": "An attacker has the calling-account password and tries to sign in.",
+      "accepted": [
+        {
+          "defence_id": "two-step",
+          "why": "Another sign-in check helps when an attacker has only the password.",
+          "limit": "It does not make a deceptive payment request honest; plan accessible account recovery."
+        }
+      ],
+      "source": "L6 videos.0.text_fallback; questions.3.key; questions.8; questions.12.key"
+    },
+    {
+      "id": "video-phishing",
+      "kind": "phishing",
+      "hop_id": "video-5",
+      "prompt": "An unexpected message asks the other caller to use a new sign-in link.",
+      "accepted": [
+        {
+          "defence_id": "training",
+          "why": "Verifying the request with a known contact can interrupt the deception.",
+          "limit": "People can still be misled; use technical layers too."
+        }
+      ],
+      "source": "L6 videos.0.text_fallback; questions.3.key; questions.8; questions.12.key"
+    }
+  ]
+}
+</script>
+
+<!-- Game text only: names, taunts, catchphrases, scoring. No network facts live here. -->
+<script id="game-data" type="application/json">
+{
+  "levels": [
+    {"journey": "text", "name": "Text"},
+    {"journey": "email", "name": "Email"},
+    {"journey": "amazon", "name": "Amazon order"},
+    {"journey": "video", "name": "Video call"}
+  ],
+  "boss": {"name": "Boss run", "ambushSeconds": 10, "coinFactor": 0.5},
+  "emailOnlyDefences": ["spam"],
+  "emailJourneys": ["email"],
+  "hackers": {
+    "stolen password": {"name": "Sneaky Keys", "color": "#c2410c", "taunt": "Your password? Already got it. Let me in!"},
+    "phishing": {"name": "Hook Line", "color": "#0e7490", "taunt": "Just one little click. What could go wrong?"},
+    "malware/unpatched flaw": {"name": "Bug Byte", "color": "#4d7c0f", "taunt": "Old software? I know a way in."},
+    "evil-twin Wi-Fi": {"name": "Twin Spot", "color": "#be185d", "taunt": "Free Wi-Fi! Totally the real one. Trust me."},
+    "man-in-the-middle": {"name": "Middle Mo", "color": "#6d28d9", "taunt": "I'll just sit in the middle and listen."},
+    "DNS hijack": {"name": "Sign Swapper", "color": "#b45309", "taunt": "I swapped the signposts. Enjoy the wrong shop!"},
+    "DDoS": {"name": "Swarm Boss", "color": "#991b1b", "taunt": "My swarm is coming. Good luck getting in!"}
+  },
+  "heroes": {
+    "tls": {"name": "Lock Knight", "color": "#2a6fdb", "line": "Sealed and checked!"},
+    "two-step": {"name": "Double Check", "color": "#0f766e", "line": "Password? Prove it again."},
+    "firewall": {"name": "Gatekeeper", "color": "#b91c1c", "line": "Not on my list, not coming in."},
+    "patch": {"name": "Patch Pal", "color": "#65a30d", "line": "Hole found. Hole fixed."},
+    "spam": {"name": "Junk Sweeper", "color": "#7c3aed", "line": "Out with the junk mail!"},
+    "training": {"name": "Sharp Eye", "color": "#ea580c", "line": "Wait. Who really sent this?"},
+    "backup": {"name": "Copy Cat", "color": "#475569", "line": "I keep a spare copy safe."}
+  },
+  "rules": {
+    "routeHop": 20, "routeSecondsBase": 10, "routeSecondsPerHop": 5, "wrongTilePenalty": 3, "timeBonus": 5,
+    "perfectGate": 100, "okGate": 40, "streakX2": 2, "streakX3": 4,
+    "block": 150, "coinValue": 10, "ambushSeconds": 20, "hackerTurnHit": 100,
+    "starCuts": [0.6, 0.9]
+  },
+  "words": {
+    "device": "The machine at this stop.",
+    "protocol": "The agreed rules for how the data moves.",
+    "policy": "A choice people or a company make about what is allowed."
+  }
+}
+</script>
+
+<!-- Engine: pure functions, no page access. test_data.mjs runs this in Node. -->
+<script id="engine">
+(function (root) {
+  'use strict';
+  const E = {};
+  E.rng = function (seed) {
+    let a = seed >>> 0;
+    return function () {
+      a |= 0; a = (a + 0x6D2B79F5) | 0;
+      let t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  };
+  E.shuffle = function (list, rnd) {
+    const a = list.slice();
+    for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+    return a;
+  };
+  E.journey = (data, id) => data.journeys.find(j => j.id === id);
+  E.hops = (journey) => journey.order.map(id => journey.hops.find(h => h.id === id));
+  E.threatAt = (data, journey, hopId) =>
+    data.threats.find(t => t.hop_id === hopId && (journey.threats || []).includes(t.id)) || null;
+  E.journeyThreats = (data, journey) => (journey.threats || []).map(id => data.threats.find(t => t.id === id));
+  E.defence = (data, id) => data.defences.find(d => d.id === id);
+
+  // Up to `n` distinct strings from `pool`, none equal to anything in `avoid`.
+  function pickOthers(pool, avoid, n, rnd) {
+    const seen = new Set(avoid);
+    const out = [];
+    for (const s of E.shuffle(pool, rnd)) {
+      if (out.length >= n) break;
+      if (!seen.has(s)) { seen.add(s); out.push(s); }
+    }
+    return out;
+  }
+
+  // Three slots. Protocol holds this hop's policy as a trap; Policy holds its protocol.
+  E.gateOptions = function (data, journey, hop, rnd) {
+    const here = E.hops(journey);
+    const all = data.journeys.flatMap(E.hops);
+    const field = (k, src) => src.map(h => h[k]);
+    function slot(key, trapKey) {
+      const avoid = [hop[key]];
+      const opts = [{ text: hop[key], ok: true }];
+      if (trapKey && hop[trapKey] !== hop[key]) { opts.push({ text: hop[trapKey], ok: false, trap: true }); avoid.push(hop[trapKey]); }
+      let need = 3 - opts.length;
+      let more = pickOthers(field(key, here), avoid, need, rnd);
+      if (more.length < need) more = more.concat(pickOthers(field(key, all), avoid.concat(more), need - more.length, rnd));
+      more.forEach(t => opts.push({ text: t, ok: false }));
+      return E.shuffle(opts, rnd);
+    }
+    return { device: slot('device'), protocol: slot('protocol', 'policy'), policy: slot('policy', 'protocol') };
+  };
+
+  E.canPlay = function (game, journeyId, defenceId) {
+    if (game.emailOnlyDefences.includes(defenceId)) return game.emailJourneys.includes(journeyId);
+    return true;
+  };
+
+  // Result of playing a defence (or null for none) against a threat. All text comes from the card block.
+  E.judge = function (data, threat, defenceId) {
+    const match = defenceId ? threat.accepted.find(a => a.defence_id === defenceId) : null;
+    const played = defenceId ? E.defence(data, defenceId) : null;
+    const fixes = threat.accepted.map(a => ({ id: a.defence_id, label: E.defence(data, a.defence_id).label, why: a.why, limit: a.limit }));
+    if (match) return { blocked: true, label: played.label, why: match.why, limit: match.limit, fixes };
+    return {
+      blocked: false,
+      label: played ? played.label : null,
+      does: played ? played.why : null,
+      limit: played ? played.limit : null,
+      fixes
+    };
+  };
+
+  E.multiplier = (rules, streak) => streak >= rules.streakX3 ? 3 : streak >= rules.streakX2 ? 2 : 1;
+
+  // Best possible score, without time bonus or spare coins (those are extra).
+  E.maxScore = function (data, rules, journey, boss) {
+    const n = journey.order.length;
+    let gates = 0;
+    for (let s = 1; s <= n; s++) gates += rules.perfectGate * E.multiplier(rules, s);
+    const threats = (journey.threats || []).length;
+    return n * rules.routeHop + gates + threats * rules.block + (boss ? threats * rules.hackerTurnHit : 0);
+  };
+  E.stars = (rules, score, max) => score >= max * rules.starCuts[1] ? 3 : score >= max * rules.starCuts[0] ? 2 : 1;
+
+  root.PacketEngine = E;
+})(typeof window !== 'undefined' ? window : globalThis);
+</script>
+
+<script id="game">
+(function () {
+'use strict';
+const DATA = JSON.parse(document.getElementById('card-data').textContent);
+const GAME = JSON.parse(document.getElementById('game-data').textContent);
+const E = window.PacketEngine;
+const R = GAME.rules;
+const app = document.getElementById('app');
+const layer = document.getElementById('layer');
+const BEST_KEY = 'packetRun.best.v1';
+
+const opts = {
+  sound: true,
+  calm: window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches,
+  relaxed: false,
+  teacherUnlock: false
+};
+document.body.classList.toggle('calm', opts.calm);
+
+/* ---------- helpers ---------- */
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const say = t => { const el = document.getElementById('say'); el.textContent = ''; setTimeout(() => { el.textContent = t; }, 30); };
+const starText = n => '★'.repeat(n) + '☆'.repeat(3 - n);
+function loadBest() { try { return JSON.parse(localStorage.getItem(BEST_KEY)) || {}; } catch (e) { return {}; } }
+function saveBest(id, score, stars) {
+  const b = loadBest();
+  const old = b[id] || { score: 0, stars: 0 };
+  const isNew = score > old.score;
+  b[id] = { score: Math.max(old.score, score), stars: Math.max(old.stars, stars) };
+  try { localStorage.setItem(BEST_KEY, JSON.stringify(b)); } catch (e) { /* private mode: play on */ }
+  return isNew;
+}
+function lowerFirst(s) { return s.charAt(0).toLowerCase() + s.slice(1); }
+
+/* ---------- sound (Web Audio, made in the browser) ---------- */
+let ctx = null;
+function tone(freq, dur, type, delay, vol) {
+  if (!opts.sound) return;
+  try {
+    ctx = ctx || new (window.AudioContext || window.webkitAudioContext)();
+    const t = ctx.currentTime + (delay || 0);
+    const o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = type || 'sine'; o.frequency.setValueAtTime(freq, t);
+    g.gain.setValueAtTime(vol || 0.12, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+    o.connect(g); g.connect(ctx.destination); o.start(t); o.stop(t + dur + 0.02);
+  } catch (e) { /* no audio: fine */ }
+}
+const sfx = {
+  snap: () => { tone(660, .08, 'square', 0, .07); tone(990, .1, 'square', .06, .07); },
+  bounce: () => { tone(180, .18, 'sawtooth', 0, .08); tone(140, .2, 'sawtooth', .1, .08); },
+  coin: () => { tone(1320, .07, 'square', 0, .06); tone(1760, .12, 'square', .07, .06); },
+  block: () => { [523, 659, 784, 1046].forEach((f, i) => tone(f, .18, 'triangle', i * .07, .1)); },
+  breach: () => { tone(220, .35, 'sawtooth', 0, .1); tone(110, .45, 'sawtooth', .12, .1); },
+  streak: () => { [784, 988, 1175].forEach((f, i) => tone(f, .12, 'square', i * .05, .06)); },
+  win: () => { [523, 659, 784, 659, 784, 1046].forEach((f, i) => tone(f, .2, 'triangle', i * .12, .11)); },
+  tick: () => tone(880, .04, 'square', 0, .03)
+};
+
+/* ---------- art (original SVG) ---------- */
+function packetSVG(mood) {
+  const mouths = {
+    happy: '<path d="M38 60 Q50 72 62 60" stroke="#14213d" stroke-width="4" fill="none" stroke-linecap="round"/>',
+    worried: '<path d="M38 66 Q50 58 62 66" stroke="#14213d" stroke-width="4" fill="none" stroke-linecap="round"/>',
+    ouch: '<ellipse cx="50" cy="64" rx="7" ry="9" fill="#14213d"/>',
+    star: '<path d="M36 60 Q50 78 64 60 Z" fill="#14213d"/>'
+  };
+  const eyes = mood === 'star'
+    ? '<text x="31" y="52" font-size="16" fill="#ffb703">★</text><text x="55" y="52" font-size="16" fill="#ffb703">★</text>'
+    : mood === 'ouch'
+      ? '<path d="M32 40 l10 8 M42 40 l-10 8 M58 40 l10 8 M68 40 l-10 8" stroke="#14213d" stroke-width="4" stroke-linecap="round"/>'
+      : '<circle cx="38" cy="45" r="6" fill="#14213d"/><circle cx="62" cy="45" r="6" fill="#14213d"/><circle cx="40" cy="43" r="2" fill="#fff"/><circle cx="64" cy="43" r="2" fill="#fff"/>';
+  const label = { happy: 'The packet, smiling', worried: 'The packet, looking worried', ouch: 'The packet, hit and wincing', star: 'The packet, star-eyed with joy' }[mood] || 'The packet';
+  return `<svg viewBox="0 0 100 90" role="img" aria-label="${label}"><rect x="8" y="16" width="84" height="64" rx="12" fill="#fffdf7" stroke="#14213d" stroke-width="4"/><path d="M12 20 L50 33 L88 20" fill="none" stroke="#c9d3e6" stroke-width="4"/>${eyes}${mouths[mood] || mouths.happy}<circle cx="24" cy="62" r="5" fill="#ffb3c1"/><circle cx="76" cy="62" r="5" fill="#ffb3c1"/></svg>`;
+}
+function hackerSVG(kind, label) {
+  const h = GAME.hackers[kind];
+  return `<svg viewBox="0 0 100 100" role="img" aria-label="${esc(label || h.name + ', a cartoon hacker')}"><path d="M18 40 Q50 -4 82 40 Z" fill="#1d1d2b"/><circle cx="50" cy="56" r="32" fill="${h.color}"/><rect x="16" y="42" width="68" height="18" rx="9" fill="#1d1d2b"/><circle cx="37" cy="51" r="5" fill="#fff"/><circle cx="63" cy="51" r="5" fill="#fff"/><circle cx="38" cy="52" r="2.5" fill="#000"/><circle cx="64" cy="52" r="2.5" fill="#000"/><path d="M36 74 Q50 66 64 74" stroke="#1d1d2b" stroke-width="4" fill="none" stroke-linecap="round"/></svg>`;
+}
+function heroSVG(id) {
+  const h = GAME.heroes[id];
+  const ini = h.name.split(' ').map(w => w[0]).join('');
+  return `<svg viewBox="0 0 60 66" aria-hidden="true"><path d="M30 2 L58 12 L54 42 Q48 58 30 64 Q12 58 6 42 L2 12 Z" fill="${h.color}" stroke="#fff" stroke-width="3"/><text x="30" y="41" text-anchor="middle" font-size="20" font-weight="800" fill="#fff" font-family="Segoe UI,Arial">${ini}</text></svg>`;
+}
+const shieldSVG = '<svg viewBox="0 0 60 66" aria-hidden="true"><path d="M30 2 L58 12 L54 42 Q48 58 30 64 Q12 58 6 42 L2 12 Z" fill="#2a6fdb" stroke="#fff" stroke-width="3"/><path d="M18 33 l9 9 l16 -18" stroke="#fff" stroke-width="6" fill="none" stroke-linecap="round"/></svg>';
+const lockSVG = '<svg class="lock" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="10" width="16" height="12" rx="2" fill="#1f9d55"/><path d="M8 10 V7 a4 4 0 0 1 8 0 V10" stroke="#1f9d55" stroke-width="3" fill="none"/></svg>';
+const nodeSVG = '<svg viewBox="0 0 40 40" aria-hidden="true"><rect x="6" y="8" width="28" height="26" rx="3" fill="#8fb3ff"/><rect x="10" y="12" width="6" height="5" fill="#16263f"/><rect x="24" y="12" width="6" height="5" fill="#16263f"/><rect x="10" y="21" width="6" height="5" fill="#16263f"/><rect x="24" y="21" width="6" height="5" fill="#16263f"/></svg>';
+
+function confetti() {
+  if (opts.calm) return;
+  const colours = ['#ffb703', '#2a6fdb', '#1f9d55', '#d64545', '#a44bff', '#fff'];
+  for (let i = 0; i < 70; i++) {
+    const c = document.createElement('div');
+    c.className = 'confetti';
+    c.style.left = Math.random() * 100 + 'vw';
+    c.style.background = colours[i % colours.length];
+    c.style.animationDuration = (1.8 + Math.random() * 1.8) + 's';
+    c.style.animationDelay = Math.random() * .5 + 's';
+    document.body.appendChild(c);
+    setTimeout(() => c.remove(), 4500);
+  }
+}
+function shake() {
+  if (opts.calm) return;
+  app.classList.remove('shake'); void app.offsetWidth; app.classList.add('shake');
+  setTimeout(() => app.classList.remove('shake'), 500);
+}
+
+/* ---------- state ---------- */
+let S = null;
+let timer = null;
+
+function levelUnlocked(i) {
+  if (opts.teacherUnlock || i === 0) return true;
+  return !!loadBest()[GAME.levels[i - 1].journey];
+}
+function bossUnlocked() {
+  if (opts.teacherUnlock) return true;
+  const b = loadBest();
+  return GAME.levels.every(l => b[l.journey]);
+}
+
+function startRun(journeyId, boss) {
+  const seed = (Date.now() ^ Math.floor(Math.random() * 1e9)) >>> 0;
+  const rnd = E.rng(seed);
+  if (boss) journeyId = GAME.levels[Math.floor(rnd() * GAME.levels.length)].journey;
+  const journey = E.journey(DATA, journeyId);
+  const hops = E.hops(journey);
+  const lvl = GAME.levels.find(l => l.journey === journeyId);
+  S = {
+    rnd, boss, journey, hops,
+    name: boss ? GAME.boss.name : lvl.name,
+    bestKey: boss ? 'boss' : journeyId,
+    phase: 'draft',
+    placed: 0,
+    tiles: E.shuffle(hops, rnd),
+    draftHint: null,
+    step: 0,
+    score: 0,
+    parts: { route: 0, time: 0, gates: 0, blocks: 0, hacker: 0, coins: 0 },
+    streak: 0, bestStreak: 0,
+    coins: Math.round(DATA.budget * (boss ? GAME.boss.coinFactor : 1)),
+    mistakes: {},
+    events: {}, // hopId -> 'blocked' | 'breached'
+    closeCalls: [],
+    gate: null,
+    ambush: null,
+    hackerTurn: null,
+    debriefText: ''
+  };
+  S.max = E.maxScore(DATA, R, journey, boss);
+  setTimer(opts.relaxed ? null : (R.routeSecondsBase + hops.length * R.routeSecondsPerHop) * 1000, onDraftTimeout);
+  render();
+  say(`${S.name}. Build the route. ${hops.length} hops. Pick the hop that comes first.`);
+}
+
+/* ---------- timer ---------- */
+function setTimer(ms, onEnd) {
+  clearInterval(timer);
+  if (!S) return;
+  S.timer = ms ? { end: performance.now() + ms, total: ms, onEnd, done: false, lastSec: null } : null;
+  if (ms) timer = setInterval(tickTimer, 200);
+}
+function tickTimer() {
+  const t = S && S.timer;
+  if (!t || t.done || document.querySelector('.overlay')) { if (t && document.querySelector('.overlay')) t.end += 200; return; }
+  const left = Math.max(0, t.end - performance.now());
+  const sec = Math.ceil(left / 1000);
+  const fill = document.querySelector('.timer .fill');
+  const num = document.querySelector('.timer .num');
+  if (fill) fill.style.width = (100 * left / t.total) + '%';
+  if (num) num.textContent = sec + 's';
+  const box = document.querySelector('.timer');
+  if (box) box.classList.toggle('low', sec <= 5);
+  if (sec <= 3 && sec !== t.lastSec && left > 0) sfx.tick();
+  t.lastSec = sec;
+  if (left <= 0) { t.done = true; clearInterval(timer); t.onEnd(); }
+}
+function timeLeftSec() {
+  const t = S.timer;
+  if (!t) return 0;
+  return Math.max(0, Math.floor((t.end - performance.now()) / 1000));
+}
+function penalise(sec) { if (S.timer && !S.timer.done) S.timer.end -= sec * 1000; }
+
+/* ---------- render ---------- */
+function render() {
+  if (!S) return renderTitle();
+  const p = S.phase;
+  app.innerHTML = hud() + map() + `<section class="panel" id="panel" aria-live="off">${panel(p)}</section>`;
+  tickTimer();
+  const first = app.querySelector('[data-autofocus]') || app.querySelector('#panel button:not(:disabled), #panel textarea');
+  if (first) first.focus({ preventScroll: false });
+}
+
+function hud() {
+  const mult = E.multiplier(R, S.streak);
+  const pips = [1, 2, 3, 4].map(i => `<i class="${S.streak >= i ? 'on' : ''}"></i>`).join('');
+  const timerBox = S.timer ? `<div class="timer" role="timer" aria-label="Time left"><div class="bar"><div class="fill"></div></div><span class="num"></span></div>` : '<div class="spacer"></div>';
+  return `<header class="hud">
+    <span class="lvl">${S.boss ? '👾 ' : ''}${esc(S.name)}</span>
+    <span class="stat" aria-label="Score ${S.score}">Score ${S.score}</span>
+    <span class="stat streak" aria-label="Streak ${S.streak}, points times ${mult}">Streak ${pips}<b>×${mult}</b></span>
+    <span class="stat" aria-label="${S.coins} coins"><span class="coin"></span>${S.coins}</span>
+    ${timerBox}
+    ${toggles(true)}
+    <button class="btn ghost small" data-act="quit">Levels</button>
+  </header>`;
+}
+
+function toggles(small) {
+  const c = small ? ' small' : '';
+  return `<span class="toggles">
+    <button class="btn ghost toggle${c}" data-act="sound" aria-pressed="${!opts.sound}">${opts.sound ? '🔊 Sound on' : '🔇 Muted'}</button>
+    <button class="btn ghost toggle${c}" data-act="calm" aria-pressed="${opts.calm}">Less motion</button>
+  </span>`;
+}
+
+function map() {
+  const hidden = S.phase === 'draft';
+  const items = S.hops.map((h, i) => {
+    if (hidden && i >= S.placed) {
+      const here = i === S.placed;
+      return `<li class="empty${here ? ' now' : ''}"><div class="node">?</div><span class="label">${here ? 'Next stop?' : 'Stop ' + (i + 1)}</span></li>`;
+    }
+    const t = E.threatAt(DATA, S.journey, h.id);
+    const ev = S.events[h.id];
+    const cls = [];
+    let current = false;
+    if (S.phase === 'draft') { if (i === S.placed - 1) current = true; cls.push('done'); }
+    else if (['arrive', 'hacker', 'debrief'].includes(S.phase)) cls.push('done');
+    else if (i < S.step) cls.push('done');
+    else if (i === S.step) { cls.push('now'); current = true; }
+    if (ev) cls.push(ev);
+    const showLurk = t && !ev && !S.boss && !['arrive', 'hacker', 'debrief'].includes(S.phase) && !(S.phase === 'ambush' && i === S.step);
+    const lurk = showLurk ? `<span class="lurk">${hackerSVG(t.kind, GAME.hackers[t.kind].name + ' is lurking here')}</span>` : '';
+    const mood = S.phase === 'ambush' ? 'worried' : (ev === 'breached' && i === S.step) ? 'ouch' : 'happy';
+    const pk = current ? `<span class="packet-spot">${packetSVG(mood)}</span>` : '';
+    const state = ev === 'blocked' ? ', attack blocked' : ev === 'breached' ? ', breached' : '';
+    return `<li class="${cls.join(' ')}">${pk}${lurk}<div class="node">${nodeSVG}</div><span class="label">${esc(h.title)}<span class="sr">${state}${current ? ', the packet is here' : ''}</span></span></li>`;
+  }).join('');
+  return `<nav class="city" aria-label="City map of the route"><ol class="map">${items}</ol></nav>`;
+}
+
+function panel(p) {
+  if (p === 'draft') return panelDraft();
+  if (p === 'ambush') return panelAmbush();
+  if (p === 'gate') return panelGate();
+  if (p === 'why') return panelWhy();
+  if (p === 'hacker') return panelHacker();
+  if (p === 'arrive') return panelArrive();
+  if (p === 'debrief') return panelDebrief();
+  return '';
+}
+
+/* ----- 1. route draft ----- */
+function panelDraft() {
+  const left = S.tiles.filter(h => S.hops.indexOf(h) >= S.placed);
+  const tiles = left.map(h => `<button class="tile" data-act="tile" data-id="${esc(h.id)}">${esc(h.title)}</button>`).join('');
+  const over = S.timer && S.timer.done ? '<p class="muted">Time is up. No time bonus, but finish the route. The run goes on.</p>' : '';
+  const hint = S.draftHint ? `<p class="hint"><b>Hint:</b> ${esc(S.draftHint)}</p>` : '';
+  return `<h2>Route draft: stop ${S.placed + 1} of ${S.hops.length}</h2>
+  <p class="lead">You are the message. Pick the stop that comes <b>next</b> on your trip. A wrong pick bounces back and costs ${R.wrongTilePenalty} seconds.</p>
+  ${S.journey.intro && !S.boss ? `<p class="muted">${esc(S.journey.intro)}</p>` : ''}
+  ${hint}${over}
+  <div class="choices" role="group" aria-label="Route tiles">${tiles}</div>`;
+}
+function onTile(id, btn) {
+  const expect = S.hops[S.placed];
+  if (id === expect.id) {
+    sfx.snap();
+    S.placed++;
+    S.score += R.routeHop; S.parts.route += R.routeHop;
+    S.draftHint = null;
+    if (S.placed === S.hops.length) {
+      const bonus = S.timer && !S.timer.done ? timeLeftSec() * R.timeBonus : 0;
+      S.score += bonus; S.parts.time = bonus;
+      say(`Route built.${bonus ? ' Time bonus ' + bonus + '.' : ''} Now travel it.`);
+      beginHop();
+      return;
+    }
+    say(`${expect.title} snaps in. Stop ${S.placed + 1} next.`);
+    render();
+  } else {
+    sfx.bounce();
+    S.mistakes[expect.id] = (S.mistakes[expect.id] || 0) + 1;
+    penalise(R.wrongTilePenalty);
+    if (!S.boss) S.draftHint = expect.hint;
+    btn.classList.add('wrong');
+    say(`Bounced. That is not the next stop.${S.boss ? '' : ' Hint: ' + expect.hint}`);
+    setTimeout(render, opts.calm ? 0 : 380);
+  }
+}
+function onDraftTimeout() { say('Time is up. No time bonus. Keep building, the run goes on.'); render(); }
+
+/* ----- 2. travel: ambush, then gate ----- */
+function beginHop() {
+  if (S.step >= S.hops.length) return arrive();
+  const hop = S.hops[S.step];
+  const t = E.threatAt(DATA, S.journey, hop.id);
+  if (t && !S.events[hop.id]) {
+    S.phase = 'ambush';
+    S.ambush = { threat: t, result: null, played: null };
+    setTimer(opts.relaxed ? null : (S.boss ? GAME.boss.ambushSeconds : R.ambushSeconds) * 1000, () => playDefence(null));
+    sfx.breach();
+    render();
+    say(`Ambush at ${hop.title}! ${GAME.hackers[t.kind].name}: ${t.kind}. ${t.prompt} Play a defender card.`);
+  } else startGate();
+}
+
+function panelAmbush() {
+  const a = S.ambush, t = a.threat, hk = GAME.hackers[t.kind];
+  const hop = S.hops[S.step];
+  if (!a.result) {
+    const cards = DATA.defences.map(d => {
+      const h = GAME.heroes[d.id];
+      const allowed = E.canPlay(GAME, S.journey.id, d.id);
+      const afford = d.cost <= S.coins;
+      const note = !allowed ? 'Email only' : !afford ? 'Not enough coins' : '';
+      return `<button class="hero" data-act="defend" data-id="${esc(d.id)}" ${allowed && afford ? '' : 'disabled'} aria-label="${esc(h.name)}, ${esc(d.label)}, costs ${d.cost} coins${note ? ', ' + note : ''}">
+        ${heroSVG(d.id)}<span class="nm">${esc(h.name)}</span><span class="lb">${esc(d.label)}</span>
+        <span class="cost"><span class="coin"></span>${d.cost}${note ? ' · ' + note : ''}</span></button>`;
+    }).join('');
+    return `<div class="ambush">
+      <div class="villain">${hackerSVG(t.kind)}<div class="bubble">“${esc(hk.taunt)}”</div></div>
+      <div>
+        <h2>Ambush at ${esc(hop.title)}!</h2>
+        <p class="lead"><b>${esc(hk.name)}</b> attacks with a <b>${esc(t.kind)}</b>. ${esc(t.prompt)}</p>
+        <p>Pick the defender that stops <i>this</i> attack. You have <span class="coin"></span><b>${S.coins}</b>.</p>
+        <div class="heroes choices" role="group" aria-label="Defender cards">${cards}
+          <button class="hero pass" data-act="defend" data-id="">No card. Let it through.</button></div>
+      </div></div>`;
+  }
+  const r = a.result;
+  if (r.blocked) {
+    const hero = GAME.heroes[a.played];
+    return `<div class="shield">${shieldSVG}</div>
+      <h2 class="good">Blocked! ${esc(hero.name)}: “${esc(hero.line)}”</h2>
+      <p class="why"><b>${esc(r.label)}</b> stops the ${esc(t.kind)}. ${esc(r.why)}</p>
+      <p><span class="limit">LIMIT</span>${esc(r.limit)}</p>
+      <p class="good">+${R.block} points</p>
+      <button class="btn" data-act="after-ambush" data-autofocus>On to the gate ▶</button>`;
+  }
+  const fix = r.fixes.map(f => `<li><b>${esc(f.label)}</b> (${esc(GAME.heroes[f.id].name)}): ${esc(f.why)}</li>`).join('');
+  const playedLine = r.label
+    ? `<p class="why"><b>${esc(r.label)}</b> does a different job: ${esc(lowerFirst(r.does))}</p><p><span class="limit">LIMIT</span><b>${esc(r.label)}:</b> ${esc(r.limit)}</p>`
+    : `<p class="why">No defender was played, so nothing stood in the way.</p>`;
+  return `<h2 class="bad">Breach! ${esc(hk.name)} got through.</h2>
+    ${playedLine}
+    <p><b>What would have stopped the ${esc(t.kind)}:</b></p><ul>${fix}</ul>
+    <p><span class="limit">LIMIT</span><b>${esc(r.fixes[0].label)}:</b> ${esc(r.fixes[0].limit)}</p>
+    <p class="muted">Ouch. But the message keeps going. A breach never ends the run.</p>
+    <button class="btn" data-act="after-ambush" data-autofocus>Keep going ▶</button>`;
+}
+function playDefence(id) {
+  const a = S.ambush;
+  if (!a || a.result) return;
+  const d = id ? E.defence(DATA, id) : null;
+  if (d) {
+    if (!E.canPlay(GAME, S.journey.id, id) || d.cost > S.coins) return;
+    S.coins -= d.cost;
+  }
+  setTimer(null);
+  a.played = id || null;
+  a.result = E.judge(DATA, a.threat, id || null);
+  const hop = S.hops[S.step];
+  if (a.result.blocked) {
+    S.events[hop.id] = 'blocked';
+    S.score += R.block; S.parts.blocks += R.block;
+    sfx.block();
+    say(`Blocked! ${a.result.why} Limit: ${a.result.limit}`);
+  } else {
+    S.events[hop.id] = 'breached';
+    S.streak = 0;
+    S.mistakes[hop.id] = (S.mistakes[hop.id] || 0) + 1;
+    S.closeCalls.push({ hop: hop.title, kind: a.threat.kind, hacker: GAME.hackers[a.threat.kind].name, played: a.result.label, fixes: a.result.fixes });
+    sfx.breach(); shake();
+    say(`Breach! ${a.result.label ? a.result.label + ' does a different job.' : 'No defender played.'} What works: ${a.result.fixes.map(f => f.label).join(' or ')}.`);
+  }
+  render();
+}
+
+function startGate() {
+  const hop = S.hops[S.step];
+  S.phase = 'gate';
+  S.gate = { opts: E.gateOptions(DATA, S.journey, hop, S.rnd), locked: {}, wrong: {}, errors: 0, showHint: false };
+  setTimer(null);
+  render();
+  say(`Gate lock at ${hop.title}. Fill the three slots: device, protocol, policy.`);
+}
+function panelGate() {
+  const hop = S.hops[S.step], g = S.gate;
+  const slot = (key, title) => {
+    const locked = g.locked[key];
+    const buttons = g.opts[key].map((o, i) => {
+      const wrong = (g.wrong[key] || []).includes(i);
+      const right = locked && o.ok;
+      return `<button class="tile${right ? ' right' : ''}${wrong ? ' wrong' : ''}" data-act="slot" data-slot="${key}" data-i="${i}" ${locked || wrong ? 'disabled' : ''}>${right ? lockSVG : ''}${esc(o.text)}</button>`;
+    }).join('');
+    return `<div class="slot${locked ? ' locked' : ''}"><h3>${title}</h3><p class="muted" style="margin:0;font-size:.85rem">${esc(GAME.words[key])}</p>
+      <div class="choices" role="group" aria-label="${title} options">${buttons}</div></div>`;
+  };
+  const hint = S.boss ? '' : g.showHint
+    ? `<p class="hint"><b>Hint:</b> ${esc(hop.hint)}</p>`
+    : `<button class="btn ghost small" style="color:var(--ink);border-color:#b8c4dc" data-act="gate-hint">Show hint</button>`;
+  return `<h2>Gate lock ${S.step + 1} of ${S.hops.length}: ${esc(hop.title)}</h2>
+    <p class="lead">Unlock the gate. All three right on the first try builds your streak.</p>
+    <div class="slots">${slot('device', 'Device')}${slot('protocol', 'Protocol')}${slot('policy', 'Policy')}</div>
+    ${hint}`;
+}
+function onSlot(key, i, btn) {
+  const g = S.gate;
+  if (g.locked[key]) return;
+  const o = g.opts[key][i];
+  if (o.ok) {
+    g.locked[key] = true;
+    sfx.snap();
+    say(`${key} locked: ${o.text}.`);
+  } else {
+    g.wrong[key] = (g.wrong[key] || []).concat(i);
+    g.errors++;
+    const hop = S.hops[S.step];
+    S.mistakes[hop.id] = (S.mistakes[hop.id] || 0) + 1;
+    sfx.bounce();
+    btn.classList.add('wrong');
+    say(o.trap ? `Not quite. That one is a ${key === 'protocol' ? 'policy: a choice people make' : 'protocol: rules for moving data'}. Try again.` : `Not this ${key}. Try again.`);
+  }
+  if (g.locked.device && g.locked.protocol && g.locked.policy) return finishGate();
+  setTimeout(() => {
+    render();
+    const next = app.querySelector(`.slot button[data-slot="${key}"]:not(:disabled)`) || app.querySelector('.slot button:not(:disabled)');
+    if (next) next.focus();
+  }, o.ok || opts.calm ? 0 : 380);
+}
+function finishGate() {
+  const g = S.gate;
+  let pts;
+  if (g.errors === 0) {
+    S.streak++; S.bestStreak = Math.max(S.bestStreak, S.streak);
+    pts = R.perfectGate * E.multiplier(R, S.streak);
+    S.coins++;
+    sfx.coin(); if (S.streak === R.streakX2 || S.streak === R.streakX3) sfx.streak();
+  } else {
+    S.streak = 0;
+    pts = R.okGate;
+  }
+  S.score += pts; S.parts.gates += pts;
+  g.points = pts;
+  S.phase = 'why';
+  render();
+  say(g.errors === 0 ? `Perfect gate! ${pts} points and a coin.` : `Gate open. ${pts} points.`);
+}
+function panelWhy() {
+  const hop = S.hops[S.step], g = S.gate;
+  const perfect = g.errors === 0;
+  const mult = E.multiplier(R, S.streak);
+  return `<h2 class="${perfect ? 'good' : ''}">${perfect ? `Perfect gate! +${g.points}${mult > 1 ? ` (×${mult} streak)` : ''} and <span class="coin"></span>1` : `Gate open. +${g.points}`}</h2>
+    <p class="why"><b>${esc(hop.title)}:</b> ${esc(hop.why)}</p>
+    <ul><li><b>Device:</b> ${esc(hop.device)}</li><li><b>Protocol:</b> ${esc(hop.protocol)}</li><li><b>Policy:</b> ${esc(hop.policy)}</li></ul>
+    <button class="btn" data-act="next-hop" data-autofocus>${S.step + 1 < S.hops.length ? 'Travel to the next stop ▶' : 'Arrive ▶'}</button>`;
+}
+
+/* ----- boss: hacker's turn ----- */
+function startHackerTurn() {
+  const list = E.shuffle(E.journeyThreats(DATA, S.journey), S.rnd);
+  S.hackerTurn = { list, i: 0, pick: null };
+  S.phase = 'hacker';
+  setTimer(null);
+  render();
+  say("Hacker's turn. Now you are the attacker. Pick the stop you would hit.");
+}
+function panelHacker() {
+  const ht = S.hackerTurn, t = ht.list[ht.i], hk = GAME.hackers[t.kind];
+  if (ht.pick === null) {
+    const stops = S.hops.map(h => `<button class="tile" data-act="hk-pick" data-id="${esc(h.id)}">${esc(h.title)}</button>`).join('');
+    return `<div class="ambush"><div class="villain">${hackerSVG(t.kind)}</div><div>
+      <h2>Hacker's turn ${ht.i + 1} of ${ht.list.length}</h2>
+      <p class="lead">You are <b>${esc(hk.name)}</b>. Your attack: <b>${esc(t.kind)}</b>. ${esc(t.prompt)}</p>
+      <p>Which stop do you hit?</p>
+      <div class="choices" role="group" aria-label="Stops to attack">${stops}</div></div></div>`;
+  }
+  const target = S.hops.find(h => h.id === t.hop_id);
+  const hit = ht.pick === t.hop_id;
+  const fix = E.judge(DATA, t, null).fixes.map(f => `<li><b>${esc(f.label)}</b> (${esc(GAME.heroes[f.id].name)}): ${esc(f.why)}<br><span class="limit">LIMIT</span>${esc(f.limit)}</li>`).join('');
+  return `<h2 class="${hit ? 'good' : 'bad'}">${hit ? `Good aim! +${R.hackerTurnHit}` : `Missed. This attack happens at ${esc(target.title)}.`}</h2>
+    <p>Now see the defence that stops you:</p><ul class="why" style="list-style:none">${fix}</ul>
+    <button class="btn" data-act="hk-next" data-autofocus>${ht.i + 1 < ht.list.length ? 'Next attack ▶' : 'See my score ▶'}</button>`;
+}
+
+/* ----- 3. arrival ----- */
+function arrive() {
+  if (S.boss && !S.hackerTurn) return startHackerTurn();
+  const spare = S.coins * R.coinValue;
+  S.score += spare; S.parts.coins = spare;
+  S.stars = E.stars(R, S.score, S.max);
+  S.newBest = saveBest(S.bestKey, S.score, S.stars);
+  S.phase = 'arrive';
+  S.replay = 0;
+  setTimer(null);
+  render();
+  if (S.stars === 3) { confetti(); sfx.win(); } else sfx.streak();
+  say(`Arrived! Score ${S.score}. ${S.stars} of 3 stars.${S.newBest ? ' New best!' : ''}`);
+}
+function closeCallsList() {
+  const list = S.closeCalls.slice();
+  Object.entries(S.mistakes).forEach(([id, n]) => {
+    if (n >= 2 && !S.closeCalls.some(c => S.hops.find(h => h.id === id).title === c.hop)) {
+      const h = S.hops.find(x => x.id === id);
+      list.push({ hop: h.title, gate: true, n, h });
+    }
+  });
+  return list;
+}
+function panelArrive() {
+  const p = S.parts;
+  const rows = [['Route tiles', p.route], ['Time bonus', p.time], ['Gate locks', p.gates], ['Attacks blocked', p.blocks]]
+    .concat(S.boss ? [["Hacker's turn", p.hacker]] : []).concat([['Spare coins', p.coins]])
+    .map(([k, v]) => `<tr><td>${k}</td><td>${v}</td></tr>`).join('');
+  const best = loadBest()[S.bestKey];
+  const cc = closeCallsList();
+  let replay;
+  if (!cc.length) replay = '<p class="good">No close calls. A clean run!</p>';
+  else {
+    const c = cc[Math.min(S.replay, cc.length - 1)];
+    const body = c.gate
+      ? `<p><b>${esc(c.hop)}</b>: ${c.n} wrong picks. Remember: ${esc(c.h.device)} · ${esc(c.h.protocol)} · ${esc(c.h.policy)}.</p>`
+      : `<p><b>${esc(c.hop)}</b>: ${esc(c.hacker)} (${esc(c.kind)}) got through${c.played ? ` past ${esc(c.played)}` : ''}. Next time: ${c.fixes.map(f => '<b>' + esc(f.label) + '</b>').join(' or ')}.</p>
+         <p><span class="limit">LIMIT</span>${esc(c.fixes[0].limit)}</p>`;
+    replay = `<p class="muted">Close call ${S.replay + 1} of ${cc.length}</p>${body}
+      <div class="row"><button class="btn ghost small" style="color:var(--ink);border-color:#b8c4dc" data-act="cc-prev" ${S.replay ? '' : 'disabled'}>◀ Back</button>
+      <button class="btn ghost small" style="color:var(--ink);border-color:#b8c4dc" data-act="cc-next" ${S.replay + 1 < cc.length ? '' : 'disabled'}>Next ▶</button></div>`;
+  }
+  return `<div class="row" style="align-items:flex-start;gap:24px">
+    <div style="width:120px">${packetSVG(S.stars === 3 ? 'star' : 'happy')}</div>
+    <div style="flex:1;min-width:240px">
+      <h2>Delivered! ${S.newBest ? '<span class="badge">New best!</span>' : ''}</h2>
+      <div class="big-stars" aria-label="${S.stars} of 3 stars">${starText(S.stars)}</div>
+      <table class="score-table">${rows}<tr><td><b>Total</b></td><td>${S.score}</td></tr></table>
+      <p class="muted">Best on this level: ${best ? best.score : S.score}. Longest streak: ${S.bestStreak}. This score is for fun and practice. It is never a mark.</p>
+    </div>
+    <div style="flex:1;min-width:260px"><h3>Close calls replay</h3>${replay}</div>
+  </div>
+  <div class="row" style="margin-top:12px">
+    <button class="btn" data-act="debrief" data-autofocus>Write my debrief ▶</button>
+    <button class="btn ghost" style="color:var(--ink);border-color:#b8c4dc" data-act="again">Play again for a higher score</button>
+    <button class="btn ghost" style="color:var(--ink);border-color:#b8c4dc" data-act="quit">Levels</button>
+  </div>`;
+}
+
+/* ----- 4. debrief ----- */
+function hardestHop() {
+  let best = null, n = 0;
+  S.hops.forEach(h => { const m = S.mistakes[h.id] || 0; if (m > n) { n = m; best = h; } });
+  return best ? `${best.title} (${n} wrong ${n === 1 ? 'pick' : 'picks'})` : 'None. Every stop went right the first time.';
+}
+function debriefCopy() {
+  return [
+    `Packet Run debrief: ${S.name}${S.boss ? ' (' + GAME.levels.find(l => l.journey === S.journey.id).name + ' route)' : ''}`,
+    `My route: ${S.hops.map(h => h.title).join(' → ')}`,
+    `My hardest hop: ${hardestHop()}`,
+    `One defence and its limit, in my own words: ${S.debriefText.trim() || '(not written yet)'}`
+  ].join('\n');
+}
+function panelDebrief() {
+  return `<h2>My debrief</h2>
+    <p><b>My route:</b> ${S.hops.map(h => esc(h.title)).join(' → ')}</p>
+    <p><b>My hardest hop:</b> ${esc(hardestHop())}</p>
+    <label for="mine"><b>One defence and its limit, in my own words</b> (1–2 sentences. No names.)</label>
+    <textarea id="mine" maxlength="400" placeholder="Example shape: ___ helps because ___, but it cannot ___.">${esc(S.debriefText)}</textarea>
+    <div class="row" style="margin-top:10px">
+      <button class="btn" data-act="copy">Copy my debrief</button>
+      <button class="btn ghost" style="color:var(--ink);border-color:#b8c4dc" data-act="again">Play again</button>
+      <button class="btn ghost" style="color:var(--ink);border-color:#b8c4dc" data-act="quit">Levels</button>
+      <span id="copied" class="good" role="status"></span>
+    </div>
+    <div id="copyfallback"></div>
+    <p class="muted">Nothing you type leaves this device. It is not saved. Paste it where your teacher asks.</p>`;
+}
+function copyDebrief() {
+  const ta = document.getElementById('mine');
+  S.debriefText = ta ? ta.value : S.debriefText;
+  const text = debriefCopy();
+  const ok = () => { document.getElementById('copied').textContent = 'Copied!'; sfx.coin(); };
+  const fallback = () => {
+    const box = document.getElementById('copyfallback');
+    box.innerHTML = `<p>Select this text and copy it:</p><pre class="copybox" tabindex="0">${esc(text)}</pre>`;
+    const pre = box.querySelector('pre');
+    const range = document.createRange(); range.selectNodeContents(pre);
+    const sel = window.getSelection(); sel.removeAllRanges(); sel.addRange(range);
+    pre.focus();
+  };
+  if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(text).then(ok, fallback);
+  else {
+    try {
+      const t = document.createElement('textarea'); t.value = text; document.body.appendChild(t); t.select();
+      const done = document.execCommand('copy'); t.remove(); done ? ok() : fallback();
+    } catch (e) { fallback(); }
+  }
+}
+
+/* ---------- title screen ---------- */
+function renderTitle() {
+  clearInterval(timer);
+  const best = loadBest();
+  const levels = GAME.levels.map((l, i) => {
+    const b = best[l.journey];
+    const open = levelUnlocked(i);
+    const n = E.journey(DATA, l.journey).order.length;
+    return `<button class="level" data-act="play" data-id="${l.journey}" ${open ? '' : 'disabled'}>
+      <b>${i + 1}. ${esc(l.name)}</b><span class="best">${n} stops · ${(E.journey(DATA, l.journey).threats || []).length} hackers</span><br>
+      <span class="stars" aria-label="${b ? b.stars : 0} of 3 stars">${starText(b ? b.stars : 0)}</span>
+      <span class="best">${open ? (b ? 'Best ' + b.score : 'Not played yet') : '🔒 Finish the level before'}</span></button>`;
+  }).join('');
+  const bb = best.boss;
+  const boss = `<button class="level boss" data-act="boss" ${bossUnlocked() ? '' : 'disabled'}>
+    <b>👾 ${esc(GAME.boss.name)}</b><span class="best">Surprise route. No hints. Hackers move twice as fast. Then the Hacker's turn.</span><br>
+    <span class="stars" aria-label="${bb ? bb.stars : 0} of 3 stars">${starText(bb ? bb.stars : 0)}</span>
+    <span class="best">${bossUnlocked() ? (bb ? 'Best ' + bb.score : 'Ready') : '🔒 Finish all four levels'}</span></button>`;
+  app.innerHTML = `<div class="title">
+    <div>
+      <h1>PACKET RUN</h1>
+      <p class="lead" style="font-size:1.2rem">You <b>are</b> the message. Race across the city network, unlock every gate, and beat the hackers waiting on the way.</p>
+      <div class="row"><button class="btn" data-act="how" data-autofocus>How to play (30 seconds)</button>${toggles(false)}
+        <button class="btn ghost toggle" data-act="relaxed" aria-pressed="${opts.relaxed}">Relaxed timers</button></div>
+    </div>
+    <div class="hero-face" style="text-align:center">${packetSVG('happy')}</div>
+  </div>
+  <h2 style="margin-top:20px">Pick a level</h2>
+  <div class="levels">${levels}${boss}</div>
+  <p class="muted" style="color:#b9c6e0">Your best scores stay on this device only. Scores are for fun and practice, never a mark.</p>
+  <details class="teacher"><summary>For teachers</summary>
+    <p>Networks L4 “Follow the message” (route, device, protocol, policy) and L6 “Security” (threats, defences and their limits). All network facts come from the Sprint 4 Route Builder card block. 15-minute use: 2 min How to play, 9 min play (Text, then Email), 4 min debrief pasted where you ask. Full notes are in the README.</p>
+    <button class="btn ghost small" data-act="unlock">Unlock all levels for this visit</button>
+  </details>`;
+  const f = app.querySelector('[data-autofocus]'); if (f) f.focus();
+}
+
+/* ---------- how to play ---------- */
+function howToPlay() {
+  layer.innerHTML = `<div class="overlay" role="dialog" aria-modal="true" aria-labelledby="howT">
+    <div class="dialog">
+      <h2 id="howT">How to play</h2>
+      <div class="demo" role="img" aria-label="Demo: three stop tiles snap into the route in order, the packet travels along, and a blue shield blocks a hacker.">
+        <div class="d-slot" style="left:30px"></div><div class="d-slot" style="left:130px"></div><div class="d-slot" style="left:230px"></div>
+        <div class="d-tile t1">Phone</div><div class="d-tile t2">Tower</div><div class="d-tile t3">Core</div>
+        <div class="d-pk">${packetSVG('happy')}</div><div class="d-hk">${hackerSVG('phishing', 'A hacker')}</div><div class="d-sh">${shieldSVG}</div>
+      </div>
+      <ol>
+        <li><b>Draft the route.</b> Tap the stops in order before time runs out. A wrong tile bounces back and costs a few seconds.</li>
+        <li><b>Unlock each gate.</b> Pick its Device, Protocol and Policy. All three right first try builds a streak: ×2, then ×3.</li>
+        <li><b>Beat the hackers.</b> When one ambushes you, play the defender that matches. Perfect gates earn coins to pay for defenders. Every defender has a LIMIT. Read it.</li>
+        <li><b>Arrive</b> for stars, check your close calls, then write a short debrief.</li>
+      </ol>
+      <p class="muted">Keys: Tab moves, arrow keys move inside a group, Enter picks.</p>
+      <button class="btn" data-act="close-how">Got it, let's go</button>
+    </div></div>`;
+  layer.querySelector('[data-act="close-how"]').focus();
+}
+
+/* ---------- events ---------- */
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-act]');
+  if (!b || b.disabled) return;
+  const act = b.dataset.act, id = b.dataset.id;
+  switch (act) {
+    case 'how': howToPlay(); break;
+    case 'close-how': layer.innerHTML = ''; (app.querySelector('[data-act="how"]') || app.querySelector('button'))?.focus(); break;
+    case 'sound': opts.sound = !opts.sound; S ? render() : renderTitle(); if (opts.sound) sfx.coin(); break;
+    case 'calm': opts.calm = !opts.calm; document.body.classList.toggle('calm', opts.calm); S ? render() : renderTitle(); break;
+    case 'relaxed': opts.relaxed = !opts.relaxed; renderTitle(); app.querySelector('[data-act="relaxed"]').focus(); break;
+    case 'unlock': opts.teacherUnlock = true; renderTitle(); break;
+    case 'play': startRun(id, false); break;
+    case 'boss': startRun(null, true); break;
+    case 'quit': S = null; clearInterval(timer); renderTitle(); break;
+    case 'again': { const boss = S.boss, j = S.journey.id; startRun(j, boss); break; }
+    case 'tile': onTile(id, b); break;
+    case 'defend': playDefence(id); break;
+    case 'after-ambush': S.ambush = null; startGate(); break;
+    case 'gate-hint': S.gate.showHint = true; render(); break;
+    case 'slot': onSlot(b.dataset.slot, +b.dataset.i, b); break;
+    case 'next-hop': S.step++; beginHop(); break;
+    case 'hk-pick': {
+      const ht = S.hackerTurn; ht.pick = id;
+      if (id === ht.list[ht.i].hop_id) { S.score += R.hackerTurnHit; S.parts.hacker += R.hackerTurnHit; sfx.block(); } else sfx.bounce();
+      render(); break;
+    }
+    case 'hk-next': { const ht = S.hackerTurn; ht.i++; ht.pick = null; ht.i < ht.list.length ? render() : arrive(); break; }
+    case 'cc-prev': S.replay--; render(); break;
+    case 'cc-next': S.replay++; render(); break;
+    case 'debrief': S.phase = 'debrief'; render(); break;
+    case 'copy': copyDebrief(); break;
+  }
+});
+document.addEventListener('input', e => { if (e.target.id === 'mine' && S) S.debriefText = e.target.value; });
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && layer.innerHTML) { layer.innerHTML = ''; return; }
+  if (!['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(e.key)) return;
+  const group = document.activeElement && document.activeElement.closest('.choices, .levels');
+  if (!group) return;
+  const items = [...group.querySelectorAll('button:not(:disabled)')];
+  const i = items.indexOf(document.activeElement);
+  if (i < 0) return;
+  e.preventDefault();
+  const step = (e.key === 'ArrowLeft' || e.key === 'ArrowUp') ? -1 : 1;
+  items[(i + step + items.length) % items.length].focus();
+});
+
+renderTitle();
+window.__packetRun = { get state() { return S; }, E, DATA, GAME };
+})();
+</script>
+</body>
+</html>

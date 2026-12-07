@@ -120,6 +120,11 @@
       "visible": true
     },
     {
+      "id": "game-packet-run",
+      "title": "Packet Run",
+      "visible": false
+    },
+    {
       "id": "sim-floor-shift",
       "title": "Floor Shift \u00b7 computer adviser",
       "visible": true
