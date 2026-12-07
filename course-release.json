@@ -122,7 +122,7 @@
     {
       "id": "game-packet-run",
       "title": "Packet Run",
-      "visible": false
+      "visible": true
     },
     {
       "id": "sim-floor-shift",
