@@ -7,3 +7,5 @@ A browser game for IB Digital Society 3.4 (networks). Students run a fictional f
 - Rules of the network model: `model.js` (tests: `npm test`, no install needed).
 - Outcome codes: ALIGNMENT PENDING.
 - Status: first slice, played on desktop and tablet sizes. Not yet tried on a school Chromebook or with students.
+
+- Learn first: six lesson cards with checks show before Day 1 on a first visit (the 3.4 chapter doesn't teach priority, schedules, guest Wi-Fi or firmware). They use `../shared/lesson.js`.

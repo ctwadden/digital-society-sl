@@ -6,6 +6,8 @@
 <title>Packet Race</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&display=swap">
 <link rel="stylesheet" href="base.css">
+<link rel="stylesheet" href="../shared/lesson.css">
+<link rel="stylesheet" href="lesson-theme.css">
 <style>
   :root {
     --font: "Space Grotesk", system-ui, sans-serif;
@@ -61,6 +63,7 @@
   .hopcard b { color: #39f3ff; }
   .toast.small { font-size: clamp(1.3rem, 4.5vw, 2.2rem); color: #ff4f7b; text-shadow: 0 0 18px #ff4f7b, 0 3px 0 #000; }
   .start .logo { width: 120px; height: 90px; margin: 0 auto; display: block; filter: drop-shadow(0 0 18px #39f3ff); animation: float 2.4s ease-in-out infinite; }
+  .start.learning { justify-content: flex-start; overflow-y: auto; }
   @keyframes float { 50% { transform: translateY(-10px) rotate(-3deg); } }
 </style>
 </head>
@@ -72,7 +75,8 @@
   <h1 class="title">PACKET RACE</h1>
   <p>You're a data packet on its way from a school laptop to a website. Each right answer moves you to the next device on the route: switch, router, modem, ISP, DNS, web server. Get three in a row for a <b class="streak">turbo</b>. The other packets move only when you answer, so take your time and think.</p>
   <button class="go" id="go">Start race ▸</button>
-  <p class="proto-note">Solo practice · <span class="setname">3.4 Networks</span> questions · Keys 1–4 answer</p>
+  <p class="proto-note">Solo practice · <span class="setname">3.4 Networks</span> questions · Keys 1–4 answer · <a href="learn.html" style="color:#39f3ff">Review the lesson cards</a></p>
+  <div class="learnbox hidden" id="learn"></div>
 </section>
 
 <div id="game" class="hidden">
@@ -101,6 +105,24 @@
 <script src="questions.js"></script>
 <script src="questions-networks.js"></script>
 <script src="engine.js"></script>
+<script src="../shared/lesson.js"></script>
+<script src="lesson-networks.js"></script>
+<script>
+// Learn first: on a first visit the ten lesson cards come before the race.
+(function () {
+  const L = window.LessonModule, KEY = "pr-lesson-networks-done";
+  const isNetworks = !/[?&]set=(?!networks)/.test(location.search);
+  if (!L || !isNetworks || L.done(KEY)) return;
+  const start = document.getElementById("start"), box = document.getElementById("learn");
+  const hide = [...start.children].filter(el => el !== box);
+  hide.forEach(el => el.classList.add("hidden")); box.classList.remove("hidden");
+  start.classList.add("learning");
+  L.mount(box, window.PACKET_RACE_LESSON, { storeKey: KEY, doneLabel: "On to the race ▸", onDone: () => {
+    box.classList.add("hidden"); start.classList.remove("learning"); hide.forEach(el => el.classList.remove("hidden"));
+    document.getElementById("go").focus();
+  }});
+})();
+</script>
 <script>
 (function () {
   const E = window.ReviewEngine;

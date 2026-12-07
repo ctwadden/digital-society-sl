@@ -171,3 +171,7 @@ g:not(.on) > .screen { fill: #3a4052; }
   .ring, .cable-flow, .halo.bad, .ticker li { animation: none; }
   .ring { opacity: .25; }
 }
+
+/* Learn first module colours, and the link back to it */
+.panel { --lm-accent: var(--teal); --lm-btn: var(--accent); --lm-card: var(--card); --lm-line: var(--line); --lm-good: var(--good); --lm-bad: var(--bad); }
+.linkbtn { background: none; border: 0; padding: 0; color: var(--teal); font-weight: 800; text-decoration: underline; cursor: pointer; }

@@ -5,6 +5,7 @@
 import {parseIPv4} from '../engine.js';
 import {mentorLine,staffLines,MENTOR,GOALS,phoneMessages} from './mentor.js';
 import {HANDBOOK} from './handbook.js';
+import {HEALTH_BRIEF,HEALTH_BRIEF_KEY} from './health-brief.js';
 import {MODULE_CABLES,MODULE_DEVICES,MODULE_NETWORK_DEVICES,LAB_TASKS,LAB_DEVICES,labReceivers} from './modules.js';
 
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
@@ -70,6 +71,8 @@ function fallbackScene(view,kind){
 export function mountApprenticeUI(root,handlers){
   const {getView,send,onExport,onImport,onReset,onClear,onTakeControl,onRecover}=handlers;
   let station=null,maskView='24',magsStep=0,moduleCard={},rackTab=null,labDraft={},predDraft={choice:null,reasonId:null},cam=null;
+  let hb=null;// Health briefing in progress: {i, tried:{cardId:[optionIds]}, then:visitId|null}
+  const hbDone=()=>{try{return localStorage.getItem(HEALTH_BRIEF_KEY)==='1';}catch{return false;}};
   let view=getView(),panel=null,selected=null,closed=false,busy=false,modal=null,status=null,driving=false,ceremony=false,lastLineKey='',draft=null,addrDraft={};
   root.innerHTML=`<div class="ll-game"><a class="ll-skip" href="#ll-panel-region">Skip to controls</a><header class="ll-hud" data-r="hud"></header><div class="ll-storage" data-r="storage"></div><main class="ll-stage" id="ll-main"><section class="ll-scene-wrap" aria-label="Scene"><div class="ll-scene" data-r="scene"></div><div class="ll-hotspots" data-r="hotspots"></div><div class="ll-bubbles" data-r="bubbles" aria-hidden="true"></div><div class="ll-bag" data-r="bag"></div></section><aside class="ll-side"><section class="ll-mentor" data-r="mentor" aria-label="Mags, your mentor"></section><section class="ll-panel" id="ll-panel-region" data-r="panel" tabindex="-1"></section></aside></main><div class="ll-live" aria-live="polite" data-r="live"></div><div data-r="overlay"></div></div>`;
   const R=n=>root.querySelector(`[data-r=${n}]`);
@@ -241,7 +244,7 @@ export function mountApprenticeUI(root,handlers){
   function yardPanel(){
     const ready=view.bagReady;
     const cards=view.visits.map(x=>`<li class="ll-visit ${x.completed?'done':''} ${x.unlocked?'':'locked'}"><span class="ll-visit-no">Visit ${x.number}</span><strong>${esc(x.title)}</strong><span class="ll-visit-support">${{alongside:'Mags works alongside you',supported:'Supported: you configure',lead:'You lead the job'}[x.support]}</span>${x.completed?`<span class="ll-tag ok">Completed</span>${btn('start','Practise again',`data-visit="${x.id}" ${dis()}`,'ll-btn ll-quiet')}`:x.unlocked?btn('start',x.active?'Continue visit':'Ride to the clinic',`data-visit="${x.id}" ${ready?'':'disabled'} ${dis()}`,'ll-btn ll-primary'):`<span class="ll-tag">${x.cardsNeeded?.length?`Needs the ${x.cardsNeeded.map(c=>CARD_TITLE[c]).join(' + ')} card${x.cardsNeeded.length>1?'s':''}`:'Locked'}</span>`}</li>`).join('');
-    const hv=view.hospital,hospitalCard=hv?.available?`<li class="ll-visit ll-visit-hospital ${hv.completed?'done':''} ${hv.unlocked?'':'locked'}"><span class="ll-visit-no">Visit 4 · Hospital</span><strong>${esc(hv.title)}</strong><span class="ll-visit-support">On your own. Mags is on the phone.</span>${hv.completed?`<span class="ll-tag ok">Completed</span>${btn('start','Practise again',`data-visit="${hv.id}" ${dis()}`,'ll-btn ll-quiet')}`:hv.unlocked?btn('start',hv.active?'Continue visit':'Drive to Northgate General',`data-visit="${hv.id}" ${ready?'':'disabled'} ${dis()}`,'ll-btn ll-primary'):'<span class="ll-tag">Opens after Visit 3</span>'}</li>`:'';
+    const hv=view.hospital,hospitalCard=hv?.available?`<li class="ll-visit ll-visit-hospital ${hv.completed?'done':''} ${hv.unlocked?'':'locked'}"><span class="ll-visit-no">Visit 4 · Hospital</span><strong>${esc(hv.title)}</strong><span class="ll-visit-support">On your own. Mags is on the phone.</span>${hv.completed?`<span class="ll-tag ok">Completed</span>${btn('start','Practise again',`data-visit="${hv.id}" ${dis()}`,'ll-btn ll-quiet')}`:hv.unlocked?btn('start',hv.active?'Continue visit':'Drive to Northgate General',`data-visit="${hv.id}" ${ready?'':'disabled'} ${dis()}`,'ll-btn ll-primary'):'<span class="ll-tag">Opens after Visit 3</span>'}${hv.unlocked?btn('hb-review','Health briefing','','ll-btn ll-text'):''}</li>`:'';
     const t=view.training,cardsTotal=t?t.stations.filter(s=>s.card).length:0,cardsEarned=t?t.stations.filter(s=>s.earned).length:0;
     const trainingCard=t?`<div class="ll-traincall"><strong>Training Centre</strong><span>${cardsEarned} of ${cardsTotal} training cards earned${t.gate?'':' · optional for your saved progress'}</span>${btn('training',cardsEarned<cardsTotal?'Go to training →':'Practise in training',dis(),cardsEarned<cardsTotal&&t.gate?'ll-btn ll-primary':'ll-btn ll-quiet')}</div>`:'';
     const bagList=view.items.map(i=>`<li class="${i.packed?'in':''}"><button type="button" class="ll-bagitem" data-act="${i.packed?'unpack':'pack'}" data-item="${esc(i.id)}" aria-pressed="${i.packed}" ${dis()}><b>${esc(i.label)}</b><small>${esc(i.use)}</small></button></li>`).join('');
@@ -349,11 +352,11 @@ export function mountApprenticeUI(root,handlers){
   /** Visit 4: three Health questions (IBDS 4.4), open once both faults are fixed. */
   function healthBlock(v){
     const H=view.hospital.attempt;if(!H)return '';
-    if(!H.questionsOpen)return `<section class="ll-health is-locked"><h3>Health questions</h3><p class="ll-note">These open once the ward is working again. They’re about what happened tonight.</p></section>`;
+    if(!H.questionsOpen)return `<section class="ll-health is-locked"><h3>Health questions</h3><p class="ll-note">These open once the ward is working again. They’re about what happened tonight.</p>${btn('hb-review','Review the Health briefing','','ll-btn ll-quiet')}</section>`;
     const last=view.lastResult?.kind==='health'?view.lastResult:null;
     const qs=H.questions.map((q,i)=>{const got=H.answered[q.id],wrong=last&&last.questionId===q.id&&last.code==='HEALTH_WRONG'?last.optionId:null;
       return `<fieldset class="ll-hq ${got?'is-done':''}"><legend><span class="ll-hq-no">${i+1}</span> ${esc(q.text)}</legend><div class="ll-hq-opts">${q.options.map(o=>btn('health',esc(o.text),`data-question="${q.id}" data-option="${o.id}" ${got||v.finished?'disabled':''} aria-pressed="${got===o.id}" ${dis()}`,`ll-opt ${got===o.id?'is-right':''} ${wrong===o.id?'is-wrong':''}`)).join('')}</div>${got||wrong?`<p class="ll-hq-say" role="status">${esc(got?q.why:`Not quite. ${q.hint}`)}</p>`:''}</fieldset>`;}).join('');
-    return `<section class="ll-health"><h3>Health questions <small>${Object.keys(H.answered).length} of ${H.questions.length}</small></h3>${qs}</section>`;
+    return `<section class="ll-health"><h3>Health questions <small>${Object.keys(H.answered).length} of ${H.questions.length}</small></h3>${qs}${btn('hb-review','Review the Health briefing','','ll-btn ll-text')}</section>`;
   }
   function incidentNote(v,x){
     return `<form class="ll-form ll-incident" data-form="explain"><h3>Incident note</h3><p class="ll-help">Write it like a short Paper 1 answer. Cover each line:</p><ol class="ll-prompts"><li><b>What failed</b>, and the test or inspection that showed it.</li><li><b>Who was affected</b>, and how (patients, nurses, the clerk).</li><li><b>Your access decision</b>, and one cost of it.</li><li><b>Conclusion:</b> “This was the right call as long as…”</li></ol><label class="ll-sr" for="ll-incident-text">Incident note</label><textarea id="ll-incident-text" name="text" rows="7" maxlength="2000" ${v.finished?'disabled':''} ${dis()}>${esc(draft??x?.text??'')}</textarea><label class="ll-check"><input type="checkbox" name="oral" ${x?.oral?'checked':''} ${v.finished?'disabled':''} ${dis()}> I will explain this aloud to my teacher</label>${x?.submitted?`<p class="ll-note">${x.stale?'Saved before your last change — save again.':'Saved exactly as written.'}</p>`:''}<button class="ll-btn" ${v.finished?'disabled':''} ${dis()}>Save incident note</button></form>`;
@@ -571,9 +574,28 @@ export function mountApprenticeUI(root,handlers){
     return jobPanel();
   }
 
+  /** Health briefing (4.4A): four cards with a check each, before Visit 4. Practice only, not recorded. */
+  function healthBrief(){
+    const n=HEALTH_BRIEF.length,c=HEALTH_BRIEF[hb.i],t=hb.tried[c.id]||[],right=c.check.options.find(o=>o.right),ok=t.includes(right.id),last=c.check.options.find(o=>o.id===t.at(-1));
+    const opts=c.check.options.map(o=>btn('hb-opt',esc(o.text),`data-opt="${o.id}" ${ok?'disabled':''} aria-pressed="${ok&&o.id===right.id}"`,`ll-m-opt ${ok&&o.id===right.id?'is-right':''} ${t.includes(o.id)&&!o.right?'is-wrong':''}`)).join('');
+    const go=hb.then?'Drive to Northgate General ▸':'Close';
+    return `<div class="ll-modal-back"><div class="ll-modal ll-hbrief" role="dialog" aria-modal="true" aria-labelledby="ll-hb-title">
+      <p class="ll-m-count">Before the night shift · Health briefing · Card ${hb.i+1} of ${n}</p>
+      <div class="ll-m-dots" aria-hidden="true">${HEALTH_BRIEF.map((x,j)=>`<i class="${(hb.tried[x.id]||[]).includes(x.check.options.find(o=>o.right).id)?'done':''} ${j===hb.i?'now':''}"></i>`).join('')}</div>
+      <h2 id="ll-hb-title" tabindex="-1">${esc(c.title)}</h2>
+      <p>${esc(c.body)}</p>
+      <div class="ll-m-analogy"><b>Picture it</b>${esc(c.analogy)}</div>
+      <p class="ll-fine">${esc(c.source)}</p>
+      <div class="ll-m-check ${ok?'done':''}"><p class="ll-m-q">${esc(c.check.q)}</p><div class="ll-m-opts">${opts}</div>
+        ${ok?`<p class="ll-m-fb ok" role="status">✓ ${esc(right.why)}</p>`:last?`<p class="ll-m-fb bad" role="status">Not quite. ${esc(last.why)}</p>`:''}</div>
+      <div class="ll-m-nav">${hb.i?btn('hb-card','◂ Back','data-card="'+(hb.i-1)+'"','ll-btn ll-quiet'):btn('close-modal',hb.then?'Not now':'Close','','ll-btn ll-text')}${hb.i<n-1?btn('hb-card','Next card ▸',`data-card="${hb.i+1}" ${ok?'':'disabled'}`,'ll-btn ll-primary'):btn('hb-go',go,ok?'':'disabled','ll-btn ll-primary')}</div>
+      <p class="ll-fine">Practice only: answers here aren’t recorded or graded. The ward and patients are fictional.</p>
+    </div></div>`;
+  }
   // ---------- OVERLAYS ----------
   function overlay(){
     if(driving)return `<div class="ll-drive" role="status"><div class="ll-drive-art">${art?.renderDrive?art.renderDrive({progress:.5}):''}</div><p>${typeof driving==='string'?esc(driving):'Riding to Harbour Street Clinic with Mags…'}</p></div>`;
+    if(modal==='health-brief'&&hb)return healthBrief();
     if(ceremony)return `<div class="ll-modal-back"><div class="ll-modal ll-ceremony" role="dialog" aria-modal="true" aria-labelledby="ll-cer-title"><div class="ll-cer-art" aria-hidden="true">${art?.renderVan?art.renderVan({variant:'player',doors:'closed',shine:true}):''}</div><h2 id="ll-cer-title">Van 7 is yours</h2><p>Three supervised visits, completed with your own hands: a dark front desk brought online, a renumbered computer and a working tablet in both rooms, and a fault you diagnosed and explained yourself.</p><blockquote>“Keys. Don’t lose them. And call me if you’re stuck — that’s not weakness, that’s the job.” — Mags</blockquote><p class="ll-fine">Game progression only: not an IB grade, licence or mastery certificate.</p>${view.truckClaimed?btn('field','Take your first solo job →',dis(),'ll-btn ll-primary'):btn('claim','Take the keys',dis(),'ll-btn ll-primary')}${btn('close-ceremony','Not yet','','ll-btn ll-text')}</div></div>`;
     if(modal==='progress'){
       const s=view.storage||{};
@@ -639,8 +661,15 @@ export function mountApprenticeUI(root,handlers){
     if(a==='drill'){selected=null;const r=await act({type:'START_DRILL',drillId:d.drill});if(r?.accepted)openPanel('job');return;}
     if(a==='pack')return act({type:'PACK_ITEM',itemId:d.item});
     if(a==='unpack')return act({type:'UNPACK_ITEM',itemId:d.item});
-    if(a==='start'){
-      const r=await act({type:'START_VISIT',visitId:d.visit});
+    if(a==='hb-review'){hb={i:0,tried:{},then:null};modal='health-brief';render();R('overlay').querySelector('h2')?.focus();return;}
+    if(a==='hb-opt'){const c=HEALTH_BRIEF[hb.i];(hb.tried[c.id]=hb.tried[c.id]||[]).push(d.opt);render();if(c.check.options.find(o=>o.id===d.opt)?.right)R('overlay').querySelector('.ll-m-nav .ll-primary')?.focus();return;}
+    if(a==='hb-card'){hb.i=+d.card;render();R('overlay').querySelector('h2')?.focus();return;}
+    let visitId=d.visit;
+    if(a==='hb-go'){try{localStorage.setItem(HEALTH_BRIEF_KEY,'1');}catch{}visitId=hb?.then;hb=null;modal=null;render();if(!visitId)return;}
+    // First drive to the hospital: the Health briefing comes first (once per browser).
+    if(a==='start'&&visitId==='visit.hospital'&&!hbDone()&&!view.hospital?.active){hb={i:0,tried:{},then:visitId};modal='health-brief';render();R('overlay').querySelector('h2')?.focus();return;}
+    if(a==='start'||a==='hb-go'){
+      const r=await act({type:'START_VISIT',visitId});
       if(r?.accepted&&r.code==='VISIT_STARTED'&&!reduceMotion()){driving=view.visit?.site==='hospital'?'Driving to Northgate General. Mags is on the phone…':true;render();setTimeout(()=>{driving=false;panel='job';render();},1700);}else if(r?.accepted){panel='job';render();}
       return;
     }

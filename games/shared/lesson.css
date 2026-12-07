@@ -1,0 +1,39 @@
+/* Learn first module. Each game sets the --lm-* colours to match its own look. */
+.lm { --_ink: var(--lm-ink, #1f2433); --_muted: var(--lm-muted, #5d6478); --_card: var(--lm-card, #fffdf8);
+  --_line: var(--lm-line, #e3dccd); --_accent: var(--lm-accent, #12505a); --_btn: var(--lm-btn, #ff8a3d);
+  --_btn-ink: var(--lm-btn-ink, #fff); --_good: var(--lm-good, #1c9a63); --_bad: var(--lm-bad, #d63c55);
+  --_ex: var(--lm-example, rgba(18,80,90,.07));
+  color: var(--_ink); line-height: 1.5; text-align: left; }
+.lm p { margin: 0 0 10px; }
+.lm-kicker { font-size: .8rem; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--_accent); margin: 0 0 6px; }
+.lm-dots { display: flex; flex-wrap: wrap; gap: 6px; list-style: none; padding: 0; margin: 0 0 12px; }
+.lm-dots li { width: 22px; height: 6px; border-radius: 3px; background: var(--_line); }
+.lm-dots li.done { background: var(--_good); }
+.lm-dots li.now { outline: 2px solid var(--_accent); outline-offset: 1px; }
+.lm-title { font-size: 1.35rem; margin: 0 0 10px; line-height: 1.25; }
+.lm-title:focus { outline: none; }
+.lm-example { background: var(--_ex); border-left: 4px solid var(--_accent); border-radius: 8px; padding: 10px 12px; margin: 4px 0 12px; }
+.lm-example b { display: block; font-size: .78rem; text-transform: uppercase; letter-spacing: .06em; color: var(--_accent); margin-bottom: 2px; }
+.lm-example p { margin: 0; }
+.lm-source { font-size: .8rem; color: var(--_muted); }
+.lm-check { border: 2px solid var(--_line); border-radius: 12px; padding: 12px; margin: 8px 0 12px; }
+.lm-check legend { font-weight: 800; padding: 0 6px; }
+.lm-q { display: inline-block; background: var(--_accent); color: var(--lm-q-ink, #fff); font-size: .72rem; letter-spacing: .06em; text-transform: uppercase; border-radius: 6px; padding: 2px 7px; margin-right: 4px; vertical-align: 2px; }
+.lm-opts { display: grid; gap: 8px; margin-top: 6px; }
+.lm-opt { text-align: left; border: 2px solid var(--_line); background: var(--_card); color: var(--_ink); border-radius: 10px; padding: 9px 12px; cursor: pointer; font: inherit; line-height: 1.35; }
+.lm-opt:hover:not([disabled]) { border-color: var(--_accent); }
+.lm-opt.wrong { border-color: var(--_bad); text-decoration: line-through; opacity: .75; }
+.lm-opt.right { border-color: var(--_good); background: color-mix(in srgb, var(--_good) 16%, var(--_card)); font-weight: 700; }
+.lm-opt[disabled] { cursor: default; }
+.lm-say { min-height: 1.4em; margin: 10px 0 0; font-weight: 700; }
+.lm-say.ok { color: var(--_good); }
+.lm-say.no { color: var(--_bad); }
+.lm-nav { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-top: 6px; flex-wrap: wrap; }
+.lm-btn { border: 0; border-radius: 12px; padding: 10px 16px; font: inherit; font-weight: 800; background: var(--_btn); color: var(--_btn-ink); cursor: pointer; }
+.lm-btn.big { padding: 12px 20px; font-size: 1.05rem; }
+.lm-btn.ghost { background: transparent; color: var(--_ink); border: 2px solid var(--_line); }
+.lm-btn[disabled] { opacity: .45; cursor: not-allowed; }
+.lm-fine { font-size: .82rem; color: var(--_muted); margin-top: 8px; }
+.lm-recap { padding-left: 18px; margin: 6px 0 14px; }
+.lm-recap li { margin-bottom: 4px; }
+@media (prefers-reduced-motion: no-preference) { .lm-opt, .lm-btn { transition: border-color .12s, transform .08s; } .lm-btn:active { transform: translateY(2px); } }

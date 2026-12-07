@@ -37,8 +37,10 @@ function brief() {
       ].map(([w, t]) => `<li>${dot(w)}<div><b>${esc(PEOPLE[w].short)}</b><span>${esc(t)}</span></div></li>`).join("")}
     </ol>
     <div class="fact"><b>The catch:</b> the house's internet plan is <b>25 Mbps</b> (megabits per second): the most data per second the whole house can get. In the evening the family wants more than that.</div>
-    <button class="btn big" id="toSettings">Open the router settings ▸</button>`;
+    <button class="btn big" id="toSettings">Open the router settings ▸</button>
+    <p class="help small"><button class="linkbtn" id="relearn">Review the lesson cards</button></p>`;
   $("toSettings").onclick = () => settingsView();
+  $("relearn").onclick = () => lesson();
 }
 
 // ---------- 2. Router settings ----------
@@ -247,5 +249,15 @@ function writeUp() {
 // keep the packets moving in the background when nothing is playing
 function idle(now) { if (!playing) scene.animate(now, reduce); requestAnimationFrame(idle); }
 requestAnimationFrame(idle);
-brief();
+
+// ---------- 0. Learn first ----------
+// The chapter doesn't teach priority, schedules, guest Wi-Fi or firmware, so students
+// work through six short cards before Day 1. After that a button brings them back.
+const LESSON_KEY = "hr-lesson-done";
+function lesson() {
+  scene.setTime(16); scene.clear(); scene.setMoods(null); scene.showGuests(false); scene.showIntruder(false);
+  window.LessonModule.mount(panel, window.HOUSE_RULES_LESSON, { storeKey: LESSON_KEY, doneLabel: "Read the family's messages ▸", onDone: brief });
+  panel.scrollTop = 0;
+}
+if (window.LessonModule && !window.LessonModule.done(LESSON_KEY)) lesson(); else brief();
 void DAY_START; void DAY_END;

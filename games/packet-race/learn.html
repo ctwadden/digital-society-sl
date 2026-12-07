@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Learn first · Packet Race</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&display=swap">
+<link rel="stylesheet" href="base.css">
+<link rel="stylesheet" href="live.css">
+<link rel="stylesheet" href="../shared/lesson.css">
+<link rel="stylesheet" href="lesson-theme.css">
+<style>
+  main { max-width: 720px; margin: 0 auto; padding: 28px 18px 60px; }
+  .back { color: var(--cyan); font-weight: 700; }
+</style>
+</head>
+<body>
+<div class="grid-floor"></div>
+<main>
+  <p><a class="back" href="index.html">◂ Packet Race home</a></p>
+  <h1 class="title">LEARN FIRST</h1>
+  <p class="muted">Ten short cards: everything the 3.4 Networks race asks about. Answer each check to move on. About 6 minutes.</p>
+  <div class="panel lm-panel" id="learn"></div>
+</main>
+<script src="../shared/lesson.js"></script>
+<script src="lesson-networks.js"></script>
+<script>
+  // Where to go when the cards are done: ?next=play.html for a class race, otherwise the solo race.
+  const next = new URLSearchParams(location.search).get("next") === "play.html" ? "play.html" : "packet-race.html";
+  window.LessonModule.mount(document.getElementById("learn"), window.PACKET_RACE_LESSON, {
+    storeKey: "pr-lesson-networks-done",
+    doneLabel: next === "play.html" ? "Join the class race ▸" : "Start the race ▸",
+    onDone: () => { location.href = next; }
+  });
+</script>
+</body>
+</html>

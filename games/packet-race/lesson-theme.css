@@ -1,0 +1,11 @@
+/* Learn first cards in Packet Race colours (dark neon). */
+.lm-panel, .learnbox {
+  --lm-ink: #eef0ff; --lm-muted: #9a97cc; --lm-card: #0f0c28; --lm-line: #2e2a66;
+  --lm-accent: #39f3ff; --lm-q-ink: #05040f; --lm-btn: #39f3ff; --lm-btn-ink: #05040f;
+  --lm-good: #3dffa8; --lm-bad: #ff4f7b; --lm-example: rgba(57,243,255,.08);
+}
+.lm-panel { padding: 18px; }
+.learnbox { max-width: 680px; margin: 14px auto 0; background: #151233; border: 2px solid #2e2a66; border-radius: 16px; padding: 18px; }
+.lm-title { color: #eef0ff; }
+.lm b { color: #fff; }
+.lm-example b, .lm-kicker { color: #39f3ff; }
