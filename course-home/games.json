@@ -71,6 +71,17 @@
       "play": "On your own",
       "time": "About 30 minutes",
       "learn_first": ""
+    },
+    {
+      "id": "sim-fast-lane",
+      "category": "lab",
+      "title": "Fast Lane",
+      "description": "Should an internet provider sell faster access to some companies? Run peak time under different rules, see who waits, then write the rule as the regulator.",
+      "url": "simulations/fast-lane/",
+      "topics": ["3.4 Networks", "Power", "Equity"],
+      "play": "On your own",
+      "time": "About 40 minutes",
+      "learn_first": ""
     }
   ]
 }

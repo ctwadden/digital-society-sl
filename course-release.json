@@ -133,6 +133,11 @@
       "id": "sim-cpu-bench",
       "title": "CPU Bench",
       "visible": true
+    },
+    {
+      "id": "sim-fast-lane",
+      "title": "Fast Lane",
+      "visible": true
     }
   ]
 }

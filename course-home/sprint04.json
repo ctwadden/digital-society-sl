@@ -41,7 +41,16 @@
       "workbook_url": "",
       "pdf_url": "",
       "student_url": "",
-      "games": [],
+      "games": [
+        {
+          "title": "Floor Shift",
+          "url": "../../simulations/floor-shift/"
+        },
+        {
+          "title": "CPU Bench",
+          "url": "../../simulations/cpu-bench/"
+        }
+      ],
       "note": "",
       "status": "Coming soon",
       "visible": false
@@ -162,6 +171,10 @@
         {
           "title": "Packet Race",
           "url": "../../games/packet-race/"
+        },
+        {
+          "title": "Fast Lane (Part B)",
+          "url": "../../simulations/fast-lane/"
         }
       ],
       "note": "Two classes: Part A, then Part B",
