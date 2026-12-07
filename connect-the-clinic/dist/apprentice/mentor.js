@@ -11,6 +11,7 @@ const unmet=view=>view.checks.find(c=>!c.met)||null;
 export const GOALS={
   'visit.1':[['cc.clinic.connection-choice','I can choose the right connection: Ethernet for network links, not power, HDMI, USB or a phone cord.'],['cc.clinic.system-path','I can trace how the desk computer reaches the service host through the switch.'],['cc.clinic.diagnosis','I can use a test result to make one targeted change and test again.']],
   'visit.2':[['cc.clinic.address','I can use the given mask to choose a valid, unused address.'],['cc.clinic.connection-choice','I can explain what the access point needs: power, an Ethernet uplink and a joined tablet.'],['cc.clinic.diagnosis','I can test where the person actually works, in each room.']],
+  'visit.hospital':[['cc.hospital.diagnosis','I can tell two faults apart from their evidence, and explain why a power light doesn’t prove a service is running.'],['cc.hospital.access','I can decide who may open patient records, and explain the trade-off between privacy and access in an emergency.'],['cc.hospital.impact','I can explain how a network outage affects patients, nurses and the hospital (IBDS 4.4 Health).']],
   'visit.3':[['cc.clinic.diagnosis','I can find a fault from evidence and explain why changing an IP address would not fix a missing cable.'],['cc.clinic.access','I can give each role the access its job needs, and test the restrictions.'],['cc.clinic.stakeholders','I can explain who benefits from or is restricted by my decision.']]
 };
 export const MENTOR={name:'Mags',role:'Senior field technician, Lantern Line'};
@@ -83,9 +84,20 @@ function nextStep(view,level){
     'rack.address':['That address came from another office.','Two halves: the street must match the card, 172.20.8, and the house number must be free. The settings box shows both halves as you type.','Type 172.20.8, then a free house number from 1 to 254 that isn’t .10, with mask 255.255.255.0.'],
     'rack.mask':['Check the mask matches the card.','The practice card says 255.255.255.0.','Set the mask to exactly 255.255.255.0.'],
     'rack.pass':['Test after your change.','Run the service test from the rack computer.','Choose “Test from the desk computer” in the tester.'],
+    'svc.observed':['Sam says records won’t open. Before you touch anything, what do you know?','Test from the ward desk, or put the light on the records server.','Run “Test from the ward desk” and read the code. Then inspect the server: power isn’t the same as the service.'],
+    'svc.repaired':['The server has power. So why no records?','The records service itself has stopped. Start it, then prove the desk works.','Select the records server, choose “Start the records service”, then test from the ward desk.'],
+    'link.observed':['Priya’s tablet fails too. Same reason, or a different one?','Test from the tablet and compare its code with the desk’s.','Run “Test from Priya’s tablet”. A different code means a different fault. Then look at the access point.'],
+    'link.repaired':['Where does the tablet’s route stop?','Wi-Fi is only the last hop. The access point needs its cable to the switch.','Patch cable: access point RJ45 → a free switch port. Then test the tablet in Bay A and Bay B.'],
+    'health':['The ward is working. Now think about who it was for.','Answer the three Health questions in the job sheet.','Open the job sheet and answer each question. Retries are free.'],
     'explain':['Tell me what you did.','Write what was wrong, what you changed, and who it helps or restricts.','Two or three sentences in the job sheet. Or mark it to explain aloud to your teacher.']
   };
   const t=tips[c.id]||[c.label,c.detail,c.detail];
+  if(v==='visit.hospital'){
+    const H={'access.decision':['The charge nurse wants records “open to everyone tonight.”','Who needs patient records to do their job tonight? Who doesn’t?','Open the access rules and choose one that keeps the clerk booking beds and keeps patient records for the nurses.'],
+      'explain':['Write it up like an incident note.','What failed and how you know; who was affected; your access decision and its cost; then “This was the right call as long as…”.','Four short lines in the job sheet’s incident note. Or mark it to explain aloud to your teacher.']}[c.id];
+    if(H)return level<2?H[0]:H[Math.min(2,level)];
+    return level<2?t[0]:t[Math.min(2,level)];
+  }
   return v==='visit.3'&&level<2?t[0]:t[Math.min(2,level)];
 }
 
@@ -93,6 +105,7 @@ function why(view){
   const v=view.visit?.id;
   if(v==='visit.1')return 'A switch is the meeting point: every wired device plugs into it, and it passes traffic between them. The desk computer asks the service host for bookings; that request needs power at both ends and a complete Ethernet path through the switch.';
   if(v==='visit.2')return 'An IP address identifies a device’s network connection on this network. With the supplied /24 mask, 10.12.1.1 to 10.12.1.254 are candidates, but the one you choose must be unused. Wi-Fi is only the tablet’s last hop — the access point still needs power and its Ethernet cable to the switch. There’s no router in this job: everything is on one local network.';
+  if(v==='visit.hospital')return 'Two machines failing doesn’t mean one fault. Compare the codes: the desk and the tablet can break for different reasons. And in a hospital, access isn’t just tidy. A patient’s records are private, and a nurse who can’t see the chart can’t give medicine safely.';
   if(v==='visit.3')return 'Work from evidence. A test tells you where the route breaks; changing settings at random just moves the problem. Then, access: give each person what their job needs and no more.';
   return 'We bring what we need, use it on purpose, and prove the result before we leave.';
 }
@@ -210,6 +223,7 @@ export function mentorLine(view){
     const text=MISTAKES[r.code]||'That won’t do it.';
     return {mood:'concerned',text:level===0?(r.code==='PORT_ALREADY_USED'||r.code==='SAME_DEVICE_BOTH_ENDS'?text:'Hm. Look at that plug and that socket again.'):text};
   }
+  if(r.kind==='health')return r.code==='HEALTH_OK'?{mood:'pleased',text:'Good. That’s the Health side of tonight: who it hurts, and why.'}:{mood:'thinking',text:'Not that one. Read the hint under the question, then try again.'};
   if(r.kind==='test'){
     const t=view.latestTest;const base=TEST_LINES[r.code]||t?.message||'Read the result.';
     if(r.pass){
@@ -217,7 +231,7 @@ export function mentorLine(view){
       if(pc&&pc.mask&&pc.mask!==view.network.mask&&['visit.2','drill.addressing.bench'].includes(v.id))return {mood:'thinking',text:`It answered — but your mask is ${pc.mask} and the card says ${view.network.mask}. A wrong mask can work on a small bench and cause trouble later. Match the card.`};
       if(v.id==='drill.devices.bench'&&view.checks.some(c=>c.id==='kit.host'&&!c.met))return {mood:'thinking',text:'It answered, so the cables and power are right. But the host is a desktop. It works today. Is it the computer built to serve everyone, all day? Swap it, then test again.'};
       if(v.id==='visit.1')return {mood:'pleased',text:`${base} Look at Theo.`};
-      if(r.testId==='nurse'&&t)return {mood:'pleased',text:`Tablet works in ${t.locationId==='location.exam-b'?'room B':'room A'}. ${unmet(view)?.id==='test.roomB'?'Now the other room.':''}`.trim()};
+      if(r.testId==='nurse'&&t)return {mood:'pleased',text:v.site==='hospital'?`Tablet works in ${t.locationId==='location.exam-b'?'Bay B':'Bay A'}.`:`Tablet works in ${t.locationId==='location.exam-b'?'room B':'room A'}. ${unmet(view)?.id==='test.roomB'?'Now the other room.':''}`.trim()};
       return {mood:'pleased',text:level===0?'Good. Keep going.':base};
     }
     // Cables drill (0.13): the learner diagnoses. Mags points at the symptom, never the fix.
@@ -281,6 +295,7 @@ function arrival(view){
   if(id==='drill.addressing.bench')return 'The cable and power are fine on this one — I checked. The address isn’t. Read the practice card, then the computer.';
   if(id==='visit.1')return 'Here we are. Theo opens the front desk in an hour and the booking service is unavailable — nothing’s installed. You do the hands-on work; I’ll be right here. Start with the desk.';
   if(id==='visit.2')return 'Two jobs today. Theo’s new desk computer still has its old office’s address, and Ana needs her tablet working in both exam rooms. I’ll help when you ask — and I’ll speak up if you get stuck.';
+  if(id==='visit.hospital')return 'Mags here, on the phone. Northgate General called me, and I said you’re ready. Ward 3 can’t open patient records, and it’s the middle of the night. Test before you fix. Ring me if you need me.';
   return 'Your job today. I’m just the driver. Ana’s tablet can’t reach the workspace, and Ms. Ruiz wants a word about access. Find out before you fix.';
 }
 
@@ -289,6 +304,7 @@ function finishLine(view){
   if(id.startsWith('drill.'))return 'Drill recorded. Back to the station — if both parts are done, that card is yours.';
   if(id==='visit.1')return 'That’s Theo’s booking task working — because you built the path and tested the service. Good first day.';
   if(id==='visit.2')return 'Desk on the right network, tablet working in both rooms. You read the card instead of guessing. That’s the habit.';
+  if(id==='visit.hospital')return 'Ward 3’s back. Two faults, both found from evidence, and you held the line on patient records. Write that night up well. That’s the kind of answer an exam wants.';
   return 'You found it, fixed it and retested it, and you chose and checked who gets access. Your teacher will read your reasons. I didn’t have to say much today.';
 }
 
@@ -318,6 +334,19 @@ export function staffLines(view){
   const lines=[];
   if(!view.visit)return lines;
   const s=view.staff;
+  if(view.visit.site==='hospital'){
+    const bay=s.nurse.locationId==='location.exam-b'?'Bay B':'Bay A';
+    if(s.reception==='working')lines.push({person:'reception',name:'Sam',mood:'pleased',text:'Records are loading at the ward desk again.'});
+    else if(s.reception==='waiting')lines.push({person:'reception',name:'Sam',mood:'worried',text:s.receptionCode==='SERVICE_AVAILABLE'?'Should I try the records now?':'The records screen just says the service isn’t available.'});
+    if(s.nurse.state==='working')lines.push({person:'nurse',name:'Priya',mood:'pleased',text:`Medication chart is open in ${bay}.`});
+    else if(s.nurse.state==='waiting')lines.push({person:'nurse',name:'Priya',mood:'worried',text:s.nurse.code==='SERVICE_AVAILABLE'?'Should I try the chart now?':`I can’t load the medication chart in ${bay}.`});
+    else if(s.nurse.state==='denied')lines.push({person:'nurse',name:'Priya',mood:'worried',text:'The chart says my role isn’t allowed?'});
+    if(s.manager==='present'){
+      const ok=view.policies.find(p=>p.id===view.policy.id)?.acceptable;
+      lines.push({person:'manager',name:'Charge nurse',mood:ok?'pleased':'neutral',text:ok?'Ward staff in, everyone else out. And agency staff use the logged emergency login.':'Just open the records to everyone tonight, so agency staff never get locked out.'});
+    }
+    return lines;
+  }
   if(s.reception==='working'&&view.visit.id!=='visit.3')lines.push({person:'reception',name:'Theo',mood:'pleased',text:view.visit.id==='visit.1'?'Bookings are back — I can start the day.':'Booking screen’s all good.'});
   else if(s.reception==='waiting')lines.push({person:'reception',name:'Theo',mood:'worried',text:s.receptionCode==='SERVICE_AVAILABLE'?'Is it ready? Should I try bookings now?':view.visit.id==='visit.2'?'Bookings say they can’t reach the service.':'Still the spinning clock…'});
   if(s.nurse.state==='working')lines.push({person:'nurse',name:'Ana',mood:'pleased',text:`Workspace open in ${s.nurse.locationId==='location.exam-b'?'room B':'room A'}. I can update the room checklist.`});
@@ -344,6 +373,10 @@ export function phoneMessages(view){
     add('msg.v3.request','Ms. Ruiz · Harbour Street Clinic','After the weekend renovation Ana’s tablet won’t open the workspace. And honestly, could you just open everything up so nobody gets locked out?','Day 3');
   }
   if(done.has('visit.3'))add('msg.v3.thanks','Ms. Ruiz · Harbour Street Clinic','Ana’s back on the workspace, and thanks for explaining who needs what. We’ll keep the rules as you set them.','Day 3');
+  if(done.has('visit.3')&&view.hospital?.available){
+    add('msg.h.request','Northgate General · Ward 3','2 a.m. Ward 3 can’t open patient records. Sam at the ward desk gets an error, and Priya can’t load the medication chart in Bay A or Bay B. Can Lantern Line come now?','Night');
+    if(view.hospital.completed)add('msg.h.thanks','Priya · Ward 3','Charts are back in both bays, and only ward staff can open them. Thanks for coming out at 2 a.m.','Night');
+  }
   if(view.truckEarned)add('msg.truck','Mags','Come back to the depot. There’s something by the shed with your unit number on it.','Day 3');
   if(view.truckClaimed)add('msg.solo','Ari · Riverbend Community Clinic','Hi — Lantern Line gave us your number. Our nurse needs a working setup before the afternoon shift. Can you take the job?','Today');
   return m.reverse();

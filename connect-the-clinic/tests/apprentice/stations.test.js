@@ -68,12 +68,12 @@ test('asking Mags and "show me" in the device drill never choose equipment',()=>
 
 test('full rules: visit 1 needs the Device locker card too, and the van needs the Parts bench card',()=>{
   const d=programmeDriver(createProgramme({campaignId:'p.full'}));
-  assert.equal(d.state.apprenticeRules,'gated-full-modules3');
+  assert.equal(d.state.apprenticeRules,'gated-full-hospital');
   assert.deepEqual(d.view.training.stations.find(s=>s.id==='station.devices').unlocks,['visit.1']);
   assert.deepEqual(d.view.training.stations.find(s=>s.id==='station.parts').unlocks,['van']);
   // Earn everything except the Parts bench card.
   d.act({type:'OPEN_TRAINING'});
-  const t=d.view.training;assert.equal(t.gate,'full-modules3');
+  const t=d.view.training;assert.equal(t.gate,'full-hospital');
   for(const itemId of ['item.patch-cable','item.power-cord','item.link-tester','item.port-light']){d.act({type:'RETURN_TO_YARD'});d.act({type:'PACK_ITEM',itemId});}
   const r=dispatchProgramme(d.state,{type:'APP_ACTION',action:{type:'START_VISIT',visitId:'visit.1'}});
   assert.equal(r.code,'TRAINING_CARD_REQUIRED');assert.match(r.message,/Cable wall and Device locker training cards/);
@@ -113,7 +113,7 @@ test('full rules: three visits without the Parts bench card do not open independ
 test('a real 0.10 save keeps its two-card rules: visit 1 stays done and visit 2 needs only the Network rack card',()=>{
   const r=validateProgrammeSave(fixture('v010-cables-visit1.json'));
   assert.equal(r.valid,true,r.error);assert.equal(r.migrated,true);
-  assert.equal(r.state.buildVersion,'0.15.0');assert.equal(r.state.apprenticeRules,'gated');
+  assert.equal(r.state.buildVersion,'0.16.0');assert.equal(r.state.apprenticeRules,'gated');
   const v=deriveProgramme(r.state).apprentice;
   assert.deepEqual(v.completedVisitIds,['visit.1']);assert.equal(v.training.gate,true);
   assert.equal(v.training.stations.find(s=>s.id==='station.devices').earned,false,'no new card is invented');
@@ -153,7 +153,7 @@ test('Network rack 0.12: predictions use the model rule, the card needs predicti
 test('a real 0.11 save keeps its four-card rules: the Network rack card it earned stays earned',()=>{
   const r=validateProgrammeSave(fixture('v011-full-visit1.json'));
   assert.equal(r.valid,true,r.error);assert.equal(r.migrated,true);
-  assert.equal(r.state.buildVersion,'0.15.0');assert.equal(r.state.apprenticeRules,'gated-full');
+  assert.equal(r.state.buildVersion,'0.16.0');assert.equal(r.state.apprenticeRules,'gated-full');
   const v=deriveProgramme(r.state).apprentice;
   assert.deepEqual(v.completedVisitIds,['visit.1']);
   assert.equal(v.training.stations.find(s=>s.id==='station.addressing').earned,true,'no new requirement is added to an earned card');

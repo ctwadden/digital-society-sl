@@ -50,6 +50,35 @@ export const VISITS=Object.freeze([
    rooms:['reception','closet','examA','examB'],roles:{},
    actions:['POWER_DEVICE','CONNECT_PORTS','DISCONNECT_CABLE','SET_STATIC_ADDRESS','ASSOCIATE_WIFI','MOVE_NURSE','SET_PERMISSIONS'],tests:['reception','nurse','access']}
 ]);
+/** Visit 4 (0.16 rules): a hospital night shift. It opens after Visit 3 and does not affect the van.
+ *  Same causal model as the clinic, renamed for the ward: desk = ward desk, service host = patient records server,
+ *  tablet = the night nurse's ward tablet, exam rooms A/B = Bays A/B. Health context: IBDS 4.4. */
+export const HOSPITAL_VISIT=Object.freeze({id:'visit.hospital',number:4,support:'solo',site:'hospital',title:'Night shift: Ward 3 can’t open patient records',
+  brief:'2 a.m. at Northgate General. On Ward 3, Sam at the ward desk can’t open patient records, and Priya can’t load the medication chart on her tablet in Bay A or Bay B. The charge nurse wants the records “open to everyone on the ward tonight, so agency staff never get locked out.”',
+  goal:'Test before you fix. Find each fault from evidence, fix it, and retest the ward desk and the tablet in both bays. Then decide who may open patient records, answer the Health questions and write a short incident note.',
+  rooms:['reception','closet','examA','examB'],roles:{},
+  actions:['POWER_DEVICE','CONNECT_PORTS','DISCONNECT_CABLE','SET_STATIC_ADDRESS','ASSOCIATE_WIFI','MOVE_NURSE','SET_PERMISSIONS','SET_SERVICE_STATE'],tests:['reception','nurse','access']});
+/** Health questions (IBDS 4.4). They open once both faults are repaired, so they are about what the learner just saw. */
+export const HEALTH_QUESTIONS=Object.freeze([
+  {id:'health.who',text:'The records server was down for 40 minutes overnight. Who was put most at risk?',options:[
+    {id:'clerk',text:'Sam, the ward clerk, who couldn’t print the bed list',correct:false},
+    {id:'patients',text:'Patients due medicine overnight, because nurses couldn’t check what had already been given',correct:true},
+    {id:'it',text:'The hospital’s IT company',correct:false},
+    {id:'nobody',text:'Nobody: the computers still had power',correct:false}],
+   feedback:{right:'Yes. In health care, downtime isn’t just lost time. A nurse who can’t see the chart might give a dose twice or miss one.',wrong:'Think about who depends on the medication chart to stay safe tonight.'}},
+  {id:'health.open',text:'The charge nurse wanted patient records open to everyone on the ward. What’s the strongest reason to say no?',options:[
+    {id:'slow',text:'Open access makes the network slower',correct:false},
+    {id:'agency',text:'Agency staff never need patient records',correct:false},
+    {id:'private',text:'Health records are private. Only people caring for that patient should open them, and open access lets anyone browse them',correct:true},
+    {id:'ap',text:'Open access would switch off the access point',correct:false}],
+   feedback:{right:'Right. Privacy is the issue: open access doesn’t change the network, it changes who can read a patient’s history.',wrong:'Access rules don’t change the cables or the speed. What do they change?'}},
+  {id:'health.middle',text:'Which is the fairest middle ground for night shifts?',options:[
+    {id:'breakglass',text:'Give each role what its job needs, plus an emergency “break-glass” login that is logged and checked the next day',correct:true},
+    {id:'night',text:'Leave everything open, but only at night',correct:false},
+    {id:'lock',text:'Lock everyone out of records at night',correct:false},
+    {id:'shared',text:'Share one password for the whole ward',correct:false}],
+   feedback:{right:'That’s the trade-off hospitals actually make: staff can reach records in an emergency, and every emergency login leaves a record someone checks.',wrong:'Look for the choice that keeps patients safe and keeps their records private.'}}
+]);
 /** Training Centre stations. Cards are derived from recorded learner work, never stored as flags. */
 export const STATIONS=Object.freeze([
   {id:'station.cables',title:'Cable wall',card:'card.cables',lesson:'Course 3.4 Networks',open:true,unlocks:['visit.1']},
@@ -64,10 +93,12 @@ export const STATIONS=Object.freeze([
  *  or 'full-lessons' (0.13+: as 'full-rack', and the Cable wall card also needs Module 1: its card checks, a drill prediction and the exit check),
  *  or 'full-modules' (0.14+: as 'full-lessons', and the Device locker card also needs Module 2),
  *  or 'full-modules3' (0.15+: as 'full-modules', and the Network rack card also needs Module 3 and its Lab 2 bench). */
-const isFull=g=>g==='full'||g==='full-rack'||g==='full-lessons'||g==='full-modules'||g==='full-modules3';
-const rackRules=g=>g==='full-rack'||g==='full-lessons'||g==='full-modules'||g==='full-modules3';
+const isFull=g=>g==='full'||g==='full-rack'||g==='full-lessons'||g==='full-modules'||g==='full-modules3'||g==='full-hospital';
+const rackRules=g=>g==='full-rack'||g==='full-lessons'||g==='full-modules'||g==='full-modules3'||g==='full-hospital';
+/** 0.16 rules ('full-hospital'): as 'full-modules3', plus Visit 4 at the hospital after Visit 3. */
+const hospitalRules=s=>training(s).gate==='full-hospital';
 /** Which learning modules a card needs under each rule set. */
-const moduleRequired=(g,m)=>m.id==='module.cables'?['full-lessons','full-modules','full-modules3'].includes(g):m.id==='module.devices'?['full-modules','full-modules3'].includes(g):m.id==='module.netdevices'?g==='full-modules3':false;
+const moduleRequired=(g,m)=>m.id==='module.cables'?['full-lessons','full-modules','full-modules3','full-hospital'].includes(g):m.id==='module.devices'?['full-modules','full-modules3','full-hospital'].includes(g):m.id==='module.netdevices'?['full-modules3','full-hospital'].includes(g):false;
 export const VISIT_CARDS=Object.freeze({'visit.1':['card.cables'],'visit.2':['card.addressing'],'visit.3':['card.cables','card.addressing']});
 export const VISIT_CARDS_FULL=Object.freeze({'visit.1':['card.cables','card.devices'],'visit.2':['card.addressing'],'visit.3':['card.cables','card.addressing']});
 export const VAN_CARDS_FULL=Object.freeze(['card.parts']);
@@ -130,10 +161,11 @@ export const DRILLS=Object.freeze([
    goal:'Choose the computer built for each job, power and cable both to the switch, and finish with a passing test.',
    roles:{'role.reception':['tablet','laptop','desktop'],'role.records':['laptop','desktop','server']},actions:['CHOOSE_DEVICE','POWER_DEVICE','CONNECT_PORTS','DISCONNECT_CABLE'],tests:['reception'],network:'practice'}
 ]);
-const visit=id=>VISITS.find(v=>v.id===id)||DRILLS.find(d=>d.id===id);
+const visit=id=>VISITS.find(v=>v.id===id)||DRILLS.find(d=>d.id===id)||(id===HOSPITAL_VISIT.id?HOSPITAL_VISIT:undefined);
+const isHospital=a=>a?.visitId===HOSPITAL_VISIT.id;
 const isDrill=id=>DRILLS.some(d=>d.id===id);
-const ACTION_FIELDS={OPEN_TRAINING:[],START_DRILL:['drillId'],SORT_CABLE:['cableType','job'],CLASSIFY_ADDRESS:['address','verdict'],SORT_PART:['partId','job'],PREDICT_PAIR:['pairId','prediction'],ANSWER_MODULE:['questionId','optionId'],LAB_ANSWER:['taskId','answer'],LAB_SWAP:[],PREDICT_TEST:['choice','reasonId'],EXPLAIN_FIX:['reasonId'],TRACE_STEP:['stepId'],MATCH_DEVICE:['jobId','kind'],PACK_ITEM:['itemId'],UNPACK_ITEM:['itemId'],START_VISIT:['visitId'],RESTART_VISIT:[],RETURN_TO_YARD:[],HOLD_CABLE:['cableType'],RELEASE_CABLE:[],PLUG:['deviceId','socketId'],NETWORK_ACTION:['action'],INSPECT_DEVICE:['deviceId'],RUN_TEST:['testId'],ASK_MENTOR:['topic'],SAVE_EXPLANATION:['text','oral'],FINISH_VISIT:[],CLAIM_TRUCK:[]};
-const NETWORK_FIELDS={CHOOSE_DEVICE:['roleId','kind'],POWER_DEVICE:['deviceId','on'],CONNECT_PORTS:['fromDeviceId','fromPortId','toDeviceId','toPortId'],DISCONNECT_CABLE:['cableId'],SET_STATIC_ADDRESS:['deviceId','address','mask'],ASSOCIATE_WIFI:['deviceId','apDeviceId'],MOVE_NURSE:['locationId'],SET_PERMISSIONS:['policyId']};
+const ACTION_FIELDS={OPEN_TRAINING:[],START_DRILL:['drillId'],SORT_CABLE:['cableType','job'],CLASSIFY_ADDRESS:['address','verdict'],SORT_PART:['partId','job'],PREDICT_PAIR:['pairId','prediction'],ANSWER_MODULE:['questionId','optionId'],LAB_ANSWER:['taskId','answer'],LAB_SWAP:[],PREDICT_TEST:['choice','reasonId'],EXPLAIN_FIX:['reasonId'],TRACE_STEP:['stepId'],MATCH_DEVICE:['jobId','kind'],PACK_ITEM:['itemId'],UNPACK_ITEM:['itemId'],START_VISIT:['visitId'],RESTART_VISIT:[],RETURN_TO_YARD:[],HOLD_CABLE:['cableType'],RELEASE_CABLE:[],PLUG:['deviceId','socketId'],NETWORK_ACTION:['action'],INSPECT_DEVICE:['deviceId'],RUN_TEST:['testId'],ASK_MENTOR:['topic'],SAVE_EXPLANATION:['text','oral'],ANSWER_HEALTH:['questionId','optionId'],FINISH_VISIT:[],CLAIM_TRUCK:[]};
+const NETWORK_FIELDS={CHOOSE_DEVICE:['roleId','kind'],POWER_DEVICE:['deviceId','on'],CONNECT_PORTS:['fromDeviceId','fromPortId','toDeviceId','toPortId'],DISCONNECT_CABLE:['cableId'],SET_STATIC_ADDRESS:['deviceId','address','mask'],ASSOCIATE_WIFI:['deviceId','apDeviceId'],MOVE_NURSE:['locationId'],SET_PERMISSIONS:['policyId'],SET_SERVICE_STATE:['enabled']};
 const MENTOR_TOPICS=['next','why','show','cables','address','wireless','access','devices','parts'];
 const SOCKET_KINDS=['ethernet','power','hdmi','usb','audio'];
 
@@ -179,7 +211,7 @@ const visitGateOpen=(s,visitId)=>!training(s).gate||visitCards(s,visitId).every(
 const cardTitle=c=>STATIONS.find(x=>x.card===c).title;
 
 export function createApprenticeship({campaignId='apprentice.local',trainingGate='full'}={}){
-  need([true,false,'full','full-rack','full-lessons','full-modules','full-modules3'].includes(trainingGate),'TRAINING_RULES','Unknown training rules.');
+  need([true,false,'full','full-rack','full-lessons','full-modules','full-modules3','full-hospital'].includes(trainingGate),'TRAINING_RULES','Unknown training rules.');
   need(typeof campaignId==='string'&&/^[A-Za-z0-9._:-]{1,120}$/.test(campaignId),'CAMPAIGN_INVALID','Use an anonymous campaign identifier.');
   return {appId:APP_ID,schemaVersion:1,campaignId,revision:0,at:'yard',packed:[],yardLog:[],attemptSequence:0,current:null,completionRecords:[],truck:{claimed:false,claimedRevision:null},
     training:{gate:trainingGate,current:null,sorted:{},classified:{},log:[],records:[],support:[],...(isFull(trainingGate)?{kit:EMPTY_KIT()}:{})}};
@@ -236,6 +268,17 @@ function createAttempt(s,visitId){
   }else if(visitId==='drill.devices.bench'){
     // Only the switch is installed; the learner fetches both computers from the locker.
     setupChoose(a,'infra.switch','switch4');
+  }else if(visitId===HOSPITAL_VISIT.id){
+    // Two faults with two symptoms: the records service stopped after an update (power still on),
+    // and the access point's uplink was unplugged. Open access was left on by the day shift.
+    setupChoose(a,'role.records','server');child(a,{type:'SET_SERVICE_STATE',enabled:true},'setup');
+    setupChoose(a,'infra.switch','switch4');setupChoose(a,'role.reception','desktop');
+    setupCable(a,'role.records','infra.switch',1);setupCable(a,'role.reception','infra.switch',2);
+    setupChoose(a,'role.nurse','tablet');setupChoose(a,'infra.ap','access-point',true);
+    child(a,{type:'ASSOCIATE_WIFI',deviceId:role(a,'role.nurse').id,apDeviceId:role(a,'infra.ap').id},'setup');
+    child(a,{type:'SET_PERMISSIONS',policyId:'policy.broad-access'},'setup');
+    child(a,{type:'SET_SERVICE_STATE',enabled:false},'setup');
+    a.hospital={service:{observed:null,repair:null},uplink:{observed:null,repair:null},answered:{},log:[]};
   }else if(visitId!=='visit.1'){
     setupChoose(a,'role.records','server');child(a,{type:'SET_SERVICE_STATE',enabled:true},'setup');
     setupChoose(a,'infra.switch','switch4');setupChoose(a,'role.reception','desktop');
@@ -286,7 +329,9 @@ function applyNetwork(a,action){
     need(prefix!==null&&prefix>=1&&prefix<=30,'MASK_INVALID','Enter the subnet mask as four numbers, for example the one on the network card.');
     need(['role.reception','role.nurse'].includes(devices[p.deviceId].roleId),'ADDRESS_TARGET','Set addresses on the desk computer or the tablet; the switch and access point do not need one here.');
   }
-  if(p.type==='MOVE_NURSE')need(ROOM_IDS.includes(p.locationId),'LOCATION_NOT_IN_VISIT','Ana works in exam room A or exam room B.');
+  if(p.type==='MOVE_NURSE')need(ROOM_IDS.includes(p.locationId),'LOCATION_NOT_IN_VISIT',isHospital(a)?'Priya works in Bay A or Bay B.':'Ana works in exam room A or exam room B.');
+  if(p.type==='SET_SERVICE_STATE')need(typeof p.enabled==='boolean','INPUT_INVALID','Choose to start or stop the records service.');
+  const serviceWasOff=!net(a).serverEnabled;
   const before=fingerprint(a),wasMissing=apUplinkMissing(a),beforeDevice=p.deviceId?clone(devices[p.deviceId]):null;
   child(a,p,'learner');
   // Mags’ service host arrives with its booking and workspace software already configured.
@@ -298,6 +343,14 @@ function applyNetwork(a,action){
   if(p.type==='SET_STATIC_ADDRESS'&&changed)a.addressChange={eventId:e.id,deviceId:p.deviceId,roleId:beforeDevice.roleId,from:beforeDevice.address,to:p.address,mask:p.mask,technicalRevision:a.technicalRevision};
   if(p.type==='SET_PERMISSIONS')a.policyDecision={policyId:p.policyId,eventId:e.id,technicalRevision:a.technicalRevision};
   if(p.type==='CONNECT_PORTS'&&a.visitId==='visit.3'&&wasMissing&&a.faultObservation&&!apUplinkMissing(a))a.repairChange={eventId:e.id,cableId:net(a).cables.at(-1).id,observationId:a.faultObservation.id,technicalRevision:a.technicalRevision};
+  if(isHospital(a)){
+    const H=a.hospital;
+    if(p.type==='CONNECT_PORTS'&&wasMissing&&!apUplinkMissing(a)&&H.uplink.observed)H.uplink.repair={eventId:e.id,cableId:net(a).cables.at(-1).id,observationId:H.uplink.observed.id,technicalRevision:a.technicalRevision};
+    if(p.type==='SET_SERVICE_STATE'&&p.enabled&&serviceWasOff&&H.service.observed)H.service.repair={eventId:e.id,observationId:H.service.observed.id,technicalRevision:a.technicalRevision};
+    // Breaking a repaired part again means the repair no longer stands.
+    if(apUplinkMissing(a))H.uplink.repair=null;
+    if(!net(a).serverEnabled)H.service.repair=null;
+  }
   a.lastResult={kind:'change',code:p.type,changed,eventId:e.id};
   return changed;
 }
@@ -309,6 +362,12 @@ function inspect(a,deviceId){
   const e=event(a,'INSPECT_DEVICE',{deviceId});
   const item={id:`${a.id}.inspection.${pad(++a.inspectionSequence)}`,eventId:e.id,deviceId,roleId:snapshot.roleId,technicalRevision:a.technicalRevision,snapshot:clone(snapshot),uplinkMissing:snapshot.roleId==='infra.ap'?apUplinkMissing(a):null};
   a.inspections.push(item);if(a.inspections.length>80)a.inspections.splice(0,a.inspections.length-80);
+  if(isHospital(a)){
+    if(snapshot.roleId==='role.records')item.serviceOff=!n.serverEnabled;
+    const H=a.hospital,obs=reason=>({kind:'inspection',id:item.id,eventId:e.id,technicalRevision:a.technicalRevision,reason});
+    if(item.serviceOff&&!H.service.observed)H.service.observed=obs('SERVICE_STOPPED');
+    if(snapshot.roleId==='infra.ap'&&item.uplinkMissing&&!H.uplink.observed)H.uplink.observed=obs('AP_UPLINK_MISSING');
+  }
   if(a.visitId==='visit.3'&&snapshot.roleId==='infra.ap'&&item.uplinkMissing&&!a.faultObservation)a.faultObservation={kind:'inspection',id:item.id,eventId:e.id,technicalRevision:a.technicalRevision,reason:'AP_UPLINK_MISSING'};
   a.lastResult={kind:'inspection',code:'INSPECTED',deviceId,eventId:e.id};
   return item;
@@ -325,8 +384,13 @@ function runTest(a,testId){
     const item={...clone(o),id:`${a.id}.observation.${pad(++a.observationSequence)}`,eventId:e.id,origin:'learner',locationId:source?.locationId||null,testedTechnicalRevision:a.technicalRevision};
     a.observations.push(item);added.push(item);
     if(a.visitId==='visit.3'&&item.testId==='nurse'&&item.code==='PORT_DISCONNECTED'&&apUplinkMissing(a)&&!a.faultObservation)a.faultObservation={kind:'failed-test',id:item.id,eventId:e.id,technicalRevision:a.technicalRevision,reason:item.code};
+    if(isHospital(a)){
+      const H=a.hospital,obs={kind:'failed-test',id:item.id,eventId:e.id,technicalRevision:a.technicalRevision,reason:item.code};
+      if(item.code==='SERVICE_UNAVAILABLE'&&!net(a).serverEnabled&&!H.service.observed)H.service.observed=obs;
+      if(item.testId==='nurse'&&item.code==='PORT_DISCONNECTED'&&apUplinkMissing(a)&&!H.uplink.observed)H.uplink.observed=obs;
+    }
   }
-  if(a.observations.length>200){const pinned=new Set([a.faultObservation?.id,a.explanation.observationId].filter(Boolean));a.observations=a.observations.filter((o,i,all)=>pinned.has(o.id)||i>=all.length-200);}
+  if(a.observations.length>200){const pinned=new Set([a.faultObservation?.id,a.explanation.observationId,a.hospital?.service.observed?.id,a.hospital?.uplink.observed?.id].filter(Boolean));a.observations=a.observations.filter((o,i,all)=>pinned.has(o.id)||i>=all.length-200);}
   const failed=added.find(o=>!o.pass);
   a.lastResult={kind:'test',code:failed?.code||'SERVICE_AVAILABLE',testId,pass:!failed,observationIds:added.map(o=>o.id),eventId:e.id};
   return added;
@@ -436,6 +500,24 @@ export function visitChecks(a){
       check('test.roomA','Test the tablet in exam room A',ra?.pass,ra?`${ra.code}: ${ra.message}`:last('nurse','location.exam-a')?'Your last room A test does not pass with the current setup.':'No test in room A yet.'),
       check('test.roomB','Test the tablet in exam room B',rb?.pass,rb?`${rb.code}: ${rb.message}`:last('nurse','location.exam-b')?'Your last room B test does not pass with the current setup.':'No test in room B yet.')];
   }
+  if(isHospital(a)){
+    const H=a.hospital,sr=H.service.repair,ur=H.uplink.repair;
+    const desk=sr?confirmed(a,'reception',null,sr.eventId):null;
+    const bayA=ur?confirmed(a,'nurse','location.exam-a',ur.eventId):null,bayB=ur?confirmed(a,'nurse','location.exam-b',ur.eventId):null;
+    const accessTests=['reception','nurse-bookings','access-reception','access-outsider-bookings','access-outsider-workspace'].map(id=>fresh(a,id));
+    const policyOk=a.policyDecision&&ACCEPTABLE_POLICIES.includes(n.policyId);
+    const x=a.explanation,explained=x.submitted&&(x.text.trim()||x.oral)&&x.contextRevision===a.technicalRevision;
+    const answered=HEALTH_QUESTIONS.filter(q=>H.answered[q.id]).length;
+    return [
+      check('svc.observed','Find out why the ward desk can’t open records',!!H.service.observed,'Test from the ward desk, or inspect the records server. Look before you change anything.'),
+      check('svc.repaired','Fix it and retest the ward desk',!!(sr&&desk?.pass),sr?(desk?'The desk opens records again.':'Retest the ward desk after your fix.'):'A power light on the server isn’t proof the service is running.'),
+      check('link.observed','Find out why Priya’s tablet can’t connect',!!H.uplink.observed,'Test from the tablet, or inspect the access point.'),
+      check('link.repaired','Fix it and retest the tablet in Bay A and Bay B',!!(ur&&bayA?.pass&&bayB?.pass),ur?`${bayA?.pass?'Bay A works.':'Bay A not retested yet.'} ${bayB?.pass?'Bay B works.':'Bay B not retested yet.'}`:'Find where the route stops before you plug anything in.'),
+      check('access.decision','Decide who may open patient records',policyOk,'“Open to everyone” isn’t safe for patient records. Give each role what its job needs.'),
+      check('access.tested','Test staff access and the restrictions',accessTests.every(o=>o?.pass)&&fresh(a,'nurse')?.pass,'Run the access checks after your final change.'),
+      check('health','Answer the three Health questions',answered===HEALTH_QUESTIONS.length,`${answered} of ${HEALTH_QUESTIONS.length} answered. They open once both faults are fixed.`),
+      check('explain','Write the incident note',explained,'Write it, or mark it for an oral explanation, after your final change.')];
+  }
   const t=fresh(a,'nurse'),repair=a.repairChange;
   const repairedOk=!!(repair&&t?.pass&&t.pathIds.includes(repair.cableId)&&eventSeq(repair.eventId)<eventSeq(t.eventId));
   const accessTests=['reception','nurse-bookings','access-reception','access-outsider-bookings','access-outsider-workspace'].map(id=>fresh(a,id));
@@ -455,7 +537,7 @@ function completionRecord(a){
     devices:view.devices.map(({id,kind,roleId,powered,address,mask,wifiApId,locationId})=>({id,kind,roleId,powered,address,mask,wifiApId,locationId})),cables:clone(n.cables),policyId:n.policyId,
     observations:clone(a.observations.filter(o=>o.origin==='learner').slice(-40)),inspections:clone(a.inspections.slice(-20)),mistakes:clone(a.mistakes.slice(-30)),support:clone(a.support),
     addressChange:clone(a.addressChange),policyDecision:clone(a.policyDecision),fault:{observed:clone(a.faultObservation),repair:clone(a.repairChange)},explanation:clone(a.explanation),
-    teacherReview:'pending',independentMastery:false,earnings:0};
+    teacherReview:'pending',independentMastery:false,earnings:0,...(isHospital(a)?{hospital:clone(a.hospital)}:{})};
 }
 
 function apply(s,action){
@@ -587,6 +669,15 @@ function apply(s,action){
       return{code:action.type==='PACK_ITEM'?'ITEM_PACKED':'ITEM_UNPACKED',message:action.type==='PACK_ITEM'?'Packed.':'Put back on the shelf.',itemId:action.itemId};
     }
     case 'START_VISIT':{
+      if(action.visitId===HOSPITAL_VISIT.id){
+        need(hospitalRules(s),'VISIT_UNKNOWN','Choose a listed visit.');
+        need(completedVisitIds(s).includes('visit.3'),'VISIT_LOCKED','Finish Visit 3 first. The hospital needs someone who can lead a job.');
+        need(ESSENTIALS.every(id=>s.packed.includes(id)),'BAG_INCOMPLETE','Pack the essentials first: Ethernet patch cables, power cords, the service tester and the inspection light.');
+        const resume=s.current&&s.current.visitId===HOSPITAL_VISIT.id&&!s.current.finished;
+        if(!resume)s.current=createAttempt(s,HOSPITAL_VISIT.id);
+        s.at='site';
+        return{code:resume?'VISIT_RESUMED':'VISIT_STARTED',message:resume?'Back on Ward 3. Everything is as you left it.':'You arrive at Northgate General, Ward 3. Mags is on the phone if you need her.'};
+      }
       const index=VISITS.findIndex(v=>v.id===action.visitId);need(index>=0,'VISIT_UNKNOWN','Choose a listed visit.');
       need(index<=unlockedIndex(s)||completedVisitIds(s).includes(action.visitId),'VISIT_LOCKED','Finish the earlier visit with Mags first.');
       need(visitGateOpen(s,action.visitId),'TRAINING_CARD_REQUIRED',`Earn the ${visitCards(s,action.visitId).filter(c=>!cardEarned(s,c)).map(cardTitle).join(' and ')} training card${visitCards(s,action.visitId).filter(c=>!cardEarned(s,c)).length>1?'s':''} first.`);
@@ -635,7 +726,7 @@ function apply(s,action){
     case 'INSPECT_DEVICE':inspect(a,action.deviceId);return{code:'INSPECTED',message:'Inspected. Inspection is free.'};
     case 'RUN_TEST':{const added=runTest(a,action.testId),failed=added.find(o=>!o.pass);return{code:failed?.code||'TESTS_PASSED',message:failed?failed.message:'The service check passed.'};}
     case 'SAVE_EXPLANATION':{
-      need(a.visitId==='visit.3','EXPLANATION_NOT_IN_VISIT','The written explanation belongs to the third visit.');
+      need(a.visitId==='visit.3'||isHospital(a),'EXPLANATION_NOT_IN_VISIT','The written explanation belongs to Visit 3 and the hospital visit.');
       need(typeof action.text==='string'&&action.text.length<=2000&&typeof action.oral==='boolean','EXPLANATION_INVALID','Use at most 2,000 characters, or choose an oral explanation.');
       need(action.text.trim()||action.oral,'EXPLANATION_EMPTY','Write your explanation or choose to explain it aloud to your teacher.');
       const t=fresh(a,'nurse'),e=event(a,'SAVE_EXPLANATION',{text:action.text,oral:action.oral});
@@ -643,12 +734,25 @@ function apply(s,action){
       a.lastResult={kind:'explain',code:'EXPLANATION_SAVED',eventId:e.id};
       return{code:'EXPLANATION_SAVED',message:'Saved exactly as written for your teacher. The game does not grade it.'};
     }
+    case 'ANSWER_HEALTH':{
+      need(isHospital(a),'HEALTH_NOT_IN_VISIT','The Health questions belong to the hospital visit.');
+      const H=a.hospital;
+      need(H.service.repair&&H.uplink.repair,'HEALTH_LATER','Fix both faults first. The questions are about what happened on the ward tonight.');
+      const q=HEALTH_QUESTIONS.find(x=>x.id===action.questionId);need(q,'HEALTH_INVALID','Choose a listed question.');
+      const o=q.options.find(x=>x.id===action.optionId);need(o,'HEALTH_INVALID','Choose one of the listed answers.');
+      if(o.correct)H.answered[q.id]=o.id;
+      const e=event(a,'ANSWER_HEALTH',{questionId:q.id,optionId:o.id,correct:o.correct});
+      H.log.push({questionId:q.id,optionId:o.id,correct:o.correct,eventId:e.id});if(H.log.length>60)H.log.splice(0,H.log.length-60);
+      a.lastResult={kind:'health',code:o.correct?'HEALTH_OK':'HEALTH_WRONG',questionId:q.id,optionId:o.id,eventId:e.id};
+      return{code:a.lastResult.code,message:o.correct?q.feedback.right:q.feedback.wrong};
+    }
     case 'FINISH_VISIT':{
       const missing=visitChecks(a).find(c=>!c.met);need(!missing,'VISIT_INCOMPLETE',missing?`${missing.label}. ${missing.detail}`:'');
       const record=completionRecord(a);a.finished=true;event(a,'FINISH_VISIT',{recordId:record.id,masteryClaim:false});
       a.lastResult={kind:'finish',code:'VISIT_COMPLETE'};
       if(isDrill(a.visitId)){T.records.push(record);if(T.records.length>40)T.records.splice(0,T.records.length-40);return{code:'DRILL_COMPLETE',message:'Bench drill recorded.'};}
       s.completionRecords.push(record);
+      if(isHospital(a))return{code:'VISIT_COMPLETE',message:'Hospital visit recorded. Ward 3 is running, and your incident note is saved for your teacher.'};
       return{code:truckEarned(s)?'APPRENTICESHIP_COMPLETE':'VISIT_COMPLETE',message:truckEarned(s)?'All three supervised visits are recorded. Mags has something for you at the depot.':visitsDone(s)?'All three visits are recorded. Earn the Parts bench card to collect your van.':'Visit recorded. Mags will meet you at the depot for the next one.'};
     }
     default:fail('ACTION_UNKNOWN','Choose a supported apprenticeship action.');
@@ -668,7 +772,8 @@ function showTarget(a){
   if(id==='cable.host')return dev('role.records');
   if(id==='wifi.ap')return dev('infra.ap');
   if(id==='wifi.join'||id.startsWith('test.room'))return dev('role.nurse');
-  if(id==='fault.observed'||id==='fault.repaired')return dev('infra.ap');
+  if(id==='fault.observed'||id==='fault.repaired'||id==='link.observed'||id==='link.repaired')return dev('infra.ap');
+  if(id==='svc.observed'||id==='svc.repaired')return dev('role.records');
   return dev('role.reception');
 }
 
@@ -728,6 +833,11 @@ export function deriveApprenticeship(state){
     items:ITEMS.map(i=>({...i,packed:state.packed.includes(i.id)})),packed:clone(state.packed),bagReady:ESSENTIALS.every(id=>state.packed.includes(id)),yardLog:clone(state.yardLog.slice(-20)),
     training:trainingView(state),
     visits:VISITS.map((x,i)=>({id:x.id,number:x.number,title:x.title,support:x.support,cardsNeeded:visitCards(state,x.id).filter(c=>!cardEarned(state,c)&&state.training?.gate),unlocked:(i<=unlockedIndex(state)||done.includes(x.id))&&visitGateOpen(state,x.id),completed:done.includes(x.id),active:a?.visitId===x.id&&!a.finished,records:recordsFor(state,x.id).length})),
+    hospital:{id:HOSPITAL_VISIT.id,number:HOSPITAL_VISIT.number,title:HOSPITAL_VISIT.title,support:HOSPITAL_VISIT.support,available:hospitalRules(state),unlocked:hospitalRules(state)&&done.includes('visit.3'),completed:done.includes(HOSPITAL_VISIT.id),active:isHospital(a)&&!a.finished,records:recordsFor(state,HOSPITAL_VISIT.id).length,
+      attempt:isHospital(a)?{service:{observed:clone(a.hospital.service.observed),repaired:!!a.hospital.service.repair},uplink:{observed:clone(a.hospital.uplink.observed),repaired:!!a.hospital.uplink.repair},
+        questionsOpen:!!(a.hospital.service.repair&&a.hospital.uplink.repair),answered:clone(a.hospital.answered),log:clone(a.hospital.log.slice(-12)),
+        questions:HEALTH_QUESTIONS.map(q=>({id:q.id,text:q.text,options:q.options.map(o=>({id:o.id,text:o.text})),hint:q.feedback.wrong,...(a.hospital.answered[q.id]?{why:q.feedback.right}:{})}))}:null},
+    serviceEnabled:n?!!n.serverEnabled:null,
     completedVisitIds:done,visitsDone:visitsDone(state),truckEarned:truckEarned(state),truckClaimed:state.truck.claimed,vanCardsNeeded:visitsDone(state)&&!truckEarned(state)?VAN_CARDS_FULL.filter(c=>!cardEarned(state,c)):[],
     visit:v?{...clone(v),attemptId:a.id,finished:a.finished}:null,
     network:clone(n?.network||(state.at==='training'?PRACTICE_NETWORK:SITE_NETWORK)),devices:clone(child?.devices||[]),cables:(child?.cables||[]).map(c=>({...clone(c),state:cableState(c)})),
@@ -740,7 +850,7 @@ export function deriveApprenticeship(state){
     checks,canFinish:!!a&&!a.finished&&checks.length>0&&checks.every(c=>c.met),
     staff:{reception:a?staffState(cur('reception'),lastLearner(a,'reception')||(a.setupWorking?.includes('reception')?{pass:true}:null)):'absent',receptionCode:cur('reception')?.code||null,
       nurse:{state:a&&nurse?staffState(cur('nurse'),lastLearner(a,'nurse')||(a.setupWorking?.includes('nurse')?{pass:true}:null)):'absent',locationId:nurse?.locationId||null,code:cur('nurse')?.code||null},
-      manager:a?.visitId==='visit.3'?'present':'absent'},
+      manager:a?.visitId==='visit.3'||isHospital(a)?'present':'absent'},
     mistakes:clone(a?.mistakes||[]),support:clone(a?.support||[]),history:clone((a?.history||[]).slice(-60)),
     addressChange:clone(a?.addressChange||null),policyDecision:clone(a?.policyDecision||null),fault:{observed:clone(a?.faultObservation||null),repair:clone(a?.repairChange||null),uplinkMissing:a?apUplinkMissing(a):false},
     explanation:a?{...clone(a.explanation),stale:a.explanation.submitted&&a.explanation.contextRevision!==a.technicalRevision}:null,
@@ -755,7 +865,7 @@ export function createApprenticeshipEvidence(state){
   const view=deriveApprenticeship(state);
   const json={format:'lanternline-apprenticeship-evidence',schemaVersion:1,campaignId:state.campaignId,completedVisitIds:view.completedVisitIds,truckEarned:view.truckEarned,truckClaimed:view.truckClaimed,packedItems:clone(state.packed),completionRecords:clone(state.completionRecords),teacherReview:'pending',independentMastery:false};
   const names={'role.reception':'desk computer','role.records':'service host','infra.switch':'switch','infra.ap':'access point','role.nurse':'tablet'};
-  const lines=['LANTERN LINE APPRENTICESHIP — SUPERVISED VISITS',`${view.completedVisitIds.length}/3 visits recorded from the learner’s own actions. Own van: ${view.truckEarned?'earned':'not yet earned'}.`,'Mentor answers and “show me” pointers are support, not learner evidence. All help is free.',''];
+  const lines=['LANTERN LINE APPRENTICESHIP — SUPERVISED VISITS',`${view.completedVisitIds.filter(id=>VISITS.some(v=>v.id===id)).length}/3 visits recorded from the learner’s own actions. Own van: ${view.truckEarned?'earned':'not yet earned'}.`,'Mentor answers and “show me” pointers are support, not learner evidence. All help is free.',''];
   for(const v of VISITS){
     const r=recordsFor(state,v.id).at(-1);lines.push(`Visit ${v.number} — ${v.title}: ${r?'completed':'not completed'}.`);
     if(!r)continue;
@@ -768,6 +878,19 @@ export function createApprenticeshipEvidence(state){
     lines.push(`  Plugging mistakes noticed: ${r.mistakes.map(m=>m.kind).join(', ')||'none'}. Questions asked: ${r.support.length}${r.support.length?` (${r.support.map(x=>x.topic).join(', ')})`:''}.`);
     if(v.id==='visit.3')lines.push('  EXACT EXPLANATION:',r.explanation.text||'[No written explanation]',r.explanation.oral?'  Oral explanation pending teacher conversation.':'  Quality pending teacher judgement.');
   }
+  {const r=recordsFor(state,HOSPITAL_VISIT.id).at(-1);
+    if(hospitalRules(state)||r){
+      lines.push(`Hospital visit (Health, IBDS 4.4) — ${HOSPITAL_VISIT.title}: ${r?'completed':'not completed'}.`);
+      if(r){
+        const H=r.hospital,how=o=>o?(o.kind==='inspection'?'by inspecting':'by a failed test'):'not recorded';
+        lines.push(`  Faults found from evidence: records service stopped (${how(H.service.observed)}), access point uplink unplugged (${how(H.uplink.observed)}). Both repaired and retested.`);
+        if(r.policyDecision)lines.push(`  Access decision for patient records: ${POLICIES[r.policyDecision.policyId]?.label||r.policyDecision.policyId}.`);
+        const wrongH=H.log.filter(x=>!x.correct).map(x=>`${x.questionId.slice(7)}→${x.optionId}`);
+        lines.push(`  Health questions: ${Object.keys(H.answered).length} of ${HEALTH_QUESTIONS.length} answered. Wrong first tries: ${wrongH.join(', ')||'none'}.`);
+        lines.push(`  Learner tests in order: ${r.observations.map(o=>`${o.testId}${o.testId==='nurse'&&o.locationId?`@${o.locationId==='location.exam-a'?'bay-a':o.locationId==='location.exam-b'?'bay-b':o.locationId.replace('location.','')}`:''}=${o.code}`).join(', ')||'none'}. Questions asked: ${r.support.length}.`);
+        lines.push('  EXACT INCIDENT NOTE:',r.explanation.text||'[No written note]',r.explanation.oral?'  Oral explanation pending teacher conversation.':'  Quality pending teacher judgement.');
+      }
+    }}
   const T=state.training;
   if(T){
     lines.push('','TRAINING CENTRE (practice bench before supervised visits)');
