@@ -97,7 +97,11 @@ def main():
     assert 'Video: coming soon' in build(candidate)
     for video_id in ['eDuCAx_-k_Q', 'VmECut7TIDE', 'XLYvVjGIaOc', 't3Csg_ik9-Y', 'A5_iUJ-3acA', 'SZmrtkmJacc']:
         assert f'https://www.youtube.com/watch?v={video_id}' in build()
-    assert 'Your teacher will post the hand-in in Classroom' in build()
+    candidate = copy.deepcopy(data)
+    for item in candidate['lessons']:
+        item['student_url'] = ''
+    assert 'Your teacher will post the hand-in in Classroom' in build(candidate)
+    assert build().count('docs.google.com/forms/d/') == 4
     candidate = copy.deepcopy(data)
     candidate['lessons'][5]['student_url'] = 'https://example.org/synthetic-form'
     assert 'href="https://example.org/synthetic-form"' in build(candidate)
