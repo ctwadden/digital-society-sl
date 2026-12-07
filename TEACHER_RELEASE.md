@@ -15,6 +15,24 @@ For several changes at once, [edit course-release.json](https://github.com/ctwad
 
 Codex can also apply these changes when asked, for example “Show Sprint 2 and hide Sprint 1 on the DS home.” Each change remains in Git history. If publishing fails, the previous successful site remains live; inspect the failed workflow rather than assuming the switch reached students.
 
+## Games and simulations
+
+Students see a games page at https://ctwadden.github.io/digital-society-sl/games/. It lists only the games you've switched on, grouped as Story games, Quick games and reviews, and Simulations and labs. When at least one game is on, the course home also shows a "Games" section linking to it. While every game is off, the home doesn't change and the games page says none are released yet.
+
+To switch a game on or off, use the same **Run workflow** steps as above and pick the game's ID (for example `game-house-rules`) with **show** or **hide**. To change several at once, edit the `games` list in `course-release.json`. Hiding a game removes it from the page; its URL still works for anyone who already has it.
+
+| ID | Game | Type | Chapters | Play | Time | Teaches first? | Best used |
+|---|---|---|---|---|---|---|---|
+| `game-opening-shift` | Opening Shift · Lantern Line | Story game | 3.3, 3.4, 4.4 | Solo | Several lessons | Yes: cards at each station and a Health briefing before the hospital | Through Sprint 4, alongside the hardware and networks lessons |
+| `game-house-rules` | House Rules | Quick game | 3.4, Power | Solo | ~40 min | Yes: 6 cards before Day 1 | After networks security; ends in a Power write-up to paste into Classroom |
+| `game-packet-race` | Packet Race | Review game | 3.4, concepts, contexts | Solo or class race | 10–15 min | Yes: 10 cards (Learn first page) | End of the networks lessons. For a class race, have students do Learn first beforehand |
+| `sim-floor-shift` | Floor Shift | Simulation | 3.3 | Solo | ~60 min | No (built on the parts lessons) | After 3.3 components |
+| `sim-cpu-bench` | CPU Bench | Simulation | 3.3 | Solo | ~30 min | No | After CPU, cores, clock speed and cache |
+
+Not on the site yet, so they can't be switched on: Fast Lane and Inside the Feed Machine (in the main checkout but never committed), and the review game prototypes Bit Collector and Feed Tower (3.2 and 3.1). See the DS games audit in the home repo (`.scratch/ds-games-audit/AUDIT.md`) for how each game matches its chapter.
+
+To add a new game, put its student-facing details in `course-home/games.json` and a matching `{"id", "title", "visible": false}` entry in the `games` list of `course-release.json`. Add the ID to the workflow's options. `tools/test_home.py` fails if the two lists don't match or a game's page is missing.
+
 ## What hiding means
 
 Hiding removes the section and its navigation from the generated course home. It does not revoke access to a previously published resource or its public repository history. The existing site's older practice materials include a public teacher guide and calibration examples; treat those as already disclosed practice, not unseen assessments. New teacher keys, learner evidence, restricted IB originals and unseen examination materials must stay outside this public repository. Do not rely on a hidden link, collapsed panel or JavaScript password for confidentiality.

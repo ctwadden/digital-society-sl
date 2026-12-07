@@ -41,4 +41,27 @@ home = build()
 assert 'id="current-sprint"' in home
 assert 'href="sprints/service-offline/"' in home
 assert home.index('id="current-sprint"') < home.index('id="practice-library"')
+# Games: each switch shows or hides that game on the games page, and the home links to the page only when one is shown.
+from build_home import build_games
+ids=[g['id'] for g in config['games']]
+assert ids, 'No game switches'
+none=copy.deepcopy(config)
+for g in none['games']: g['visible']=False
+assert 'id="games"' not in build(none) and 'No games are released yet' in build_games(none)
+for gid in ids:
+    one=update(copy.deepcopy(none), gid, 'show')
+    page=build_games(one); home_one=build(one)
+    url=next(g['url'] for g in json.loads((ROOT/'course-home/games.json').read_text())['games'] if g['id']==gid)
+    assert f'href="../{url}"' in page and 'id="games"' in home_one and 'href="games/"' in home_one, gid
+    others=[g for g in json.loads((ROOT/'course-home/games.json').read_text())['games'] if g['id']!=gid]
+    assert all(f'href="../{g["url"]}"' not in page for g in others), gid
+all_games=copy.deepcopy(config)
+for g in all_games['games']: g['visible']=True
+gp=build_games(all_games); assert '<script' not in gp and 'teacher' not in gp.lower().replace('your teacher','')
+bad=copy.deepcopy(config); bad['games'].append({'id':'game-unknown','title':'x','visible':True})
+try:
+    build_games(bad); raise RuntimeError('Unknown game accepted')
+except AssertionError:
+    pass
+print('PASS: games page, '+str(len(ids))+' game switches, home link only when a game is released.')
 print('PASS: 40 visibility states, invalid ID, anchors/assets, 16 canonical sprint IDs, no student-home teacher links.')

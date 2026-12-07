@@ -5,7 +5,8 @@ import sys
 
 def update(config, section, visibility):
     assert visibility in ('show', 'hide'), 'Choose show or hide'
-    matches = [s for s in config['sections'] if s['id'] == section]
+    # A course section or a single game (games list): both use the same show/hide switch.
+    matches = [s for s in config['sections'] + config.get('games', []) if s['id'] == section]
     assert len(matches) == 1, 'Unknown section'
     matches[0]['visible'] = visibility == 'show'
     return config

@@ -1,0 +1,65 @@
+{
+  "note": "Details for the student games page. Whether a game shows is set only in course-release.json (games list). Student-facing text only: no teacher notes or answers here.",
+  "categories": [
+    {"id": "story", "title": "Story games", "intro": "Longer games you play over several lessons. Your progress saves in this browser."},
+    {"id": "quick", "title": "Quick games and reviews", "intro": "One lesson or less. Good for practice and review."},
+    {"id": "lab", "title": "Simulations and labs", "intro": "Try a decision, see what happens, and explain why."}
+  ],
+  "games": [
+    {
+      "id": "game-opening-shift",
+      "category": "story",
+      "title": "Opening Shift · Lantern Line",
+      "description": "Train as a network technician. Earn your training cards, fix a clinic with your mentor Mags, then go solo on a night shift at a hospital.",
+      "url": "connect-the-clinic/dist/opening-shift.html",
+      "topics": ["3.3 Computers", "3.4 Networks", "4.4 Health"],
+      "play": "On your own",
+      "time": "Several lessons",
+      "learn_first": "Teaching cards before each station and before the hospital visit"
+    },
+    {
+      "id": "game-house-rules",
+      "category": "quick",
+      "title": "House Rules",
+      "description": "Run a family's home router: priority, schedules, guest Wi-Fi, security and monitoring. Watch the day play out, then defend a decision about a teenager's privacy.",
+      "url": "games/house-rules/",
+      "topics": ["3.4 Networks", "Power"],
+      "play": "On your own",
+      "time": "About 40 minutes",
+      "learn_first": "Six lesson cards before Day 1"
+    },
+    {
+      "id": "game-packet-race",
+      "category": "quick",
+      "title": "Packet Race",
+      "description": "A review race for 3.4 Networks. Each right answer moves your packet along a real route to a web server. Play on your own or in a class race.",
+      "url": "games/packet-race/",
+      "topics": ["3.4 Networks", "Concepts and contexts"],
+      "play": "On your own or as a class",
+      "time": "10 to 15 minutes",
+      "learn_first": "Ten lesson cards on the Learn first page"
+    },
+    {
+      "id": "sim-floor-shift",
+      "category": "lab",
+      "title": "Floor Shift · computer adviser",
+      "description": "Interview customers, compare computers and their full cost, explain your advice, then adapt when the brief changes.",
+      "url": "simulations/floor-shift/",
+      "topics": ["3.3 Computers"],
+      "play": "On your own",
+      "time": "About 60 minutes",
+      "learn_first": ""
+    },
+    {
+      "id": "sim-cpu-bench",
+      "category": "lab",
+      "title": "CPU Bench",
+      "description": "Which upgrade actually helps? Test cores, clock speed and cache on different jobs and see what changes.",
+      "url": "simulations/cpu-bench/",
+      "topics": ["3.3 Computers"],
+      "play": "On your own",
+      "time": "About 30 minutes",
+      "learn_first": ""
+    }
+  ]
+}

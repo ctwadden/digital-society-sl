@@ -7,6 +7,49 @@ import re
 ROOT = Path(__file__).resolve().parents[1]
 esc = html.escape
 
+def released_games(config):
+    """The games the teacher has switched on, in catalogue order. Validates the switches."""
+    catalogue = json.loads((ROOT / 'course-home/games.json').read_text())
+    switches = config.get('games', [])
+    ids = [g['id'] for g in catalogue['games']]
+    flags = {x['id']: x['visible'] for x in switches}
+    assert len(flags) == len(switches) and set(flags) == set(ids) and len(ids) == len(set(ids)), 'Unknown, missing or duplicate game'
+    assert all(type(x) is bool for x in flags.values()), 'Game visibility must be true or false'
+    cats = {c['id'] for c in catalogue['categories']}
+    for g in catalogue['games']:
+        assert g['category'] in cats, 'Unknown game category'
+        assert re.fullmatch(r'[a-zA-Z0-9_./-]+', g['url']) and '..' not in g['url']
+        target = ROOT / g['url']
+        assert target.is_file() or (target / 'index.html').is_file(), 'Game page is missing: ' + g['url']
+    return catalogue, [g for g in catalogue['games'] if flags[g['id']]]
+
+def build_games(config=None):
+    """Student games page: only the games the teacher has released, grouped by type."""
+    config = config or json.loads((ROOT / 'course-release.json').read_text())
+    catalogue, shown = released_games(config)
+    body = ''
+    for c in catalogue['categories']:
+        group = [g for g in shown if g['category'] == c['id']]
+        if not group:
+            continue
+        body += f'<section class="section" id="{esc(c["id"])}" aria-labelledby="{esc(c["id"])}-title"><h2 id="{esc(c["id"])}-title">{esc(c["title"])}</h2><p class="section-intro">{esc(c["intro"])}</p><div class="cards">'
+        for g in group:
+            tag = ' · '.join(g['topics'])
+            body += (f'<article class="card"><span class="tag">{esc(tag)}</span><h3>{esc(g["title"])}</h3><p>{esc(g["description"])}</p>'
+                     f'<p class="game-facts"><b>Play:</b> {esc(g["play"])} · <b>Time:</b> {esc(g["time"])}</p>'
+                     + (f'<p class="game-facts"><b>Learn first:</b> {esc(g["learn_first"])}</p>' if g['learn_first'] else '')
+                     + f'<a class="card-link" href="../{esc(g["url"])}">Play <span aria-hidden="true">↗</span><span class="sr-label"> — {esc(g["title"])}</span></a></article>')
+        body += '</div></section>'
+    if not shown:
+        body = '<p class="notice">No games are released yet. Your teacher will add them here when it is time to play.</p>'
+    return ('<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
+            '<meta name="description" content="Digital Society SL games and simulations released for this class."><title>Games · Digital Society SL</title>'
+            '<link rel="stylesheet" href="../course-home/home.css"><style>.game-facts{font-size:.92rem;margin:.2rem 0}</style></head><body>'
+            '<a class="skip" href="#games-title">Skip to the games</a><header class="topbar"><div class="wrap"><span>Learning Studio</span><span>IBDS · Standard Level</span></div></header>'
+            '<main class="wrap"><p style="padding-top:20px"><a href="../">◂ Course home</a></p><section class="section" aria-labelledby="games-title"><p class="eyebrow">Play to learn</p>'
+            '<h2 id="games-title">Games and simulations</h2><p class="section-intro">Play the one your teacher assigns. Games that need new ideas teach them first with short lesson cards. Nothing here is a grade, and no real names are needed.</p></section>'
+            + body + '<footer class="footer"><p>Digital Society SL · Explain. Investigate. Evaluate.</p><a href="#games-title">Back to top ↑</a></footer></main></body></html>')
+
 def build(config=None):
     config = config or json.loads((ROOT / 'course-release.json').read_text())
     data = json.loads((ROOT / 'course-home/sprints.json').read_text())
@@ -32,6 +75,16 @@ def build(config=None):
         f'<a class="card-link" href="{current_url}">Open Sprint 4 workbook <span aria-hidden="true">↗</span>'
         '<span class="sr-label"> — When the service goes offline</span></a></div></section>'
     )
+
+    _, games_shown = released_games(config)
+    if games_shown:
+        nav.append('<a href="#games">Games</a>')
+        names = ', '.join(g['title'].split(' · ')[0] for g in games_shown)
+        sections.append('<section class="section" id="games" aria-labelledby="games-home-title"><p class="eyebrow">Play to learn</p>'
+                        '<h2 id="games-home-title">Games and simulations</h2>'
+                        f'<p class="section-intro">Released for this class: {esc(names)}.</p>'
+                        '<div class="card"><h3>Open the games page</h3><p>Play the one your teacher assigns. New ideas are taught first with short lesson cards.</p>'
+                        '<a class="card-link" href="games/">Open games <span aria-hidden="true">↗</span><span class="sr-label"> — Games and simulations</span></a></div></section>')
 
     def add(key, title, content):
         if flags[key]:
@@ -83,4 +136,5 @@ def build(config=None):
 
 if __name__ == '__main__':
     (ROOT / 'index.html').write_text(build())
-    print('Built DS home from course-release.json')
+    (ROOT / 'games/index.html').write_text(build_games())
+    print('Built DS home and games page from course-release.json')

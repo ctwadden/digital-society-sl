@@ -102,5 +102,32 @@
       "title": "Sprint 16 \u00b7 Readiness and targeted final repair",
       "visible": false
     }
+  ],
+  "games": [
+    {
+      "id": "game-opening-shift",
+      "title": "Opening Shift \u00b7 Lantern Line",
+      "visible": false
+    },
+    {
+      "id": "game-house-rules",
+      "title": "House Rules",
+      "visible": false
+    },
+    {
+      "id": "game-packet-race",
+      "title": "Packet Race",
+      "visible": false
+    },
+    {
+      "id": "sim-floor-shift",
+      "title": "Floor Shift \u00b7 computer adviser",
+      "visible": false
+    },
+    {
+      "id": "sim-cpu-bench",
+      "title": "CPU Bench",
+      "visible": false
+    }
   ]
 }

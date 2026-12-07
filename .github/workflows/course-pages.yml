@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
     inputs:
       section:
-        description: 'Section to change (or rebuild only)'
+        description: 'Section or game to change (or rebuild only)'
         required: true
         default: rebuild-only
         type: choice
@@ -31,8 +31,13 @@ on:
           - ibds-26-s14
           - ibds-26-s15
           - ibds-26-s16
+          - game-opening-shift
+          - game-house-rules
+          - game-packet-race
+          - sim-floor-shift
+          - sim-cpu-bench
       visibility:
-        description: 'Show or hide on the student course home'
+        description: 'Show or hide on the student course home and games page'
         required: true
         default: hide
         type: choice
@@ -72,7 +77,7 @@ jobs:
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add course-release.json index.html
+          git add course-release.json index.html games/index.html
           if ! git diff --cached --quiet; then
             git commit -m 'Apply DS course release settings'
             git push origin HEAD:main
