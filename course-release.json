@@ -107,17 +107,17 @@
     {
       "id": "game-opening-shift",
       "title": "Opening Shift \u00b7 Lantern Line",
-      "visible": false
+      "visible": true
     },
     {
       "id": "game-house-rules",
       "title": "House Rules",
-      "visible": false
+      "visible": true
     },
     {
       "id": "game-packet-race",
       "title": "Packet Race",
-      "visible": false
+      "visible": true
     },
     {
       "id": "sim-floor-shift",
