@@ -62,18 +62,18 @@ def build(config=None):
 
     current = next(s for s in data['sprints'] if s['id'] == 'ibds-26-s04')
     current_url = current['workbook_url']
-    assert current_url == 'sprints/service-offline/'
+    assert current_url == 'sprints/computers-networks-education/'
     assert (ROOT / current_url / 'index.html').is_file()
     sections.append(
         '<section class="section" id="current-sprint" aria-labelledby="current-sprint-title">'
         '<p class="eyebrow">Current sprint</p>'
-        '<h2 id="current-sprint-title">Sprint 4 · When the service goes offline</h2>'
-        '<p class="section-intro">Learn how computers and networks work, diagnose failures from evidence, and decide what a public service should restore first.</p>'
-        '<div class="card"><span class="tag">Published student workbook</span>'
+        '<h2 id="current-sprint-title">Sprint 4 · Computers, networks and education</h2>'
+        '<p class="section-intro">Learn how computers and networks work, and how they shape learning.</p>'
+        '<div class="card"><span class="tag">Sprint lessons</span>'
         '<h3>Continue your current sprint</h3>'
-        '<p>Open the workbook for all eleven lessons, lab assets, success criteria and released submission links.</p>'
+        '<p>Find your lesson, watch, read the workbook, practise and hand in your own work.</p>'
         f'<a class="card-link" href="{current_url}">Open Sprint 4 workbook <span aria-hidden="true">↗</span>'
-        '<span class="sr-label"> — When the service goes offline</span></a></div></section>'
+        '<span class="sr-label"> — Computers, networks and education</span></a></div></section>'
     )
 
     _, games_shown = released_games(config)

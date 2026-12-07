@@ -39,7 +39,7 @@ assert '<script' not in build(), 'Home release visibility should not depend on J
 assert len([x for x in config['sections'] if x['id'].startswith('ibds-26-s')])==16
 home = build()
 assert 'id="current-sprint"' in home
-assert 'href="sprints/service-offline/"' in home
+assert 'href="sprints/computers-networks-education/"' in home
 assert home.index('id="current-sprint"') < home.index('id="practice-library"')
 # Games: each switch shows or hides that game on the games page, and the home links to the page only when one is shown.
 from build_home import build_games

@@ -1,0 +1,398 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>L1 workbook</title><style>body{font:17px/1.5 Arial,sans-serif;max-width:850px;margin:auto;padding:24px;color:#17323b}section{border-top:2px solid #59848b;padding:18px 0}textarea{width:98%;min-height:90px;font:inherit}td,th{border:1px solid #83929b;padding:8px;text-align:left}table{border-collapse:collapse;width:100%}summary{cursor:pointer;padding:6px}nav a{display:inline-block;margin:8px}a{color:#005b7e}@page{size:A4 portrait;margin:16mm}@media print{body{font-size:11pt;max-width:none;padding:0}nav,button,input,.screen-only{display:none}section{break-before:page}textarea{border:0;border-bottom:1px solid gray;min-height:65px}tr{break-inside:avoid}details{display:block}a{color:inherit}}img,video{max-width:100%;height:auto}body{overflow-wrap:anywhere}table{table-layout:fixed}button,input{max-width:100%}a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid #c39a3b;outline-offset:3px}</style></head><body><h1>IBDS 3.4 Networks Lesson 1: Types of computing networks</h1><p>Your teacher will post the hand-in in Classroom</p>
+
+<p>I can classify network reach and explain links, cloud access, data sharing, and failure risks.</p>
+
+<p>Save here. Download before leaving a shared device. Nothing is sent.</p>
+
+<p id="save-status" role="status">Your answers stay on this device.</p>
+
+<nav aria-label="Lesson steps"><a href="#prepare">Prepare</a><a href="#learn">Learn</a><a href="#try">Try</a><a href="#apply">Apply</a><a href="#check">Check</a><a href="#reflect">Reflect</a></nav><section id="prepare"><h2>Prepare · 3 minutes</h2>
+
+<p>You met servers before. Write one thing a server does.</p>
+
+<div data-lesson-id="ibds-26-s04-d06" data-project-step-id="n1-01-response" data-skill-ids="ds-technical-mechanism" data-evidence-ids="n1-01-response" data-outcome-codes=""><p>Twenty lab laptops request files from an office computer. What role does that computer serve?</p>
+
+<ul><li>Serving files to the laptops, so it is a server</li>
+
+<li>Asking the laptops for files, so it is a client</li>
+
+<li>Repairing the laptops</li>
+
+<li>Making the laptops&#x27; CPUs faster</li>
+
+</ul><label for="n1-01-response">Your answer</label><textarea id="n1-01-response" data-prompt="Twenty lab laptops request files from an office computer. What role does that computer serve?" data-choices="[&quot;Serving files to the laptops, so it is a server&quot;, &quot;Asking the laptops for files, so it is a client&quot;, &quot;Repairing the laptops&quot;, &quot;Making the laptops&#x27; CPUs faster&quot;]"></textarea></div>
+
+<p>Guess now. The video tells you.</p>
+
+<div data-lesson-id="ibds-26-s04-d06" data-project-step-id="n1-02-poll" data-skill-ids="ds-technical-mechanism|ds-stakeholder-analysis" data-evidence-ids="n1-02-poll" data-outcome-codes=""><p>Your phone uses Bluetooth earbuds and school Wi-Fi with internet access. Which network scales are involved?</p>
+
+<ul><li>One: the internet</li>
+
+<li>Two</li>
+
+<li>Three or more</li>
+
+<li>None, unless you&#x27;re making a call</li>
+
+</ul><label for="n1-02-poll">Your answer</label><textarea id="n1-02-poll" data-prompt="Your phone uses Bluetooth earbuds and school Wi-Fi with internet access. Which network scales are involved?" data-choices="[&quot;One: the internet&quot;, &quot;Two&quot;, &quot;Three or more&quot;, &quot;None, unless you&#x27;re making a call&quot;]"></textarea></div>
+
+</section>
+
+<section id="learn"><h2>Learn · 9 minutes</h2>
+
+<details><summary>Words to know</summary><p>Network: devices linked so they can share data.</p>
+
+<p>PAN (personal area network): links the devices one person uses. Example: a laptop and its wireless mouse.</p>
+
+<p>LAN: devices connected within one local site, such as a home, school or campus.</p>
+
+<p>MAN (metropolitan area network): links sites across one city. Example: a city&#x27;s public libraries.</p>
+
+<p>WAN (wide area network): links networks across a country or the world. The internet is the biggest WAN.</p>
+
+<p>Internet: a network of networks that spans the world. No single organisation runs it; it links LANs, MANs and WANs together.</p>
+
+<p>Wired: devices joined by cables.</p>
+
+<p>Wireless: devices joined by radio signals, such as Wi-Fi, Bluetooth or mobile data.</p>
+
+<p>Wi-Fi: a wireless radio signal that links nearby devices to a local network, often used indoors at home or school.</p>
+
+<p>Bluetooth: a short-range wireless radio signal that links two nearby devices directly, such as a phone and headphones.</p>
+
+<p>Mobile data: a wireless connection to the internet carried by a phone company&#x27;s network, used away from a building&#x27;s Wi-Fi.</p>
+
+<p>Encryption: scrambling data so only someone with the right key can read it. Protects data sent over wireless signals.</p>
+
+<p>Cloud: remote computing resources for apps, files or network controls. These can be public or private.</p>
+
+<p>Router: a box that passes data from one network to another, such as from home Wi-Fi to the internet.</p>
+
+<p>Core network: the central part of a phone or internet company&#x27;s network. It carries traffic between the company&#x27;s main sites.</p>
+
+<p>Client–server: clients ask a server for files or services. A network may have one server or several.</p>
+
+<p>Server: a computer that stores files or runs a service and sends them to other computers when asked.</p>
+
+<p>Client: a computer that asks a server for a file or service, then uses what the server sends back.</p>
+
+<p>Peer-to-peer: devices can request and provide files directly. This sharing does not require a central file server. Other shared equipment may still be needed.</p>
+
+<p>Peer: one computer in a peer-to-peer network. Every peer can store files and send them to the others.</p>
+
+<p>Single point of failure: a part whose failure stops a service because no working replacement takes over. A saved backup may need restoring first.</p>
+
+<p>Backup: a saved spare copy of data, kept in another place, so files survive if the original is lost or fails.</p>
+
+</details>
+
+<p>In 2022, one network failure cut phone and internet for millions of Canadians. Today you learn how that can happen.</p>
+
+<p>Watch the explainer or read its full transcript. Pause, then answer the next question.</p>
+
+<details><summary>Read the full explainer: L1A</summary><h3>Networks by size</h3><p>Your phone may use several networks at once. We will sort them by reach and link type. Then we will ask who controls each one.</p>
+
+<h3>Your phone uses Bluetooth earbuds and school Wi-Fi with internet access. Which network scales are involved?</h3><p>Your phone uses Bluetooth earbuds and school Wi-Fi with internet access. Which network scales are involved? Choose one, two, three or more, or none. [pause 3 s]</p>
+
+<h3>By the end of this video, I can</h3><p>By the end of this video, you should be able to do three things. One: say what a network is. Two: sort a network into PAN, LAN, MAN or WAN. Three: distinguish wired and wireless links from cloud services and network management.</p>
+
+<h3>Devices linked so they can share data</h3><p>A network links devices so they can share data. Two phones swapping a photo make a network. Networks also share printers and internet connections. A server provides a service; clients request it over the network.</p>
+
+<h3>PAN and LAN</h3><p>The smallest is a personal area network, or PAN. It covers a few metres around one person. Your phone linked to your earbuds or your watch is a PAN. You run it yourself.</p>
+
+<p>A local area network, or LAN, connects devices within one local site. That could be a room, building or school campus. The school controls who may join its LAN. It may monitor traffic, but encryption can hide message contents.</p>
+
+<h3>MAN and WAN</h3><p>A metropolitan area network, or MAN, covers a town or a city. A city might link its libraries and schools, or a university might link its campuses across town. A city, a university or a phone company usually runs it.</p>
+
+<p>The biggest is a wide area network, or WAN. It covers a country or the whole world. A bank linking its branches across Canada runs a WAN. And the internet is the largest WAN of all. It&#x27;s a network of networks, and no single organisation runs it.</p>
+
+<p>Here, Bluetooth links the phone and earbuds in a PAN. School Wi-Fi joins a LAN. Through it, the phone reaches the internet, a WAN.</p>
+
+<p>PAN: around one person. LAN: one local site. MAN: across a city. WAN: across a wide area.</p>
+
+<h3>Common mistake</h3><p>Wi-Fi is a radio link to a local network. It is not the internet. A local printer may still work when the internet link fails.</p>
+
+<h3>Cables or radio?</h3><p>A wired link uses a cable. It is often stable and avoids radio interference. But someone who compromises a connected device or network can still intercept data. Wired connections also need security.</p>
+
+<p>A wireless network uses radio signals: Wi-Fi, Bluetooth or mobile data. It&#x27;s convenient and cheap to add new devices, because you don&#x27;t run new cables. But walls and distance weaken the signal, and anyone nearby can pick up the radio waves. Encryption scrambles data so only someone with the right key can read it. Picking up radio signals is not the same as reading an encrypted message. Both wired and wireless networks need security.</p>
+
+<p>Most schools use both: cables between the boxes in the walls, and Wi-Fi for the last few metres to your laptop.</p>
+
+<h3>Cloud services and network controls</h3><p>Cloud services run on remote computing resources reached over a network. Google Drive is a storage example. Cloud networking can also host network controls off-site. Local access points still connect devices nearby. Cloud systems can be public or private. They are not another network size or a replacement for cables and radio.</p>
+
+<p>The cloud is not a mist in the sky. Those servers are real computers in real buildings, called data centres, in a real country, under that country&#x27;s laws.</p>
+
+<p>A public cloud service can let you open work from home. It may reduce equipment the school buys. You depend on a working connection and the service operator. A private cloud may be run by your own organisation and reached through its private network.</p>
+
+<h3>Video 1 of 2: networks by size</h3><p>A network links devices to share data. PAN: one person. LAN: one local site. MAN: a city. WAN: a wide area. Wired links use cables. Wireless links use radio. Cloud services use remote computing resources; cloud networking can also manage network functions off-site.</p>
+
+<p>Now visit all four network sizes in the 3D book. Then read or watch the second explainer.</p>
+
+</details>
+
+<details><summary>Read more: worked steps</summary><ol><li>A shopper&#x27;s phone connects to a smartwatch by Bluetooth: a PAN with a wireless link.</li>
+
+<li>The till joins the shop&#x27;s Wi-Fi: a LAN with a wireless link.</li>
+
+<li>The router reaches the internet through a cable: a wired link to a WAN.</li>
+
+<li>The shop saves receipts in Google Drive: a cloud service reached through the WAN.</li>
+
+</ol>
+
+</details>
+
+<details><summary>Read more</summary><p>Wired and wireless tell you how a link is made, but PAN, LAN, MAN and WAN tell you how far it reaches.</p>
+
+</details>
+
+</section>
+
+<section id="try"><h2>Try · 23 minutes</h2>
+
+<p><a href="https://ctwadden.github.io/digital-society-3d/lesson.html?id=3.4a">Open the network model</a></p><ol><li>Press PAN.</li>
+
+<li>Press LAN.</li>
+
+<li>Press MAN.</li>
+
+<li>Press WAN.</li>
+
+</ol>
+
+<div data-lesson-id="ibds-26-s04-d06" data-project-step-id="n1-04-response" data-skill-ids="ds-terminology" data-evidence-ids="n1-04-response" data-outcome-codes=""><p>Match every network.</p>
+
+<ul><li>PAN</li>
+
+<li>LAN</li>
+
+<li>MAN</li>
+
+<li>WAN</li>
+
+</ul><ul><li>A bank linking its branches across Canada; the internet</li>
+
+<li>A school&#x27;s computers, printers and Wi-Fi in one building</li>
+
+<li>A university linking its campuses across one city</li>
+
+<li>Your phone linked to your earbuds and watch</li>
+
+</ul><label for="n1-04-response">Your answer</label><textarea id="n1-04-response" data-prompt="Match every network." data-choices="{&quot;left&quot;: [&quot;PAN&quot;, &quot;LAN&quot;, &quot;MAN&quot;, &quot;WAN&quot;], &quot;right&quot;: [&quot;A bank linking its branches across Canada; the internet&quot;, &quot;A school&#x27;s computers, printers and Wi-Fi in one building&quot;, &quot;A university linking its campuses across one city&quot;, &quot;Your phone linked to your earbuds and watch&quot;]}"></textarea></div>
+
+<details><summary>Read more</summary><p>Click each network in the 3D book.</p>
+
+</details>
+
+<details><summary>Read more</summary><p>Read its panel.</p>
+
+</details>
+
+<details><summary>More practice: n1-05-response</summary><div data-lesson-id="ibds-26-s04-d06" data-project-step-id="n1-05-response" data-skill-ids="ds-technical-mechanism" data-evidence-ids="n1-05-response" data-outcome-codes=""><p>Who runs a school LAN, and what can they see?<br>Who runs the internet?</p>
+
+<label for="n1-05-response">Your answer</label><textarea id="n1-05-response" data-prompt="Who runs a school LAN, and what can they see?
+Who runs the internet?" data-choices="[]"></textarea></div>
+
+</details>
+
+<details><summary>More practice: n1-06-response</summary><div data-lesson-id="ibds-26-s04-d06" data-project-step-id="n1-06-response" data-skill-ids="ds-technical-mechanism" data-evidence-ids="n1-06-response" data-outcome-codes=""><p>Which is a real drawback of a wireless network compared with a wired one?</p>
+
+<ul><li>It can&#x27;t connect to the internet</li>
+
+<li>Anyone nearby can pick up the radio signals</li>
+
+<li>It needs more cables</li>
+
+<li>It only works for one person</li>
+
+</ul><label for="n1-06-response">Your answer</label><textarea id="n1-06-response" data-prompt="Which is a real drawback of a wireless network compared with a wired one?" data-choices="[&quot;It can&#x27;t connect to the internet&quot;, &quot;Anyone nearby can pick up the radio signals&quot;, &quot;It needs more cables&quot;, &quot;It only works for one person&quot;]"></textarea></div>
+
+</details>
+
+<div data-lesson-id="ibds-26-s04-d06" data-project-step-id="n1-07-poll" data-skill-ids="ds-technical-mechanism|ds-stakeholder-analysis" data-evidence-ids="n1-07-poll" data-outcome-codes=""><p>In this model, the only file server has no spare. It fails. What happens to new file requests?</p>
+
+<ul><li>Only the teacher who broke it loses access</li>
+
+<li>New requests fail for every laptop</li>
+
+<li>Nothing: the laptops share the files</li>
+
+<li>The files move to the nearest laptop</li>
+
+</ul><label for="n1-07-poll">Your answer</label><textarea id="n1-07-poll" data-prompt="In this model, the only file server has no spare. It fails. What happens to new file requests?" data-choices="[&quot;Only the teacher who broke it loses access&quot;, &quot;New requests fail for every laptop&quot;, &quot;Nothing: the laptops share the files&quot;, &quot;The files move to the nearest laptop&quot;]"></textarea></div>
+
+<p>Watch the explainer or read its full transcript. Pause, then answer the next question.</p>
+
+<details><summary>Read the full explainer: L1B</summary><h3>Who holds the data?</h3><p>Who holds the data, and who controls access? We will compare service roles, available copies and failure risks.</p>
+
+<h3>In this model, the only file server has no spare. It fails. What happens to new file requests?</h3><p>In this model, the only file server has no spare. It fails. What happens to new file requests? Choose: one laptop loses access; new requests fail for every laptop; peers already hold copies; or files move by themselves. [pause 3 s]</p>
+
+<h3>By the end of this video, I can</h3><p>One: explain client–server roles. Two: explain peer-to-peer sharing. Three: judge failure risks and safeguards using evidence.</p>
+
+<h3>Client–server</h3><p>A client requests a file or service. A server handles the request and sends a response. First, the laptop requests the class file. Next, the server checks access and sends a copy. At a library desk, staff check permission before lending a book. This model has one desk with no replacement. Real services can use several servers. Client–server describes the roles, not the number of computers.</p>
+
+<p>The organisation normally assigns an administrator to manage server backups, permissions and updates. These jobs need planning; the network does not do them by itself.</p>
+
+<h3>Switch the server off</h3><p>In this model, switch the server off and request a file again. No server remains to answer. New requests fail for every laptop. This is a single point of failure: a part with no working replacement. A second live server could keep answering requests. A backup is a saved copy of data. Restoring it takes time, so a backup alone does not promise continuous access. The prediction answer is B for this setup. Files already downloaded may still open.</p>
+
+<h3>Peer-to-peer</h3><p>Peer-to-peer sharing does not require one central file server. A peer can ask for a file and provide files to others. Think of classmates sharing copies of notes. If one person is away, another can help only if they have the notes. In this model, another laptop has a copy when laptop three is off. If the only copy were on laptop three, that file would be unavailable. Sharing directly does not automatically make extra copies.</p>
+
+<h3>Sharing responsibility and copies</h3><p>Peer-to-peer can be cheap and simple for a small group. Other peers can keep sharing their files after one fails. But users still need backups, permissions and updates. They must agree who manages these jobs. Different versions can be harder to control across many devices. A shared router or link can also fail. Peer-to-peer removes dependence on one central file server, not every possible failure point. It has lawful uses, including game updates and home file sharing.</p>
+
+<h3>Common mistake</h3><p>Peer-to-peer describes direct sharing. It has lawful uses. The method alone does not tell you whether a use is lawful.</p>
+
+<h3>One company’s network fails</h3><p>On the eighth of July, twenty twenty-two, a configuration change overloaded Rogers&#x27; core routers. The core is the provider&#x27;s main network for carrying traffic. Wireline means services carried through fixed cables. More than twelve million customers lost services. Wireless and wireline services shared that core. Restoration continued into the next morning. This was one provider&#x27;s outage, not the loss of every Canadian network.</p>
+
+<p>Some emergency calls and electronic payments failed. People needing urgent help faced a serious risk. A shop could lose sales. These examples show different harms; they do not establish a measured ranking of everyone affected.</p>
+
+<h3>A corner shop’s card reader</h3><p>Here is a fictional shop. First, the card reader sends a payment request through one internet connection. If that link fails, new card payments stop. The impact is lost sales. A wider implication is less reliable income for the owner. Impact means a change people experience. An implication is what that change could mean more widely; it may be uncertain. This connects network dependence to the concept Systems in an economic context. The Rogers case shows shared dependencies can cause serious disruption. It cannot tell us this shop&#x27;s likely losses. A mobile backup helps only if it still works during the original failure. I judge that the shop should buy it as long as expected losses exceed its cost and a failover test succeeds. I would change my judgement if both connections shared the failed network or the cost exceeded the likely harm.</p>
+
+<h3>Video 2 of 2: who holds the data?</h3><p>Client–server describes requests and responses between service roles. Several servers can provide a service. In our model, the only server had no working replacement. Peer-to-peer lets peers share directly. Another peer can help only when it has an available copy. Users still need to arrange backups and security. A provider outage can affect many services that share its network. Judge a backup by its cost, the harm it could prevent, and whether it avoids the original failure. Now run both tests. Then use the Seaview case to write a judgement with a condition.</p>
+
+</details>
+
+<p>Open the 3D book, scene 2: https://ctwadden.github.io/digital-society-3d/lesson.html?id=3.4a&amp;scene=2 .</p>
+
+<ol><li>Choose Client–server. Request a file.</li>
+
+<li>Switch the server off. Request again.</li>
+
+<li>Choose Peer-to-peer. Switch laptop 3 off.</li>
+
+<li>Request a file. Compare the results.</li>
+
+</ol>
+
+<div data-lesson-id="ibds-26-s04-d06" data-project-step-id="n1-09-response" data-skill-ids="ds-technical-mechanism" data-evidence-ids="n1-09-response" data-outcome-codes=""><p>Client–server, server off: what happened when you requested a file?<br>Peer-to-peer, laptop 3 off: what happened?<br>Who looks after backups and security in each one?</p>
+
+<label for="n1-09-response">Your answer</label><textarea id="n1-09-response" data-prompt="Client–server, server off: what happened when you requested a file?
+Peer-to-peer, laptop 3 off: what happened?
+Who looks after backups and security in each one?" data-choices="[]"></textarea></div>
+
+<details><summary>More practice: n1-10-response</summary><div data-lesson-id="ibds-26-s04-d06" data-project-step-id="n1-10-response" data-skill-ids="ds-technical-mechanism" data-evidence-ids="n1-10-response" data-outcome-codes=""><p>A corner shop takes every card payment through one internet connection, with no backup. Which part is the single point of failure?</p>
+
+<ul><li>The one internet connection</li>
+
+<li>One customer&#x27;s bank card</li>
+
+<li>The receipt printer</li>
+
+<li>The shop&#x27;s opening hours</li>
+
+</ul><label for="n1-10-response">Your answer</label><textarea id="n1-10-response" data-prompt="A corner shop takes every card payment through one internet connection, with no backup. Which part is the single point of failure?" data-choices="[&quot;The one internet connection&quot;, &quot;One customer&#x27;s bank card&quot;, &quot;The receipt printer&quot;, &quot;The shop&#x27;s opening hours&quot;]"></textarea></div>
+
+</details>
+
+<p>On 8 July 2022, a configuration change overloaded Rogers&#x27; core routers. More than 12 million customers lost services. Wireless and wireline services shared that core. Restoration continued into the next morning. This was one provider&#x27;s outage, not the loss of every Canadian network.</p>
+
+<p>Some emergency calls and payments failed. Different harms need evidence to compare.</p>
+
+<details><summary>Read more</summary><p>Source: CRTC independent report by Xona Partners, July 2024: https://crtc.gc.ca/eng/publications/reports/xona2024.htm</p>
+
+</details>
+
+<div data-lesson-id="ibds-26-s04-d06" data-project-step-id="n1-11-response" data-skill-ids="ds-technical-mechanism|ds-stakeholder-analysis" data-evidence-ids="n1-11-response" data-outcome-codes=""><p>Which shared network did the affected services depend on? Compare the harms to two groups. Say what evidence supports your comparison.</p>
+
+<label for="n1-11-response">Your answer</label><textarea id="n1-11-response" data-prompt="Which shared network did the affected services depend on? Compare the harms to two groups. Say what evidence supports your comparison." data-choices="[]"></textarea></div>
+
+</section>
+
+<section id="apply"><h2>Apply · 24 minutes</h2>
+
+<p>Fictional Seaview district lost its only provider for a day. Some Grade 12 students missed an online exam. A second provider costs 30% more yearly: laptops for one grade. Weigh both uses of the money. Treat wider effects as possibilities.</p>
+
+<details><summary>Compare the groups</summary><table><tr><th>Who</th><th>Impact now</th><th>What this could mean more widely</th><th>Any alternative?</th></tr><tr><td>Grade 9 students</td><td>Lose one lesson online.</td><td>They may catch up; this depends on support and missed work.</td><td>Yes: paper work for the day.</td></tr><tr><td>Grade 12 students</td><td>Miss a graded online exam.</td><td>Late marks could affect offers; this is a possible consequence.</td><td>Ask whether a delayed exam or offline access is possible.</td></tr><tr><td>Teachers</td><td>?</td><td>?</td><td>?</td></tr><tr><td>District budget office</td><td>?</td><td>?</td><td>?</td></tr></table></details>
+
+<div data-lesson-id="ibds-26-s04-d06" data-project-step-id="n1-16-response" data-skill-ids="ds-stakeholder-analysis|ds-evaluation" data-evidence-ids="n1-16-response" data-outcome-codes=""><p>Add teachers and the budget office. For each, explain an impact, a wider consequence and an alternative. Which harm matters most, and why?</p>
+
+<label for="n1-16-response">Your answer</label><textarea id="n1-16-response" data-prompt="Add teachers and the budget office. For each, explain an impact, a wider consequence and an alternative. Which harm matters most, and why?" data-choices="[]"></textarea></div>
+
+<details><summary>Read more</summary><p>Because ___ depends on ___, a failure can ___. This shows Systems because ___. Use the same relationship in your judgement.</p>
+
+</details>
+
+<details><summary>More practice: n1-18-response</summary><div data-lesson-id="ibds-26-s04-d06" data-project-step-id="n1-18-response" data-skill-ids="ds-3c-integration" data-evidence-ids="n1-18-response" data-outcome-codes=""><p>Use the frame to write one sentence about Seaview with the IB concept Systems.</p>
+
+<label for="n1-18-response">Your answer</label><textarea id="n1-18-response" data-prompt="Use the frame to write one sentence about Seaview with the IB concept Systems." data-choices="[]"></textarea></div>
+
+</details>
+
+<details><summary>More practice: n1-17-response</summary><div data-lesson-id="ibds-26-s04-d06" data-project-step-id="n1-17-response" data-skill-ids="ds-real-world-evidence|ds-evaluation" data-evidence-ids="n1-17-response" data-outcome-codes=""><p>Rogers affected over 12 million customers. Seaview is one district. Explain one useful similarity and one important difference. How far does the Rogers evidence support your decision?</p>
+
+<label for="n1-17-response">Your answer</label><textarea id="n1-17-response" data-prompt="Rogers affected over 12 million customers. Seaview is one district. Explain one useful similarity and one important difference. How far does the Rogers evidence support your decision?" data-choices="[]"></textarea></div>
+
+</details>
+
+<p>EFF argues that relying on a few providers can spread harm. This is advocacy, not a measure of Seaview’s losses.</p>
+
+<details><summary>Read the full source</summary><a href="https://www.eff.org/deeplinks/2026/11/outage-chaos-when-tech-too-big-fail">EFF full article</a></details>
+
+<h3>Should Seaview pay for a backup?</h3><p>Round 1: Should Seaview pay for a second provider? Give a reason from Rogers or EFF.</p>
+
+<label for="round0">Your response</label><textarea id="round0" data-prompt="Round 1: Should Seaview pay for a second provider? Give a reason from Rogers or EFF."></textarea>
+
+<p>Round 2: Respond to one view. What if both providers share a cable or power supply?</p>
+
+<label for="round1">Your response</label><textarea id="round1" data-prompt="Round 2: Respond to one view. What if both providers share a cable or power supply?"></textarea>
+
+<p>Round 3: I judge that ___, as long as ___. Say what changed your view, and why.</p>
+
+<label for="round2">Your response</label><textarea id="round2" data-prompt="Round 3: I judge that ___, as long as ___. Say what changed your view, and why."></textarea>
+
+</section>
+
+<section id="check"><h2>Check · 10 minutes</h2>
+
+<div data-lesson-id="ibds-26-s04-d06" data-project-step-id="n1-13-response" data-skill-ids="ds-terminology" data-evidence-ids="n1-13-response" data-outcome-codes=""><p>A university links its three campuses across one city. Which type of network is this?</p>
+
+<ul><li>PAN</li>
+
+<li>LAN</li>
+
+<li>MAN</li>
+
+<li>WAN</li>
+
+</ul><label for="n1-13-response">Your answer</label><textarea id="n1-13-response" data-prompt="A university links its three campuses across one city. Which type of network is this?" data-choices="[&quot;PAN&quot;, &quot;LAN&quot;, &quot;MAN&quot;, &quot;WAN&quot;]"></textarea></div>
+
+<details><summary>Read more</summary><p>Check four things: request and failure; available peer copy; user impact; safeguard with a condition. These guide feedback, not an IB grade.</p>
+
+</details>
+
+<div data-lesson-id="ibds-26-s04-d06" data-project-step-id="n1-14-response" data-skill-ids="ds-technical-mechanism|ds-stakeholder-analysis" data-evidence-ids="n1-14-response" data-outcome-codes=""><p>Work alone without notes. A fictional community centre has one file server and no working replacement. A volunteer requests a file after that server fails. Trace the request and explain one impact on an organiser. Compare sharing through peers when another peer has a copy. Recommend one safeguard. End: I judge that ___, provided ___. Name evidence that could change your choice.</p>
+
+<label for="n1-14-response">Your answer</label><textarea id="n1-14-response" data-prompt="Work alone without notes. A fictional community centre has one file server and no working replacement. A volunteer requests a file after that server fails. Trace the request and explain one impact on an organiser. Compare sharing through peers when another peer has a copy. Recommend one safeguard. End: I judge that ___, provided ___. Name evidence that could change your choice." data-choices="[]"></textarea></div>
+
+</section>
+
+<section id="reflect"><h2>Reflect · 1 minutes</h2>
+
+<p>This is not marked.</p>
+
+<div data-lesson-id="ibds-26-s04-d06" data-project-step-id="n1-15-poll" data-skill-ids="ds-technical-mechanism|ds-stakeholder-analysis" data-evidence-ids="n1-15-poll" data-outcome-codes=""><p>How well could you explain today&#x27;s lesson to someone else?</p>
+
+<ul><li>I could teach it</li>
+
+<li>I mostly get it</li>
+
+<li>I need another look</li>
+
+</ul><label for="n1-15-poll">Your answer</label><textarea id="n1-15-poll" data-prompt="How well could you explain today&#x27;s lesson to someone else?" data-choices="[&quot;I could teach it&quot;, &quot;I mostly get it&quot;, &quot;I need another look&quot;]"></textarea></div>
+
+</section>
+
+<p>These criteria guide feedback. Your teacher decides what the evidence shows about the outcome.</p>
+
+<details><summary>Keep your response</summary><p>The expectation is: keep the fresh Check response. Your teacher will name the class hand-in route. Use the class Form when it opens. Practice and ticks are feedback only.</p>
+
+</details>
+
+<button id="download" type="button">Download my answers</button> <label>Restore answers <input id="restore" type="file" accept="application/json"></label><script>
+ const lessonId="ibds-26-s04-d06",prefix=lessonId+'-answers:',status=document.getElementById('save-status');
+ const boxes=[...document.querySelectorAll('textarea')];
+ function save(e){try{localStorage.setItem(prefix+e.id,e.value);status.textContent='Saved on this device. Nothing sent.'}catch(error){status.textContent='Storage unavailable. Download your answers now. Nothing sent.'}}
+ boxes.forEach(e=>{try{e.value=localStorage.getItem(prefix+e.id)||''}catch(error){status.textContent='Storage unavailable. Download to keep your answers.'}e.addEventListener('input',()=>save(e))});
+ document.getElementById('download').onclick=()=>{const record={lesson_id:lessonId,course:'IBDS',outcome_codes:[],answers:boxes.map(e=>({question_id:e.id,prompt:e.dataset.prompt||e.id,choices:JSON.parse(e.dataset.choices||'[]'),answer:e.value}))};const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(record,null,2)],{type:'application/json'}));a.download=lessonId+'-answers.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};
+ document.getElementById('restore').onchange=async event=>{try{const record=JSON.parse(await event.target.files[0].text());if(record.lesson_id!==lessonId)throw Error('Wrong lesson');for(const answer of record.answers){const e=boxes.find(e=>e.id===answer.question_id);if(e&&typeof answer.answer==='string'&&(!e.value||confirm('Replace your saved answer for '+e.id+'?'))){e.value=answer.answer;save(e)}}}catch(error){status.textContent='Could not restore. Keep your downloaded file.'}};
+ addEventListener('beforeprint',()=>boxes.forEach(e=>e.textContent=e.value));
+ </script></body></html>

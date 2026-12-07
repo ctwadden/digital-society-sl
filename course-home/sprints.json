@@ -41,13 +41,13 @@
     {
       "id": "ibds-26-s04",
       "number": 4,
-      "title": "Computers, networks and privacy",
+      "title": "Computers, networks and education",
       "brief": "How can a technical failure become a public-service failure?",
       "new_learning": "Computer components, evolution, protocols, routing, web services, security and recovery trade-offs.",
       "product": "Network simulation, a source-based outage explanation and changed-service transfer.",
       "chapter_reading": "pp. 92\u2013103; pp. 106\u2013110; pp. 111\u2013124; pp. 69\u201371",
       "assessment_id": "ibds-26-s04-bundle",
-      "workbook_url": "sprints/service-offline/",
+      "workbook_url": "sprints/computers-networks-education/",
       "release_status": "Published student workbook; timed assessment Forms released separately",
       "source_revision": "2026-09-27-sprint04-review-v5"
     },

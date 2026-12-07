@@ -1,0 +1,256 @@
+{
+  "title": "Sprint 4 · Computers, networks and education",
+  "i_can": "I can explain how computers and networks work, and how they shape learning.",
+  "blocks": [
+    {
+      "id": "computers",
+      "title": "Computers (3.3)"
+    },
+    {
+      "id": "networks",
+      "title": "Networks (3.4)"
+    },
+    {
+      "id": "education",
+      "title": "Education (4.5)"
+    }
+  ],
+  "lessons": [
+    {
+      "id": "ibds-26-s04-d01",
+      "block": "computers",
+      "number": 1,
+      "title": "Types of computers",
+      "i_can": "",
+      "videos": [],
+      "workbook_url": "",
+      "pdf_url": "",
+      "student_url": "",
+      "games": [],
+      "note": "",
+      "status": "Coming soon",
+      "visible": false
+    },
+    {
+      "id": "ibds-26-s04-d02",
+      "block": "computers",
+      "number": 2,
+      "title": "Hardware",
+      "i_can": "",
+      "videos": [],
+      "workbook_url": "",
+      "pdf_url": "",
+      "student_url": "",
+      "games": [],
+      "note": "",
+      "status": "Coming soon",
+      "visible": false
+    },
+    {
+      "id": "ibds-26-s04-d03",
+      "block": "computers",
+      "number": 3,
+      "title": "Software and trust",
+      "i_can": "",
+      "videos": [],
+      "workbook_url": "",
+      "pdf_url": "",
+      "student_url": "",
+      "games": [],
+      "note": "",
+      "status": "Coming soon",
+      "visible": false
+    },
+    {
+      "id": "ibds-26-s04-d04",
+      "block": "computers",
+      "number": 4,
+      "title": "Coding and binary",
+      "i_can": "",
+      "videos": [],
+      "workbook_url": "",
+      "pdf_url": "",
+      "student_url": "",
+      "games": [],
+      "note": "",
+      "status": "Coming soon",
+      "visible": false
+    },
+    {
+      "id": "ibds-26-s04-d05",
+      "block": "computers",
+      "number": 5,
+      "title": "Evolution of computing",
+      "i_can": "",
+      "videos": [],
+      "workbook_url": "",
+      "pdf_url": "",
+      "student_url": "",
+      "games": [],
+      "note": "",
+      "status": "Coming soon",
+      "visible": false
+    },
+    {
+      "id": "ibds-26-s04-d06",
+      "block": "networks",
+      "number": 1,
+      "title": "Types of computing networks",
+      "i_can": "I can classify network reach and explain links, cloud access, data sharing, and failure risks.",
+      "videos": [
+        {
+          "title": "Video 1A: Networks by size (about 5 min)",
+          "youtube_id": ""
+        },
+        {
+          "title": "Video 1B: Who holds the data? (about 5 min)",
+          "youtube_id": ""
+        }
+      ],
+      "workbook_url": "lessons/ibds-26-s04-d06/L1_Workbook.html",
+      "pdf_url": "lessons/ibds-26-s04-d06/L1_Workbook_print.pdf",
+      "student_url": "",
+      "games": [
+        {
+          "title": "Packet Race",
+          "url": "../../games/packet-race/"
+        }
+      ],
+      "note": "",
+      "status": "Ready",
+      "visible": true
+    },
+    {
+      "id": "ibds-26-s04-d07",
+      "block": "networks",
+      "number": 2,
+      "title": "Components of computing networks",
+      "i_can": "I can explain the job of an access point, switch, hub, router and modem, trace a message inside a network and out to the internet, and judge whether a network should keep logs.",
+      "videos": [],
+      "workbook_url": "",
+      "pdf_url": "",
+      "student_url": "",
+      "games": [],
+      "note": "",
+      "status": "Coming soon",
+      "visible": false
+    },
+    {
+      "id": "ibds-26-s04-d08",
+      "block": "networks",
+      "number": 3,
+      "title": "Characteristics of computing networks",
+      "i_can": "I can explain how a network delivers data and judge a proposed change using evidence.",
+      "videos": [
+        {
+          "title": "Characteristics of computing networks",
+          "youtube_id": ""
+        },
+        {
+          "title": "Code.org · Packets, routing and reliability",
+          "youtube_id": "AYdF7b3nMto"
+        },
+        {
+          "title": "Part B · Layers, addresses and fair access",
+          "youtube_id": ""
+        }
+      ],
+      "workbook_url": "lessons/ibds-26-s04-d08/L3_Workbook.html",
+      "pdf_url": "lessons/ibds-26-s04-d08/L3_Workbook_print.pdf",
+      "student_url": "",
+      "games": [
+        {
+          "title": "Packet Race",
+          "url": "../../games/packet-race/"
+        }
+      ],
+      "note": "Two classes: Part A, then Part B",
+      "status": "Ready",
+      "visible": true
+    },
+    {
+      "id": "ibds-26-s04-d09",
+      "block": "networks",
+      "number": 4,
+      "title": "Network services and the World Wide Web",
+      "i_can": "I can trace a service journey and distinguish its protocols from its policies.",
+      "videos": [
+        {
+          "title": "Services, the Web and Follow the message",
+          "youtube_id": ""
+        }
+      ],
+      "workbook_url": "lessons/ibds-26-s04-d09/L4_Workbook.html",
+      "pdf_url": "lessons/ibds-26-s04-d09/L4_Workbook_print.pdf",
+      "student_url": "",
+      "games": [
+        {
+          "title": "Packet Run",
+          "url": "../../games/packet-run/"
+        }
+      ],
+      "note": "",
+      "status": "Ready",
+      "visible": true
+    },
+    {
+      "id": "ibds-26-s04-d10",
+      "block": "networks",
+      "number": 5,
+      "title": "Evolution of the internet and the web",
+      "i_can": "",
+      "videos": [],
+      "workbook_url": "",
+      "pdf_url": "",
+      "student_url": "",
+      "games": [],
+      "note": "",
+      "status": "Coming soon",
+      "visible": false
+    },
+    {
+      "id": "ibds-26-s04-d11",
+      "block": "networks",
+      "number": 6,
+      "title": "Internet dilemmas",
+      "i_can": "I can locate a network attack and justify a defence, its limit and its effect on people.",
+      "videos": [
+        {
+          "title": "Internet dilemmas and security",
+          "youtube_id": ""
+        }
+      ],
+      "workbook_url": "lessons/ibds-26-s04-d11/L6_Workbook.html",
+      "pdf_url": "lessons/ibds-26-s04-d11/L6_Workbook_print.pdf",
+      "student_url": "",
+      "games": [
+        {
+          "title": "Packet Run",
+          "url": "../../games/packet-run/"
+        },
+        {
+          "title": "House Rules",
+          "url": "../../games/house-rules/"
+        }
+      ],
+      "note": "",
+      "status": "Ready",
+      "visible": true
+    },
+    {
+      "id": "education-next",
+      "block": "education",
+      "number": null,
+      "title": "Education · coming next week",
+      "i_can": "",
+      "videos": [],
+      "workbook_url": "",
+      "pdf_url": "",
+      "student_url": "",
+      "games": [],
+      "note": "",
+      "status": "Coming soon",
+      "visible": false
+    }
+  ]
+}
