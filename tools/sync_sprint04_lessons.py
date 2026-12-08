@@ -18,6 +18,7 @@ LESSONS = {
     'ibds-26-s04-d06': ['L1_Workbook.html', 'L1_Workbook_print.html'],
     'ibds-26-s04-d08': ['L3_Workbook.html', 'L3_Workbook_print.html'],
     'ibds-26-s04-d09': ['L4_Workbook.html', 'L4_Workbook_print.html', 'L4_Reference.html'],
+    'ibds-26-s04-d10': ['L5_Workbook.html', 'L5_Workbook_print.html', 'L5_Reference.html'],
     'ibds-26-s04-d11': ['L6_Workbook.html', 'L6_Workbook_print.html', 'L6_Reference.html'],
 }
 EXTRA_CSS = ('img,video{max-width:100%;height:auto}body{overflow-wrap:anywhere}table{table-layout:fixed}'
@@ -52,6 +53,10 @@ def main():
         # keep any images the pages use
         for img in (SOURCE / lesson / 'student').glob('*.png'):
             shutil.copy2(img, DEST / lesson / img.name)
+        # and diagrams kept in student/assets/ (L5 slides use these by HTTPS URL)
+        for img in (SOURCE / lesson / 'student' / 'assets').glob('*.png'):
+            (DEST / lesson / 'assets').mkdir(exist_ok=True)
+            shutil.copy2(img, DEST / lesson / 'assets' / img.name)
 
 
 if __name__ == '__main__':

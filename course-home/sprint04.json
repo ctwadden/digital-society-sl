@@ -211,15 +211,20 @@
       "block": "networks",
       "number": 5,
       "title": "Evolution of the internet and the web",
-      "i_can": "",
-      "videos": [],
-      "workbook_url": "",
-      "pdf_url": "",
-      "student_url": "",
+      "i_can": "I can trace data and judge how changes in the web shift control.",
+      "videos": [
+        {
+          "title": "Evolution of the internet and the web",
+          "youtube_id": "xGYwisEcd1k"
+        }
+      ],
+      "workbook_url": "lessons/ibds-26-s04-d10/L5_Workbook.html",
+      "pdf_url": "lessons/ibds-26-s04-d10/L5_Workbook_print.pdf",
+      "student_url": "https://docs.google.com/forms/d/17gG4tzM4_xIysTtbjPTQI3HAq2AgxxCYe0MjFo1UU1M/viewform",
       "games": [],
       "note": "",
-      "status": "Coming soon",
-      "visible": false
+      "status": "Ready",
+      "visible": true
     },
     {
       "id": "ibds-26-s04-d11",

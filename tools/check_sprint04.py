@@ -80,7 +80,7 @@ def main():
     assert PAGE.read_text() == build(), 'Rebuild Sprint 4 after editing JSON'
     assert [b['id'] for b in data['blocks']] == ['computers', 'networks', 'education']
     shown = [x for x in data['lessons'] if x['visible']]
-    assert [x['id'] for x in shown] == [f'ibds-26-s04-d{d:02}' for d in (6,8,9,11)]
+    assert [x['id'] for x in shown] == [f'ibds-26-s04-d{d:02}' for d in (6,8,9,10,11)]
     assert all(x['status'] == ('Ready' if x['visible'] else 'Coming soon') for x in data['lessons'])
     reorder = json.loads((SOURCE/'plan_changes_ibds-26-s04_2026-11-28_reorder.json').read_text())
     assert [x['title'] for x in data['lessons'][:5]] == [x['title'] for x in reorder['lessons'][:5]]
@@ -95,13 +95,13 @@ def main():
         for video in item['videos']:
             video['youtube_id'] = ''
     assert 'Video: coming soon' in build(candidate)
-    for video_id in ['eDuCAx_-k_Q', 'VmECut7TIDE', 'XLYvVjGIaOc', 't3Csg_ik9-Y', 'A5_iUJ-3acA', 'SZmrtkmJacc']:
+    for video_id in ['eDuCAx_-k_Q', 'VmECut7TIDE', 'XLYvVjGIaOc', 't3Csg_ik9-Y', 'A5_iUJ-3acA', 'xGYwisEcd1k', 'SZmrtkmJacc']:
         assert f'https://www.youtube.com/watch?v={video_id}' in build()
     candidate = copy.deepcopy(data)
     for item in candidate['lessons']:
         item['student_url'] = ''
     assert 'Your teacher will post the hand-in in Classroom' in build(candidate)
-    assert build().count('docs.google.com/forms/d/') == 4
+    assert build().count('docs.google.com/forms/d/') == 5
     candidate = copy.deepcopy(data)
     candidate['lessons'][5]['student_url'] = 'https://example.org/synthetic-form'
     assert 'href="https://example.org/synthetic-form"' in build(candidate)
@@ -122,11 +122,13 @@ def main():
         assert lesson['videos'] == expected_videos
         assert lesson['student_url'] == json.loads((src/'forms-spec.json').read_text()).get('student_url', '')
         number = lesson['number']
-        expected_games = ['Packet Race'] + (['Fast Lane (Part B)'] if number == 3 else []) if number in (1,3) else ['Packet Run'] + (['House Rules'] if number == 6 else [])
+        expected_games = ['Packet Race'] + (['Fast Lane (Part B)'] if number == 3 else []) if number in (1,3) else [] if number == 5 else ['Packet Run'] + (['House Rules'] if number == 6 else [])
         assert [g['title'] for g in lesson['games']] == expected_games
         texts = []
         dest = PAGE.parent/'lessons'/lesson['id']
         for path in dest.rglob('*'):
+            if path.is_dir():
+                continue
             assert not re.search(r'key|answer|teacher|capture', path.name, re.I), 'Non-student filename'
             if path.suffix == '.html':
                 texts.append(normalized(' '.join(Document(path.read_text()).text)))
@@ -145,7 +147,7 @@ def main():
                 assert all(key not in text for text in texts), f'Answer-key text in {lesson["id"]}'
         check_link(lesson['workbook_url'], PAGE)
         check_link(lesson['pdf_url'], PAGE)
-    assert pdf_count == 4
+    assert pdf_count == 5
     s04 = next(x for x in json.loads((ROOT/'course-home/sprints.json').read_text())['sprints'] if x['id']=='ibds-26-s04')
     assert s04['title'] == 'Computers, networks and education'
     assert s04['workbook_url'] == 'sprints/computers-networks-education/'
@@ -156,7 +158,7 @@ def main():
     assert grade <= 8.5, f'Reading grade {grade:.2f} exceeds 8.5'
     assert 'minmax(0,1fr)' in (ROOT/'course-home/home.css').read_text()
     assert '@media(max-width:600px)' in (ROOT/'course-home/home.css').read_text()
-    print(f'PASS: {len(pages)} HTML pages, 4 PDFs, local/HTTPS links and anchors, JSON, 12 lesson switches, source metadata, no internal/key text.')
+    print(f'PASS: {len(pages)} HTML pages, {pdf_count} PDFs, local/HTTPS links and anchors, JSON, 12 lesson switches, source metadata, no internal/key text.')
     print(f'PASS: sprint page {len(words)} words; estimated Flesch–Kincaid grade {grade:.2f} (vowel-group heuristic).')
     print('NOT RUN: browser layout at 375px and keyboard interaction (Chromium sandbox launch denied).')
 
