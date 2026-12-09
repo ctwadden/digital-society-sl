@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Who can read your message? · IB Digital Society</title><style>
+  :root{--paper:#f5f1e8;--card:#fffdf8;--ink:#1d2730;--muted:#5b6770;--teal:#0f766e;--coral:#c2410c;--night:#14232e;--amber:#f59e0b}
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+  :focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+  .top{position:sticky;top:0;z-index:20;height:52px;background:var(--night);color:#fff;display:flex;align-items:center;gap:14px;padding:0 18px;font-size:14px}
+  .top b{font-weight:700}.top span{opacity:.7}
+  .wrap{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:22px;padding:18px;max-width:1500px;margin:0 auto}
+  .left{position:sticky;top:70px;height:calc(100vh - 88px);display:flex;flex-direction:column;gap:10px}
+  .stage{position:relative;flex:1;min-height:300px;border-radius:10px;overflow:hidden;background:#efe9dc;box-shadow:inset 0 0 0 1px #e2dacb}
+  .stage canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
+  .stage canvas:active{cursor:grabbing}
+  .overlay{position:absolute;top:10px;right:10px;display:flex;gap:6px;z-index:3}
+  .overlay button{background:#fffdf8;border:1px solid #d8cfbd;border-radius:7px;padding:5px 10px;font:600 13px system-ui;color:var(--ink);cursor:pointer}
+  .hint{position:absolute;left:12px;bottom:10px;font-size:12.5px;color:var(--muted);background:rgba(255,253,248,.85);padding:3px 8px;border-radius:6px;z-index:3}
+  .lbl{position:absolute;z-index:2;transform:translate(-50%,-100%);pointer-events:none;font:600 12.5px system-ui;color:#fff;background:rgba(8,18,25,.9);border:1px solid rgba(255,255,255,.25);border-radius:6px;padding:4px 8px;white-space:nowrap}
+  .lbl::after{content:"";position:absolute;left:50%;top:100%;width:1.2px;height:14px;background:rgba(8,18,25,.9)}
+  .lbl::before{content:"";position:absolute;left:calc(50% - 3px);top:calc(100% + 12px);width:6px;height:6px;border-radius:50%;background:rgba(8,18,25,.9)}
+  .lbl{margin-top:-16px}
+  .info{background:var(--card);border-left:4px solid var(--teal);border-radius:8px;padding:10px 14px;min-height:76px;max-height:148px;overflow:auto;font-size:14.5px;box-shadow:0 1px 0 #e2dacb}
+  .controls{background:var(--card);border-radius:8px;padding:10px 14px;display:grid;grid-template-columns:repeat(3,1fr);gap:10px 16px;box-shadow:0 1px 0 #e2dacb}
+  .controls label{font-size:13px;font-weight:600;display:flex;flex-direction:column;gap:2px}
+  .controls label small{font-weight:400;color:var(--muted)}
+  .controls input[type=range]{width:100%;accent-color:var(--teal)}
+  .btnrow{grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap}
+  button.main{background:var(--teal);color:#fff;border:0;border-radius:8px;padding:8px 14px;font:600 14px system-ui;cursor:pointer}
+  button.alt{background:#fff;color:var(--ink);border:1px solid #cfc6b4;border-radius:8px;padding:8px 14px;font:600 14px system-ui;cursor:pointer}
+  button:disabled{opacity:.45;cursor:not-allowed}
+  .right{background:var(--card);border-radius:12px;padding:22px 26px;box-shadow:0 1px 0 #e2dacb}
+  .kicker{font:700 12px system-ui;letter-spacing:.08em;text-transform:uppercase;color:var(--teal)}
+  h1{font-size:32px;line-height:1.15;margin:4px 0 8px}
+  h2{font-size:21px;margin:26px 0 8px;padding-top:14px;border-top:1px solid #ece5d6}
+  .q{font-size:18px;font-weight:600;color:var(--coral);margin:0 0 10px}
+  .targets li{margin:3px 0}
+  .step{display:flex;gap:10px;margin:10px 0}
+  .step .n{flex:0 0 28px;height:28px;border-radius:50%;background:var(--teal);color:#fff;font-weight:700;display:grid;place-items:center;font-size:14px}
+  .step.done .n{background:#166534}
+  .step.done .n::after{content:"✓"}.step.done .n span{display:none}
+  .opts label{display:block;border:1px solid #ddd3c1;border-radius:8px;padding:8px 10px;margin:6px 0;cursor:pointer;background:#fff}
+  .opts input{margin-right:8px}
+  .fb{border-radius:8px;padding:10px 12px;margin:8px 0;font-size:15px}
+  .fb.ok{background:#dcf5e3;color:#166534}.fb.no{background:#fdeadf;color:#9a3412}.fb.wait{background:#eef3f6;color:#334155}
+  .feedlist{list-style:none;padding:0;margin:8px 0}
+  .feedlist li{display:flex;align-items:center;gap:8px;border:1px solid #e3dac8;border-radius:8px;padding:6px 8px;margin:5px 0;background:#fff;font-size:14.5px}
+  .chip{display:inline-grid;place-items:center;min-width:26px;height:22px;padding:0 5px;border-radius:5px;color:#fff;font:700 11.5px system-ui}
+  .feedlist .t{flex:1}
+  .feedlist button{border:1px solid #cfc6b4;background:#fff;border-radius:6px;padding:3px 9px;font:600 13px system-ui;cursor:pointer}
+  .feedlist button[aria-pressed=true].like{background:#166534;color:#fff;border-color:#166534}
+  .feedlist button[aria-pressed=true].skip{background:#9a3412;color:#fff;border-color:#9a3412}
+  .history{display:flex;flex-direction:column;gap:4px;margin:8px 0}
+  .history div{display:flex;gap:4px;align-items:center;font-size:13px;color:var(--muted)}
+  .meter{height:12px;background:#ece5d6;border-radius:6px;overflow:hidden;margin:4px 0 2px}
+  .meter i{display:block;height:100%;background:var(--coral);width:0;transition:width .4s}
+  table{border-collapse:collapse;width:100%;font-size:13.5px;margin:6px 0}
+  th,td{border-bottom:1px solid #e8e0cf;padding:4px 6px;text-align:left}
+  th{background:#f3eee2}
+  details{margin:8px 0}summary{cursor:pointer;font-weight:600}
+  textarea{width:100%;min-height:90px;border:1px solid #cfc6b4;border-radius:8px;padding:8px;font:15px/1.5 system-ui}
+  dl.terms dt{font-weight:700;margin-top:8px}dl.terms dd{margin:0 0 0 0;color:#334155}
+  .note{font-size:13px;color:var(--muted)}
+  .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+  @media (max-width:860px){.wrap{grid-template-columns:1fr}.left{position:static;height:auto}.stage{height:56vh;flex:none}.controls{grid-template-columns:1fr}}
+
+.top{position:static}.wrap{grid-template-columns:minmax(0,1.35fr) minmax(360px,1fr)}
+.left{top:18px;height:calc(100vh - 36px)}.stage{min-height:320px}.info{min-height:62px;max-height:110px}
+.controls{display:block}.controls label{display:block;font-size:14px;margin:6px 0}.controls select{max-width:100%;font:inherit;padding:5px}
+.controls input[type=range]{max-width:210px;vertical-align:middle}.btnrow{margin-top:10px}
+.right{padding:20px}h1{font-size:30px}.right h2{margin:14px 0 8px;padding-top:10px}
+fieldset{border:0;padding:0;margin:0}legend{font-weight:700}.opts label{font-size:14px;padding:7px 9px}
+p{margin:9px 0}.nav{display:flex;gap:6px;margin:14px 0}.nav button[aria-current=step]{background:var(--night);color:white}
+[hidden]{display:none!important}.state-tag{font:700 12px system-ui;color:var(--teal);text-transform:uppercase;letter-spacing:.06em}
+#textState{padding:10px;border:1px solid #d8cfbd;border-radius:8px;background:#f5f1e8;font-size:14px}
+#textState p{margin:5px 0}table{font-size:13px}td,th{padding:6px 4px}.fallback{position:absolute;inset:90px 20px auto;padding:15px;background:#fffdf8;border:2px solid #c2410c;z-index:4}
+.check{margin:12px 0}.check button{display:block;margin:4px 0;text-align:left}.hint{font-size:11px}.overlay{left:8px;right:auto}
+.lbl{font-size:12px}#predictionFeedback{font-size:14px}#saveStatus{display:block}.controls button{min-height:35px}
+@media(max-width:860px){.wrap{grid-template-columns:1fr}.left{position:static;height:auto}.stage{height:420px;min-height:320px}.info{max-height:none}.top span{display:none}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+</style></head>
+<body><header class="top"><b>IB Digital Society</b><span>Sprint 4 · Networks</span><span style="margin-left:auto">Explore → compare → explain</span></header>
+<main class="wrap"><section class="left" aria-label="Interactive scene">
+<div class="stage" id="stage"><canvas id="cv" tabindex="0" aria-label="Who can read your message? model. Arrows turn, plus or minus zoom, zero resets view. Results are also in the text version."></canvas>
+<div class="overlay"><button id="zin" aria-label="Zoom in">+</button><button id="zout" aria-label="Zoom out">−</button><button id="vreset">Reset view</button><button id="motion">Motion</button></div>
+<div class="hint">Drag to turn · arrows, + / −, 0 · geometry is not to scale</div><div id="fallback" class="fallback" hidden></div></div>
+<div class="info" id="info" role="status">Start with a prediction. Then press Run.</div>
+<div class="controls"><div id="modeState" class="state-tag"></div>
+<label><input id="https" data-input type="checkbox" checked> HTTPS</label><label><input id="vpn" data-input type="checkbox"> VPN</label>
+<label for="observer">Observer</label><select id="observer" data-input><option value="device">Device</option><option value="wifi" selected>Wi-Fi</option><option value="isp">ISP</option><option value="vpn" disabled>VPN provider</option><option value="server">Server</option></select>
+<div class="btnrow"><button class="main" id="run" disabled>Run</button></div></div></section>
+<article class="right"><div class="kicker">3.4 Networks · mechanism explorer</div><h1>Who can read your message?</h1><p class="q">Encryption changes what an observer can see.</p>
+<nav class="nav" aria-label="Activity screens"><button class="alt" data-page="play" aria-current="step">1 · Play</button><button class="alt" data-page="people">2 · People</button><button class="alt" data-page="write">3 · Explain</button></nav>
+<h2 id="panelTitle" tabindex="-1">Predict, test, compare</h2>
+<section data-panel="play">
+<p>HTTPS uses TLS encryption to protect content in transit. Metadata describes a connection: addresses, timing and sometimes the site. An observer does not automatically know a person's name.</p>
+<fieldset class="opts"><legend>1 · Predict: with HTTPS on, what can a Wi-Fi observer read?</legend>
+<label><input type="radio" name="p" value="metadata">Metadata, but not message content</label>
+<label><input type="radio" name="p" value="everything">The whole message</label>
+<label><input type="radio" name="p" value="nothing">Nothing at all</label></fieldset>
+<p id="predictionFeedback" aria-live="polite"></p>
+<h2>2 · Run, then observe</h2><p>Run once. Move <b>Observer</b> through each hop. A hop is a step on the route. Check the endpoints too.</p>
+<h2>3 · Change one thing</h2><p>Turn <b>HTTPS</b> off and run again. Then test <b>VPN</b> on. Move to the VPN provider. Who can read what now?</p>
+<p class="note">Model assumptions: trusted certificates, safe endpoints, visible site lookup without VPN; full-tunnel VPN with no leaks. Real site visibility varies with DNS and hostname protection. Timing remains visible. A VPN is not anonymity.</p>
+<h2>Text version · current state</h2><div id="textState" aria-live="polite"></div><details><summary>Compare every hop / forwarding step</summary><div id="allHops"></div></details>
+<p><button class="main" id="peopleNext" data-page="people" disabled>Next: people and power</button></p></section>
+<section data-panel="people" hidden>
+<p><b>Power:</b> the trust boundary moves.</p><ul><li><b>User:</b> HTTPS protects content in transit. It cannot protect a compromised endpoint.</li><li><b>Wi-Fi owner and ISP:</b> a VPN hides the final site here, but exposes the VPN connection and timing.</li><li><b>VPN provider:</b> sees the connecting address and destination. Without HTTPS, it can read content beyond the tunnel.</li><li><b>Service:</b> reads received content, even with HTTPS. Sign-in can identify the user.</li></ul>
+<p>In L6's fake Wi-Fi scenario, controlling Wi-Fi does not automatically defeat correctly checked TLS. A secure connection also cannot prove a request is honest.</p>
+<p><button class="main" data-page="write">Next: explain</button></p></section>
+<section data-panel="write" hidden><h2>4 · Explain</h2><p>What stays visible, and to whom? Compare HTTPS on/off at Wi-Fi. Then compare Wi-Fi, ISP, VPN provider and server with VPN on. Use <b>metadata</b>, <b>content</b>, <b>endpoint</b> and <b>trust</b>. To what extent does a VPN solve surveillance? State one assumption that limits your answer.</p><label for="explain">Your explanation · leave out names and personal details</label><textarea id="explain"></textarea>
+<p><button class="main" id="save">Save my work</button><span id="saveStatus" role="status"></span></p><p class="note">Practice only. Save downloads JSON, or sends it to the workbook when opened there. This page keeps no copy after you close it. Completion gives no level.</p><h2>Check and correct</h2><div id="checks"></div><p><button class="alt" data-page="play">Return to the model</button></p></section>
+</article></main>
+<script src="vendor/three.min.js"></script>
+<script>
+// Adapted from ds-3d-scene/assets/explainer-template/index.html (r149).
+// Local-first vendoring removes CDN latency and makes disk launch fully offline.
+'use strict';
+
+const $ = id => document.getElementById(id);
+const S = {phase:'predict', busy:false, hasRun:false, history:[], frameTimes:[], renderCount:0};
+const media = matchMedia('(prefers-reduced-motion: reduce)');
+let motionOn = !media.matches;
+let renderer=null, scene=null, camera=null, view=null, baseView=null, dirty=true, raf=0, animation=null;
+let syncVisual=()=>{}, positionLabels=()=>{};
+const labels=[];
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+function invalidate(){dirty=true;if(!raf)raf=requestAnimationFrame(frame);}
+function frame(now){
+  raf=0;
+  if(animation){
+    const k=Math.min(1,(now-animation.start)/animation.duration);
+    if(animation.last)S.frameTimes.push(now-animation.last);
+    animation.last=now;animation.step(k);dirty=true;
+    if(k>=1){const done=animation.done;animation=null;done();}
+  }
+  if(dirty && renderer){
+    applyCamera();renderer.render(scene,camera);positionLabels();S.renderCount++;dirty=false;
+  }
+  if(animation)invalidate();
+}
+function play(duration,step,done){
+  if(!motionOn || !renderer){step(1);done();invalidate();return;}
+  animation={duration,start:performance.now(),last:0,step,done};invalidate();
+}
+function finishMotion(){
+  if(animation){const a=animation;animation=null;a.step(1);a.done();invalidate();}
+}
+function motion(on){motionOn=on;$('motion').textContent='Motion: '+(on?'on':'off');$('motion').setAttribute('aria-pressed',String(on));if(!on)finishMotion();}
+$('motion').onclick=()=>motion(!motionOn);media.addEventListener('change',e=>motion(!e.matches));motion(motionOn);
+function applyCamera(){
+  const w=$('stage').clientWidth,h=$('stage').clientHeight,a=w/h,half=Math.max(5.6,9.6/a)/view.zoom;
+  camera.left=-half*a;camera.right=half*a;camera.top=half;camera.bottom=-half;
+  const r=30;camera.position.set(view.target.x+r*Math.cos(view.el)*Math.sin(view.az),view.target.y+r*Math.sin(view.el),view.target.z+r*Math.cos(view.el)*Math.cos(view.az));
+  camera.lookAt(view.target);camera.updateProjectionMatrix();
+}
+function zoom(f){if(view){view.zoom=clamp(view.zoom*f,.7,1.6);invalidate();}}
+function resetView(){if(view){view.az=baseView.az;view.el=baseView.el;view.zoom=1;invalidate();}}
+$('zin').onclick=()=>zoom(1.1);$('zout').onclick=()=>zoom(1/1.1);$('vreset').onclick=resetView;
+function setupScene(){
+  if(!window.THREE){fallback();return;}
+  try{
+    renderer=new THREE.WebGLRenderer({canvas:$('cv'),antialias:true});
+  }catch(e){fallback();return;}
+  renderer.setPixelRatio(Math.min(devicePixelRatio||1,1));
+  renderer.outputEncoding=THREE.sRGBEncoding;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=.95;
+  renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.shadowMap.autoUpdate=false;
+  scene = new THREE.Scene();
+scene.background = new THREE.Color('#efe9dc');
+camera = new THREE.OrthographicCamera(-10,10,10,-10,0.1,200);
+view = {az:Math.PI/5, el:0.62, zoom:1, target:new THREE.Vector3(0,0.6,0)};
+var VIEW0 = {az:view.az, el:view.el, zoom:1};
+
+scene.add(new THREE.HemisphereLight('#fffaf0','#b9ae98',0.9));
+var key = new THREE.DirectionalLight('#fff3e2',1.6);
+key.position.set(8,16,10); key.castShadow = true;
+key.shadow.mapSize.set(1024,1024); key.shadow.radius = 3; key.shadow.bias = -0.0006; key.shadow.normalBias = 0.03;
+var sc = key.shadow.camera; sc.left=-14; sc.right=14; sc.top=14; sc.bottom=-14; sc.near=1; sc.far=50;
+scene.add(key);
+var fill = new THREE.DirectionalLight('#a9c8ff',0.35); fill.position.set(-10,6,-4); scene.add(fill);
+
+var INK = new THREE.LineBasicMaterial({color:'#2a2f36', transparent:true, opacity:0.55});
+function mat(c, o){ o=o||{}; return new THREE.MeshStandardMaterial({color:c, roughness:o.r!=null?o.r:0.62, metalness:o.m||0, emissive:o.e||'#000', emissiveIntensity:o.ei||0}); }
+function outline(mesh){ var e = new THREE.LineSegments(new THREE.EdgesGeometry(mesh.geometry, 35), INK); mesh.add(e); return mesh; }
+function rboxGeo(w,h,d,r){
+  r = Math.min(r, w/2-0.001, h/2-0.001, d/2-0.001);
+  var s = new THREE.Shape(), x=-w/2+r, y=-h/2+r, W=w-2*r, H=h-2*r;
+  s.moveTo(x,y); s.lineTo(x+W,y); s.lineTo(x+W,y+H); s.lineTo(x,y+H); s.lineTo(x,y);
+  var g = new THREE.ExtrudeGeometry(s,{depth:d-2*r, bevelEnabled:true, bevelThickness:r, bevelSize:r, bevelSegments:1, curveSegments:4});
+  g.translate(0,0,-(d-2*r)/2); g.computeVertexNormals(); return g;
+}
+function shadowed(m){ m.castShadow = true; m.receiveShadow = true; return m; }
+function put(m,x,y,z,parent){ m.position.set(x,y,z); (parent||scene).add(m); return m; }
+function rbox(w,h,d,r,c,o){ return shadowed(outline(new THREE.Mesh(rboxGeo(w,h,d,r), mat(c,o)))); }
+function box(w,h,d,c,o){ return shadowed(outline(new THREE.Mesh(new THREE.BoxGeometry(w,h,d), mat(c,o)))); }
+function cyl(rt,rb,h,c,seg){ return shadowed(outline(new THREE.Mesh(new THREE.CylinderGeometry(rt,rb,h,seg||28), mat(c)))); }
+
+function canvasTex(w,h,draw){
+  var c = document.createElement('canvas'); c.width=w; c.height=h; draw(c.getContext('2d'),w,h);
+  var t = new THREE.CanvasTexture(c);
+  if ('colorSpace' in t) t.colorSpace = THREE.SRGBColorSpace; else t.encoding = THREE.sRGBEncoding;
+  t.anisotropy = 4; return t;
+}
+function rr(g,x,y,w,h,r){ g.beginPath(); g.moveTo(x+r,y); g.arcTo(x+w,y,x+w,y+h,r); g.arcTo(x+w,y+h,x,y+h,r); g.arcTo(x,y+h,x,y,r); g.arcTo(x,y,x+w,y,r); g.closePath(); }
+
+// Floor: soft paper with faint grid
+var floorTex = canvasTex(1024,1024,function(g,w,h){
+  var grd = g.createRadialGradient(w/2,h/2,80,w/2,h/2,w/2);
+  grd.addColorStop(0,'rgba(250,247,240,1)'); grd.addColorStop(0.8,'rgba(244,239,228,1)'); grd.addColorStop(1,'rgba(239,233,220,0)');
+  g.fillStyle = grd; g.fillRect(0,0,w,h);
+  g.strokeStyle = 'rgba(120,110,90,0.10)'; g.lineWidth = 1;
+  for (var i=0;i<=w;i+=32){ g.beginPath(); g.moveTo(i,0); g.lineTo(i,h); g.stroke(); g.beginPath(); g.moveTo(0,i); g.lineTo(w,i); g.stroke(); }
+  var fade = g.createRadialGradient(w/2,h/2,w*0.32,w/2,h/2,w/2);
+  fade.addColorStop(0,'rgba(239,233,220,0)'); fade.addColorStop(1,'rgba(239,233,220,1)');
+  g.fillStyle = fade; g.fillRect(0,0,w,h);
+});
+var floor = new THREE.Mesh(new THREE.PlaneGeometry(34,34), new THREE.MeshStandardMaterial({map:floorTex, roughness:1}));
+floor.rotation.x = -Math.PI/2; floor.receiveShadow = true; scene.add(floor);
+
+
+  baseView=VIEW0;
+  window.__sim.renderer=renderer;
+  function addLabel(text,p){
+    const el=document.createElement('div');el.className='lbl';el.textContent=text;el.setAttribute('aria-hidden','true');$('stage').append(el);
+    const label={el,p};labels.push(label);return label;
+  }
+  positionLabels=()=>{const w=$('stage').clientWidth,h=$('stage').clientHeight;
+    labels.forEach(l=>{const v=l.p.clone().project(camera);l.el.style.left=((v.x+1)*w/2)+'px';l.el.style.top=((1-v.y)*h/2)+'px';});};
+  function cable(a,b,color='#697985',width=.07){
+    const d=b.clone().sub(a),m=new THREE.Mesh(new THREE.CylinderGeometry(width,width,d.length(),8),mat(color));
+    m.position.copy(a.clone().add(b).multiplyScalar(.5));m.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.normalize());scene.add(m);return m;
+  }
+  function block(w,h,d,color,x,y,z){return put(rbox(w,h,d,.08,color),x,y,z);}
+  function textTop(text,x,y,z,color='#1d2730',w=1.1){
+    const tx=canvasTex(128,64,(g,cw,ch)=>{g.fillStyle='#fffdf8';g.fillRect(0,0,cw,ch);g.fillStyle=color;g.font='bold 28px system-ui';g.textAlign='center';g.fillText(text,cw/2,43);});
+    const mesh=new THREE.Mesh(new THREE.PlaneGeometry(w,w/2),new THREE.MeshBasicMaterial({map:tx}));mesh.rotation.x=-Math.PI/2;put(mesh,x,y,z);return mesh;
+  }
+  
+  const coords={device:new THREE.Vector3(-6,.8,0),wifi:new THREE.Vector3(-2.2,.8,0),isp:new THREE.Vector3(1.5,.8,0),vpn:new THREE.Vector3(3.7,.8,-3.2),server:new THREE.Vector3(6.5,.8,0)};
+  block(1.8,.15,1.6,'#d9c6a3',-6,.2,.1);block(1.6,1.2,.2,'#1d2730',-6,.9,0);block(1.35,.85,.08,'#9ac9d4',-6,.95,.15);
+  block(1.7,.5,1.3,'#fffdf8',-2.2,.5,0);block(.1,1,.1,'#1d2730',-2.7,1,0);block(.1,1,.1,'#1d2730',-1.7,1,0);
+  block(1.7,.8,1.4,'#d9c6a3',1.5,.6,0);block(.25,.2,.2,'#0f766e',1.1,1.1,.4);
+  block(1.5,2.5,1.4,'#fffdf8',6.5,1.3,0);for(let n=0;n<3;n++)block(1.1,.25,.1,'#1d2730',6.5,.7+n*.65,.75);
+  const provider=new THREE.Group();scene.add(provider);
+  const vpnBox=block(1.8,1,1.4,'#0f766e',3.7,.7,-3.2);provider.add(vpnBox);
+  const vpnLabel=addLabel('VPN provider',new THREE.Vector3(3.7,2,-3.2));
+  ['device','wifi','isp','server'].forEach(h=>addLabel(hops[h],coords[h].clone().add(new THREE.Vector3(0,h==='server'?2.6:1,0))));
+  const direct=[],tunnel=[];
+  ['device','wifi','isp'].forEach((h,i,a)=>{if(i<2)cable(coords[h],coords[a[i+1]]);});
+  direct.push(cable(coords.isp,coords.server));
+  tunnel.push(cable(coords.isp,coords.vpn,'#0f766e'),cable(coords.vpn,coords.server,'#697985'));
+  // The tube only reaches the VPN provider. HTTPS continues separately to the server.
+  const tubeMat=new THREE.MeshBasicMaterial({color:'#0f766e',transparent:true,opacity:.12,depthWrite:false});
+  const curve=new THREE.CatmullRomCurve3([coords.device,coords.wifi,coords.isp,coords.vpn]);
+  const tube=new THREE.Mesh(new THREE.TubeGeometry(curve,28,.45,8,false),tubeMat);scene.add(tube);
+  const packet=block(.65,.5,.6,'#c2410c',-6,.8,0);packet.castShadow=false;
+  const tag=textTop('MSG',-6,1.08,0,'#1d2730',.65);packet.add(tag);tag.position.set(0,.27,0);
+  const observer=new THREE.Group();scene.add(observer);
+  const eye=new THREE.Mesh(new THREE.TorusGeometry(.42,.09,8,16),mat('#c2410c'));eye.rotation.x=-Math.PI/2;observer.add(eye);
+  const pupil=new THREE.Mesh(new THREE.SphereGeometry(.15,10,8),mat('#1d2730'));observer.add(pupil);
+  const observeLabel=addLabel('Observer · Wi-Fi',new THREE.Vector3(-2.2,1.8,2));
+  syncVisual=()=>{
+    const v=inputs(),p=coords[v.observer];observer.position.set(p.x,.7,p.z+1.8);observeLabel.p.set(p.x,1.7,p.z+1.8);observeLabel.el.textContent='Observer · '+hops[v.observer];
+    provider.visible=v.vpn;vpnLabel.el.hidden=!v.vpn;tunnel.forEach(m=>m.visible=v.vpn);tube.visible=v.vpn;direct.forEach(m=>m.visible=!v.vpn);
+    const route=v.vpn?['device','wifi','isp','vpn','server']:['device','wifi','isp','server'];
+    const progress=(S.visualProgress||0)*(route.length-1),i=Math.min(route.length-2,Math.floor(progress));
+    packet.position.lerpVectors(coords[route[i]],coords[route[i+1]],Math.min(1,progress-i));
+    packet.material.color.set(v.https?'#0f766e':'#c2410c');
+  };
+
+  let drag=null,blocked=false;
+  const cv=$('cv');
+  cv.addEventListener('pointerdown',e=>{if(drag){blocked=true;drag=null;return;}if(!e.isPrimary)return;blocked=false;drag={id:e.pointerId,x:e.clientX,y:e.clientY,az:view.az,el:view.el};cv.setPointerCapture(e.pointerId);});
+  cv.addEventListener('pointermove',e=>{if(!drag||blocked||e.pointerId!==drag.id)return;view.az=drag.az-(e.clientX-drag.x)*.005;view.el=clamp(drag.el+(e.clientY-drag.y)*.004,.35,1.2);invalidate();});
+  ['pointerup','pointercancel','lostpointercapture'].forEach(name=>cv.addEventListener(name,()=>{drag=null;blocked=false;}));
+  cv.addEventListener('wheel',e=>{if(e.ctrlKey){e.preventDefault();zoom(e.deltaY<0?1.1:1/1.1);}},{passive:false});
+  cv.addEventListener('keydown',e=>{let used=true;
+    if(e.key==='ArrowLeft')view.az+=.1;else if(e.key==='ArrowRight')view.az-=.1;
+    else if(e.key==='ArrowUp')view.el=clamp(view.el+.08,.35,1.2);else if(e.key==='ArrowDown')view.el=clamp(view.el-.08,.35,1.2);
+    else if(e.key==='+'||e.key==='=')zoom(1.1);else if(e.key==='-')zoom(1/1.1);else if(e.key==='0')resetView();else used=false;
+    if(used){e.preventDefault();invalidate();}
+  });
+  function resize(){renderer.setSize($('stage').clientWidth,$('stage').clientHeight,false);invalidate();}
+  new ResizeObserver(resize).observe($('stage'));resize();renderer.shadowMap.needsUpdate=true;
+  $('cv').addEventListener('webglcontextlost',e=>{e.preventDefault();finishMotion();fallback();renderer=null;});
+  syncVisual();invalidate();
+}
+function fallback(){
+  $('fallback').hidden=false;$('cv').hidden=true;labels.forEach(l=>l.el.hidden=true);
+  $('fallback').textContent='3D is unavailable here. Use the same controls and the text version below. Every result is included.';
+}
+function selectPage(name){
+  document.querySelectorAll('[data-panel]').forEach(p=>p.hidden=p.dataset.panel!==name);
+  document.querySelectorAll('[data-page]').forEach(b=>{if(b.dataset.page===name)b.setAttribute('aria-current','step');else b.removeAttribute('aria-current');});
+  $('panelTitle').textContent={play:'Predict, test, compare',people:'Who holds the power?',write:'Explain what changed'}[name];
+  if(name!=='play'){$('panelTitle').focus();}
+}
+document.querySelectorAll('[data-page]').forEach(b=>b.onclick=()=>selectPage(b.dataset.page));
+function updateButtons(){
+  $('run').disabled=S.busy || !document.querySelector('input[name=p]:checked');
+  document.querySelectorAll('[data-input]').forEach(el=>el.disabled=S.busy);
+  $('peopleNext').disabled=!S.hasRun;
+}
+function recordPrediction(){
+  const p=document.querySelector('input[name=p]:checked');if(p&&!S.prediction){S.prediction=p.value;document.querySelectorAll('input[name=p]').forEach(e=>e.disabled=true);$('predictionFeedback').textContent='Prediction kept. Run the model, then compare.';}updateButtons();
+}
+document.querySelectorAll('input[name=p]').forEach(e=>e.onchange=recordPrediction);
+function changed(){S.phase='ready';S.result=null;S.visualProgress=0;$('info').textContent='Setting changed. Predict the difference, then press Run.';renderText();syncVisual();invalidate();}
+function explainChecks(checks){
+  checks.forEach((q,i)=>{
+    const box=document.createElement('fieldset');box.className='check';const title=document.createElement('legend');title.textContent=q.q;box.append(title);
+    const feedback=document.createElement('p');feedback.setAttribute('aria-live','polite');
+    q.options.forEach((o,j)=>{const l=document.createElement('label');l.style.display='block';const input=document.createElement('input');input.type='radio';input.name='check'+i;
+      input.onchange=()=>feedback.textContent=(j===q.answer?'Yes. ':'Recheck. ')+q.why;l.append(input,document.createTextNode(' '+o));box.append(l);});
+    box.append(feedback);$('checks').append(box);
+  });
+}
+$('save').onclick=async()=>{
+  const record={activity:ACTIVITY,stage:'explain',inputs:inputs(),results:S.result,evidence_record:{lesson_id:LESSON,history:S.history,teacher_verified:false},explanation:$('explain').value,student_confidence:null,learner_independence:null};
+  try{
+    if(window.EduMediaEvidence && typeof window.EduMediaEvidence.submitSimulation==='function'){
+      const result=await window.EduMediaEvidence.submitSimulation(record);$('saveStatus').textContent='Workbook response: '+(result?.status||'received');
+    }else{
+      const url=URL.createObjectURL(new Blob([JSON.stringify(record,null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download=ACTIVITY+'-work.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);$('saveStatus').textContent='Downloaded your practice record.';
+    }
+  }catch(e){$('saveStatus').textContent='Save did not finish. Your writing is still on this page. Try again.';}
+};
+window.__sim={S,model:null,renderer:null,view:()=>view,motion:()=>motionOn};
+
+
+const ACTIVITY='interception',LESSON='ibds-26-s04-d11';
+const hops={device:'Device',wifi:'Wi-Fi',isp:'ISP',vpn:'VPN provider',server:'Server'};
+function visibility(https,vpn,hop){
+  const endpoint=hop==='device'||hop==='server',insideTunnel=vpn&&(hop==='wifi'||hop==='isp');
+  const content=endpoint||(!https&&!insideTunnel);
+  const source=hop==='device'?'this device':hop==='server'&&vpn?'VPN exit address':'device network address';
+  const destination=insideTunnel?'VPN provider address; final site hidden':'club-test.invalid (site, not the full page path)';
+  const identity=hop==='server'?'The service may know a signed-in account.':'An address identifies a network connection, not necessarily a person.';
+  return {hop,https,vpn,content,source,destination,timing:'this send',identity,
+    message:content?'After class: meet at the library.':'Hidden from this observer',
+    reason:endpoint?'This is an endpoint. HTTPS does not hide content from the device or receiving service.':insideTunnel?'The VPN tunnel hides the final site and content at this hop. Traffic timing and the VPN connection remain visible.':https?'HTTPS protects message content here. Metadata is still visible in this model.':'No HTTPS protection on this part of the path. Content is readable here.'};
+}
+function inputs(){return {prediction:S.prediction||null,https:$('https').checked,vpn:$('vpn').checked,observer:$('observer').value};}
+function renderText(){
+  const v=inputs();$('modeState').textContent=(v.https?'HTTPS on':'HTTPS off')+' · '+(v.vpn?'VPN on':'VPN off');
+  $('observer').querySelector('[value=vpn]').disabled=!v.vpn;
+  $('textState').innerHTML='<b>'+hops[v.observer]+' observer · '+$('modeState').textContent+'</b>'+(S.result?
+    '<p><b>Who:</b> '+S.result.source+'. '+S.result.identity+'</p><p><b>When:</b> '+S.result.timing+'.</p><p><b>Which site:</b> '+S.result.destination+'.</p><p><b>Content:</b> '+S.result.message+'</p><p>'+S.result.reason+'</p>':
+    '<p>Message route: device → Wi-Fi → ISP → '+(v.vpn?'VPN provider → ':'')+'server. Result hidden until you press Run.</p>');
+  $('allHops').innerHTML=S.result?'<table><thead><tr><th>Observer</th><th>Can read content?</th><th>Destination visible</th></tr></thead><tbody>'+Object.keys(hops).filter(h=>h!=='vpn'||v.vpn).map(h=>{const r=visibility(v.https,v.vpn,h);return '<tr><th>'+hops[h]+'</th><td>'+(r.content?'Yes':'No')+'</td><td>'+r.destination+'</td></tr>';}).join('')+'</tbody></table>':'<p>Run first to compare all observers.</p>';
+}
+function scenarioChanged(){if(!$('vpn').checked&&$('observer').value==='vpn')$('observer').value='isp';changed();}
+['https','vpn'].forEach(id=>$(id).onchange=scenarioChanged);
+$('observer').onchange=()=>{
+  if(S.result&&!S.busy){const v=inputs();S.result=visibility(v.https,v.vpn,v.observer);$('info').textContent=hops[v.observer]+': '+S.result.reason;renderText();syncVisual();invalidate();}
+  else changed();
+};
+function run(){
+  if(S.busy||!S.prediction)return;const v=inputs();S.busy=true;S.phase='running';S.result=null;S.frameTimes=[];updateButtons();renderText();let last=-1;
+  const route=v.vpn?['device','wifi','isp','vpn','server']:['device','wifi','isp','server'];
+  play((route.length-1)*850,k=>{
+    S.visualProgress=k;syncVisual();const i=Math.min(route.length-1,Math.floor(k*(route.length-1)));
+    if(i!==last){last=i;$('info').textContent='Message at '+hops[route[i]]+'. '+(v.vpn&&i<3?'VPN tunnel protects this part of the path.':v.https?'HTTPS protects content between device and server.':'Content has no HTTPS protection.');}
+  },()=>{S.result=visibility(v.https,v.vpn,v.observer);S.busy=false;S.hasRun=true;S.phase='observed';S.visualProgress=1;S.history.push({inputs:v,result:S.result});
+    $('info').textContent=hops[v.observer]+': '+S.result.reason;
+    $('predictionFeedback').textContent=S.prediction==='metadata'?'Your prediction matches: HTTPS hides content at Wi-Fi, but metadata can remain.':'Prediction check: HTTPS protects content at Wi-Fi. It does not hide all metadata. Endpoints still read the content.';
+    updateButtons();renderText();syncVisual();invalidate();});
+}
+$('run').onclick=run;window.__sim.model={visibility};
+
+explainChecks([
+{q:'What if an attacker controls Wi-Fi but TLS is correctly checked?',options:['They automatically read HTTPS content','Content can remain protected'],answer:1,why:'Controlling the link does not automatically defeat encryption.'},
+{q:'With VPN on and HTTPS off, who can read content here?',options:['Only the device','Device, VPN provider and server'],answer:1,why:'The VPN tunnel ends at the provider. Content beyond it has no HTTPS protection.'},
+{q:'Does HTTPS hide a message from its receiving server?',options:['Yes','No'],answer:1,why:'The receiving service is an endpoint. It decrypts the content.'}
+]);renderText();setupScene();updateButtons();renderText();
+</script></body></html>
