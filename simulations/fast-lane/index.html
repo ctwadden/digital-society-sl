@@ -110,7 +110,6 @@
       </div>
       <div class="row">
         <button class="main" id="run" disabled>Run peak time</button>
-        <button class="alt" id="years" disabled>Five years later</button>
         <button class="alt" id="reset">Start over</button>
       </div>
     </div>
@@ -127,6 +126,7 @@
     </div>
 
     <section id="tab-play" role="tabpanel" aria-labelledby="t-play">
+      <p class="note">Class path: 15 minutes. Predict, compare the two rules, then test the condition.</p>
       <p>At night everyone on your street goes online at once. They want <b>120 Mbps</b>, but the <b>internet provider (ISP)</b> can carry only <b>100</b>. Someone has to wait. <b>Net neutrality</b> means all data is treated equally. A <b>fast lane</b> means one company pays to go first.</p>
       <details><summary>Key words</summary>
         <dl class="terms">
@@ -148,14 +148,24 @@
       </div>
       <div id="pfb"></div>
 
-      <h2>2 · Try the rules</h2>
+      <h2>2 · Run the two rules</h2>
       <p class="note" style="margin-top:0">Use the rule buttons under the model, then press <b>Run peak time</b>.</p>
       <div class="step" id="s1"><div class="n"><span>1</span></div><div><b>Net neutrality.</b> Everyone shares the shortage.</div></div>
       <div class="step" id="s2"><div class="n"><span>2</span></div><div><b>Sell StreamCo a fast lane.</b> Who gains? Who loses?</div></div>
-      <div class="step" id="s3"><div class="n"><span>3</span></div><div><b>Fast lane + slow down rival.</b> Why do the school and calls suddenly look fine? Who paid for that?</div></div>
       <div id="results"></div>
 
-      <h2>3 · Five years later</h2>
+      <h2>3 · When does a fast lane hurt nobody?</h2>
+      <p><span class="tag">Condition</span> Drag the provider's capacity to <b>130 Mbps</b> and run the fast lane again. Who loses now?</p>
+      <div class="opts" role="radiogroup" aria-label="Who loses with enough capacity?">
+        <label><input type="radio" name="condition" value="others">Everyone else still loses</label>
+        <label><input type="radio" name="condition" value="nobody">Nobody loses, because there is enough room for everyone</label>
+        <label><input type="radio" name="condition" value="stream">StreamCo loses</label>
+      </div>
+      <div id="conditionFb" aria-live="polite"></div>
+
+      <details id="extension"><summary>Extension: if you finish early</summary>
+      <div class="step" id="s3"><div class="n"><span>3</span></div><div><b>Fast lane + slow down rival.</b> Run this rule. Why do the school and calls suddenly look fine? Who paid for that?</div></div>
+      <h2>Five years later</h2>
       <p>Keep a fast lane on. Viewers leave a service that keeps buffering. After five years, what happens to <b>NewTube</b>?</p>
       <div class="opts">
         <label><input type="radio" name="p2" value="0">Nothing changes</label>
@@ -163,9 +173,10 @@
         <label><input type="radio" name="p2" value="2">It loses most of its viewers</label>
       </div>
       <div class="step" id="s4"><div class="n"><span>4</span></div><div>Pick an answer, run a fast-lane rule, then press <b>Five years later</b>.</div></div>
+      <p><button class="alt" id="years" disabled>Five years later</button></p>
       <div id="yearsOut"></div>
 
-      <h2>4 · Mission: you are the regulator</h2>
+      <h2>Mission: you are the regulator</h2>
       <p>The government asks you to write the rule. The provider will do whatever your rule <b>allows</b>, because that earns it money. Demand grows <b>10% a year</b>. Your rule is judged in year 5.</p>
       <ul class="goals" id="goals">
         <li id="g1"><span class="gs">○</span> <b>Fair service:</b> every service gets at least 80% in year 5</li>
@@ -175,6 +186,7 @@
       </ul>
       <div class="levers">
         <label><input type="checkbox" id="mFast"> Allow paid fast lanes <small>(provider earns 40)</small></label>
+        <label><input type="checkbox" id="mSpend" disabled> Fast-lane fees must be spent on upgrades <small>(the provider must turn the fee into extra capacity)</small></label>
         <label><input type="checkbox" id="mThrottle"> Allow slowing down rivals <small>(+15 more, only with fast lanes)</small></label>
         <label><input type="checkbox" id="mPublic"> Schools and video calls go first</label>
         <label class="sl"><span>Upgrade the network to <b><span id="mCapV">100</span> Mbps</b> <small>(costs 1 per extra Mbps)</small></span><input type="range" id="mCap" min="100" max="160" step="10" value="100"></label>
@@ -183,7 +195,8 @@
       <p><button class="main" id="mTest">Test my rule</button></p>
       <div id="mScore"></div>
       <div id="mLog"></div>
-      <div class="step" id="s5"><div class="n"><span>5</span></div><div>Test at least three different rules. Which goal did you give up in your best rule?</div></div>
+      <div class="step" id="s5"><div class="n"><span>5</span></div><div>Test at least three rules. Which goal did your best rule give up, and who pays for that choice?</div></div>
+      </details>
 
       <details><summary>Text version of the scene</summary>
         <p class="note">Rule of the model: services with priority get everything they ask for first. Everyone else shares what is left in proportion to what they asked for. A service that is slowed down gets no more than its limit.</p>
@@ -203,7 +216,7 @@
       <div id="stakeOut" class="fb wait">Run peak time or test a rule first.</div>
 
       <h2>Real cases</h2>
-      <p class="note">Use one as evidence. Teacher: check each source and add a current case before release.</p>
+      <p class="note">Use one as evidence.</p>
       <div class="case"><b>United States: the rules keep changing</b>The national regulator (the FCC) made net neutrality rules in 2015, repealed them in 2017 and brought them back in 2024. In January 2025 a federal appeals court struck the new rules down. Some states, such as California, have their own laws.</div>
       <div class="case"><b>European Union: equal treatment is the law</b>The EU's Open Internet rules (2015) say providers must treat traffic equally, with limited exceptions such as managing short-term congestion.</div>
       <div class="case"><b>India: no special prices for some sites</b>In 2016 India's telecom regulator (TRAI) banned charging different prices for data depending on the website. This stopped Facebook's Free Basics plan.</div>
@@ -241,21 +254,25 @@
       <div id="checks"></div>
 
       <h2>Save your work</h2>
-      <p><button class="main" id="save">Save my work</button> <span id="saveStatus" class="note" aria-live="polite"></span></p>
-      <p class="note">Nothing is sent anywhere. Inside your workbook, Save goes to your workbook. Outside it, Save downloads a file you can hand in.</p>
+      <p><button class="main" id="save">Save my work</button> <button class="alt" id="copy">Copy my paragraph</button></p>
+      <p id="saveStatus" class="note" role="status"></p>
+      <div id="copyFallback" hidden>
+        <label class="fld" for="copyText">Your paragraph: press Ctrl+C (or Command+C) to copy the selected text.</label>
+        <textarea id="copyText" readonly></textarea>
+      </div>
+      <p class="note">Nothing is sent anywhere. Save downloads a copy for you. To hand in, paste your paragraph into the Google Doc your teacher posted in Classroom.</p>
       <p class="next"><button class="alt" data-go="argue">← Argue</button></p>
     </section>
   </article>
 </div>
 
-<script src="https://cdn.jsdelivr.net/npm/three@0.149.0/build/three.min.js"></script>
-<script>window.THREE || document.write('<script src="vendor/three.min.js"><\/script>')</script>
+<script src="vendor/three.min.js"></script>
 <script>
 (function(){
 'use strict';
 var $ = function(id){ return document.getElementById(id); };
 
-/* ================= Model (synthetic, deterministic) ================= */
+/* MODEL START */
 var SERVICES = [
   {id:'stream', name:'StreamCo',     what:'big video company',        short:'STR', color:'#dc2626', demand:60},
   {id:'school', name:'School site',  what:'online lessons',           short:'SCH', color:'#059669', demand:15},
@@ -321,16 +338,20 @@ function missionRule(m){
   var fee = (m.fast ? 40 : 0) + (m.fast && m.throttle ? 15 : 0);
   return {name:'Your rule', prio:prio, limit:limit, fee:fee};
 }
-function scoreMission(m){
-  var rule = missionRule(m), rows = simulateYears(m.cap, rule, GROWTH), y5 = rows[5];
-  var worst = Math.min.apply(null, SERVICES.map(function(s){ return y5.res[s.id].pct; }));
-  var income = rule.fee + m.sub, cost = upgradeCost(m.cap);
-  var goals = [worst >= 0.8 - 1e-9, income >= cost - 1e-9, y5.kept >= 0.7 - 1e-9, m.sub <= 20];
-  return {rule:rule, rows:rows, worst:worst, income:income, cost:cost, kept:y5.kept, goals:goals, met:goals.filter(Boolean).length};
+function effectiveCapacity(m){
+  return m.cap + (m.fast && m.spendOnUpgrades ? missionRule(m).fee : 0);
 }
+function scoreMission(m){
+  var rule = missionRule(m), capacity = effectiveCapacity(m), rows = simulateYears(capacity, rule, GROWTH), y5 = rows[5];
+  var worst = Math.min.apply(null, SERVICES.map(function(s){ return y5.res[s.id].pct; }));
+  var income = rule.fee + m.sub, cost = upgradeCost(capacity);
+  var goals = [worst >= 0.8 - 1e-9, income >= cost - 1e-9, y5.kept >= 0.7 - 1e-9, m.sub <= 20];
+  return {rule:rule, capacity:capacity, rows:rows, worst:worst, income:income, cost:cost, kept:y5.kept, goals:goals, met:goals.filter(Boolean).length};
+}
+/* MODEL END */
 
 var S;
-function resetModel(){ S = {runs:[], last:null, years:null, rulesTried:{}, stake:null, missions:[]}; }
+function resetModel(){ S = {runs:[], last:null, years:null, rulesTried:{}, stake:null, missions:[], predictionRun:null, conditionRun:null}; }
 
 /* ================= Three.js scene ================= */
 var canvas = $('cv'), stageEl = $('stage');
@@ -586,9 +607,13 @@ function run(){
   if (busy) return;
   var rk = currentRule(), c = cap(), res = allocate(c, rk, baseDemands()), neutralRes = allocate(c, 'neutral', baseDemands());
   S.last = {kind:'rule', rule:rk, ruleObj:RULES[rk], cap:c, res:res, neutral:neutralRes, fee:RULES[rk].fee, cost:upgradeCost(c)};
+  if (RULES[rk].fee){
+    if (!S.predictionRun) S.predictionRun = S.last;
+    if (c >= 120) S.conditionRun = S.last;
+  }
   S.runs.push({rule:rk, cap:c, pct:mapPct(res)}); S.rulesTried[rk] = true; S.years = null; $('yearsOut').innerHTML = '';
   animateRun(RULES[rk], c, res, null, function(){ progress(); });
-  info(); renderResults(); renderTable(); renderStake(); renderConcepts();
+  info(); renderPrediction(); renderCondition(); renderResults(); renderTable(); renderStake(); renderConcepts();
 }
 function animateRun(ruleObj, c, res, after, done){
   busy = true; setButtons();
@@ -599,14 +624,42 @@ function info(){
   var L = S.last, r = L.res;
   var worst = SERVICES.slice().sort(function(a,b){ return r[a.id].pct - r[b.id].pct; })[0];
   var msg = '<b>' + RULES[L.rule].name + ', ' + L.cap + ' Mbps.</b> The street asked for 120 Mbps. ';
+  if (L.fee) msg = '<b>School site: ' + pct(L.neutral.school.pct) + '% of what it needs with net neutrality → ' + pct(r.school.pct) + '% with a fast lane.</b> ' + msg;
   if (L.cap >= 120 && L.rule === 'neutral') msg += 'There is enough for everyone, so nobody waits.';
   else if (L.rule === 'neutral') msg += 'Everyone gets the same share of what they asked for (' + pct(r.stream.pct) + '%). The shortage is shared.';
+  else if (r[worst.id].pct >= 0.999) msg += RULES[L.rule].prio.map(function(id){ return svc(id).name; }).join(', ') + ' goes first in the gold lane, but there is room for everyone: every service gets 100% of what it needs. A fast lane only takes from others when the network is full.';
   else msg += RULES[L.rule].prio.map(function(id){ return svc(id).name; }).join(', ') + ' goes first in the gold lane. Everyone else shares what is left. ' + worst.name + ' gets only ' + pct(r[worst.id].pct) + '% of what it needs.';
-  if (L.rule === 'fast') msg += ' ' + tag('Power') + 'One payment decided who goes first.';
+  if (L.rule === 'fast' && r[worst.id].pct < 0.999) msg += ' ' + tag('Power') + 'One payment decided who goes first.';
   if (L.rule === 'throttle') msg += ' ' + tag('Equity') + 'The school and calls look fine because NewTube\'s viewers, who pay for the same internet, lost their share.';
   if (L.fee) msg += ' The provider earns ' + L.fee + ' ' + FEE_UNIT + '.';
   if (L.cost) msg += ' The upgrade costs it ' + L.cost + '.';
   $('info').innerHTML = msg;
+}
+function renderPrediction(){
+  var L = S.predictionRun, pick = document.querySelector('input[name=p]:checked');
+  if (!L || !pick) return;
+  var delta = L.res.school.pct - L.neutral.school.pct;
+  var answer = Math.abs(delta) < 1e-9 ? '1' : delta > 0 ? '0' : '2';
+  var predictions = ['gets faster', 'stays the same', 'gets slower'];
+  var change = answer === '1' ? 'stayed the same' : answer === '0' ? 'got faster' : 'got slower';
+  var reason = L.rule === 'throttle'
+    ? 'the provider limits NewTube to 5 Mbps, leaving more room for the school.'
+    : answer === '1' ? 'there is enough capacity for everyone.'
+    : 'the network is full and StreamCo now goes first.';
+  $('pfb').innerHTML = '<div class="fb '+(pick.value === answer ? 'ok' : 'no')+'">You predicted “'+predictions[+pick.value]+'”. The school site '+change+', because '+reason+' '+(pick.value === answer ? 'Your prediction matched.' : 'Your prediction did not match.')+' ('+pct(L.neutral.school.pct)+'% → '+pct(L.res.school.pct)+'% at '+L.cap+' Mbps.)</div>';
+}
+function renderCondition(){
+  var L = S.conditionRun, pick = document.querySelector('input[name=condition]:checked');
+  if (!L){
+    $('conditionFb').innerHTML = pick ? '<div class="fb wait">Run the fast lane at 130 Mbps to test your answer.</div>' : '';
+    return;
+  }
+  if (L.rule === 'throttle'){
+    $('conditionFb').innerHTML = '<div class="fb wait">At '+L.cap+' Mbps, NewTube still gets only '+pct(L.res.startup.pct)+'% because the provider limits it to 5 Mbps. Choose “Sell StreamCo a fast lane” and run again to test priority alone.</div>';
+    return;
+  }
+  var correct = pick && pick.value === 'nobody';
+  $('conditionFb').innerHTML = '<div class="fb '+(!pick ? 'wait' : correct ? 'ok' : 'no')+'">'+(pick ? correct ? 'Correct. ' : 'Look again. ' : '')+'At '+L.cap+' Mbps everyone gets '+pct(L.res.school.pct)+'%: a fast lane only takes from others when the network is full.</div>';
 }
 function renderResults(){
   var L = S.last, html = '<table><thead><tr><th>Service</th><th>Gets</th><th>Result</th><th>vs neutral</th></tr></thead><tbody>';
@@ -641,11 +694,12 @@ function runYears(){
 }
 
 // ---- Regulator mission
-function readMission(){ return {fast:$('mFast').checked, throttle:$('mThrottle').checked, publicFirst:$('mPublic').checked, cap:+$('mCap').value, sub:+$('mSub').value}; }
+function readMission(){ return {fast:$('mFast').checked, spendOnUpgrades:$('mSpend').checked, throttle:$('mThrottle').checked, publicFirst:$('mPublic').checked, cap:+$('mCap').value, sub:+$('mSub').value}; }
 function describeRule(m){
   var parts = [];
   parts.push(m.fast ? 'fast lanes allowed' : 'fast lanes banned');
   if (m.fast) parts.push(m.throttle ? 'slowing rivals allowed' : 'slowing rivals banned');
+  if (m.fast && m.spendOnUpgrades) parts.push('fast-lane fees spent on upgrades');
   if (m.publicFirst) parts.push('schools and calls first');
   parts.push(m.cap + ' Mbps'); parts.push('public money ' + m.sub);
   return parts.join(', ');
@@ -654,16 +708,17 @@ function testMission(){
   if (busy) return;
   var m = readMission(), sc = scoreMission(m), y5 = sc.rows[5];
   S.missions.push({rule:m, goals:sc.goals, met:sc.met, worst:pct(sc.worst), kept:pct(sc.kept)});
-  S.last = {kind:'mission', rule:'mission', ruleObj:sc.rule, cap:m.cap, res:y5.res, neutral:allocate(m.cap,'neutral',y5.d), fee:sc.rule.fee, cost:sc.cost, mission:m, score:sc};
+  S.last = {kind:'mission', rule:'mission', ruleObj:sc.rule, cap:sc.capacity, res:y5.res, neutral:allocate(sc.capacity,'neutral',y5.d), fee:sc.rule.fee, cost:sc.cost, mission:m, score:sc};
   var y0 = sc.rows[0].res;
   $('info').innerHTML = '<b>Testing your rule.</b> Year 0 is flowing now. The meters will jump to year 5.';
-  animateRun(sc.rule, m.cap, y0, y5.res, function(){ $('info').innerHTML = '<b>Your rule, year 5.</b> The meters now show year 5, after demand has grown 10% a year. Worst-served service: ' + pct(sc.worst) + '%.'; });
+  animateRun(sc.rule, sc.capacity, y0, y5.res, function(){ $('info').innerHTML = '<b>Your rule, year 5.</b> The meters now show year 5, after demand has grown 10% a year. Worst-served service: ' + pct(sc.worst) + '%.'; });
   var labels = ['Every service gets at least 80% in year 5: worst is ' + pct(sc.worst) + '%',
                 'Provider income ' + sc.income + ' vs upgrade cost ' + sc.cost,
                 'NewTube keeps ' + pct(sc.kept) + '% of its viewers',
                 'Public money: ' + m.sub];
   ['g1','g2','g3','g4'].forEach(function(id, i){ var li = $(id); li.className = sc.goals[i] ? 'met' : 'miss'; li.querySelector('.gs').textContent = sc.goals[i] ? '✓' : '✗'; li.title = labels[i]; });
-  var html = '<div class="fb '+(sc.met>=3?'ok':'wait')+'"><b>'+sc.met+' of 4 goals.</b><br>' + labels.map(function(t,i){ return (sc.goals[i]?'✓ ':'✗ ') + t; }).join('<br>') + '</div>';
+  var network = 'Network: '+m.cap+' Mbps you set + '+(sc.capacity-m.cap)+' from fast-lane fees = '+sc.capacity+' Mbps';
+  var html = '<div class="fb '+(sc.met>=3?'ok':'wait')+'"><b>'+sc.met+' of 4 goals.</b><br>'+network+'<br>' + labels.map(function(t,i){ return (sc.goals[i]?'✓ ':'✗ ') + t; }).join('<br>') + '</div>';
   if (S.missions.length >= 3) html += '<div class="fb wait"><b>Here is the catch:</b> in this model no rule meets all four goals. Someone always pays: users with worse service, the provider, NewTube or taxpayers. Your job now is to choose which goal matters least, and defend that choice in Write. ' + tag('Values') + '</div>';
   $('mScore').innerHTML = html;
   $('mLog').innerHTML = '<table><thead><tr><th>#</th><th>Your rule</th><th>Goals</th></tr></thead><tbody>' + S.missions.map(function(x,i){ return '<tr><td>'+(i+1)+'</td><td>'+describeRule(x.rule)+'</td><td>'+x.goals.map(function(g){ return g?'✓':'✗'; }).join(' ')+'</td></tr>'; }).join('') + '</tbody></table>';
@@ -684,14 +739,6 @@ function progress(){
   if (S.years && S.years.rule !== 'neutral' && S.years.rule !== 'school') mark('s4');
   var distinct = {}; S.missions.forEach(function(x){ distinct[JSON.stringify(x.rule)] = 1; });
   if (Object.keys(distinct).length >= 3) mark('s5');
-  if (S.rulesTried.neutral && S.rulesTried.fast){
-    var pick = document.querySelector('input[name=p]:checked').value;
-    var n = S.runs.filter(function(r){ return r.rule==='neutral'; }).slice(-1)[0], f = S.runs.filter(function(r){ return r.rule==='fast'; }).slice(-1)[0];
-    var detail = 'The school site went from ' + n.pct.school + '% under net neutrality to ' + f.pct.school + '% with the fast lane.';
-    $('pfb').innerHTML = pick === '2'
-      ? '<div class="fb ok"><b>Your prediction matched.</b> ' + detail + ' The network did not grow. StreamCo takes its share first, so everyone else shares less.</div>'
-      : '<div class="fb no"><b>Surprised?</b> ' + detail + ' The network did not grow. Giving one company priority means everyone else shares less.</div>';
-  }
 }
 
 // ---- Concepts (Argue)
@@ -728,13 +775,16 @@ $('t-play').parentNode.addEventListener('keydown', function(e){
 });
 
 // ---- Wiring
-document.querySelectorAll('input[name=p]').forEach(function(r){ r.addEventListener('change', function(){ setButtons(); if (!S.rulesTried.fast) $('pfb').innerHTML = '<div class="fb wait">Saved. Run net neutrality, then the fast lane.</div>'; $('info').innerHTML = '<b>Ready.</b> Press <b>Run peak time</b> with the rule on <b>Net neutrality</b>.'; }); });
+document.querySelectorAll('input[name=p]').forEach(function(r){ r.addEventListener('change', function(){ setButtons(); if (S.predictionRun) renderPrediction(); else $('pfb').innerHTML = '<div class="fb wait">Saved. Run net neutrality, then the fast lane.</div>'; }); });
+document.querySelectorAll('input[name=condition]').forEach(function(r){ r.addEventListener('change', renderCondition); });
 document.querySelectorAll('input[name=p2]').forEach(function(r){ r.addEventListener('change', setButtons); });
 document.querySelectorAll('input[name=rule]').forEach(function(r){ r.addEventListener('change', function(){ setLanes(currentRule(), cap()); }); });
 $('cap').addEventListener('input', function(){ $('capV').textContent = cap(); setLanes(currentRule(), cap()); });
 $('mCap').addEventListener('input', function(){ $('mCapV').textContent = $('mCap').value; });
 $('mSub').addEventListener('input', function(){ $('mSubV').textContent = $('mSub').value; });
-$('mFast').addEventListener('change', function(){ $('mThrottle').disabled = !$('mFast').checked; if (!$('mFast').checked) $('mThrottle').checked = false; });
+$('mFast').addEventListener('change', function(){
+  ['mThrottle','mSpend'].forEach(function(id){ $(id).disabled = !$('mFast').checked; if (!$('mFast').checked) $(id).checked = false; });
+});
 $('mThrottle').disabled = true;
 $('run').onclick = run;
 $('years').onclick = runYears;
@@ -744,9 +794,9 @@ $('reset').onclick = function(){
   document.querySelector('input[name=rule][value=neutral]').checked = true; $('cap').value = 100; $('capV').textContent = 100;
   setLanes('neutral', 100); setMeters(null, false); setQueues(null);
   ['s1','s2','s3','s4','s5'].forEach(function(id){ $(id).classList.remove('done'); });
-  document.querySelectorAll('input[name=p], input[name=p2]').forEach(function(r){ r.checked = false; });
+  document.querySelectorAll('input[name=p], input[name=p2], input[name=condition]').forEach(function(r){ r.checked = false; });
   ['g1','g2','g3','g4'].forEach(function(id){ $(id).className = ''; $(id).querySelector('.gs').textContent = '○'; });
-  ['pfb','yearsOut','mScore','mLog'].forEach(function(id){ $(id).innerHTML = ''; });
+  ['pfb','conditionFb','yearsOut','mScore','mLog'].forEach(function(id){ $(id).innerHTML = ''; });
   $('results').innerHTML = ''; $('tableWrap').innerHTML = '<p>Run peak time first.</p>';
   $('info').innerHTML = '<b>Start here.</b> Make your prediction on the right. Then press <b>Run peak time</b> with the rule set to <b>Net neutrality</b>.';
   renderStake(); renderConcepts(); setButtons(); showTab('play');
@@ -809,7 +859,24 @@ CHECKS.forEach(function(c, qi){
   box.appendChild(opts); box.appendChild(fb); ch.appendChild(box);
 });
 
-// ---- Evidence hand-off (workbook contract)
+// ---- Local download and plain-text paragraph
+function assembledParagraph(){
+  return ['pClaim','pSim','pCase','pCounter','pJudge'].map(function(id){ return $(id).value.trim(); }).filter(Boolean).join('\n\n');
+}
+$('copy').onclick = async function(){
+  var text = assembledParagraph();
+  $('copyFallback').hidden = true;
+  if (!text){ $('saveStatus').textContent = 'Write your paragraph first, then copy it.'; return; }
+  try {
+    await navigator.clipboard.writeText(text);
+    $('saveStatus').textContent = 'Paragraph copied. Paste it into your Google Doc.';
+  } catch (e){
+    $('copyFallback').hidden = false;
+    $('copyText').value = text;
+    $('copyText').focus(); $('copyText').select();
+    $('saveStatus').textContent = 'Clipboard access is blocked. Your paragraph is selected below; press Ctrl+C (or Command+C).';
+  }
+};
 $('save').onclick = function(){
   var pick = document.querySelector('input[name=p]:checked'), pick2 = document.querySelector('input[name=p2]:checked');
   var record = {
@@ -820,13 +887,9 @@ $('save').onclick = function(){
     explanation: {claim:$('pClaim').value, sim_evidence:$('pSim').value, case_evidence:$('pCase').value, counterclaim:$('pCounter').value, judgement:$('pJudge').value},
     student_confidence: null, learner_independence: null
   };
-  var E = window.EduMediaEvidence || (window.parent !== window && (function(){ try { return window.parent.EduMediaEvidence; } catch(e){ return null; } })());
-  if (E && E.submitSimulation){
-    Promise.resolve(E.submitSimulation(record)).then(function(r){ $('saveStatus').textContent = (r && r.status) ? 'Saved: ' + r.status : 'Saved to your workbook.'; }, function(){ $('saveStatus').textContent = 'Could not save to the workbook. Your work is still on this page.'; });
-  } else {
-    var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(record, null, 2)], {type:'application/json'})); a.download = 'fast-lane-work.json'; a.click();
-    $('saveStatus').textContent = 'Downloaded fast-lane-work.json.';
-  }
+  var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(record, null, 2)], {type:'application/json'})); a.download = 'fast-lane-work.json'; a.click();
+  setTimeout(function(){ URL.revokeObjectURL(a.href); }, 1000);
+  $('saveStatus').textContent = 'Downloaded fast-lane-work.json.';
 };
 
 /* ================= Start ================= */
