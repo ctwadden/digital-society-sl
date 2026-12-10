@@ -76,11 +76,11 @@
       "id": "sim-device-to-internet",
       "category": "lab",
       "title": "Device to Internet",
-      "description": "Follow your Chromebook from Wi-Fi to a web page: MAC and IP addresses, DHCP, the subnet mask and gateway, DNS, how TCP resends lost data, and where school policy steps in.",
+      "description": "Watch a one-minute animated journey from your Chromebook to a web page, then slow each step down: MAC and IP addresses, DHCP, DNS, the gateway, how TCP resends lost data, and where school policy steps in. Finish by writing it like a 7.",
       "url": "simulations/device-to-internet/",
       "topics": ["3.4 Networks"],
       "play": "On your own",
-      "time": "10 to 15 minutes",
+      "time": "About 15 minutes, plus 20 for the writing stage",
       "learn_first": ""
     },
     {

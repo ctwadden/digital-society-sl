@@ -3,25 +3,40 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; font-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; media-src 'self'; font-src 'none'; base-uri 'none'; form-action 'none'">
 <link rel="icon" href="data:,">
 <title>Device to Internet · IB Digital Society</title>
 <style>
 :root{--paper:#f5f1e8;--card:#fffdf8;--ink:#1d2730;--muted:#5b6770;--teal:#0f766e;--coral:#c2410c;--night:#14232e;--amber:#f59e0b}
-*{box-sizing:border-box}html,body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}button,input{font:inherit}button,a,input,summary{touch-action:manipulation}:focus-visible{outline:3px solid var(--amber);outline-offset:3px}h1:focus{outline:3px solid var(--amber);outline-offset:4px}button{cursor:pointer}button:disabled{opacity:.5;cursor:not-allowed}button.main{background:var(--teal);color:white;border:1px solid var(--teal)}button.alt,.opts button{background:white;color:var(--ink);border:1px solid #cfc6b4}button.main,button.alt,.opts button{border-radius:8px;padding:8px 12px;font-weight:600;min-height:42px}button[aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--teal);background:#e6f3f1}.top{position:sticky;top:0;z-index:20;background:var(--night);color:white;display:flex;align-items:center;gap:14px;padding:10px 18px;font-size:14px;min-height:52px}.top .crumb{opacity:.8;flex:1}.top label{white-space:nowrap}.top button{font-size:13px;min-height:32px;padding:4px 9px}.strip{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:7px;max-width:1450px;margin:0 auto;padding:12px 18px 0}.strip button{background:var(--card);border:1px solid #cfc6b4;border-radius:8px;padding:7px 4px;color:var(--ink);font-size:13px;font-weight:700}.strip small{display:block;font-size:11px;font-weight:400}.strip [aria-current]{background:var(--night);color:white;border-color:var(--night)}.wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.12fr);gap:20px;padding:16px 18px;max-width:1450px;margin:auto;align-items:start}.left{grid-column:2;grid-row:1;position:sticky;top:77px;min-width:0;display:grid;gap:10px}.stage{background:#efe9dc;border:1px solid #e2dacb;border-radius:10px;padding:14px;min-width:0;overflow:hidden}.scene-title{margin:0;font-size:13px;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}svg{display:block;width:100%;height:auto;max-height:none}svg text{fill:var(--ink);font-family:system-ui,sans-serif;font-size:16px}svg .tiny{font-size:14px}svg .node{fill:var(--card);stroke:#a89f8f;stroke-width:2}svg .edge{stroke:#9d9585;stroke-width:2;fill:none}svg .route{stroke:var(--teal);stroke-width:4;fill:none}svg .piece{fill:var(--amber);stroke:var(--ink)}.travel{offset-path:var(--path);animation:travel .8s linear both}@keyframes travel{from{offset-distance:0%}to{offset-distance:100%}}.less-motion .travel{animation:none;offset-distance:100%}.dropped{animation:travel .8s linear both,fade .8s linear both}@keyframes fade{to{opacity:.15}}.info:has(li) #event-current{display:none}.info{background:var(--card);border-left:4px solid var(--teal);border-radius:8px;padding:10px 14px;font-size:14px}.info ol{padding-left:22px;margin:4px 0;max-height:90px;overflow:auto}.info li{padding:2px 0}.controls{display:flex;flex-wrap:wrap;align-items:center;gap:8px}.controls label{font-size:13px}.right{grid-column:1;grid-row:1;background:var(--card);padding:19px 24px;border-radius:12px;box-shadow:0 1px 0 #e2dacb;min-width:0}.kicker{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--teal)}h1{font-size:28px;line-height:1.15;margin:4px 0 12px}h2{font-size:20px;margin:18px 0 8px}h3{font-size:16px;margin:12px 0 6px}p{margin:8px 0}.definition{background:#eef5f2;border-left:4px solid var(--teal);border-radius:5px;padding:10px 12px;font-size:15px}.step{display:flex;gap:9px;margin:12px 0}.step .n{flex:0 0 26px;height:26px;border-radius:50%;background:var(--teal);color:white;display:grid;place-items:center;font-weight:700}.opts{display:flex;flex-wrap:wrap;gap:7px;margin:9px 0}.opts label{display:block;background:white;border:1px solid #ddd3c1;border-radius:8px;padding:7px 9px;cursor:pointer}.opts input{margin-right:7px}fieldset{border:0;padding:0;margin:8px 0;min-width:0}legend{font-weight:600}.fb{padding:9px 11px;border-radius:8px;margin:8px 0;font-size:14px}.fb:empty{display:none}.fb.ok{background:#dcf5e3;color:#166534}.fb.no{background:#fdeadf;color:#9a3412}.fb.wait{background:#eef3f6;color:#334155}.note{font-size:13px;color:var(--muted)}details{margin-top:12px;border-top:1px solid #e2dacb;padding-top:8px;font-size:14px}summary{cursor:pointer;font-weight:600}details p,details li{color:#36444c}table{width:100%;border-collapse:collapse;font-size:13px;margin:8px 0}th,td{padding:4px 7px;text-align:left;border-bottom:1px solid #e0d7c6;vertical-align:top}th{background:#f3eee2}code{font:inherit;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}mark{background:#fce4a2;color:var(--ink);padding:1px 3px;border-radius:3px}.lease{background:var(--card);border:1px solid #d8cfbd;border-radius:8px;padding:9px 12px}.lease h3{margin:0}.lease dl{display:grid;grid-template-columns:1fr 1.2fr;margin:6px 0;font-size:14px}.lease dt,.lease dd{margin:0;border-bottom:1px solid #ece5d6;padding:3px 0}.lease dd{font-weight:600;overflow-wrap:anywhere}.destination{font-size:23px;font-weight:700;margin:9px 0}.row{display:flex;gap:9px;align-items:center;flex-wrap:wrap}.next{display:flex;justify-content:space-between;gap:8px;margin-top:14px}.rules label{display:block;border:1px solid #d8cfbd;border-radius:7px;padding:6px 8px;font-size:14px;margin:5px 0}.segments{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin:10px 0}.seg{padding:6px 2px;border:1px solid #a89f8f;background:var(--card);border-radius:6px;text-align:center;font-size:13px}.seg.lost{border:2px dashed var(--coral)}.page{padding:10px 12px;border:2px solid var(--teal);border-radius:8px;background:var(--card);font-size:15px}.sort{padding:8px 0;border-bottom:1px solid #e8e0cf}.sort .opts{margin:5px 0}.sort .fb{margin:3px 0}.terms th{width:31%}a{color:var(--teal)}[hidden]{display:none!important}.print-only{display:none}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+*{box-sizing:border-box}html,body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}button,input{font:inherit}button,a,input,summary{touch-action:manipulation}:focus-visible{outline:3px solid var(--amber);outline-offset:3px}h1:focus{outline:3px solid var(--amber);outline-offset:4px}button{cursor:pointer}button:disabled{opacity:.5;cursor:not-allowed}button.main{background:var(--teal);color:white;border:1px solid var(--teal)}button.alt,.opts button{background:white;color:var(--ink);border:1px solid #cfc6b4}button.main,button.alt,.opts button{border-radius:8px;padding:8px 12px;font-weight:600;min-height:42px}button[aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--teal);background:#e6f3f1}.top{position:sticky;top:0;z-index:20;background:var(--night);color:white;display:flex;align-items:center;gap:14px;padding:10px 18px;font-size:14px;min-height:52px}.top .crumb{opacity:.8;flex:1}.top label{white-space:nowrap}.top button{font-size:13px;min-height:32px;padding:4px 9px}.strip{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:7px;max-width:1450px;margin:0 auto;padding:12px 18px 0}.strip button{background:var(--card);border:1px solid #cfc6b4;border-radius:8px;padding:7px 4px;color:var(--ink);font-size:13px;font-weight:700}.strip small{display:block;font-size:11px;font-weight:400}.strip [aria-current]{background:var(--night);color:white;border-color:var(--night)}.wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.12fr);gap:20px;padding:16px 18px;max-width:1450px;margin:auto;align-items:start}.left{grid-column:2;grid-row:1;position:sticky;top:77px;min-width:0;display:grid;gap:10px}.stage{background:#efe9dc;border:1px solid #e2dacb;border-radius:10px;padding:14px;min-width:0;overflow:hidden}.scene-title{margin:0;font-size:13px;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}svg{display:block;width:100%;height:auto;max-height:none}svg text{fill:var(--ink);font-family:system-ui,sans-serif;font-size:16px}svg .tiny{font-size:14px}svg .node{fill:var(--card);stroke:#a89f8f;stroke-width:2}svg .edge{stroke:#9d9585;stroke-width:2;fill:none}svg .route{stroke:var(--teal);stroke-width:4;fill:none}svg .piece{fill:var(--amber);stroke:var(--ink)}.travel{offset-path:var(--path);animation:travel .8s linear both}@keyframes travel{from{offset-distance:0%}to{offset-distance:100%}}.less-motion .travel{animation:none;offset-distance:100%}.dropped{animation:travel .8s linear both,fade .8s linear both}@keyframes fade{to{opacity:.15}}.info:has(li) #event-current{display:none}.info{background:var(--card);border-left:4px solid var(--teal);border-radius:8px;padding:10px 14px;font-size:14px}.info ol{padding-left:22px;margin:4px 0;max-height:90px;overflow:auto}.info li{padding:2px 0}.controls{display:flex;flex-wrap:wrap;align-items:center;gap:8px}.controls label{font-size:13px}.right{grid-column:1;grid-row:1;background:var(--card);padding:19px 24px;border-radius:12px;box-shadow:0 1px 0 #e2dacb;min-width:0}.kicker{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--teal)}h1{font-size:28px;line-height:1.15;margin:4px 0 12px}h2{font-size:20px;margin:18px 0 8px}h3{font-size:16px;margin:12px 0 6px}p{margin:8px 0}.definition{background:#eef5f2;border-left:4px solid var(--teal);border-radius:5px;padding:10px 12px;font-size:15px}.step{display:flex;gap:9px;margin:12px 0}.step .n{flex:0 0 26px;height:26px;border-radius:50%;background:var(--teal);color:white;display:grid;place-items:center;font-weight:700}.opts{display:flex;flex-wrap:wrap;gap:7px;margin:9px 0}.opts label{display:block;background:white;border:1px solid #ddd3c1;border-radius:8px;padding:7px 9px;cursor:pointer}.opts input{margin-right:7px}fieldset{border:0;padding:0;margin:8px 0;min-width:0}legend{font-weight:600}.fb{padding:9px 11px;border-radius:8px;margin:8px 0;font-size:14px}.fb:empty{display:none}.fb.ok{background:#dcf5e3;color:#166534}.fb.no{background:#fdeadf;color:#9a3412}.fb.wait{background:#eef3f6;color:#334155}.note{font-size:13px;color:var(--muted)}details{margin-top:12px;border-top:1px solid #e2dacb;padding-top:8px;font-size:14px}summary{cursor:pointer;font-weight:600}details p,details li{color:#36444c}table{width:100%;border-collapse:collapse;font-size:13px;margin:8px 0}th,td{padding:4px 7px;text-align:left;border-bottom:1px solid #e0d7c6;vertical-align:top}th{background:#f3eee2}code{font:inherit;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}mark{background:#fce4a2;color:var(--ink);padding:1px 3px;border-radius:3px}.lease{background:var(--card);border:1px solid #d8cfbd;border-radius:8px;padding:9px 12px}.lease h3{margin:0}.lease dl{display:grid;grid-template-columns:1fr 1.2fr;margin:6px 0;font-size:14px}.lease dt,.lease dd{margin:0;border-bottom:1px solid #ece5d6;padding:3px 0}.lease dd{font-weight:600;overflow-wrap:anywhere}.destination{font-size:23px;font-weight:700;margin:9px 0}.row{display:flex;gap:9px;align-items:center;flex-wrap:wrap}.next{display:flex;justify-content:space-between;gap:8px;margin-top:14px}.rules label{display:block;border:1px solid #d8cfbd;border-radius:7px;padding:6px 8px;font-size:14px;margin:5px 0}.segments{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin:10px 0}.seg{padding:6px 2px;border:1px solid #a89f8f;background:var(--card);border-radius:6px;text-align:center;font-size:13px}.seg.lost{border:2px dashed var(--coral)}.page{padding:10px 12px;border:2px solid var(--teal);border-radius:8px;background:var(--card);font-size:15px}.sort{padding:8px 0;border-bottom:1px solid #e8e0cf}.sort .opts{margin:5px 0}.sort .fb{margin:3px 0}.terms th{width:31%}a{color:var(--teal)}[hidden]{display:none!important}.print-only{display:none}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 @media(max-width:899px){.wrap{grid-template-columns:1fr;gap:12px;padding:12px}.left{position:static;grid-column:1;grid-row:2}.right{grid-column:1;grid-row:1}.top{flex-wrap:wrap;gap:7px;padding:9px 12px}.top .crumb{flex-basis:60%;font-size:12px}.strip{grid-template-columns:repeat(4,minmax(0,1fr));padding:10px 12px 0}.right{padding:18px}.stage{padding:10px}svg{max-height:none}.top b{font-size:13px}.top .badge{display:none}}
 @media(prefers-reduced-motion:reduce){.travel{animation:none;offset-distance:100%}}
 @media print{body{background:white;font:11pt/1.4 sans-serif}.top,.strip,.left,.next,.no-print,.stage-content{display:none!important}.wrap{display:block;padding:0}.right{padding:0;box-shadow:none}#s7,#term-list,.print-only{display:block!important}#s7>h1,#s7>.kicker,#s7>.definition,#s7>details,#questions,#s7>.note{display:none!important}#term-list h2{margin-top:0}tr{break-inside:avoid}.print-only p{break-inside:avoid}th,td{padding:4px}a{display:none}}
 .journey{display:flex;flex-wrap:wrap;gap:10px;list-style:none;padding:0}.journey li{position:relative;flex:1 1 180px;background:var(--card);border:1px solid #a89f8f;border-radius:8px;padding:10px 22px 10px 10px;font-size:14px}.journey li::after{content:"→";position:absolute;right:5px;top:12px;color:var(--teal)}.journey svg{width:40px;height:40px;float:left;margin-right:8px}.journey b{display:block}.journey-end{clear:both;padding:10px;border:2px solid var(--teal);border-radius:8px}
+
+.intro-panel{max-width:1100px;margin:16px auto;padding:22px;background:var(--card);border-radius:18px;border:2px solid #ddd3bf}.intro-panel h1{font-size:34px}#intro-art{max-width:680px;margin:auto;background:#def5f4;border-radius:24px;overflow:hidden}#intro-art svg{width:100%}#intro-art text{font-size:17px;font-weight:600}#intro-caption{font-size:22px;line-height:1.5;min-height:100px;max-width:860px;margin:18px auto}#intro-progress{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;list-style:none;padding:0}#intro-progress li{border:2px solid #d6d2c8;border-radius:12px;padding:8px;background:#f4eee2}#intro-progress .lit{background:#ccf5e9;border-color:var(--teal)}.intro-pop{transform-box:fill-box;transform-origin:center;animation:pop .5s both}.intro-slide{animation:slide .6s both}.intro-bounce{transform-box:fill-box;transform-origin:center;animation:bounce .5s both}.intro-delay{animation-delay:.3s}.intro-retry{animation:retry 7s both}.intro-loss{opacity:0;animation:loss 7s both}@keyframes retry{0%{opacity:0;translate:-70px 0}15%,35%{opacity:1;translate:0 0}42%,65%{opacity:0;translate:0 25px}72%{opacity:1;translate:-40px 0}80%,100%{opacity:1;translate:0 0}}@keyframes loss{0%,38%{opacity:0}42%,62%{opacity:1}68%,100%{opacity:0}}@keyframes pop{from{opacity:0;scale:.6}to{opacity:1;scale:1}}@keyframes slide{from{opacity:0;translate:-35px 0}to{opacity:1;translate:0 0}}@keyframes bounce{0%{translate:0 -25px}65%{translate:0 6px}100%{translate:0 0}}.less-motion #intro-art *{animation:none!important;transition:none!important}#intro-art.paused *{animation:none!important}.analogy{background:#fff0d5;border:1px solid #eed4a2;border-radius:12px;padding:12px;margin:12px 0}.analogy h2{margin:0;font-size:18px}.analogy svg{width:180px;max-width:100%;margin:6px auto}.analogy p{font-size:15px}.analogy .breaks{font-size:13px}.use-it,.why,.scenario{background:#e7f5f1;border-left:4px solid var(--teal);padding:14px;border-radius:9px;margin:14px 0}.link-word{text-decoration:underline;text-decoration-color:#8aaba5;text-underline-offset:3px}.writing{display:block;max-width:1040px}.writing .right{width:100%}.writing-part{padding:16px 0;border-top:2px solid #e5ddcc}.writing-part h2{font-size:20px}textarea{display:block;width:100%;min-height:130px;font:inherit;padding:10px;border:1px solid #a89f8f;border-radius:8px;resize:vertical;color:var(--ink);background:white}.writing-part label{display:block;margin:8px 0}.outline-list{padding:0;list-style:none}.outline-list li{border:1px solid #ddd3c1;padding:12px;border-radius:9px;margin:8px 0}.outline-list li.excluded{background:#eeeae3}.outline-list .row{margin-top:8px}.writing-part .tip{background:#fff0d5;padding:10px;border-radius:8px}.copy-fallback textarea{min-height:180px}.intro-panel button,.writing-part button{border-radius:8px;padding:8px 12px;min-height:44px;border:1px solid #bdb4a2;font:inherit}.intro-panel .main,.writing-part .main{background:var(--teal);color:white}.writing-part .fb{min-height:0}@media(max-width:899px){.intro-panel{margin:12px;padding:16px}.intro-panel h1{font-size:28px}.strip{grid-template-columns:repeat(3,minmax(0,1fr))}#intro-caption{font-size:21px;min-height:0}.intro-panel .opts button{flex:1 1 130px}.intro-panel{overflow-wrap:anywhere}}@media(prefers-reduced-motion:reduce){#intro-art *{animation:none!important;transition:none!important}}.intro-grid{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:22px;align-items:start;margin-top:12px}.intro-grid #intro-art{max-width:none;margin:0}.intro-grid #intro-art svg{max-height:min(430px,56vh);display:block;margin:auto}.intro-side #intro-caption{margin:4px 0 12px;min-height:0}.intro-side #intro-progress{justify-content:flex-start}.intro-play{margin:8px 0 0}.intro-panel h1{margin:2px 0 4px}@media(max-width:899px){.intro-side{order:-1}.intro-grid{grid-template-columns:1fr}.intro-grid #intro-art svg{max-height:34vh}}@media print{#intro{display:none!important}}
 </style>
 </head>
 <body>
 <header class="top"><b>IB Digital Society</b><span class="crumb">3.4 Networks and the internet › Device to Internet</span><span class="badge">Simulation</span><label><input type="checkbox" id="less-motion"> Less motion</label><button class="alt" id="reset">Reset</button></header>
 <nav class="strip" aria-label="Simulation stages" id="stage-strip"></nav>
-<main class="wrap">
+<section id="intro" class="intro-panel" aria-label="Animated introduction">
+ <div class="kicker">Watch the whole journey first</div><h1 tabindex="-1">The 0.2-second journey</h1>
+ <p class="note">About 15 minutes for the lab. Stage 8 takes about 20 minutes: do (a)–(c) in class and finish the (d) plan for homework.</p>
+ <div class="opts intro-play"><button class="main" id="intro-sound">▶ Play with sound</button><button id="intro-silent">Play without sound</button><button id="intro-skip">Skip to Stage 1</button></div>
+ <div class="intro-grid"><div id="intro-art"></div>
+ <div class="intro-side"><p id="intro-caption" aria-live="polite"></p>
+ <ol id="intro-progress" aria-label="Six steps in the journey"></ol>
+ <p><b id="intro-beat"></b> <span id="sound-state" class="note">🔊 Sound off</span></p>
+ <div class="opts"><button id="intro-pause" disabled>Pause</button><button id="intro-back">◀ Back</button><button id="intro-next">Next ▶</button><button id="intro-replay">Replay</button></div></div></div>
+ <div id="intro-finish" hidden><p class="why"></p><button class="main" id="intro-start">Start Stage 1</button></div>
+ <details><summary>Text version</summary><ol id="intro-text"></ol></details>
+</section>
+<audio id="narration" preload="none"></audio>
+<main class="wrap" hidden>
 <article class="right">
 <section id="s1" class="stage-content">
- <div class="kicker">Stage 1 of 7</div><h1 tabindex="-1">MAC address</h1>
+ <div class="kicker">Stage 1 of 8</div><h1 tabindex="-1">MAC address</h1>
  <p class="definition">In one line: a MAC address is a fixed ID for a device's network card, used to deliver data inside the local network only.</p>
  <div class="step"><span class="n">1</span><div>A frame (a data package on the local network) reaches the switch. A switch connects devices on one local network and sends each frame to the right MAC address. This frame is to <code>A4:5E:60:11:2B:9C</code>. Select its device.</div></div>
  <div class="opts" id="mac-choices"><button class="alt" data-device="chromebook">Chromebook</button><button class="alt" data-device="printer">Printer</button><button class="alt" data-device="phone">Phone</button></div><div class="fb" id="mac-fb"></div>
@@ -30,32 +45,34 @@
  <details><summary>Text version</summary><p>A home router/switch connects your Chromebook (3C:22:FB:7A:10:4E), a printer (A4:5E:60:11:2B:9C) and a phone (F0:99:B6:3D:72:05). A frame arrives at the switch addressed to A4:5E:60:11:2B:9C. The switch matches this local hardware ID and forwards the frame to the printer. The other devices' MACs do not match. A remote server cannot use your MAC to route data across the internet. IP addresses do that job. The MAC is used for the local part of a journey.</p></details>
 </section>
 <section id="s2" class="stage-content" hidden>
- <div class="kicker">Stage 2 of 7</div><h1 tabindex="-1">IP address and DHCP</h1>
+ <div class="kicker">Stage 2 of 8</div><h1 tabindex="-1">IP address and DHCP</h1>
  <p class="definition">In one line: an IP address is a device's address for this network; DHCP hands it out for a set time (a lease). A new network gives a new one.</p>
  <fieldset id="prediction"><legend>You carry the Chromebook from home to school. What changes?</legend><div class="opts"><label><input type="radio" name="predict" value="mac">MAC only</label><label><input type="radio" name="predict" value="ip">IP only</label><label><input type="radio" name="predict" value="both">Both</label><label><input type="radio" name="predict" value="neither">Neither</label></div></fieldset>
  <div class="row"><button class="alt" id="lock" disabled>Lock prediction</button><button class="main" id="join" disabled>Join School Wi-Fi</button><button class="alt" id="home" disabled>Go home</button></div><div class="fb" id="dhcp-fb"></div>
- <p class="note">IP addresses label where packets came from and where they are going. DHCP gives out addresses; it does not look up website names. That is DNS (Stage 4).</p>
+ <p class="note">IP addresses label where packets came from and where they are going. DHCP gives out addresses; it does not look up website names. That is DNS (Stage 3).</p>
  <details><summary>Text version</summary><p>At home your IP is 192.168.1.23, mask 255.255.255.0, gateway 192.168.1.1. Your MAC is 3C:22:FB:7A:10:4E. Lock a prediction before joining school at 8:10 AM. Discover: the Chromebook asks, “Is there a DHCP server?” Offer: the server replies, “You can have 10.20.4.57.” Request: the Chromebook says, “I'll take it.” Acknowledge: the server says, “It's yours for 8 hours.” The lease card now shows IP 10.20.4.57, mask 255.255.255.0, default gateway 10.20.4.1, DNS server 10.20.0.53, lease ends 4:10 PM. The MAC stays the same. IP only is correct. Go home: the home router leases 192.168.1.23 again; the MAC still stays the same.</p></details>
 </section>
 <section id="s3" class="stage-content" hidden>
- <div class="kicker">Stage 3 of 7</div><h1 tabindex="-1">Subnet mask and default gateway</h1>
+ <div class="kicker">Stage 3 of 8</div><h1 tabindex="-1">DNS</h1>
+ <p class="definition">In one line: DNS turns a name people can read into the IP address computers use, like a contacts app turns a name into a phone number.</p>
+ <button class="main" id="lookup">Look up timetable.harbourview.example</button><div class="fb" id="dns-fb"></div>
+ <div id="dns-route" hidden><p>Hold that thought: Stage 4 shows how the Chromebook decides, including why the DNS question went via the gateway.</p></div>
+ <p class="note">DNS finds the address; it doesn't deliver the data or give your device its own address.</p>
+ <details><summary>Text version</summary><p>The Chromebook asks the DNS server 10.20.0.53, from its school lease: “What is the IP for timetable.harbourview.example?” The question travels through the gateway because 10.20.0.53 is outside 10.20.4.___. The answer comes back: 203.0.113.40. This timetable server is also outside your network. Send page traffic to default gateway 10.20.4.1 first. DNS has found the address; TCP and IP still have to deliver the page data.</p></details>
+</section>
+<section id="s4" class="stage-content" hidden>
+ <div class="kicker">Stage 4 of 8</div><h1 tabindex="-1">Subnet mask and default gateway</h1>
+ <p>DNS gave you 203.0.113.40. Is that on the school network?</p>
  <p class="definition">In one line: the subnet mask tells the device which addresses are on its own network; anything else goes to the default gateway (the router) to be sent onward.</p>
  <p class="note">With <code>255.255.255.0</code>, the first three numbers are the network part: <mark>10.20.4</mark>.___ is our network. The default gateway is the router's address on your network.</p>
  <p class="note" id="route-score">0 of 5 right · practice, not a mark</p><div class="destination" id="destination"></div>
  <div class="opts"><button id="direct">Send directly (same network)</button><button id="gateway">Send to the default gateway</button></div><div class="fb" id="route-fb"></div><button class="alt" id="next-card" hidden>Next destination</button>
  <p class="note">This shortcut (compare the first three numbers) only works for the mask 255.255.255.0, which is common on small networks. Other masks split the address in other places.</p>
+ <p class="note">Simplified: 10.x and 192.168.x are private addresses. The school router swaps in its public address (NAT) before packets reach the internet. This model skips that step.</p>
  <details><summary>Text version</summary><p>You are back at school, at 10.20.4.57 with mask 255.255.255.0. Compare the first three numbers, not just the last number. 10.20.4.12 is a printer on your network: send directly. 10.20.5.12 looks close, but 10.20.5 differs from 10.20.4: send to the gateway. 142.20.4.57 ends the same, but 142.20.4 differs: gateway. 10.20.4.1 is the gateway itself and is on your network: send directly to it. 203.0.113.40 is outside: gateway, then onward. After each choice, the picture shows the correct route. A wrong choice can be retried.</p></details>
 </section>
-<section id="s4" class="stage-content" hidden>
- <div class="kicker">Stage 4 of 7</div><h1 tabindex="-1">DNS</h1>
- <p class="definition">In one line: DNS turns a name people can read into the IP address computers use, like a contacts app turns a name into a phone number.</p>
- <button class="main" id="lookup">Look up timetable.harbourview.example</button><div class="fb" id="dns-fb"></div>
- <div id="dns-route" hidden><p>The page request goes to 203.0.113.40. Will the Chromebook send it directly or to the default gateway?</p><div class="opts"><button data-dns="direct">Send directly</button><button data-dns="gateway">Send to the gateway</button></div><div class="fb" id="dns-route-fb"></div><p class="note">Simplified: 10.x and 192.168.x are private addresses. The school router swaps in its public address (NAT) before packets reach the internet. This model skips that step.</p></div>
- <p class="note">DNS finds the address; it doesn't deliver the data or give your device its own address.</p>
- <details><summary>Text version</summary><p>The Chromebook asks the DNS server 10.20.0.53, from its school lease: “What is the IP for timetable.harbourview.example?” The question travels through the gateway because 10.20.0.53 is outside 10.20.4.___. The answer comes back: 203.0.113.40. This timetable server is also outside your network. Send page traffic to default gateway 10.20.4.1 first. DNS has found the address; TCP and IP still have to deliver the page data.</p></details>
-</section>
 <section id="s5" class="stage-content" hidden>
- <div class="kicker">Stage 5 of 7</div><h1 tabindex="-1">TCP</h1>
+ <div class="kicker">Stage 5 of 8</div><h1 tabindex="-1">TCP</h1>
  <p class="definition">In one line: TCP is a set of rules that sets up a connection, numbers the pieces, checks each one arrived, resends lost ones and puts them back in order.</p>
  <p class="note">TCP is reliable, not faster: checking and resending add delay.</p>
  <div class="row"><label><input type="checkbox" id="udp"> Same thing with UDP (a video call)</label></div>
@@ -66,29 +83,30 @@
  <details><summary>Text version</summary><p>TCP first exchanges SYN: Chromebook → server, “Can we talk?”; SYN-ACK: server → Chromebook, “Yes, I hear you. Do you hear me?”; ACK: Chromebook → server, “Yes, let's go.” Then six numbered segments leave. Choose a lost segment (default 4). It gets a ✕ and no ACK. One segment arrives out of order; the receiver uses the numbers to put it back. The receiver confirms each received piece with an ACK. The missing piece gets no ACK. The sender's timer runs out, and it resends that piece. The receiver acknowledges it and puts 1–6 in order. Only then does the timetable appear: Mon P1 Maths · P2 IB DS · P3 Art · P4 Lunch · P5 PE · P6 Music. With UDP there is no handshake, no ACK and no resend. The video shows a gap or frozen picture where the lost piece should be. This model uses one ACK per segment; real TCP usually acknowledges byte ranges together. UDP has less checking overhead, but actual speed depends on network conditions.</p></details>
 </section>
 <section id="s6" class="stage-content" hidden>
- <div class="kicker">Stage 6 of 7</div><h1 tabindex="-1">Policy and protocol</h1>
+ <div class="kicker">Stage 6 of 8</div><h1 tabindex="-1">Policy and protocol</h1>
  <p class="definition">In one line: protocols are technical rules devices follow so data can move; policies are human rules about what is allowed.</p>
- <div class="rules"><label><input type="checkbox" id="rule-firewall" checked> Firewall rule (a firewall checks traffic against rules): block the Games category. This enforces part of the acceptable use policy.</label><label><input type="checkbox" id="rule-mac" checked> MAC filtering: only registered devices may join</label><label><input type="checkbox" id="rule-aup" checked> Acceptable use policy: school devices are for learning in class time</label></div>
+ <div class="rules"><label><input type="checkbox" id="rule-firewall" checked> Firewall rule: block the Games category. A firewall checks traffic against rules.</label><label><input type="checkbox" id="rule-mac" checked> MAC filtering: only registered devices may join</label><label><input type="checkbox" id="rule-aup" checked> Acceptable use policy: school devices are for learning in class time</label></div>
  <p id="policy-request"></p><div class="opts"><button data-policy="allow">Predict allow</button><button data-policy="block">Predict block</button></div><button class="main" id="run-policy" disabled>Run request</button><div class="fb" id="policy-fb"></div><button class="alt" id="next-request">Next request</button>
  <div id="policy-summary" hidden><p class="note">No protocol broke in any case. Protocols decide HOW data moves. Policies decide WHETHER it may. The phone was stopped at the Wi-Fi join, before any page data moved.</p><details open><summary>Quick sort: Protocol or Policy?</summary><div id="sort-list"></div></details></div>
  <p class="note">Limits: a MAC address can be copied (spoofed); a VPN (an encrypted tunnel) can hide where traffic goes.</p>
- <p class="note">Who is affected: students, teachers, parents, and the IT team who set the rules. Power: whoever sets the rules decides for everyone else, often without asking them.</p>
+ <p class="note">Who is affected: students, teachers, the IT team who set the rules, and parents. Who decides?</p>
  <details><summary>Text version</summary><p>The school gateway leads to a firewall and then the internet. An access check also controls joining Wi-Fi. With all rules on: your registered Chromebook can open timetable.harbourview.example. A request to play.games-arcade.example is blocked by the firewall's Games category rule. The acceptable use policy explains why school devices are for learning; it does not block traffic by itself. An unregistered phone, MAC F0:99:B6:3D:72:05, is blocked from joining by MAC filtering. Turn the firewall rule off: games traffic passes, even if it still breaks the acceptable use policy. Turn MAC filtering off: the phone can join. Turn the acceptable use policy off: the technical rules still apply until IT changes them. None of these blocks is a broken protocol. A firewall checks traffic against rules; the firewall rule enforces part of the acceptable use policy. A MAC address can be copied (spoofed), so MAC filtering cannot prove who owns a device. A VPN can hide destinations from a simple firewall rule; a rule naming known games sites may miss new ones. Students, teachers, the IT team and parents are affected. Who sets the rule has power: the same protocols carry the data in a school, a café or a country, but each makes different policies — and the people affected may not get a say. Sort these technical rules as Protocol: split data into numbered segments; resend a segment with no ACK; look up a name's IP address. Sort these human decisions as Policy: block gaming sites during class; only registered devices may join (MAC filtering is the tool); students agree to the acceptable use policy.</p></details>
 </section>
 <section id="s7" hidden>
- <div class="kicker">Stage 7 of 7</div><h1 tabindex="-1">Check: change the case</h1>
+ <div class="kicker">Stage 7 of 8</div><h1 tabindex="-1">Check: change the case</h1>
  <p class="definition">In one line: a protocol is an agreed set of rules for sending and receiving data, so devices from different companies can work together.</p>
  <p class="note">Try each question. Use the explanation to repair your answer. This is practice, not a mark.</p><div id="questions"></div>
- <details><summary>Text version</summary><p>Recap: the Chromebook network card uses a MAC locally. DHCP leases IP 10.20.4.57. The mask check sends destinations outside 10.20.4 to the default gateway. DNS turns the timetable name into 203.0.113.40. TCP uses a handshake, numbered segments, ACKs and resends. Firewall and policy decide whether access to the timetable server is allowed. There is no timed animation here. Choose an answer for each changed case. Read why it works, and retry if needed. Then use the two-column term list to recall each job. Printing the list also prints the three check explanations.</p></details>
+ <details><summary>Text version</summary><p>Recap: the Chromebook network card uses a MAC locally. DHCP leases IP 10.20.4.57. DNS turns the timetable name into 203.0.113.40. The mask check sends destinations outside 10.20.4 to the default gateway. TCP uses a handshake, numbered segments, ACKs and resends. Firewall and policy decide whether access to the timetable server is allowed. There is no timed animation here. Choose an answer for each changed case. Read why it works, and retry if needed. Then use the two-column term list to recall each job. Printing the list also prints the three check explanations.</p></details>
  <section id="term-list" tabindex="-1"><h2>Device to Internet · Term list</h2><table class="terms"><thead><tr><th scope="col">Term</th><th scope="col">In one line</th></tr></thead><tbody id="terms"></tbody></table></section>
  <div class="print-only" id="print-answers"><h2>Check explanations</h2></div>
  <div class="row no-print"><button class="main" id="print">Print or save this list</button><a href="../../sprints/computers-networks-education/#ibds-26-s04-d08">Back to the lesson</a><a href="../../games/">All games</a></div>
 </section>
+<section id="s8" class="stage-content" hidden><div class="kicker">Stage 8 of 8</div><h1 tabindex="-1">Write it like a 7</h1><div id="writing-content"></div></section>
 <div class="next no-print"><button class="alt" id="previous">Previous</button><button class="main" id="next">Next suggested stage →</button></div>
 </article>
 <section class="left" aria-label="Picture and event log">
  <div class="stage"><p class="scene-title" id="scene-title"></p><div id="scene"></div><div id="scene-extra"></div></div>
- <div class="info"><b id="event-title">What just happened</b><p id="event-current">Open timetable.harbourview.example at Harbourview High. All examples are fictional. About 15 minutes.</p><ol id="event-log" aria-label="Animation events" aria-live="polite" aria-relevant="additions"></ol></div>
+ <div class="info"><b id="event-title">What just happened</b><p id="event-current">Open timetable.harbourview.example at Harbourview High. All examples are fictional. About 15 minutes for the lab. Stage 8 takes about 20 minutes: do (a)–(c) in class and finish the (d) plan for homework.</p><ol id="event-log" aria-label="Animation events" aria-live="polite" aria-relevant="additions"></ol></div>
  <div class="controls"><label><input type="checkbox" id="manual"> Step by step</label><button class="alt" id="step" disabled>Step</button><button class="alt" id="play" disabled>Continue automatically</button><span id="queue-status" class="note">Choose an action to begin.</span></div>
 </section>
 
@@ -112,7 +130,7 @@ function sameNetwork(ip, myIp, mask) {
  const a=octets(ip), b=octets(myIp), m=octets(mask);
  return a.every((n,i) => (n & m[i]) === (b[i] & m[i]));
 }
-const destinations = ['10.20.4.12','10.20.5.12','142.20.4.57','10.20.4.1',SERVER];
+const destinations = [SERVER,'10.20.4.12','10.20.5.12','142.20.4.57','10.20.4.1'];
 const pagePieces = ['Mon P1 Maths','P2 IB DS','P3 Art','P4 Lunch','P5 PE','P6 Music'];
 function createTCP(lost=4, udp=false) {
  return {lost,udp,handshake:0,phase:'ready',sender:{sent:[],acked:[],resent:[]},receiver:Array.from({length:6},(_,i)=>({number:i+1,arrived:false,ack:false})),page:'',gap:false};
@@ -152,20 +170,21 @@ function policyResult(request,rules) {
  return {allow:true,rule:request===2?'MAC filtering is off':'No blocking firewall rule',why:request===1&&rules.aup?'Traffic passes, but playing games still breaks the acceptable use policy.':request===2?'The unregistered phone can join School Wi-Fi.':'The timetable page is allowed.'};
 }
 const $=id=>document.getElementById(id);
-const labels=['MAC','IP / DHCP','Subnet','DNS','TCP','Policy','Check'];
-let current=1, finished=new Set(), transportRuns=new Set();
+const labels=['MAC','IP / DHCP','DNS','Gateway','TCP','Policy','Check','Write'];
+let current=0, finished=new Set(), transportRuns=new Set();
 try {
- const saved=JSON.parse(localStorage.getItem('d2i-progress-v1'));
- if(saved && Number.isInteger(saved.stage) && saved.stage>=1 && saved.stage<=7) current=saved.stage;
- if(saved && Array.isArray(saved.finished)) finished=new Set(saved.finished.filter(n=>Number.isInteger(n)&&n>=1&&n<=7));
+ const v2=localStorage.getItem('d2i-progress-v2');
+ const saved=JSON.parse(v2 || localStorage.getItem('d2i-progress-v1'));
+ const migrate=n=>!v2&&n===3?4:!v2&&n===4?3:n;
+ if(saved && Number.isInteger(saved.stage) && saved.stage>=0 && saved.stage<=8) current=migrate(saved.stage);
+ if(saved && Array.isArray(saved.finished)) finished=new Set(saved.finished.filter(n=>Number.isInteger(n)&&n>=0&&n<=8).map(migrate));
  if(saved && Array.isArray(saved.transportRuns)) transportRuns=new Set(saved.transportRuns.filter(mode=>mode==='TCP'||mode==='UDP'));
 } catch (_) { /* Storage can be unavailable on school devices. */ }
-// Old saved ticks did not require the contrast. Keep only verified two-run completion.
 if(transportRuns.size<2) finished.delete(5);
-function save(){try{localStorage.setItem('d2i-progress-v1',JSON.stringify({stage:current,finished:[...finished],transportRuns:[...transportRuns]}));}catch(_){}}
-function done(n){finished.add(n);save();renderStrip();}
+function save(){try{localStorage.setItem('d2i-progress-v2',JSON.stringify({stage:current,finished:[...finished],transportRuns:[...transportRuns]}));}catch(_){}}
+function done(n){finished.add(n);save();renderStrip();showUseIt();}
 function renderStrip(){
- $('stage-strip').innerHTML=labels.map((name,i)=>`<button data-stage="${i+1}" ${current===i+1?'aria-current="step"':''}>${i+1} ${name}<small>${current===i+1?'current · ':''}${finished.has(i+1)?'✓ done':current===i+1?'in progress':'not started'}</small></button>`).join('')+`<button data-terms>Terms<small>${current===7?'list below':'in Check'}</small></button>`;
+ $('stage-strip').innerHTML=['Intro',...labels].map((name,i)=>`<button data-stage="${i}" ${current===i?'aria-current="step"':''}>${i?i+' ':'▶ '}${name}<small>${current===i?'current · ':''}${finished.has(i)?'✓ done':current===i?'in progress':'not started'}</small></button>`).join('')+`<button data-terms>Terms<small>${current===7?'list below':'in Check'}</small></button>`;
 }
 function feedback(id,ok,text){$(id).className='fb '+(ok?'ok':'no');$(id).textContent=(ok?'✓ ':'✕ ')+text;}
 function announce(text){
@@ -201,9 +220,10 @@ $('manual').onchange=()=>schedule();
 $('less-motion').onchange=()=>{motionOverride=$('less-motion').checked;syncMotion();schedule();};
 motionQuery.addEventListener('change',()=>{syncMotion();schedule();});
 function goTo(n,focus=true){
- if(!Number.isInteger(n)||n<1||n>7)return;
- cancelSequence();current=n;save();
- for(let i=1;i<=7;i++)$('s'+i).hidden=i!==n;
+ if(!Number.isInteger(n)||n<0||n>8)return;
+ cancelSequence();stopAudio();pauseIntro();current=n;save();
+ $('intro').hidden=n!==0;document.querySelector('main').hidden=n===0;document.querySelector('.left').hidden=n===8;document.querySelector('main').classList.toggle('writing',n===8);
+ for(let i=1;i<=8;i++)$('s'+i).hidden=i!==n;
  $('event-log').replaceChildren();$('event-title').textContent='What just happened';
  $('event-current').textContent=n===1?'Your goal: open timetable.harbourview.example at fictional Harbourview High. Start with a local frame.':'Choose an action. Follow the events here or use Text version.';
  // Interrupted actions can always be run again when the student returns.
@@ -211,12 +231,17 @@ function goTo(n,focus=true){
  $('send').disabled=!tcp.udp&&tcp.handshake<3;$('loss-picker').disabled=false;
  $('handshake').querySelectorAll('button').forEach(b=>b.disabled=false);
  $('run-policy').disabled=policyPrediction===null;
- renderStrip();draw();$('previous').disabled=n===1;$('next').hidden=n===7;
- if(focus){$('s'+n).querySelector('h1').focus();window.scrollTo({top:0,behavior:'instant'});}
+ renderStrip();showUseIt();if(n===0)renderIntro();else draw();$('previous').disabled=false;$('next').hidden=n===8;
+ if(focus){$(n===0?'intro':'s'+n).querySelector('h1').focus();window.scrollTo({top:0,behavior:'instant'});}
 }
-$('stage-strip').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.stage)goTo(Number(b.dataset.stage));else{goTo(7);$('term-list').focus();$('term-list').scrollIntoView({block:'start'});}};
+$('stage-strip').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.stage!==undefined)goTo(Number(b.dataset.stage));else{goTo(7);$('term-list').focus();$('term-list').scrollIntoView({block:'start'});}};
 $('previous').onclick=()=>goTo(current-1);$('next').onclick=()=>goTo(current+1);
-$('reset').onclick=()=>{if(confirm('Clear your saved stage and finished stages, and start over?')){try{localStorage.removeItem('d2i-progress-v1');}catch(_){} location.reload();}};
+$('reset').onclick=()=>{
+ if(!confirm('Clear your saved stage and finished stages, and start over?'))return;
+ const clearDrafts=confirm('Clear your writing drafts too? Cancel keeps your drafts (the default).');
+ try{localStorage.removeItem('d2i-progress-v1');localStorage.removeItem('d2i-progress-v2');if(clearDrafts)localStorage.removeItem('d2i-drafts-v1');}catch(_){}
+ location.reload();
+};
 function svg(body,width=640,height=310){return `<svg viewBox="0 0 ${width} ${height}" role="img" aria-label="${labels[current-1]} network picture. Full description in Text version."><defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0,0 L7,3 L0,6" fill="#0f766e"/></marker></defs>${body}</svg>`;}
 function node(x,y,w,title,sub='',kind='device'){
  const icon=kind==='router'?'<path d="M-15,0 H15 M0,-8 V8 M-15,0 l6,-5 M15,0 l-6,5" stroke="#0f766e" stroke-width="2" fill="none"/>':kind==='firewall'?'<path d="M-15,-9 H15 V10 H-15 Z M-15,0 H15 M0,-9 V0 M-6,0 V10 M9,0 V10" stroke="#c2410c" stroke-width="2" fill="none"/>':'<path d="M-14,-10 H14 V7 H-14 Z M-19,11 H19" stroke="#0f766e" stroke-width="2" fill="none"/>';
@@ -232,7 +257,7 @@ let requestIndex=0,policyPrediction=null,policySeen=new Set(),policyOutcome=null
 function leaseHTML(){return `<div class="lease" id="lease-card"><h3>${lease.network} lease ${lease.network==='School'?'· joined 8:10 AM':''}</h3><dl><dt>IP address</dt><dd>${lease.ip}</dd><dt>Subnet mask</dt><dd>${lease.mask}</dd><dt>Default gateway</dt><dd>${lease.gateway}</dd><dt>DNS server</dt><dd>${lease.dns}</dd><dt>Lease ends</dt><dd>${lease.ends}</dd><dt>MAC (unchanged)</dt><dd>${lease.mac}</dd></dl></div>`;}
 function draw(){
  const compact=matchMedia('(max-width:899px)').matches;
- let art='',extra='',height=310;$('scene-title').textContent=['Home network · match the hardware ID','Home → Harbourview High · keep the same card','School · compare the network part','Find the timetable server','School Chromebook ↔ timetable server','School network edge · who sets the rule?','From local ID to shared rules'][current-1];
+ let art='',extra='',height=310;$('scene-title').textContent=['Home network · match the hardware ID','Home → Harbourview High · keep the same card','Find the timetable server','School · compare the network part','School Chromebook ↔ timetable server','School network edge · who sets the rule?','From local ID to shared rules'][current-1];
  if(current===1){
   const path='M320,137 L320,228';
   art=edge('M320,110 L124,110')+edge('M320,110 L516,110')+edge(path,macTarget)+node(320,95,166,'Router / switch','','router')+node(115,95,205,'Your Chromebook',MAC)+node(525,95,205,'Phone','F0:99:B6:3D:72:05')+node(320,240,235,'Printer','A4:5E:60:11:2B:9C')+(macTarget?packet(path):'')+'<text x="320" y="183" text-anchor="middle">Frame → To: A4:5E:60:11:2B:9C</text>';
@@ -245,12 +270,12 @@ function draw(){
   art=edge(path,!!dhcpMessage)+node(x,60,230,'Chromebook','same MAC')+node(other,y,230,dhcpMessage&&!dhcpMessage.startsWith('Home')?'School DHCP':'Home router','address service','router')+`<text x="${compact?160:320}" y="${compact?151:192}" text-anchor="middle">${parts[0]}</text>${parts[1]?`<text x="${compact?160:320}" y="${compact?175:218}" text-anchor="middle">${parts[1]}</text>`:''}`+(dhcpMessage?packet(path):'');
   height=compact?310:245;extra=leaseHTML();
  }
- if(current===3){
+ if(current===4){
   const direct='M185,145 L440,65',gate='M185,145 L440,230';
   art=edge(direct,routePath==='direct')+edge(gate,routePath==='gateway')+node(100,130,185,'Chromebook','10.20.4.57')+node(530,55,188,'Local destination','10.20.4.___')+node(530,235,188,'Default gateway','10.20.4.1','router')+`<text x="315" y="45" text-anchor="middle">Same network → direct</text><text x="302" y="276" text-anchor="middle">Other network → gateway → onward</text>`+(routePath?packet(routePath==='direct'?direct:gate):'');
   extra=`<div class="lease"><b>Mask: 255.255.255.0</b><p>Your IP: ${networkHighlight('10.20.4.57')}<br>Destination: ${networkHighlight(destinations[routeIndex])}</p></div>`;
  }
- if(current===4){
+ if(current===3){
   const path=compact?(dnsDirection==='out'?'M160,105 L160,234':'M160,234 L160,105'):(dnsDirection==='out'?'M240,90 L400,90':'M400,90 L240,90');
   art=edge(path,true)+node(compact?160:125,55,230,'Chromebook','10.20.4.57')+node(compact?160:515,compact?270:55,230,'DNS server','10.20.0.53')+`<text x="${compact?160:320}" y="${compact?150:150}" text-anchor="middle">Via gateway 10.20.4.1</text><text x="${compact?160:320}" y="${compact?178:180}" text-anchor="middle">${DOMAIN}</text><text x="${compact?160:320}" y="${compact?206:210}" text-anchor="middle">${dnsAnswer?'Answer: '+SERVER:'Question: which IP?'}</text>`+packet(path);
   height=compact?335:240;
@@ -290,7 +315,7 @@ function draw(){
   art=edge('M160,110 L15,130 L15,215 L25,215')+edge('M160,110 L15,130 L15,375 L25,375',macTarget)+edge('M160,110 L15,130 L15,535 L25,535')+node(160,55,270,'Router / switch','','router')+node(160,215,250,'Your Chromebook',MAC)+node(160,375,250,'Printer','A4:5E:60:11:2B:9C')+node(160,535,250,'Phone','F0:99:B6:3D:72:05');
   extra='<p>Frame → To: A4:5E:60:11:2B:9C</p>';height=600;
  }
- if(compact&&current===3){
+ if(compact&&current===4){
   const direct='M160,110 L160,179',gate='M160,110 L15,130 L15,320 L160,339';
   art=edge(direct,routePath==='direct')+edge(gate,routePath==='gateway')+node(160,55,270,'Chromebook','10.20.4.57')+node(160,215,270,'Local destination','10.20.4.___')+node(160,375,270,'Default gateway','10.20.4.1','router')+'<text x="160" y="148" text-anchor="middle">Same network → direct</text><text x="160" y="310" text-anchor="middle">Other network → gateway</text>';
   height=445;
@@ -302,8 +327,8 @@ function recapHTML(){
  const steps=[
   ['Chromebook network card','MAC · local only','M5,9 H35 V29 H5 Z M10,29 V35 M17,29 V35 M24,29 V35 M31,29 V35 M10,15 H20 V23 H10 Z'],
   ['DHCP lease','IP 10.20.4.57','M5,8 H26 L36,20 L26,32 H5 Z M26,17 V23'],
-  ['Mask check','Not 10.20.4 → default gateway','M8,20 H20 M20,20 L32,8 M20,20 L32,32 M27,8 H32 V13 M27,32 H32 V27'],
   ['DNS','Name → 203.0.113.40','M4,7 Q13,3 20,9 Q27,3 36,7 V32 Q27,28 20,34 Q13,28 4,32 Z M20,9 V34 M8,13 H15 M25,13 H32'],
+  ['Mask check','Not 10.20.4 → default gateway','M8,20 H20 M20,20 L32,8 M20,20 L32,32 M27,8 H32 V13 M27,32 H32 V27'],
   ['TCP','Handshake → numbered segments → ACK → resend','M3,8 H12 V23 H3 Z M16,8 H25 V23 H16 Z M29,8 H38 V23 H29 Z M5,12 H9 M19,12 H22 M32,12 H35 M7,30 H33 L28,26 M33,30 L28,34'],
   ['Firewall / policy','Allowed?','M4,5 H36 V35 H4 Z M4,15 H36 M4,25 H36 M14,5 V15 M26,5 V15 M20,15 V25 M14,25 V35 M26,25 V35']
  ];
@@ -329,23 +354,22 @@ $('join').onclick=()=>{
  });
 };
 $('home').onclick=()=>sequence([{text:`Home router leases 192.168.1.23. MAC unchanged: ${MAC}.`,run:()=>{lease=leases.home;dhcpMessage='Home router: 192.168.1.23';draw();}}],()=>{$('home').disabled=true;feedback('dhcp-fb',true,'Home IP: 192.168.1.23. Same MAC; a new network lease.');});
-// Stage 3: correctable practice; each destination counts at most once.
-function showDestination(){$('destination').textContent=destinations[routeIndex]+(routeIndex===0?' · printer':'');$('route-fb').textContent='';$('next-card').hidden=true;routePath=null;draw();}
+// Stage 4: correctable practice; each destination counts at most once.
+function showDestination(){$('destination').textContent=destinations[routeIndex]+(destinations[routeIndex]==='10.20.4.12'?' · printer':'');$('route-fb').textContent='';$('next-card').hidden=true;routePath=null;draw();}
 function chooseRoute(choice){
  const ip=destinations[routeIndex],expected=sameNetwork(ip,leases.school.ip,leases.school.mask)?'direct':'gateway',ok=choice===expected;
- feedback('route-fb',ok,`${ip.split('.').slice(0,3).join('.')} ${expected==='direct'?'=':'≠'} 10.20.4. ${expected==='direct'?'Send directly on this network.':'Send to the default gateway 10.20.4.1.'}${routeIndex===3?' The gateway itself is on our network.':''}${ok?'':' Try this destination again.'}`);
+ feedback('route-fb',ok,`${ip.split('.').slice(0,3).join('.')} ${expected==='direct'?'=':'≠'} 10.20.4. ${expected==='direct'?'Send directly on this network.':'Send to the default gateway 10.20.4.1.'}${destinations[routeIndex]==='10.20.4.1'?' The gateway itself is on our network.':''}${ok?'':' Try this destination again.'}`);
  routePath=expected;draw();
  sequence([{text:`Rule check: ${ip.split('.').slice(0,3).join('.')} ${expected==='direct'?'matches':'differs from'} 10.20.4. Packet → ${expected==='direct'?'direct destination':'default gateway'}.`,run:()=>{routePath=expected;draw();}}]);
- if(ok){routeRight.add(routeIndex);$('route-score').textContent=`${routeRight.size} of 5 right · practice, not a mark`;$('next-card').hidden=routeIndex===4;if(routeRight.size===5)done(3);}
+ if(ok){routeRight.add(routeIndex);$('route-score').textContent=`${routeRight.size} of 5 right · practice, not a mark`;$('next-card').hidden=routeIndex===4;if(routeRight.size===5)done(4);}
 }
 $('direct').onclick=()=>chooseRoute('direct');$('gateway').onclick=()=>chooseRoute('gateway');$('next-card').onclick=()=>{cancelSequence();routeIndex=Math.min(routeIndex+1,4);showDestination();};
-// Stage 4: name lookup, then use the Stage 3 rule.
+// Stage 3: name lookup before deciding the page's route.
 $('lookup').onclick=()=>{
  $('lookup').disabled=true;dnsAnswer=false;
  sequence([{text:`Question via gateway → DNS server 10.20.0.53: What IP belongs to ${DOMAIN}?`,run:()=>{dnsDirection='out';draw();}},
- {text:`DNS answer → Chromebook: ${DOMAIN} is ${SERVER}.`,run:()=>{dnsAnswer=true;dnsDirection='back';draw();}}],()=>{feedback('dns-fb',true,`DNS returned ${SERVER}.`);$('dns-route').hidden=false;$('lookup').disabled=false;});
+ {text:`DNS answer → Chromebook: ${DOMAIN} is ${SERVER}.`,run:()=>{dnsAnswer=true;dnsDirection='back';draw();}}],()=>{feedback('dns-fb',true,`DNS returned ${SERVER}.`);$('dns-route').hidden=false;$('lookup').disabled=false;done(3);});
 };
-document.querySelectorAll('[data-dns]').forEach(b=>b.onclick=()=>{const ok=b.dataset.dns==='gateway';feedback('dns-route-fb',ok,`${SERVER} is outside 10.20.4.___. Send to default gateway 10.20.4.1 first.`);if(ok)done(4);});
 // Stage 5: model events change sender/receiver state; drawing only reads it.
 $('loss-options').innerHTML=Array.from({length:6},(_,i)=>`<label><input type="radio" name="loss" value="${i+1}" ${i===3?'checked':''}>${i+1}</label>`).join('');
 $('handshake').onclick=e=>{const b=e.target.closest('button');if(!b||queue.length)return;const order=['SYN','SYN-ACK','ACK'];
@@ -411,6 +435,173 @@ $('terms').innerHTML=terms.map(([term,meaning])=>`<tr><th scope="row">${term}</t
 $('print-answers').insertAdjacentHTML('beforeend',questions.map((q,i)=>`<p><b>${i+1}. ${q.q}</b><br>${q.why}</p>`).join(''));
 $('print').onclick=()=>window.print();
 window.D2I={sameNetwork,leases,createTCP,tcpEvents,applyTCP,policyResult,goTo,getTCP:()=>tcp};
+// V2 teaching layers are initialized below.
+const V2 = {"note": "Lead-authored content for Device to Internet v2. Captions are what students read; 'say' is the narration text sent to the voice (spelled for pronunciation). Builder must use caption text verbatim.", "stage_order_change": "v2 reorders to the real sequence: 1 MAC, 2 IP and DHCP, 3 DNS, 4 Subnet mask and default gateway, 5 TCP (and UDP), 6 Policy, 7 Check, 8 Write it like a 7.", "intro": {"title": "The 0.2-second journey", "beats": [{"id": "i1", "caption": "You tap a link to your school timetable. It appears in about a fifth of a second. Let's freeze time and watch what really happened.", "say": "You tap a link to your school timetable. It appears in about a fifth of a second. Let's freeze time, and watch what really happened.", "scene": "Chromebook screen, finger taps a link, a stopwatch shows 0.00 s then a big FREEZE snowflake; the screen tints blue."}, {"id": "i2", "caption": "Your Chromebook's network card has a built-in ID called a MAC address. Devices use it to find each other inside one local network.", "say": "Your Chromebook's network card has a built-in I D, called a mack address. Devices use it to find each other inside one local network.", "scene": "Zoom into the network card; the MAC 3C:22:FB:7A:10:4E types itself onto a name tag. Icon 1 of 6 lights up in the progress row."}, {"id": "i3", "caption": "When you joined the school Wi-Fi, a DHCP server lent your Chromebook an IP address for the day. That's its address on this network.", "say": "When you joined the school Wi-Fi, a D H C P server lent your Chromebook an I P address for the day. That's its address on this network.", "scene": "A server hands over a tag 10.20.4.57 with a little clock (lease). Icon 2 lights up."}, {"id": "i4", "caption": "But computers don't find websites by name. DNS looks up timetable.harbourview.example and returns its IP address: 203.0.113.40.", "say": "But computers don't find websites by name. D N S looks up timetable dot harbourview dot example, and returns its I P address: two oh three, dot zero, dot one one three, dot forty.", "scene": "A speech bubble with the name goes to a phone-book icon; a number 203.0.113.40 comes back. Icon 3 lights up."}, {"id": "i5", "caption": "203.0.113.40 isn't on the school network, and the subnet mask shows that. So the request goes to the default gateway: the router that leads out.", "say": "Two oh three dot zero dot one one three dot forty isn't on the school network, and the subnet mask shows that. So the request goes to the default gateway: the router that leads out.", "scene": "Address compared with 10.20.4.___ — mismatch ✕; a packet slides to a door labelled Default gateway 10.20.4.1. Icon 4 lights up."}, {"id": "i6", "caption": "TCP opens the conversation with a three-way handshake. The page comes back in numbered segments, and the receiver sends an ACK for each one. One gets lost and gets no ACK, so it's sent again, and everything is put back in order.", "say": "T C P opens the conversation with a three-way handshake. The page comes back in numbered segments, and the receiver sends an ack for each one. One gets lost and gets no ack, so it's sent again, and everything is put back in order.", "scene": "SYN → SYN-ACK ← ACK →; six numbered boxes fly back; box 4 poofs ✕; 'no ACK' timer; box 4 returns; boxes snap into order 1–6. Icon 5 lights up."}, {"id": "i7", "caption": "Every request also passes the school's firewall, which checks it against the school's rules. Protocols move the data. People's policies decide whether it's allowed.", "say": "Every request also passes the school's firewall, which checks it against the school's rules. Protocols move the data. People's policies decide whether it's allowed.", "scene": "A brick wall with a clipboard; the timetable request gets a green ✓ ALLOWED; a games request bounces with ✕ BLOCKED. Icon 6 lights up."}, {"id": "i8", "caption": "DHCP set you up when you joined the Wi-Fi. The rest took a fifth of a second. Now let's slow each step down. You're in control.", "say": "D H C P set you up when you joined the Wi-Fi. The rest took a fifth of a second. Now let's slow each step down. You're in control.", "scene": "Time unfreezes; stopwatch shows 0.2 s; the timetable page appears; all six icons glow; a big button 'Start Stage 1'."}]}, "why_it_matters": "In IB Digital Society, naming the parts isn't enough. Top answers explain how the mechanism works, step by step, and what that means for people. This lab gives you the steps. Stage 8 shows you how to use them in an answer.", "analogy_setting": "One analogy runs through every stage: sending something from your school. Each stage also says where the analogy breaks, because the real system is not exactly like a school.", "stages": {"mac": {"analogy": "Think of a MAC address like your name on the class list. Your teacher uses it to find you inside the classroom. Your name stays the same when you change schools.", "analogy_say": "Think of a mack address like your name on the class list. Your teacher uses it to find you inside the classroom. Your name stays the same when you change schools.", "breaks": "Where it breaks: some phones now show a different 'private' MAC on each Wi-Fi network, so they're harder to track.", "use_it": "A MAC address only works inside the local network, so a server in another country can't use it to find the laptop; the IP address does that job."}, "dhcp": {"analogy": "Think of an IP address like the locker number the office gives you. DHCP is the office: it lends you a locker for a set time (a lease). Change schools and you get a new locker, but your name stays the same.", "analogy_say": "Think of an I P address like the locker number the office gives you. D H C P is the office: it lends you a locker for a set time, called a lease. Change schools and you get a new locker, but your name stays the same.", "breaks": "Where it breaks: a locker stores things; an IP address only labels where data should be delivered.", "use_it": "When the laptop joins the school Wi-Fi, a DHCP server leases it an IP address, so the network knows where to send its data."}, "dns": {"analogy": "Think of DNS like the contacts app on your phone. You tap a name, and it finds the number to call.", "analogy_say": "Think of D N S like the contacts app on your phone. You tap a name, and it finds the number to call.", "breaks": "Where it breaks: DNS is a huge system of directory servers around the world, and answers are saved for a while to make the next lookup faster.", "use_it": "DNS translates the domain name into an IP address, so the request can be sent to the right server."}, "gateway": {"analogy": "Think of the subnet mask like checking a room number: is it in this building? If yes, walk it there yourself. If not, drop it at the main office's outgoing mail. That office is the default gateway.", "analogy_say": "Think of the subnet mask like checking a room number: is it in this building? If yes, walk it there yourself. If not, drop it at the main office's outgoing mail. That office is the default gateway.", "breaks": "Where it breaks: a router forwards millions of packets a second and chooses where each one goes next, not just 'out'.", "use_it": "Because the server's IP address is outside the school's subnet, the packet is sent to the default gateway, which forwards it toward the internet."}, "tcp": {"analogy": "Think of TCP like mailing a six-page assignment. First you call to check someone's there (the handshake). You number every page. They text 'got it' for each one. If no 'got it' comes for page 4, you send it again, and they put the pages in order. UDP is like a live announcement over the speakers: if you miss a word, nobody repeats it.", "analogy_say": "Think of T C P like mailing a six-page assignment. First you call to check someone's there. That's the handshake. You number every page. They text got it, for each one. If no got it comes for page four, you send it again, and they put the pages in order. U D P is like a live announcement over the speakers: if you miss a word, nobody repeats it.", "breaks": "Where it breaks: real TCP numbers bytes, not pages, and it does all of this in milliseconds.", "use_it": "TCP numbers each segment and the receiver acknowledges each one, so a segment with no acknowledgement is resent and the page arrives complete and in order. A video call uses UDP because resending late audio would only add delay."}, "policy": {"analogy": "Think of it like the mail service and the school office. The mail service delivers any envelope that's addressed properly: that's the protocol. The school office decides game catalogues don't get handed out in class: that's the policy. A staff member checks the mail and takes them out: that's the firewall.", "analogy_say": "Think of it like the mail service and the school office. The mail service delivers any envelope that's addressed properly. That's the protocol. The school office decides game catalogues don't get handed out in class. That's the policy. A staff member checks the mail and takes them out. That's the firewall.", "breaks": "Where it breaks: a firewall applies the rules automatically, in milliseconds, using rules that people wrote.", "use_it": "The firewall enforces rules the IT team wrote from the acceptable use policy, so the school has power over what students can reach, but a VPN or phone data can get around it."}}, "write_like_a_7": {"label": "Practice in the style of Paper 1. Not an official IB question. Your teacher marks real work; nothing here is a grade.", "scenario": "Harbourview High (made up) lets students bring their own laptops. The school network gives each device an address, only lets registered devices join, and blocks some websites during class.", "a": {"q": "(a) Identify two settings a laptop receives from DHCP when it joins the school network. [2]", "options": ["IP address", "Subnet mask", "Default gateway", "DNS server address", "MAC address", "The website's name"], "correct": ["IP address", "Subnet mask", "Default gateway", "DNS server address"], "feedback_wrong": {"MAC address": "The MAC address is built into the network card. DHCP doesn't hand it out.", "The website's name": "Names are looked up by DNS. DHCP gives settings to your device."}, "tip": "Identify = name it, no explanation needed. Two correct terms = two marks."}, "b": {"q": "(b) Outline how TCP makes sure a web page arrives complete. [4]", "chain": ["The sender and receiver set up a connection with a three-way handshake.", "The page is cut into numbered segments.", "The receiver sends an acknowledgement (ACK) for each segment it gets.", "A segment with no ACK is resent, and the receiver uses the numbers to put the page back in order."], "distractor": "TCP sends the page faster than UDP.", "distractor_feedback": "Not true: TCP is reliable, not faster. Checking and resending add delay.", "tip": "Outline = a short account of the steps. Four clear steps, in order, each with the right term."}, "c": {"q": "(c) Explain how the school's network controls which websites a laptop can reach. [6]", "checklist": ["I named the mechanism steps (join the network, IP address, default gateway, firewall).", "I linked each step with 'because', 'so' or 'which means'.", "I used the Harbourview scenario, not just general facts.", "I named one limit of the control."], "model": "When a student's laptop joins the school Wi-Fi, MAC filtering first checks that its hardware address is registered, and a DHCP server then leases it an IP address, a subnet mask and a default gateway. Because a website's IP address is outside the school's subnet, every request leaves through the default gateway. There, a firewall checks each request against rules the IT team wrote from the school's acceptable use policy, such as blocking the Games category. So a blocked site's connection is refused before TCP can deliver any of the page. This means the school controls access at one point it owns. However, the control has limits: a VPN can hide where traffic is going, and a student on phone data skips the school network entirely.", "tip": "Explain = give reasons. Marks come from showing how each step causes the next; 'because' and 'so' are how you show it."}, "d": {"q": "(d) Evaluate Harbourview High's decision to filter websites and only allow registered devices. [8]", "planner": [{"label": "Stakeholder 1: who, and how are they affected?", "hint": "e.g. students: fewer distractions, but useful sites can be over-blocked."}, {"label": "Stakeholder 2: who, and how are they affected?", "hint": "e.g. the IT team: more control and security, but more devices to register and rules to update."}, {"label": "A limit of the technology", "hint": "e.g. MAC addresses can be copied; a VPN or phone data gets around the filter."}, {"label": "A concept", "hint": "e.g. Power: who writes the rules, and do students get a say? Or Systems: one gateway controls everything. Or values and ethics: safety vs. access to information."}, {"label": "Your judgement", "hint": "To what extent is it justified, and on what condition? e.g. 'Justified for class time, if students can ask to unblock learning sites.'"}], "top_answer_does": ["Names at least two stakeholders and how each is affected.", "Uses the mechanism precisely (firewall rules, MAC filtering, gateway), not just 'the school blocks it'.", "Weighs a benefit against a cost: focus and safety vs. over-blocking, privacy or access to learning.", "States the limits: copied MAC addresses, VPNs, phone data.", "Links to a concept such as power, systems, or values and ethics.", "Supports a point with a real example or evidence beyond the scenario (for example, how filtering worked at a real school).", "Ends with a justified judgement: to what extent, and why."], "tip": "Evaluate = weigh strengths and limits, then make a judgement. Top answers end with a clear, justified judgement."}}};
+const clipDurations = {"i1": 6.61, "i2": 7.52, "i3": 7.1, "i4": 11.17, "i5": 9.82, "i6": 12.47, "i7": 8.72, "i8": 7.33, "a-mac": 8.02, "a-dhcp": 11.61, "a-dns": 5.11, "a-gateway": 10.52, "a-tcp": 18.65, "a-policy": 15.83};
+// Render supplied text safely: drafts never become HTML.
+function escapeHTML(text){return String(text).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function answerHTML(text){
+ const terms=/\b(MAC filtering|MAC addresses|MAC address|hardware address|DHCP server|IP address|subnet mask|default gateway|acceptable use policy|acknowledgements|acknowledgement|numbered segments|segment|firewall|subnet|TCP|UDP|DNS|VPN)\b/gi;
+ return escapeHTML(text).split(/(<[^>]*>)/).map(part=>part.startsWith('<')?part:part.replace(terms,'<strong>$&</strong>')).join('').replace(/\b(because|so|which means|which|although|but|this means|however|then)\b/gi,'<span class="link-word">$&</span>');
+}
+const stageKeys=['mac','dhcp','dns','gateway','tcp','policy'];
+function drawing(body,label){return `<svg viewBox="0 0 200 90" role="img" aria-label="${label}"><g fill="#fffdf8" stroke="#b26732" stroke-width="2">${body}</g></svg>`;}
+const analogyDrawings=[
+ drawing('<rect x="25" y="10" width="150" height="68" rx="9"/><path d="M40,28 H160 M40,50 H60 M40,64 H60"/><text x="100" y="30" text-anchor="middle">Class list</text><text x="112" y="60" text-anchor="middle">Your name ✓</text>','A class list name tag'),
+ drawing('<rect x="25" y="5" width="80" height="80" rx="5"/><path d="M37,18 H92 M37,24 H92 M90,45 V56"/><text x="65" y="48" text-anchor="middle">57</text><circle cx="145" cy="40" r="24"/><path d="M145,22 V40 L160,47"/><text x="145" y="81" text-anchor="middle">Lease</text>','A numbered locker and a lease clock'),
+ drawing('<rect x="45" y="3" width="110" height="84" rx="12"/><text x="100" y="28" text-anchor="middle">Contacts</text><path d="M58,38 H142"/><text x="100" y="58" text-anchor="middle">Name →</text><text x="100" y="78" text-anchor="middle">Number</text>','A contacts app finds a number from a name'),
+ drawing('<rect x="5" y="8" width="80" height="64" rx="6"/><path d="M100,50 H190 V72 H100 Z"/><text x="45" y="35" text-anchor="middle">Room?</text><text x="45" y="60" text-anchor="middle">Here ✓</text><text x="145" y="28" text-anchor="middle">Office</text><text x="145" y="66" text-anchor="middle">OUT →</text>','Check a room number, or use the office outgoing tray'),
+ drawing('<rect x="5" y="8" width="42" height="64" rx="4"/><rect x="52" y="8" width="42" height="64" rx="4"/><rect x="99" y="8" width="42" height="64" rx="4"/><text x="26" y="31" text-anchor="middle">1</text><text x="73" y="31" text-anchor="middle">2</text><text x="120" y="31" text-anchor="middle">3</text><text x="73" y="60" text-anchor="middle">got it ✓</text><path d="M153,35 H163 L180,22 V65 L163,52 H153 Z M188,29 Q202,44 188,60"/>','Numbered pages, got it ticks, and a live speaker'),
+ drawing('<rect x="5" y="22" width="88" height="40" rx="7"/><circle cx="25" cy="67" r="8"/><circle cx="75" cy="67" r="8"/><path d="M108,50 H192 V73 H108 Z M145,50 V80"/><text x="49" y="47" text-anchor="middle">Mail van</text><text x="150" y="30" text-anchor="middle">Office</text>','A delivery van and the school office desk')
+];
+for(let i=1;i<=6;i++){
+ const key=stageKeys[i-1],content=V2.stages[key];
+ $('s'+i).querySelector('h1').insertAdjacentHTML('afterend',`<aside class="analogy"><h2>Think of it like…</h2>${analogyDrawings[i-1]}<p class="analogy-text">${escapeHTML(content.analogy)}</p><button class="alt" data-listen="${key}" aria-pressed="false">🔊 Listen</button><p class="breaks">${escapeHTML(content.breaks)}</p></aside>`);
+ $('s'+i).insertAdjacentHTML('beforeend',`<aside class="use-it" id="use-it-${i}" hidden><h2>Use it in an answer</h2><p>${answerHTML(content.use_it)}</p><p class="note">Top answers link each step with because / so.</p></aside>`);
+}
+function showUseIt(){for(let i=1;i<=6;i++)$('use-it-'+i).hidden=!finished.has(i);}
+// One audio player, owned either by the intro or by one analogy card.
+const narration=$('narration');
+let audioOwner=null,audioAttempt=0;
+function stopAudio(){
+ audioAttempt++;narration.pause();narration.onended=null;narration.onerror=null;audioOwner=null;
+ document.querySelectorAll('[data-listen]').forEach(b=>{b.textContent='🔊 Listen';b.setAttribute('aria-pressed','false');});
+ $('sound-state').textContent='🔊 Sound off';
+}
+function playClip(id,owner,ended,failed){
+ stopAudio();audioOwner=owner;const attempt=audioAttempt;narration.src='audio/'+id+'.mp3';
+ narration.onended=()=>{if(audioOwner===owner&&audioAttempt===attempt)ended();};
+ narration.onerror=()=>{if(audioOwner===owner&&audioAttempt===attempt)failed();};
+ try{const playing=narration.play();if(playing)playing.catch(()=>{if(audioOwner===owner&&audioAttempt===attempt)failed();});}catch(_){failed();}
+}
+document.querySelectorAll('[data-listen]').forEach(b=>b.onclick=()=>{
+ const key=b.dataset.listen;if(audioOwner===key){stopAudio();return;}
+ pauseIntro();playClip('a-'+key,key,stopAudio,stopAudio);
+ if(audioOwner===key){b.textContent='■ Stop listening';b.setAttribute('aria-pressed','true');}
+});
+let introBeat=0,introPlaying=false,introSound=false,introTimer=null,introRemaining=0,introStarted=0;
+D2I.introSpeed=1;
+function sceneText(x,y,text,extra=''){return `<text x="${x}" y="${y}" text-anchor="middle" ${extra}>${text}</text>`;}
+function friendlyPacket(x,y){return `<g transform="translate(${x},${y})"><g class="intro-bounce"><rect width="68" height="48" rx="12" fill="#ffbb51" stroke="#784b17" stroke-width="2"/><path d="M4,6 L34,28 L64,6" fill="none" stroke="#784b17" stroke-width="2"/><circle cx="24" cy="32" r="2.5"/><circle cx="44" cy="32" r="2.5"/><path d="M28,39 Q34,44 40,39" fill="none" stroke="#784b17" stroke-width="2"/></g></g>`;}
+function introScene(n){
+ const label=(x,y,t)=>sceneText(x,y,t);
+ const panel=(x,y,w,h,color='#fffdf8')=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="16" fill="${color}" stroke="#0f766e" stroke-width="2"/>`;
+ let art='';
+ if(n===0||n===7){
+  art=panel(35,65,250,170,n===0?'#cceaff':'#fffdf8')+'<path d="M15,244 H305 L280,262 H40 Z" fill="#62c6cf"/>'+
+   label(160,98,n===0?'Tap your timetable':'Your timetable ✓')+panel(70,117,180,90,n===0?'#e4f3ff':'#ccf5e9')+
+   (n===0?label(160,152,'Timetable →')+'<path class="intro-slide" d="M207,206 V167 Q207,155 216,161 L223,177 L240,181 L239,206" fill="#ffb197" stroke="#9b512e" stroke-width="2"/>':label(160,151,'Maths · IB DS · Art')+label(160,185,'Lunch · PE · Music'))+
+   `<g class="intro-pop">${panel(75,10,170,42,n===0?'#b8dfff':'#ffdf88')}${label(160,39,n===0?'❄ FREEZE 0.00 s':'☀ UNFREEZE 0.2 s')}</g>`;
+ }else if(n===1){
+  art=label(160,32,'Your network card')+panel(50,62,220,160,'#75dcca')+'<path d="M70,222 V245 M100,222 V245 M130,222 V245 M160,222 V245 M190,222 V245 M220,222 V245 M250,222 V245" stroke="#f59e0b" stroke-width="9"/>'+`<g class="intro-pop">${panel(65,90,190,90,'#fff2d5')}${label(160,123,'MAC · local ID')}${label(160,156,MAC)}</g>`+friendlyPacket(126,233);
+ }else if(n===2){
+  art=label(160,30,'DHCP lends an address')+panel(15,65,100,120,'#99d8fb')+label(65,100,'School')+label(65,127,'DHCP')+'<path d="M118,130 H180" stroke="#0f766e" stroke-width="4"/>'+`<g class="intro-slide">${panel(140,110,165,110,'#ffdf88')}${label(222,141,'10.20.4.57')}${label(222,174,'◷ 8-hour lease')}</g>`+friendlyPacket(35,224)+label(196,257,'Same MAC ✓');
+ }else if(n===3){
+  art=label(160,27,'Find a name → get an IP')+panel(15,48,290,68,'#d5edff')+label(160,75,'timetable.harbourview')+label(160,99,'.example')+'<path d="M90,118 V160 M230,160 V118" stroke="#0f766e" stroke-width="4"/>'+panel(60,160,200,70,'#ffcfbc')+label(160,190,'DNS directory')+label(160,216,'203.0.113.40')+friendlyPacket(125,242);
+ }else if(n===4){
+  art=label(160,28,'Is it on our network?')+panel(15,45,290,80,'#e2f0ff')+label(160,75,'203.0.113.40 ≠')+label(160,105,'10.20.4.___  ✕')+'<path d="M75,130 V211 H135" stroke="#0f766e" stroke-width="4" fill="none"/>'+`<g class="intro-slide">${friendlyPacket(40,158)}</g>`+panel(142,145,163,115,'#9be2ce')+label(224,175,'Default gateway')+label(224,207,'10.20.4.1')+label(224,240,'→ Internet');
+ }else if(n===5){
+  art=label(160,26,'TCP: connect, check, resend')+panel(10,44,300,48,'#d5edff')+label(160,75,'SYN →  ← SYN-ACK  ACK →')+label(160,121,'No ACK for 4 → timer → resend');
+  for(let j=1;j<=6;j++)art+=`<g class="${j===4?'intro-retry':'intro-pop'}" style="${j===4?'':`animation-delay:${j*.07}s`}">${panel(12+(j-1)*50,145,44,58,j===4?'#ffb599':'#91dfca')}${label(34+(j-1)*50,180,String(j))}</g>`;
+  art+='<g class="intro-loss">'+label(184,178,'✕')+'</g>'+label(160,231,'4: ✕ lost → ↻ resent → ✓')+label(160,266,'Receiver: 1 · 2 · 3 · 4 · 5 · 6');
+ }else{
+  art=label(160,27,'Firewall checks human rules');
+  for(let row=0;row<3;row++)for(let col=0;col<4;col++)art+=`<rect x="${35+col*63}" y="${49+row*29}" width="60" height="26" rx="5" fill="${row%2?'#ffbc8e':'#ffd4a8'}"/>`;
+  art+=panel(65,149,240,117,'#fffdf8')+label(185,178,'Clipboard: school rules')+label(185,213,'✓ Timetable ALLOWED')+label(185,245,'✕ Games BLOCKED')+friendlyPacket(8,161);
+ }
+ return `<svg viewBox="0 0 320 300" role="img" aria-label="${escapeHTML(V2.intro.beats[n].scene)}"><rect width="320" height="300" rx="20" fill="${n===0?'#cae4fa':'#def5f4'}"/>${art}</svg>`;
+}
+function renderIntro(){
+ $('intro-art').innerHTML=introScene(introBeat);$('intro-art').classList.toggle('paused',!introPlaying);
+ $('intro-caption').textContent=V2.intro.beats[introBeat].caption;
+ $('intro-beat').textContent=`Beat ${introBeat+1} of 8`;
+ $('intro-progress').innerHTML=['▣ MAC','◷ DHCP','☏ DNS','⇥ Gateway','▤ TCP','▦ Firewall'].map((name,i)=>`<li class="${introBeat>=i+1?'lit':''}">${introBeat>=i+1?'✓ ':''}${name}</li>`).join('');
+ $('intro-back').disabled=introBeat===0;$('intro-next').disabled=introBeat===7;
+ $('intro-finish').hidden=!finished.has(0)||introBeat!==7;
+ $('intro-pause').disabled=!introPlaying&&introRemaining<=0;$('intro-pause').textContent=introPlaying?'Pause':'Resume';
+}
+function pauseIntro(){
+ if(introPlaying){introRemaining=Math.max(1,introRemaining-(performance.now()-introStarted));}
+ introPlaying=false;clearTimeout(introTimer);introTimer=null;narration.pause();
+ if($('intro-art')){$('intro-art').classList.add('paused');$('intro-pause').textContent='Resume';}
+}
+function finishIntro(){stopAudio();introPlaying=false;introRemaining=0;clearTimeout(introTimer);done(0);renderIntro();}
+function advanceIntro(){if(!introPlaying)return;if(introBeat===7){finishIntro();return;}introBeat++;introRemaining=0;runIntroBeat();}
+function armIntroTimer(){clearTimeout(introTimer);introStarted=performance.now();introTimer=setTimeout(advanceIntro,introRemaining);}
+function runIntroBeat(resume=false){
+ introPlaying=true;
+ if(!resume||introRemaining<=0)introRemaining=(clipDurations[V2.intro.beats[introBeat].id]+.6)*1000*D2I.introSpeed;
+ armIntroTimer();renderIntro();
+ if(introSound){
+  const fail=()=>{stopAudio();introSound=false;$('sound-state').textContent='🔊 Sound off';};
+  if(resume&&audioOwner==='intro'){
+   try{const playing=narration.play();if(playing)playing.catch(fail);}catch(_){fail();}
+  }else playClip(V2.intro.beats[introBeat].id,'intro',advanceIntro,fail);
+  $('sound-state').textContent=introSound?'🔊 Sound on':'🔊 Sound off';
+ }else stopAudio();
+}
+function startIntro(sound){pauseIntro();stopAudio();introSound=sound;if(finished.has(0)&&introBeat===7)introBeat=0;introRemaining=0;runIntroBeat();}
+$('intro-sound').onclick=()=>startIntro(true);$('intro-silent').onclick=()=>startIntro(false);
+$('intro-pause').onclick=()=>{if(introPlaying){pauseIntro();renderIntro();}else runIntroBeat(true);};
+function selectBeat(delta){const playing=introPlaying;pauseIntro();stopAudio();introBeat=Math.max(0,Math.min(7,introBeat+delta));introRemaining=0;if(playing)runIntroBeat();else renderIntro();}
+$('intro-back').onclick=()=>selectBeat(-1);$('intro-next').onclick=()=>selectBeat(1);
+$('intro-replay').onclick=()=>{pauseIntro();stopAudio();introBeat=0;introRemaining=0;renderIntro();};
+$('intro-skip').onclick=$('intro-start').onclick=()=>goTo(1);
+$('intro-text').innerHTML=V2.intro.beats.map(b=>`<li>${escapeHTML(b.caption)}</li>`).join('');
+$('intro-finish').querySelector('.why').textContent=V2.why_it_matters;
+$('intro-text').insertAdjacentHTML('afterend',`<p>${escapeHTML(V2.analogy_setting)}</p>`);
+// Stage 8 practice: feedback is separate from teacher marking.
+const writing=V2.write_like_a_7;
+let drafts={answer:'',plan:Array(5).fill('')};
+try{const saved=JSON.parse(localStorage.getItem('d2i-drafts-v1'));if(saved&&typeof saved.answer==='string')drafts.answer=saved.answer;if(saved&&Array.isArray(saved.plan))drafts.plan=drafts.plan.map((_,i)=>typeof saved.plan[i]==='string'?saved.plan[i]:'');}catch(_){}
+let writeA=false,writeB=false,compared=false;
+const shuffled=[0,1,2,3,4];
+for(let i=shuffled.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[shuffled[i],shuffled[j]]=[shuffled[j],shuffled[i]];}
+if(shuffled.every((n,i)=>n===i))[shuffled[0],shuffled[1]]=[shuffled[1],shuffled[0]];
+let outline=shuffled,leaveOut=null;
+$('writing-content').innerHTML=`<p>${escapeHTML(writing.label)}</p><p class="scenario">${escapeHTML(writing.scenario)}</p><p class="note">Completion ticks are not marks. Drafts stay in this browser. Copy your work before changing devices.</p>
+ <section class="writing-part" id="write-a"><h2>${escapeHTML(writing.a.q)}</h2><fieldset><legend>Choose the settings</legend>${writing.a.options.map((option,i)=>`<label><input type="checkbox" name="write-a" value="${i}"> ${escapeHTML(option)}</label>`).join('')}</fieldset><button class="main" id="check-a">Check</button><div class="fb" id="write-a-fb" role="status"></div><p class="tip" id="tip-a" hidden>${escapeHTML(writing.a.tip)}</p></section>
+ <section class="writing-part" id="write-b"><h2>${escapeHTML(writing.b.q)}</h2><h3>Build the outline</h3><p>Move the steps into order. Mark one statement “Leave out”.</p><ol class="outline-list" id="outline"></ol><button class="main" id="check-b">Check</button><div class="fb" id="write-b-fb" role="status"></div><div id="outline-model" hidden><h3>Model outline</h3><ol>${writing.b.chain.map(t=>`<li>${escapeHTML(t)}</li>`).join('')}</ol><p class="tip">${escapeHTML(writing.b.tip)}</p></div></section>
+ <section class="writing-part" id="write-c"><h2>${escapeHTML(writing.c.q)}</h2><label for="your-answer">Your answer</label><textarea id="your-answer"></textarea><p id="word-count" role="status">0 words</p>${writing.c.checklist.map((t,i)=>`<label><input type="checkbox" id="self-check-${i}"> ${escapeHTML(t)}</label>`).join('')}<div class="opts"><button id="compare" class="main" disabled>Compare with a model answer</button><button id="stuck">I'm stuck, show me</button><button id="copy-answer">Copy my answer</button></div><div id="writing-model" hidden><h3>Model answer</h3><p id="model-answer">${answerHTML(writing.c.model)}</p><p class="tip">${escapeHTML(writing.c.tip)}</p></div></section>
+ <section class="writing-part" id="write-d"><h2>${escapeHTML(writing.d.q)}</h2>${writing.d.planner.map((item,i)=>`<label for="planner-${i}">${escapeHTML(item.label)}</label><p class="note" id="hint-${i}">${escapeHTML(item.hint)}</p><textarea id="planner-${i}" aria-describedby="hint-${i}"></textarea>`).join('')}<div class="opts"><button class="main" id="show-top">Show what a top answer does</button><button id="copy-plan">Copy my plan</button></div><ul id="top-answer" hidden>${writing.d.top_answer_does.map(t=>`<li>${escapeHTML(t)}</li>`).join('')}</ul><p class="tip">${escapeHTML(writing.d.tip)}</p></section><p id="draft-state" class="note" role="status"></p><div id="copy-fallback" class="copy-fallback" hidden><label for="copy-text">Select and copy this text</label><textarea id="copy-text" readonly></textarea></div>`;
+function writingDone(){if(writeA&&writeB&&compared)done(8);else{finished.delete(8);save();renderStrip();}}
+// A saved completion tick stays valid until a learner checks a new attempt.
+$('check-a').onclick=()=>{
+ const picked=[...document.querySelectorAll('[name="write-a"]:checked')].map(el=>writing.a.options[Number(el.value)]);
+ const wrong=picked.filter(t=>!writing.a.correct.includes(t));writeA=picked.length>=2&&!wrong.length;
+ feedback('write-a-fb',writeA,wrong.length?wrong.map(t=>writing.a.feedback_wrong[t]).join(' '):writeA?'These settings come from DHCP.':'Choose at least two settings that DHCP gives the laptop.');$('tip-a').hidden=false;writingDone();
+};
+function renderOutline(focus=null){
+ const texts=[...writing.b.chain,writing.b.distractor];
+ $('outline').innerHTML=outline.map((id,i)=>`<li data-outline="${id}" class="${leaveOut===id?'excluded':''}"><span>${escapeHTML(texts[id])}</span><div class="row"><button data-move="up" data-id="${id}" aria-label="Move statement ${i+1} up" ${i===0?'disabled':''}>↑</button><button data-move="down" data-id="${id}" aria-label="Move statement ${i+1} down" ${i===4?'disabled':''}>↓</button><button data-leave="${id}" aria-pressed="${leaveOut===id}">${leaveOut===id?'✓ Left out':'Leave out'}</button></div></li>`).join('');
+ if(focus){const b=$('outline').querySelector(focus);if(b&&!b.disabled)b.focus();}
+}
+$('outline').onclick=e=>{
+ const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.leave!==undefined){const id=Number(b.dataset.leave);leaveOut=leaveOut===id?null:id;renderOutline(`[data-leave="${id}"]`);}
+ else{const id=Number(b.dataset.id),i=outline.indexOf(id),next=i+(b.dataset.move==='up'?-1:1);if(next<0||next>=outline.length)return;[outline[i],outline[next]]=[outline[next],outline[i]];const dir=next===0?'down':next===4?'up':b.dataset.move;renderOutline(`[data-id="${id}"][data-move="${dir}"]`);}
+};
+$('check-b').onclick=()=>{
+ const included=outline.filter(n=>n!==leaveOut);const misplaced=included.findIndex((id,i)=>id!==i);
+ writeB=leaveOut===4&&misplaced===-1;
+ const message=leaveOut!==4?writing.b.distractor_feedback+(leaveOut!==null?' Keep all four mechanism steps.':' Leave that statement out.'):`Step ${misplaced+1} is out of place. It should be: ${writing.b.chain[misplaced]}`;
+ feedback('write-b-fb',writeB,writeB?'The four TCP steps are in order, and the distractor is left out.':message);$('outline-model').hidden=false;writingDone();
+};
+function saveDrafts(){try{localStorage.setItem('d2i-drafts-v1',JSON.stringify(drafts));$('draft-state').textContent='Draft saved in this browser.';}catch(_){$('draft-state').textContent='This browser cannot save drafts. Copy your work to keep it.';}}
+function updateWordCount(){const words=$('your-answer').value.trim().match(/\S+/g)||[];$('word-count').textContent=`${words.length} words`;$('compare').disabled=words.length<40&&!$('stuck').disabled;}
+$('your-answer').value=drafts.answer;$('your-answer').oninput=()=>{drafts.answer=$('your-answer').value;updateWordCount();saveDrafts();};
+for(let i=0;i<5;i++){$('planner-'+i).value=drafts.plan[i];$('planner-'+i).oninput=()=>{drafts.plan[i]=$('planner-'+i).value;saveDrafts();};}
+$('stuck').onclick=()=>{$('stuck').disabled=true;$('compare').disabled=false;$('compare').focus();};
+$('compare').onclick=()=>{$('writing-model').hidden=false;compared=true;writingDone();};
+$('show-top').onclick=()=>{$('top-answer').hidden=false;};
+async function copyWriting(text){
+ try{if(!navigator.clipboard)throw new Error('Use selection');await navigator.clipboard.writeText(text);$('draft-state').textContent='Copied. Paste into Google Classroom.';}
+ catch(_){$('copy-fallback').hidden=false;$('copy-text').value=text;$('copy-text').focus();$('copy-text').select();$('draft-state').textContent='Text selected. Press Ctrl+C (or Command+C), then paste into Google Classroom.';}
+}
+$('copy-answer').onclick=()=>copyWriting($('your-answer').value);
+$('copy-plan').onclick=()=>copyWriting(writing.d.planner.map((item,i)=>item.label+'\n'+$('planner-'+i).value).join('\n\n'));
+renderOutline();updateWordCount();
+
 syncMotion();showDestination();showRequest();goTo(current,false);
 </script>
 </body>
