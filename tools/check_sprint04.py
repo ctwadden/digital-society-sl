@@ -122,7 +122,7 @@ def main():
         assert lesson['videos'] == expected_videos
         assert lesson['student_url'] == json.loads((src/'forms-spec.json').read_text()).get('student_url', '')
         number = lesson['number']
-        expected_games = ['Packet Race'] + (['Fast Lane (Part B)'] if number == 3 else []) if number in (1,3) else [] if number == 5 else ['Packet Run'] + (['House Rules'] if number == 6 else [])
+        expected_games = ['Packet Race'] + (['Device to Internet (Part B)', 'Fast Lane (Part B)'] if number == 3 else []) if number in (1,3) else [] if number == 5 else ['Packet Run'] + (['House Rules'] if number == 6 else [])
         assert [g['title'] for g in lesson['games']] == expected_games
         texts = []
         dest = PAGE.parent/'lessons'/lesson['id']

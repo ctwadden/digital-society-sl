@@ -173,6 +173,10 @@
           "url": "../../games/packet-race/"
         },
         {
+          "title": "Device to Internet (Part B)",
+          "url": "../../simulations/device-to-internet/"
+        },
+        {
           "title": "Fast Lane (Part B)",
           "url": "../../simulations/fast-lane/"
         }

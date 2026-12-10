@@ -135,6 +135,11 @@
       "visible": true
     },
     {
+      "id": "sim-device-to-internet",
+      "title": "Device to Internet",
+      "visible": true
+    },
+    {
       "id": "sim-fast-lane",
       "title": "Fast Lane",
       "visible": true
