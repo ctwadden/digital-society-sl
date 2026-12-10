@@ -28,6 +28,19 @@ Every definition in Packet School is quoted word for word from the L4/L6 lesson 
 
 The SSL line is the only fact taken from neither source. The textbook mentions HTTPS but not TLS, so the explainer says TLS replaced an older protocol called SSL.
 
+## Why the names are hidden during play
+
+Students already know the names from the Networks chapter and the Security slides: HTTPS, firewall, phishing, DNS poisoning, encryption. A student who knows a name can match it to another name ("man-in-the-middle, so encryption") without knowing what happens to the message, or where. So during a run the game hides the names and tests the connection instead:
+
+- **The map does not name the stop you reach.** Each gate opens with "where are you?". The student works out the stop from the route they built, then picks its device, protocol and policy. Each slot has four options, mostly from the same route, so they have to know where the packet is, not just recognise a word.
+- **Gates come first, then the ambush**, so the student knows which stop is being attacked.
+- **Ambushes hide both names.** The attack shows only what it does (for example, "A fake access point imitates trusted Wi-Fi at the sender's first link"). Defender cards show what each defence does, not its name. The student matches mechanism to mechanism.
+- **Then they name the attack** from three card-block names (+50). Only after that does the game show the attack's name, the defence's name, why it worked and its LIMIT. That way the term is linked to the mechanism every time.
+
+The block is worth 100 and naming is worth 50, so the best possible score is unchanged and old best scores still compare fairly.
+
+What still helps a guesser: three defence descriptions share a word with their attack (password, flood, known flaw). Those words come from the card block, so I left them as written.
+
 ## Where the facts come from
 
 Every hop, device, protocol, policy, threat, defence, "why" and LIMIT comes from the JSON card block in the Sprint 4 Route Builder (`~/App/.scratch/ibds-s04-computers/games/route-builder/index.html`). The block is copied into `index.html` byte for byte. The test checks that copy against a pinned SHA-256 hash, and against the source too when it is on the machine.
@@ -77,8 +90,8 @@ Route Builder guardrails, which still apply:
 | Game part | Lesson | What students practise |
 |---|---|---|
 | Route draft | L4 | Put the stops of a real journey in order (text, email, Amazon order, video call). |
-| Gate locks | L4 | Tell apart the **device** at a stop, the **protocol** (rules for moving data) and the **policy** (a choice people or companies make). The Protocol slot hides this stop's policy as a trap, and the Policy slot hides its protocol. |
-| Ambushes | L6 | Match a threat to a defence that works on it. Every defence shows its LIMIT, and a wrong match shows what that defence really does. |
+| Gate locks | L4 | Work out where the packet is (the map hides the stop's name), then tell apart the **device** at a stop, the **protocol** (rules for moving data) and the **policy** (a choice people or companies make). The Protocol slot hides this stop's policy as a trap, and the Policy slot hides its protocol. |
+| Ambushes | L6 | Match what an attack does to what a defence does, with the names hidden, then name the attack. Every defence shows its LIMIT, and a wrong match shows what that defence really does. |
 | Close calls and debrief | L4 + L6 | Look back at mistakes, then write one defence and its limit in their own words. |
 | Boss: Hacker's turn | L6 | Think like the attacker: where does each attack happen, and what stops it? |
 

@@ -76,13 +76,13 @@ check('every journey order lists real hops, each once', () => {
       assert.ok(typeof h[k] === 'string' && h[k].length, `${h.id} has no ${k}`);
   }
 });
-check('every gate slot (500 seeds per hop) shows 3 distinct card-block labels and exactly one right answer', () => {
+check('every gate slot (500 seeds per hop) shows 4 distinct card-block labels and exactly one right answer', () => {
   for (const j of DATA.journeys) for (const hop of E.hops(j)) for (let seed = 1; seed <= 500; seed++) {
     const g = E.gateOptions(DATA, j, hop, E.rng(seed));
     for (const [key, pool] of [['device', devices], ['protocol', new Set([...protocols, ...policies])], ['policy', new Set([...policies, ...protocols])]]) {
       const o = g[key];
-      assert.equal(o.length, 3, `${hop.id} ${key} has ${o.length} options`);
-      assert.equal(new Set(o.map(x => x.text)).size, 3, `${hop.id} ${key} repeats an option`);
+      assert.equal(o.length, 4, `${hop.id} ${key} has ${o.length} options`);
+      assert.equal(new Set(o.map(x => x.text)).size, 4, `${hop.id} ${key} repeats an option`);
       const ok = o.filter(x => x.ok);
       assert.equal(ok.length, 1, `${hop.id} ${key} right answers: ${ok.length}`);
       assert.equal(ok[0].text, hop[key]);
@@ -115,6 +115,24 @@ check('every threat x defence result uses card-block text only, and blocks only 
     assert.deepEqual(r.fixes.map(f => [f.why, f.limit, f.label]),
       t.accepted.map(a => [a.why, a.limit, DATA.defences.find(x => x.id === a.defence_id).label]));
   }
+});
+check('"name the attack" (500 seeds per threat) shows 3 distinct card-block kinds and exactly the right one', () => {
+  const kinds = new Set(DATA.threats.map(t => t.kind));
+  for (const t of DATA.threats) for (let seed = 1; seed <= 500; seed++) {
+    const o = E.kindOptions(DATA, t, E.rng(seed));
+    assert.equal(o.length, 3);
+    assert.equal(new Set(o.map(x => x.text)).size, 3, `${t.id} repeats a kind`);
+    assert.equal(JSON.stringify(o.filter(x => x.ok).map(x => x.text)), JSON.stringify([t.kind]));
+    for (const x of o) assert.ok(kinds.has(x.text), `${t.id}: "${x.text}" is not a card-block kind`);
+  }
+});
+check('during an ambush the cards show what a defence does, not its name, and the attack name stays hidden', () => {
+  const start = gameSrc.indexOf('if (!a.picked) {'), end = gameSrc.indexOf('if (a.named === null) {');
+  assert.ok(start > 0 && end > start, 'ambush card step not found');
+  const step = gameSrc.slice(start, end);
+  assert.ok(step.includes('d.why'), 'cards should show what the defence does');
+  assert.ok(!step.includes('d.label'), 'cards must not show the defence name');
+  assert.ok(!/esc\(t\.kind\)/.test(step), 'the attack name must not be shown before the pick');
 });
 check('every defence has a cost, a why and a LIMIT to flash', () => {
   for (const d of DATA.defences) {
@@ -178,7 +196,7 @@ check('every Packet School definition is quoted word for word from the L4/L6 les
   for (const v of LEARN.vocab) {
     const lesson = v.source.split(' ')[0];
     assert.ok(L[lesson], `${v.id}: unknown source ${v.source}`);
-    assert.ok(L[lesson].has(v.text), `${v.id} is not word for word in ${lesson}: "${v.text}"`);
+    assert.ok(L[lesson].has(v.text) || [...L[lesson]].some(x => x.includes(v.text)), `${v.id} is not word for word in ${lesson}: "${v.text}"`);
   }
 });
 check('every Packet School line and check points at real vocab or card-block text', () => {

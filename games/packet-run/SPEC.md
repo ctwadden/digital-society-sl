@@ -24,13 +24,13 @@ The **Boss** picks one of the four routes at random, as a surprise. It differs f
 ## One run
 
 1. **Route draft.** Tap the hop that comes next. A right tile snaps into place; a wrong one bounces and costs 3 seconds, never the run. Time left becomes bonus points.
-2. **Travel.** At each hop:
-   - **Ambush**, if the card block puts a threat there. The hacker appears; the student plays one hero card from their coins, or none.
-     - A block shows the reason and the limit.
-     - A breach shows why it failed, what would have worked, and the hero's limit.
-   - **Gate**, with three slots: Device, Protocol, Policy.
-     - The Protocol slot includes this hop's own policy as a trap, and the Policy slot includes its own protocol. This trains the rule-versus-decision difference.
+2. **Travel.** At each hop (names hidden, Chad 10 Dec 2026: students knew the terms and could guess):
+   - **Gate** first, with three slots of four options: Device, Protocol, Policy. The map does not name the current stop or any later stop until its gate is unlocked.
+     - The Protocol slot includes this hop's own policy as a trap, and the Policy slot includes its own protocol. Other options come from the same route first.
      - All three right on the first try builds the streak: ×2 after 2 perfect gates, ×3 after 4. Each perfect gate earns a coin.
+   - **Ambush** next, if the card block puts a threat there. The attack shows its prompt only; cards show the hero name and what the defence does (`why`), not its label. The student plays one card from their coins, or none.
+     - Then **name the attack** from three card-block kinds (`kindOptions`), +50.
+     - Then the result: names, why or what it really does, and the LIMIT. A block is +100.
 3. **Arrival.** Score breakdown, 1–3 stars against the level's best possible score, and "close calls": each breach with its fix.
 4. **Debrief.** My route, my hardest hop (most wrong picks), and one defence and its limit in the student's own words. **Copy my debrief** puts it on the clipboard.
 
