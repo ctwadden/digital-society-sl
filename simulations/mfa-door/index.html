@@ -1,0 +1,831 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; connect-src 'none'; font-src 'none'; base-uri 'none'; form-action 'none'">
+<link rel="icon" href="data:,">
+<title>Who's at the door? · MFA lab · IB DS 3.4 Networks</title>
+<style>
+  :root{--paper:#f5f1e8;--card:#fffdf8;--ink:#1d2730;--muted:#5b6770;--teal:#0f766e;--coral:#c2410c;--night:#14232e;--amber:#f59e0b;--ok:#166534;--no:#9a3412}
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+  :focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+  .top{position:sticky;top:0;z-index:20;height:52px;background:var(--night);color:#fff;display:flex;align-items:center;gap:14px;padding:0 18px;font-size:14px}
+  .top span{opacity:.75}
+  .wrap{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:20px;padding:16px;max-width:1500px;margin:0 auto}
+  .left{position:sticky;top:68px;height:calc(100vh - 84px);display:flex;flex-direction:column;gap:10px}
+  .stage{position:relative;flex:1;min-height:260px;border-radius:10px;overflow:hidden;background:#efe9dc;box-shadow:inset 0 0 0 1px #e2dacb}
+  .stage canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
+  .overlay{position:absolute;top:10px;right:10px;display:flex;gap:6px;z-index:5}
+  .overlay button{background:#fffdf8;border:1px solid #d8cfbd;border-radius:7px;padding:5px 10px;font:600 13px system-ui;color:var(--ink);cursor:pointer}
+  .hint{position:absolute;left:12px;bottom:10px;font-size:12.5px;color:var(--muted);background:rgba(255,253,248,.88);padding:3px 8px;border-radius:6px;z-index:5}
+  .legend{position:absolute;left:10px;top:10px;z-index:5;background:rgba(255,253,248,.94);border:1px solid #e2dacb;border-radius:8px;padding:6px 8px;font-size:12px;display:flex;flex-direction:column;gap:4px;max-width:250px}
+  .legend b{font-size:12px}
+  .lbl{position:absolute;z-index:2;transform:translate(-50%,-100%);margin-top:-16px;pointer-events:none;font:600 12.5px system-ui;color:#fff;background:rgba(8,18,25,.9);border:1px solid rgba(255,255,255,.25);border-radius:6px;padding:4px 8px;white-space:nowrap}
+  .lbl::after{content:"";position:absolute;left:50%;top:100%;width:1.2px;height:14px;background:rgba(8,18,25,.9)}
+  .lbl::before{content:"";position:absolute;left:calc(50% - 3px);top:calc(100% + 12px);width:6px;height:6px;border-radius:50%;background:rgba(8,18,25,.9)}
+  .lbl.bad{background:#7f1d1d}.lbl.bad::after,.lbl.bad::before{background:#7f1d1d}
+  .handbar{background:var(--card);border-radius:8px;padding:8px 12px;display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;font-size:14.5px;box-shadow:0 1px 0 #e2dacb;min-height:42px}
+  .handchips{display:flex;flex-wrap:wrap;gap:6px}
+  .chip{display:inline-block;font:700 12.5px system-ui;border-radius:6px;padding:3px 8px;white-space:nowrap;box-shadow:0 1px 2px rgba(0,0,0,.2)}
+  .chip.know{background:#fde68a;color:#78350f;border:1px solid #b45309}
+  .chip.have{background:#99f6e4;color:#134e4a;border:1px solid #0f766e}
+  .chip.miss{background:#fff;color:#9f1239;border:2px dashed #e11d48}
+  .info{background:var(--card);border-left:4px solid var(--teal);border-radius:8px;padding:10px 14px;min-height:64px;font-size:15.5px;box-shadow:0 1px 0 #e2dacb}
+  .controls{background:var(--card);border-radius:8px;padding:10px 14px;box-shadow:0 1px 0 #e2dacb;display:flex;flex-direction:column;gap:8px}
+  .controls .ctitle{font:700 12px system-ui;letter-spacing:.06em;text-transform:uppercase;color:var(--teal)}
+  .choices{display:flex;flex-wrap:wrap;gap:6px}
+  .choices label{border:1px solid #d8cfbd;border-radius:8px;padding:5px 10px;font:600 13.5px system-ui;cursor:pointer;background:#fff}
+  .choices input{margin-right:6px}
+  .choices label:has(input:checked){border-color:var(--teal);background:#e6f3f1}
+  .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+  button.main{background:var(--teal);color:#fff;border:0;border-radius:8px;padding:8px 14px;font:600 14px system-ui;cursor:pointer}
+  button.alt{background:#fff;color:var(--ink);border:1px solid #cfc6b4;border-radius:8px;padding:8px 14px;font:600 14px system-ui;cursor:pointer}
+  button:disabled{opacity:.45;cursor:not-allowed}
+  .right{background:var(--card);border-radius:12px;padding:22px 26px;box-shadow:0 1px 0 #e2dacb;min-width:0}
+  .kicker{font:700 12px system-ui;letter-spacing:.08em;text-transform:uppercase;color:var(--teal)}
+  h1{font-size:32px;line-height:1.15;margin:4px 0 8px}
+  h2{font-size:21px;margin:24px 0 8px;padding-top:14px;border-top:1px solid #ece5d6}
+  h3{font-size:16.5px;margin:14px 0 4px}
+  .q{font-size:18px;font-weight:600;color:var(--coral);margin:0 0 8px}
+  .ican{background:#e6f3f1;border-radius:8px;padding:8px 12px;font-size:15px}
+  .hook{display:grid;grid-template-columns:200px 1fr;gap:16px;align-items:center;margin:10px 0}
+  .notif{background:#14232e;color:#e8f1f4;border-radius:22px;padding:14px;font-size:13px;box-shadow:0 6px 14px rgba(0,0,0,.18)}
+  .notif .app{display:flex;gap:6px;align-items:center;font-weight:700;color:#9fe7f5;font-size:12px}
+  .notif .app i{width:16px;height:16px;border-radius:4px;background:var(--teal);display:inline-block}
+  .notif .code{font:800 22px ui-monospace,Menlo,monospace;letter-spacing:.12em;color:#fff;margin:6px 0 2px}
+  .opts label{display:block;border:1px solid #ddd3c1;border-radius:8px;padding:8px 10px;margin:6px 0;cursor:pointer;background:#fff}
+  .opts input{margin-right:8px}
+  .fb{border-radius:8px;padding:10px 12px;margin:8px 0;font-size:15px}
+  .fb.ok{background:#dcf5e3;color:var(--ok)}.fb.no{background:#fdeadf;color:var(--no)}.fb.wait{background:#eef3f6;color:#334155}
+  .mission{border:1px solid #e3dac8;border-radius:10px;padding:10px 12px;margin:10px 0;background:#fff}
+  .mission.locked{opacity:.55;background:#f7f3ea}
+  .mission.current{border:2px solid var(--teal)}
+  .mission .mh{display:flex;gap:8px;align-items:baseline;justify-content:space-between}
+  .mission .mh b{font-size:16px}
+  .mission .st{font:700 12px system-ui;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+  .mission.done .st{color:var(--ok)}
+  .record{background:#f7f3ea;border-radius:8px;padding:8px 10px;margin-top:8px}
+  .big{border-radius:10px;padding:10px 14px;margin:8px 0;background:#fff;border:1px solid #e3dac8}
+  .big b.n{display:inline-block;width:24px;height:24px;border-radius:50%;background:var(--teal);color:#fff;text-align:center;line-height:24px;margin-right:6px;font-size:13px}
+  table{border-collapse:collapse;width:100%;font-size:14px;margin:6px 0}
+  th,td{border-bottom:1px solid #e8e0cf;padding:5px 6px;text-align:left;vertical-align:top}
+  th{background:#f3eee2}
+  .terms{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+  .terms button{border:1px dashed #b8ad97;background:#fff;border-radius:999px;padding:3px 10px;font:600 13px system-ui;cursor:pointer}
+  .sort{display:grid;grid-template-columns:1fr auto;gap:6px 10px;align-items:center;margin:6px 0}
+  .sort .btns{display:flex;gap:4px}
+  .sort .btns button{border:1px solid #cfc6b4;background:#fff;border-radius:6px;padding:3px 9px;font:600 13px system-ui;cursor:pointer}
+  .sort .btns button[aria-pressed=true].right-ans{background:#dcf5e3;border-color:var(--ok)}
+  .sort .btns button[aria-pressed=true].wrong-ans{background:#fdeadf;border-color:var(--no)}
+  .stake{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+  .stake button{border:1px solid #cfc6b4;background:#fff;border-radius:8px;padding:5px 10px;font:600 13.5px system-ui;cursor:pointer}
+  .stake button[aria-pressed=true]{background:var(--night);color:#fff;border-color:var(--night)}
+  .case{border:1px solid #e3dac8;border-radius:8px;padding:10px 12px;margin:8px 0;background:#fff}
+  label.fld{font-weight:600;font-size:14px}
+  dl.def dt{font-weight:700;margin-top:8px}dl.def dd{margin:0;color:#334155}
+  .note{font-size:13.5px;color:var(--muted)}
+  .tabs{display:flex;gap:6px;margin:12px 0 4px;border-bottom:2px solid #ece5d6;position:sticky;top:52px;background:var(--card);z-index:5;padding-top:6px}
+  .tabs button{border:0;background:none;padding:8px 14px;font:700 15px system-ui;color:var(--muted);cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-2px}
+  .tabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--teal)}
+  .next{margin-top:22px;display:flex;gap:8px;justify-content:flex-end}
+  .checklist label{display:block;margin:4px 0}
+  @media (max-width:860px){.wrap{grid-template-columns:1fr}.left{position:static;height:auto}.stage{height:60vh;flex:none}.hook{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="top"><b>IB Digital Society</b><span>3.4 Networks › Security › Multi-factor authentication</span><span style="margin-left:auto">Lab</span></div>
+
+<div class="wrap">
+  <section class="left" aria-label="Simulation">
+    <div class="stage" id="stage">
+      <canvas id="cv" tabindex="0" aria-label="3D model of a school portal. An attacker on the left sends a sign-in attempt, a moving dot, through check 1 (password) and check 2 (a second kind of proof). The strip under the scene lists the proof the attacker has. Riley's phone is at the front. Inside are Riley's files and a teacher-only gradebook. Arrow keys turn the view, plus and minus zoom, 0 resets."></canvas>
+      <div class="overlay">
+        <button id="zin" aria-label="Zoom in">+</button>
+        <button id="zout" aria-label="Zoom out">−</button>
+        <button id="vreset">Reset view</button>
+        <button id="motion" aria-pressed="true">Motion: on</button>
+      </div>
+      <div class="hint">Drag to turn · keys: arrows, + / −, 0</div>
+    </div>
+    <div class="handbar" aria-live="polite"><b>The attacker has:</b> <span id="hand" class="handchips"><span class="note">nothing yet</span></span></div>
+    <div class="info" id="info" aria-live="polite"><b>Start here.</b> Read Riley's text message, then make your prediction.</div>
+    <div class="controls" id="controls" aria-label="Lab controls">
+      <div class="ctitle" id="ctlTitle">Make your prediction first</div>
+      <div id="ctl"></div>
+      <div class="row">
+        <button class="main" id="run" disabled>Run</button>
+        <button class="alt" id="reset">Start over</button>
+      </div>
+    </div>
+  </section>
+
+  <article class="right">
+    <div class="kicker">3.4 Networks · Security lab 1</div>
+    <h1>Who's at the door?</h1>
+    <p class="q">If someone steals your password, what still keeps them out?</p>
+    <p class="ican"><b>I can</b> explain why a stolen password is not enough to get in when multi-factor authentication is on, and name two ways attackers still get around it.</p>
+    <p class="note" style="margin:6px 0 0"><b>Multi-factor authentication (MFA)</b> means signing in with two or more <b>different kinds</b> of proof. <b>Authentication</b> means checking who someone is.</p>
+
+    <div class="tabs" role="tablist" aria-label="Lab parts">
+      <button role="tab" id="t-lab" aria-selected="true" aria-controls="tab-lab">Lab</button>
+      <button role="tab" id="t-more" aria-selected="false" aria-controls="tab-more">Go further (aiming for a 7)</button>
+    </div>
+
+    <!-- ================= LAB ================= -->
+    <section id="tab-lab" role="tabpanel" aria-labelledby="t-lab">
+      <h2 style="border:0;padding-top:4px">You've lived this</h2>
+      <div class="hook">
+        <div class="notif" role="img" aria-label="Text message: Harbourview Portal, 7:40 AM. Someone is signing in to your account on a new device. Your code is 418 207. Don't share this code.">
+          <div class="app"><i></i>HARBOURVIEW PORTAL · 7:40 AM</div>
+          <div>Someone is signing in to your account on a new device. Your code is</div>
+          <div class="code">418 207</div>
+          <div>Don't share this code.</div>
+        </div>
+        <div>
+          <p><b>Riley</b> (a made-up student) got this text. Riley wasn't signing in. Someone else was, and they had typed Riley's <b>real password</b>.</p>
+          <p>So why the text? And did they get in?</p>
+        </div>
+      </div>
+
+      <h2>Predict</h2>
+      <fieldset class="opts" id="predict" style="border:0;padding:0;margin:0">
+        <legend><b>Someone has Riley's correct password. The portal also sends a code to Riley's phone. What happens?</b></legend>
+        <label><input type="radio" name="p" value="in">They get in, because the password is right.</label>
+        <label><input type="radio" name="p" value="stop">They are stopped at the code, because they don't have Riley's phone.</label>
+        <label><input type="radio" name="p" value="knows">The portal can tell it isn't Riley typing.</label>
+      </fieldset>
+      <div id="pfb"></div>
+
+      <h2>Missions</h2>
+      <p class="note">Watch the 3D scene. Each check's label says what proof it needs. The strip under the scene shows what proof the attacker has: <span class="chip know">KNOW</span> something you know, <span class="chip have">HAVE</span> something you have, <span class="chip miss">✗ MISSING</span> proof they don't have. The moving dot is the sign-in attempt: it turns red when it is stopped. After each run, record what you saw.</p>
+      <div id="missions"></div>
+
+      <h3>My notebook</h3>
+      <table><thead><tr><th>#</th><th>What I tried</th><th>What happened</th></tr></thead><tbody id="notebook"><tr><td colspan="3" class="note">No runs yet.</td></tr></tbody></table>
+
+      <section id="found" hidden>
+        <h2>What you found</h2>
+        <div class="big"><b class="n">1</b><b>A password is one proof.</b> It is something you <b>know</b>. Anyone who knows it looks like you to the portal.</div>
+        <div class="big"><b class="n">2</b><b>MFA asks for a different kind of proof.</b> Multi-factor authentication (MFA) means proof of two or more <b>different kinds</b>: something you know, something you have, something you are. A stolen password doesn't come with your phone. A second thing you know (like a pet's name) doesn't help, because it can be found or stolen the same way.</div>
+        <div class="big"><b class="n">3</b><b>MFA isn't perfect.</b> Attackers trick people into handing over the second proof: a <b>tired tap</b> on a 2 a.m. pop-up, or typing a code into a <b>fake page</b>. <b>Number matching</b> blocks the tired tap. A <b>security key</b> blocks the fake page.</div>
+        <div class="big"><b class="n">4</b><b>Getting in isn't getting everything.</b> The attacker could only open what Riley's account is allowed to open. That is <b>authorization</b>.</div>
+      </section>
+
+      <h2>Say it in your own words</h2>
+      <p>Was your prediction right? Why was the attacker stopped by the phone code but not by the pet's-name question?</p>
+      <div class="terms" id="termBtns"></div>
+      <p>Write this in your Google Form (Page 3).</p>
+
+      <h2>Key words</h2>
+      <dl class="def">
+        <dt>Authentication</dt><dd>Checking <b>who</b> someone is before letting them in.</dd>
+        <dt>Factor</dt><dd>One kind of proof: something you <b>know</b> (password, pet's name), something you <b>have</b> (phone, security key), or something you <b>are</b> (fingerprint, face).</dd>
+        <dt>Multi-factor authentication (MFA)</dt><dd>Signing in with two or more <b>different kinds</b> of factor.</dd>
+        <dt>Authorization</dt><dd>Deciding <b>what</b> a signed-in account is allowed to open.</dd>
+        <dt>MFA fatigue</dt><dd>Sending pop-up after pop-up until a tired person taps Approve.</dd>
+        <dt>Phishing</dt><dd>Tricking someone into typing their details into a fake page or message.</dd>
+      </dl>
+
+      <h2>Check yourself</h2>
+      <p><b>Sort these proofs.</b> Is each one something you know, have, or are?</p>
+      <div class="sort" id="sort"></div>
+      <div id="checks"></div>
+
+      <p>Done with the missions? Use the box below to go back to your Google Form. The Page 4 check uses a new story, so you'll need what you understood, not what you clicked. Want more? Try <b>Go further</b> first.</p>
+      <div class="next"><button class="main" data-go="more">Go further →</button></div>
+    </section>
+
+    <!-- ================= GO FURTHER ================= -->
+    <section id="tab-more" role="tabpanel" aria-labelledby="t-more" hidden>
+      <p class="note" style="margin-top:12px">For after the lab, when you can explain the four ideas in "What you found". This is the step from understanding to evaluating.</p>
+      <h2 style="border:0;padding-top:4px">A real case: Uber, September 2022</h2>
+      <div class="case">
+        <p>An attacker got the password of a contractor who worked for Uber. Uber said the password was probably <b>bought online</b> after malware infected the contractor's personal device.</p>
+        <p>The attacker tried to sign in again and again. Each time, the contractor got a <b>sign-in approval request</b>, which blocked the attacker at first. In the end the contractor <b>accepted one</b>. News reports say the attacker also messaged the contractor on WhatsApp, pretending to be from Uber's IT team.</p>
+        <p>Once inside, the attacker found other accounts with <b>higher permissions</b> and used them to reach internal tools, including Slack and Google Workspace.</p>
+        <p class="note">Sources: Uber, <i>Security update</i> (newsroom, 19 Sept 2022), uber.com/newsroom/security-update · Dark Reading, “Uber: Lapsus$ targeted external contractor with MFA bombing attack” (Sept 2022). Reports said Uber had not switched on number matching; treat that as reported, not confirmed by Uber.</p>
+      </div>
+      <p><b>Match it to the lab.</b> Which of your runs is closest to the Uber attack? Would number matching have stopped it? Careful: the attacker was also messaging the contractor, and number matching doesn't stop someone who talks you into typing the number.</p>
+      <p>Write this in your Google Form (Page 5, G1).</p>
+
+      <h2>Who is affected?</h2>
+      <div class="stake" id="stakeBtns" role="group" aria-label="Stakeholders"></div>
+      <div id="stakeOut" class="case" aria-live="polite">Choose a group to see what it wants and what MFA costs it.</div>
+
+      <h2>Build a paragraph</h2>
+      <p class="note">Plan one or two sentences for each prompt.</p>
+      <ol><li>Claim: how far does MFA protect an account?</li><li>Evidence from the lab (name a run and what happened)</li><li>Evidence from the Uber case</li><li>Counterclaim: what MFA does not stop, or what it costs</li><li>Judgement: to what extent, and under what condition?</li></ol>
+      <p>Write the paragraph in your Google Form (Page 5, G2), answering the exam-style question below.</p>
+
+      <h2>Exam-style question</h2>
+      <p><b>To what extent is multi-factor authentication enough to protect an organization from attacks like the one on Uber in 2022?</b> [8 marks]</p>
+      <div class="checklist" aria-label="Self-check">
+        <label><input type="checkbox"> I explained how MFA works using “factor” and the kinds of factor.</label>
+        <label><input type="checkbox"> I used evidence from my own lab runs.</label>
+        <label><input type="checkbox"> I used the Uber case accurately, without adding details.</label>
+        <label><input type="checkbox"> I named at least two stakeholders and how each is affected.</label>
+        <label><input type="checkbox"> I included what MFA does not stop, or what it costs.</label>
+        <label><input type="checkbox"> I ended with a judgement that says “to what extent” and under what condition.</label>
+      </div>
+      <p class="note">This self-check is a guide, not the official IB markband.</p>
+
+      <h2>What does this model leave out?</h2>
+      <p>Name two ways a real portal or a real attacker is different from this model.</p>
+      <p>Write this in your Google Form (Page 5, G3).</p>
+      <details><summary>Compare with some ideas (after you write)</summary>
+        <ul>
+          <li>Codes sent by text message can be stolen if an attacker tricks the phone company into moving your number to their SIM card (SIM swapping). App pop-ups and security keys avoid that.</li>
+          <li>“Forgot password” and account recovery can be a back door around MFA.</li>
+          <li>Security keys and passkeys stop fake pages, but not malware already on your device. They cost money and can be lost.</li>
+          <li>Number matching adds a few seconds to every real sign-in. Across a whole school that adds up, so there is a trade-off between safety and convenience.</li>
+          <li>Real attackers also guess passwords. Long passphrases of random words take far longer to guess than short or common passwords.</li>
+        </ul>
+      </details>
+
+      <div class="next"><button class="alt" data-go="lab">← Lab</button></div>
+    </section>
+
+    <section style="border:3px solid var(--teal);background:#e6f4f1"><h2>Finished? Go back to your Google Form</h2><p>Switch to your Form tab and press <b>Next</b>. Page 3 asks for your own words: why the phone code stopped the attacker. Then close this lab before the Page 4 check.</p></section>
+<h2>Text version</h2>
+    <details><summary>Everything the 3D model shows, as text</summary><p>This lab saves nothing. Write your own words in your Google Form (Page 3), and Go further answers on Page 5. Finished? Go back to your Google Form tab and press Next.</p>
+      <ul>
+        <li>The scene: an attacker's laptop (left) → check 1, which needs a password (something you know) → check 2, which needs a second proof (shown only when switched on) → inside the portal, Riley's files and a teacher-only gradebook. Riley's phone is at the front. The strip “The attacker has:” lists which proof the attacker carries.</li>
+        <li>Mission 1, the stolen password: the attacker carries Riley's password (KNOW). There is no check 2, so the attacker gets in. Riley's files open; the gradebook stays locked because Riley's account isn't allowed to open it (authorization).</li>
+        <li>Mission 2, a security question: check 2 asks for “First pet's name?” (KNOW). The attacker finds “Biscuit” on Riley's public profile and gets in. Two things you know count as one kind of proof.</li>
+        <li>Mission 2, a phone code: check 2 needs a code from Riley's phone (HAVE). The attacker carries only the password; the phone is MISSING, so the attacker is stopped.</li>
+        <li>Mission 3, 2 a.m. pop-ups: the attacker sends 20 Approve pop-ups. On number 14 Riley taps Approve to make them stop, which hands the attacker the HAVE proof, and the attacker gets in (MFA fatigue). With number matching, Riley must type a number shown on the attacker's sign-in screen; Riley can't see it, so the attacker is stopped.</li>
+        <li>Mission 3, a fake page (phishing): Riley types the password and then the phone code into a fake copy of the portal. The attacker uses both at once and gets in. With a security key, the key checks the website's address, sees it is not the real portal, and refuses to answer, so the attacker is stopped at check 2.</li>
+      </ul>
+    </details>
+  </article>
+</div>
+
+<script src="vendor/three.min.js"></script>
+<script>
+(function(){
+'use strict';
+var $ = function(id){ return document.getElementById(id); };
+
+/* MODEL START */
+// Everything here is made up for teaching: Riley, the portal and the attacks.
+var FACTORS = {
+  none:        {name:'No second check', kind:null},
+  question:    {name:'Security question', kind:'know'},
+  code:        {name:'Code on Riley\'s phone', kind:'have'},
+  push:        {name:'Approve pop-up', kind:'have'},
+  numberMatch: {name:'Pop-up with number matching', kind:'have'},
+  key:         {name:'Security key', kind:'have'}
+};
+var PUSHES_SENT = 20, TIRED_AT = 14;
+
+// attack: 'known' (the attacker has the password) | 'fatigue' (pop-ups at 2 a.m.) | 'fakepage' (phishing)
+function attempt(setup, attack){
+  var k = setup.factor || 'none', f = FACTORS[k];
+  var r = {attack:attack, factor:k, kind:f.kind, gotIn:false, stoppedAt:null, outcome:null, approvedAt:null};
+  // Check 1: the attacker has the password in every attack here (stolen, or typed into a fake page).
+  if (k === 'none'){ r.gotIn = true; r.outcome = 'inNoSecond'; return r; }
+  if (k === 'question'){ r.gotIn = true; r.outcome = 'inQuestion'; return r; }              // a second KNOW proof, found on a public profile
+  if (attack === 'fakepage' && k === 'key'){ r.stoppedAt = 'second'; r.outcome = 'keyStopsFake'; return r; } // a key only answers the real website
+  if (attack === 'fakepage'){ r.gotIn = true; r.outcome = 'fakeIn'; return r; }            // Riley types the code into the fake page; used at once
+  if (attack === 'fatigue' && k === 'push'){ r.gotIn = true; r.approvedAt = TIRED_AT; r.outcome = 'fatigueIn'; return r; }
+  if (attack === 'fatigue' && k === 'numberMatch'){ r.stoppedAt = 'second'; r.outcome = 'fatigueStop'; return r; }
+  r.stoppedAt = 'second'; r.outcome = 'stopNoPhone'; return r;                             // a HAVE proof the attacker doesn't have
+}
+// What a signed-in account may open (authorization)
+var LOCKERS = [{id:'riley', name:'Riley\'s files', allowed:true}, {id:'grades', name:'Gradebook (teacher only)', allowed:false}];
+function canOpen(account, lockerId){ for (var i=0;i<LOCKERS.length;i++) if (LOCKERS[i].id === lockerId) return account === 'riley' ? LOCKERS[i].allowed : false; return false; }
+/* MODEL END */
+
+var OUTCOMES = {
+  inNoSecond:   'Got in: the password was the only check, and the attacker had it.',
+  inQuestion:   'Got in: the attacker found the pet\'s name on Riley\'s public profile.',
+  stopNoPhone:  'Stopped at check 2: the attacker doesn\'t have Riley\'s phone.',
+  fatigueIn:    'Got in: Riley tapped Approve on pop-up ' + TIRED_AT + ' just to make them stop.',
+  fatigueStop:  'Stopped: Riley couldn\'t see the number on the attacker\'s screen, so couldn\'t approve.',
+  fakeIn:       'Got in: Riley typed the password and the code into a fake page, and the attacker used them at once.',
+  keyStopsFake: 'Stopped: the security key only answers the real website, not the fake one.',
+  x_pwStop:  'Stopped at check 1: the portal noticed it wasn\'t Riley typing.',
+  x_petStop: 'Stopped at check 2: the attacker didn\'t know the pet\'s name.',
+  x_codeIn:  'Got in: the attacker typed the code from Riley\'s phone.',
+  x_popStop: 'Stopped: Riley tapped Deny on every pop-up.',
+  x_numIn:   'Got in: Riley typed the number and approved the attacker.',
+  x_fakeStop:'Stopped: a code from Riley\'s phone doesn\'t work on a fake page.',
+  x_keyIn:   'Got in: Riley touched the security key and the fake page used its answer.'
+};
+var DISTRACT = {
+  inNoSecond:['x_pwStop','stopNoPhone'], inQuestion:['x_petStop','stopNoPhone'], stopNoPhone:['x_codeIn','inQuestion'],
+  fatigueIn:['x_popStop','fatigueStop'], fatigueStop:['x_numIn','fatigueIn'],
+  fakeIn:['x_fakeStop','keyStopsFake'], keyStopsFake:['x_keyIn','fakeIn']
+};
+var RUNS3 = {
+  tired:    {attack:'fatigue',  factor:'push',        label:'Trick 1: 20 pop-ups at 2 a.m.'},
+  tiredFix: {attack:'fatigue',  factor:'numberMatch', label:'Fix 1: pop-ups with number matching'},
+  fake:     {attack:'fakepage', factor:'code',        label:'Trick 2: a fake login page'},
+  fakeFix:  {attack:'fakepage', factor:'key',         label:'Fix 2: fake page vs a security key'}
+};
+var G2_NEEDS = {
+  question:'Check 2 needs: something you KNOW (pet\'s name)',
+  code:'Check 2 needs: something you HAVE (code from Riley\'s phone)',
+  push:'Check 2 needs: something you HAVE (Approve on Riley\'s phone)',
+  numberMatch:'Check 2 needs: something you HAVE (the number, typed on Riley\'s phone)',
+  key:'Check 2 needs: something you HAVE (an answer from Riley\'s security key)'
+};
+var MISSIONS = [
+  {id:1, title:'The stolen password', run:'Send the attacker in',
+   goal:'Riley used the same password on a game site that got hacked. Now the attacker has it. Riley\'s portal checks only the password. Press the button and watch.',
+   need:['inNoSecond'], needText:'Watch one run, then record it.',
+   lesson:'A password is one proof: something you <b>know</b>. Anyone who knows it looks like Riley. But look at the lockers: Riley\'s files opened, the gradebook didn\'t. The attacker only gets what Riley\'s account is allowed to open. That is called <b>authorization</b>.'},
+  {id:2, title:'Add a second check', run:'Send the attacker in',
+   goal:'The portal adds a second check. Try both kinds below. Watch “The attacker has:” under the scene: what proof do they have, and what is missing?',
+   need:['inQuestion','stopNoPhone'], needText:'Run and record both: the security question and the phone code.',
+   lesson:'The pet\'s name is another thing you <b>know</b>, so the attacker found it. The phone code needs something you <b>have</b>, so the attacker was stopped. Proof of <b>different kinds</b> is called <b>multi-factor authentication (MFA)</b>.'},
+  {id:3, title:'Ways around it', run:'Run it',
+   goal:'Attackers know about MFA, so they try to trick Riley into handing over the second proof. Run both tricks, then run the fix for each.',
+   need:['fatigueIn','fatigueStop','fakeIn','keyStopsFake'], needText:'Run and record all four: two tricks and two fixes.',
+   lesson:'MFA is strong, not perfect. A <b>tired tap</b> (MFA fatigue) and a <b>fake page</b> (phishing) both get Riley to hand over the second proof. <b>Number matching</b> stops the tired tap. A <b>security key</b> stops the fake page, because it only answers the real website. Number matching does <b>not</b> stop the fake page.'}
+];
+var S;
+function resetModel(){ S = {prediction:null, mission:0, recorded:{}, notebook:[], pending:null, stake:null, checks:{}, sort:{}}; }
+
+/* ================= Three.js scene ================= */
+var canvas = $('cv'), stageEl = $('stage');
+var renderer = new THREE.WebGLRenderer({canvas:canvas, antialias:true});
+renderer.setPixelRatio(Math.min(window.devicePixelRatio||1, 1.5));
+if ('outputColorSpace' in renderer) renderer.outputColorSpace = THREE.SRGBColorSpace; else renderer.outputEncoding = THREE.sRGBEncoding;
+renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 0.85;
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap; renderer.shadowMap.autoUpdate = false;
+var scene = new THREE.Scene(); scene.background = new THREE.Color('#efe9dc');
+var camera = new THREE.OrthographicCamera(-10,10,10,-10,0.1,200);
+var VIEW0 = {az:Math.PI/4, el:0.62};
+var view = {az:VIEW0.az, el:VIEW0.el, zoom:1, target:new THREE.Vector3(-0.6,1.7,0.6)};
+scene.add(new THREE.HemisphereLight('#fffaf0','#b9ae98',0.75));
+var key = new THREE.DirectionalLight('#fff3e2',1.6); key.position.set(8,16,10); key.castShadow = true;
+key.shadow.mapSize.set(1024,1024); key.shadow.radius = 3; key.shadow.bias = -0.0006; key.shadow.normalBias = 0.03;
+var sc = key.shadow.camera; sc.left=-15; sc.right=15; sc.top=15; sc.bottom=-15; sc.near=1; sc.far=50; scene.add(key);
+var fill = new THREE.DirectionalLight('#a9c8ff',0.35); fill.position.set(-10,6,-4); scene.add(fill);
+
+var INK = new THREE.LineBasicMaterial({color:'#2a2f36', transparent:true, opacity:0.55});
+function mat(c,o){ o=o||{}; return new THREE.MeshStandardMaterial({color:c, roughness:o.r!=null?o.r:0.62, metalness:o.m||0, emissive:o.e||'#000', emissiveIntensity:o.ei||0, transparent:!!o.op, opacity:o.op||1}); }
+function outline(m){ m.add(new THREE.LineSegments(new THREE.EdgesGeometry(m.geometry, 35), INK)); return m; }
+function rboxGeo(w,h,d,r){
+  r = Math.min(r, w/2-0.001, h/2-0.001, d/2-0.001);
+  var s = new THREE.Shape(), x=-w/2+r, y=-h/2+r, W=w-2*r, H=h-2*r;
+  s.moveTo(x,y); s.lineTo(x+W,y); s.lineTo(x+W,y+H); s.lineTo(x,y+H); s.lineTo(x,y);
+  var g = new THREE.ExtrudeGeometry(s,{depth:d-2*r, bevelEnabled:true, bevelThickness:r, bevelSize:r, bevelSegments:3, curveSegments:4});
+  g.translate(0,0,-(d-2*r)/2); g.computeVertexNormals(); return g;
+}
+function sh(m){ m.castShadow = true; m.receiveShadow = true; return m; }
+function put(m,x,y,z,p){ m.position.set(x,y,z); (p||scene).add(m); return m; }
+function rbox(w,h,d,r,c,o){ return sh(outline(new THREE.Mesh(rboxGeo(w,h,d,r), mat(c,o)))); }
+function box(w,h,d,c,o){ return sh(outline(new THREE.Mesh(new THREE.BoxGeometry(w,h,d), mat(c,o)))); }
+function canvasTex(w,h,draw){
+  var c = document.createElement('canvas'); c.width=w; c.height=h; var t = new THREE.CanvasTexture(c);
+  t.userData.draw = function(fn){ var g = c.getContext('2d'); g.clearRect(0,0,w,h); fn(g,w,h); t.needsUpdate = true; };
+  t.userData.draw(draw);
+  if ('colorSpace' in t) t.colorSpace = THREE.SRGBColorSpace; else t.encoding = THREE.sRGBEncoding; t.anisotropy = 4; return t;
+}
+function rr(g,x,y,w,h,r){ g.beginPath(); g.moveTo(x+r,y); g.arcTo(x+w,y,x+w,y+h,r); g.arcTo(x+w,y+h,x,y+h,r); g.arcTo(x,y+h,x,y,r); g.arcTo(x,y,x+w,y,r); g.closePath(); }
+function panel(tex, w, h){ return new THREE.Mesh(new THREE.PlaneGeometry(w,h), new THREE.MeshBasicMaterial({map:tex, toneMapped:false})); }
+function drawSign(g,w,h,lines,bg){ g.fillStyle = bg; rr(g,0,0,w,h,14); g.fill(); g.fillStyle = '#fff'; g.textAlign = 'center'; g.font = '800 38px system-ui'; g.fillText(lines[0], w/2, lines[1]?50:70); if (lines[1]){ g.font = '600 25px system-ui'; g.fillText(lines[1], w/2, 88); } }
+function signTex(lines, bg){ return canvasTex(320,110,function(g,w,h){ drawSign(g,w,h,lines,bg); }); }
+
+// Floor
+var floorTex = canvasTex(1024,1024,function(g,w,h){
+  g.fillStyle = '#f7f3ea'; g.fillRect(0,0,w,h);
+  g.strokeStyle = 'rgba(120,110,90,0.10)'; g.lineWidth = 1;
+  for (var i=0;i<=w;i+=32){ g.beginPath(); g.moveTo(i,0); g.lineTo(i,h); g.stroke(); g.beginPath(); g.moveTo(0,i); g.lineTo(w,i); g.stroke(); }
+  var fade = g.createRadialGradient(w/2,h/2,w*0.3,w/2,h/2,w/2); fade.addColorStop(0,'rgba(239,233,220,0)'); fade.addColorStop(1,'rgba(239,233,220,1)');
+  g.fillStyle = fade; g.fillRect(0,0,w,h);
+});
+var floor = new THREE.Mesh(new THREE.PlaneGeometry(36,36), new THREE.MeshStandardMaterial({map:floorTex, roughness:1}));
+floor.rotation.x = -Math.PI/2; floor.receiveShadow = true; scene.add(floor);
+
+var X_ATT = -7.0, X_G1 = -3.0, X_G2 = 0.2, X_IN = 4.6, PATH_Y = 0.85;
+
+// --- Attacker desk (left)
+put(rbox(2.6,0.16,1.8,0.06,'#d9c6a3'), X_ATT, 1.05, 0);
+[-1.1,1.1].forEach(function(dx){ [-0.7,0.7].forEach(function(dz){ put(box(0.12,1.0,0.12,'#a38f6c'), X_ATT+dx, 0.5, dz); }); });
+put(rbox(1.3,0.07,0.9,0.04,'#3d4650'), X_ATT+0.1, 1.17, 0.1);
+var lapTex = canvasTex(320,200,function(g,w,h){ g.fillStyle='#0e1a22'; g.fillRect(0,0,w,h); });
+var lapScreen = put(new THREE.Group(), X_ATT+0.1, 1.2, -0.35);
+var lapLid = sh(outline(new THREE.Mesh(rboxGeo(1.3,0.85,0.06,0.03), mat('#3d4650')))); lapLid.position.y = 0.43; lapScreen.add(lapLid);
+var lapPanel = panel(lapTex, 1.18, 0.74); lapPanel.position.set(0,0.43,0.035); lapScreen.add(lapPanel);
+lapScreen.rotation.x = -0.18;
+// leaked list: a stack of paper with a coral band
+var listStack = new THREE.Group(); put(listStack, X_ATT-0.85, 1.13, 0.35);
+for (var li=0; li<6; li++){ var sheet = box(0.6,0.025,0.8,'#fffdf8'); sheet.position.y = li*0.03; sheet.rotation.y = (li%2?0.06:-0.04); listStack.add(sheet); }
+var band = box(0.62,0.05,0.16,'#c2410c'); band.position.y = 0.1; listStack.add(band);
+// attacker figure (simple shapes)
+var attacker = new THREE.Group(); put(attacker, X_ATT-0.4, 0, -1.4);
+put(rbox(0.7,1.1,0.5,0.2,'#3a4552'), 0, 0.95, 0, attacker);
+put(sh(new THREE.Mesh(new THREE.SphereGeometry(0.3,20,16), mat('#374151'))), 0, 1.75, 0, attacker);
+attacker.rotation.y = 0.4;
+
+// --- Portal platform and back wall
+put(rbox(10.6,0.2,7.4,0.08,'#d9cdb5'), 2.2, 0.1, 0);
+put(rbox(10.6,1.4,0.22,0.06,'#d9cfbb'), 2.2, 0.9, -3.6);
+var portalSign = panel(signTex(['HARBOURVIEW','school portal'],'#0f766e'), 2.6, 0.9); portalSign.position.set(4.2, 2.2, -3.47); scene.add(portalSign);
+put(box(0.16,2.6,0.16,'#9c8f78'), 4.2-1.1, 1.3, -3.52); put(box(0.16,2.6,0.16,'#9c8f78'), 4.2+1.1, 1.3, -3.52);
+put(box(13.6,0.03,0.9,'#b9ad95'), -0.2, 0.22, 0); // path strip
+
+// --- Gates
+function makeGate(x, title, sub, color){
+  var gr = new THREE.Group(); put(gr, x, 0.2, 0);
+  put(rbox(0.3,2.6,0.3,0.06,'#2f3b46'), 0, 1.3, -0.9, gr);
+  put(rbox(0.3,2.6,0.3,0.06,'#2f3b46'), 0, 1.3, 0.9, gr);
+  put(rbox(0.36,0.3,2.2,0.08,'#2f3b46'), 0, 2.7, 0, gr);
+  var bar = put(rbox(0.14,0.14,1.6,0.05,'#fffdf8'), 0, 0.75, 0, gr);
+  var lamp = put(sh(new THREE.Mesh(new THREE.SphereGeometry(0.17,18,14), mat('#94a3b8'))), 0, 3.0, 0, gr);
+  var tex = signTex([title, sub], color);
+  put(box(0.08,0.95,0.08,'#2f3b46'), 0, 0.47, 1.75, gr);
+  var s1 = panel(tex, 1.9, 0.66); s1.position.set(0, 1.25, 1.8); gr.add(s1);
+  return {g:gr, bar:bar, lamp:lamp, tex:tex};
+}
+var gate1 = makeGate(X_G1, '1 · PASSWORD', 'something you know', '#1d2730');
+var gate2 = makeGate(X_G2, '2 · SECOND CHECK', 'switched off', '#5b6770');
+function setGate2(factor){
+  var k = factor || 'none', f = FACTORS[k];
+  var t = f.kind === 'know' ? ['2 · QUESTION','something you know'] : f.kind === 'have' ? (k === 'key' ? ['2 · SECURITY KEY','something you have'] : ['2 · PHONE', k === 'numberMatch' ? 'number matching' : k === 'push' ? 'approve pop-up' : 'code on phone']) : ['2 · SECOND CHECK','switched off'];
+  var col = f.kind === 'know' ? '#92400e' : f.kind === 'have' ? '#0f766e' : '#8a8f96';
+  gate2.tex.userData.draw(function(g,w,h){ drawSign(g,w,h,t,col); });
+  labelById('g2').el.textContent = G2_NEEDS[k] || 'Check 2'; gate2.g.visible = !!f.kind; keyGroup.visible = k === 'key'; gate2.bar.position.y = 0.75; invalidate(true);
+}
+function lampColor(gate, state){ var m = gate.lamp.material; if (state==='ok'){ m.color.set('#22d3ee'); m.emissive.set('#22d3ee'); m.emissiveIntensity = 0.9; } else if (state==='bad'){ m.color.set('#ff5470'); m.emissive.set('#ff5470'); m.emissiveIntensity = 0.9; } else { m.color.set('#94a3b8'); m.emissive.set('#000000'); m.emissiveIntensity = 0; } }
+
+// --- Lockers (inside): Riley's files and the teacher gradebook
+var LOCK_Z = -1.3, X_FILES = X_IN - 0.2, X_GRADES = X_IN + 1.9;
+function makeLocker(x, label, color){
+  var gr = new THREE.Group(); put(gr, x, 0.2, LOCK_Z);
+  put(rbox(1.3,2.2,1.1,0.08,'#6f8f87'), 0, 1.1, 0, gr);
+  var hinge = new THREE.Group(); hinge.position.set(-0.62, 1.1, 0.58); gr.add(hinge);
+  put(rbox(1.2,2.0,0.06,0.03, color), 0.6, 0, 0, hinge);
+  var sg = panel(signTex(label, '#1d2730'), 1.3, 0.45); sg.position.set(0, 2.5, 0.56); gr.add(sg);
+  return {g:gr, hinge:hinge};
+}
+var lockRiley = makeLocker(X_FILES, ['RILEY\'S FILES','assignments, messages'], '#2a7f77');
+var lockGrades = makeLocker(X_GRADES, ['GRADEBOOK','teacher only'], '#7c5c2e');
+var padlock = new THREE.Group(); put(padlock, X_GRADES+0.35, 1.3, LOCK_Z+0.72);
+put(rbox(0.34,0.3,0.14,0.05,'#d99a00'), 0, 0, 0, padlock);
+var shackle = sh(new THREE.Mesh(new THREE.TorusGeometry(0.11,0.035,10,20,Math.PI), mat('#8a8f96',{m:0.4}))); shackle.position.y = 0.15; padlock.add(shackle);
+
+// --- Riley and Riley's phone (front)
+var PHONE = {x:0.6, z:4.3};
+put(rbox(1.3,0.3,1.0,0.1,'#cdbb98'), PHONE.x, 0.15, PHONE.z);
+var phone = new THREE.Group(); put(phone, PHONE.x, 1.35, PHONE.z); phone.rotation.set(-0.25, 0.55, 0);
+phone.add(sh(outline(new THREE.Mesh(rboxGeo(1.0,1.9,0.12,0.12), mat('#1d2730')))));
+var phoneTex = canvasTex(260,480,function(){});
+var phoneScreen = panel(phoneTex, 0.88, 1.66); phoneScreen.position.z = 0.065; phone.add(phoneScreen);
+function drawPhone(state){
+  phoneTex.userData.draw(function(g,w,h){
+    g.fillStyle = '#0e1a22'; g.fillRect(0,0,w,h);
+    g.fillStyle = '#9fe7f5'; g.font = '700 20px system-ui'; g.textAlign = 'center'; g.fillText(state.time || '7:40', w/2, 40);
+    if (!state.mode){ g.fillStyle = '#8a97a1'; g.font = '600 22px system-ui'; g.fillText('Riley\'s phone', w/2, h/2); return; }
+    g.fillStyle = '#fffdf8'; rr(g,16,90,w-32,300,18); g.fill();
+    g.fillStyle = '#0f766e'; g.font = '800 18px system-ui'; g.fillText('HARBOURVIEW', w/2, 124);
+    g.fillStyle = '#1d2730';
+    if (state.mode === 'code'){ g.font = '600 20px system-ui'; g.fillText('Your sign-in code', w/2, 170); g.font = '800 40px ui-monospace,Menlo,monospace'; g.fillText('418 207', w/2, 230); g.font='600 17px system-ui'; g.fillStyle='#5b6770'; g.fillText('Only Riley sees this', w/2, 290); }
+    if (state.mode === 'push'){ g.font = '700 22px system-ui'; g.fillText('Approve sign-in?', w/2, 175); g.font = '600 18px system-ui'; g.fillStyle='#5b6770'; g.fillText('Request ' + state.n + ' of 20', w/2, 210);
+      g.fillStyle = state.approved ? '#0f766e' : '#e2e8f0'; rr(g,36,250,w-72,48,10); g.fill(); g.fillStyle = state.approved ? '#fff' : '#1d2730'; g.font='800 20px system-ui'; g.fillText(state.approved ? 'APPROVED' : 'Approve  /  Deny', w/2, 282); }
+    if (state.mode === 'match'){ g.font = '700 21px system-ui'; g.fillText('Type the number', w/2, 170); g.fillText('on your sign-in screen', w/2, 198); g.font='600 18px system-ui'; g.fillStyle='#5b6770'; g.fillText('Request ' + state.n + (state.of ? ' of ' + state.of : ''), w/2, 232);
+      g.strokeStyle = '#1d2730'; g.lineWidth = 3; rr(g,80,254,w-160,54,10); g.stroke(); g.fillStyle = state.typed ? '#166534' : '#ff5470'; g.font='800 32px system-ui'; g.fillText(state.typed || '??', w/2, 294); }
+    if (state.mode === 'key'){ g.font='700 21px system-ui'; g.fillText('Touch your', w/2, 165); g.fillText('security key', w/2, 192); g.font='600 16px system-ui'; g.fillStyle='#5b6770'; g.fillText('Key checks the site:', w/2, 236); g.fillStyle='#9f1239'; g.font='700 15px system-ui'; g.fillText('harbourview-portal-login', w/2, 266); g.fillText('✗ not the real portal', w/2, 292); }
+    if (state.mode === 'question'){ g.font='700 22px system-ui'; g.fillText('No phone needed', w/2, 180); g.font='600 18px system-ui'; g.fillStyle='#5b6770'; g.fillText('Security question:', w/2, 230); g.fillText('“First pet\'s name?”', w/2, 260); }
+  });
+  invalidate();
+}
+var keyGroup = new THREE.Group(); put(keyGroup, PHONE.x-1.9, 0, PHONE.z+0.2);
+put(rbox(0.9,0.5,0.9,0.08,'#cdbb98'), 0, 0.25, 0, keyGroup);
+put(rbox(0.75,0.16,0.34,0.06,'#1d2730'), 0, 0.6, 0, keyGroup);
+put(box(0.22,0.08,0.2,'#b8c0c8',{m:0.6}), 0.48, 0.6, 0, keyGroup);
+var keyLed = put(sh(new THREE.Mesh(new THREE.SphereGeometry(0.07,14,10), mat('#22d3ee',{e:'#22d3ee',ei:0.8}))), -0.15, 0.7, 0, keyGroup);
+keyGroup.visible = false;
+function keyLabelText(t, bad){ var L = labelById('key'); if (L){ L.el.textContent = t; L.el.className = bad ? 'lbl bad' : 'lbl'; } keyLed.material.color.set(bad ? '#ff5470' : '#22d3ee'); keyLed.material.emissive.set(bad ? '#ff5470' : '#22d3ee'); invalidate(); }
+function keyRefuse(){ keyLabelText('Security key: ✗ not the real website, no answer', true); }
+var riley = new THREE.Group(); put(riley, PHONE.x+1.7, 0, PHONE.z+0.2);
+put(rbox(0.7,1.1,0.5,0.2,'#2a7f77'), 0, 0.95, 0, riley);
+put(sh(new THREE.Mesh(new THREE.SphereGeometry(0.3,20,16), mat('#c69c72'))), 0, 1.75, 0, riley);
+riley.rotation.y = -0.6;
+
+// --- Sign-in attempt token: cyan = moving on, red = stopped. A dark ring keeps it visible on cream.
+var tokenM = mat('#22d3ee',{e:'#22d3ee',ei:0.55});
+var token = new THREE.Group(); scene.add(token);
+token.add(new THREE.Mesh(new THREE.SphereGeometry(0.4,24,18), tokenM));
+var tokenRing = new THREE.Mesh(new THREE.TorusGeometry(0.43,0.05,8,32), new THREE.MeshBasicMaterial({color:'#1d2730'})); token.add(tokenRing);
+token.visible = false;
+var blockRing = new THREE.Mesh(new THREE.TorusGeometry(0.75,0.07,8,40), new THREE.MeshBasicMaterial({color:'#7b8296'}));
+blockRing.rotation.y = Math.PI/2; blockRing.visible = false; scene.add(blockRing);
+function tokenColor(c){ tokenM.color.set(c); tokenM.emissive.set(c); }
+
+// --- Callout labels
+var LABELS = [
+  {id:'att', text:'Attacker', p:new THREE.Vector3(X_ATT, 2.4, 0.2)},
+  {id:'g1', text:'Check 1 needs: something you KNOW (password)', p:new THREE.Vector3(X_G1, 3.45, -0.6)},
+  {id:'g2', text:'Check 2', p:new THREE.Vector3(X_G2, 3.45, -0.6)},
+  {id:'phone', text:'Riley\'s phone: something Riley HAS', p:new THREE.Vector3(PHONE.x, 2.5, PHONE.z)},
+  {id:'key', text:'Security key (a small USB key): something Riley HAS', p:new THREE.Vector3(PHONE.x-1.9, 1.1, PHONE.z+0.2)},
+  {id:'files', text:'Riley\'s files', p:new THREE.Vector3(X_FILES-0.75, 1.6, LOCK_Z+1.1)},
+  {id:'grades', text:'Gradebook: teacher only', p:new THREE.Vector3(X_GRADES+0.3, 4.0, LOCK_Z)}
+];
+LABELS.forEach(function(L){ L.el = document.createElement('div'); L.el.className = 'lbl'; L.el.textContent = L.text; stageEl.appendChild(L.el); });
+function labelById(id){ for (var i=0;i<LABELS.length;i++) if (LABELS[i].id === id) return LABELS[i]; }
+function placeLabels(){ placeHand(); var w = stageEl.clientWidth, h = stageEl.clientHeight, v = new THREE.Vector3(); LABELS.forEach(function(L){ L.el.style.display = ((L.id === 'g2' && !gate2.g.visible) || (L.id === 'key' && !keyGroup.visible)) ? 'none' : ''; v.copy(L.p).project(camera); L.el.style.left = ((v.x+1)/2*w)+'px'; L.el.style.top = ((1-v.y)/2*h)+'px'; }); }
+
+/* ================= Camera, render on demand, tweens ================= */
+var dirty = true, shadowDirty = true, tweens = [], raf = 0, motionOn = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+function invalidate(shadows){ dirty = true; if (shadows) shadowDirty = true; kick(); }
+function applyCamera(){
+  var w = stageEl.clientWidth || 800, h = stageEl.clientHeight || 500, a = w/h, half = Math.max(4.6, 8.4/a) / view.zoom;
+  camera.left=-half*a; camera.right=half*a; camera.top=half; camera.bottom=-half;
+  var r = 30; camera.position.set(view.target.x + r*Math.cos(view.el)*Math.sin(view.az), view.target.y + r*Math.sin(view.el), view.target.z + r*Math.cos(view.el)*Math.cos(view.az));
+  camera.lookAt(view.target); camera.updateProjectionMatrix();
+}
+function resize(){ renderer.setSize(stageEl.clientWidth, stageEl.clientHeight, false); invalidate(true); }
+window.addEventListener('resize', resize);
+function kick(){ if (!raf) raf = requestAnimationFrame(frame); }
+function frame(){
+  raf = 0;
+  var now = performance.now();
+  if (tweens.length){
+    var finished = [], list = tweens; tweens = [];
+    list.forEach(function(tw){ var k = Math.min(1,(now-tw.start)/tw.dur); if (k < 0){ tweens.push(tw); return; } tw.fn(ease(k)); if (k >= 1) finished.push(tw); else tweens.push(tw); });
+    finished.forEach(function(tw){ if (tw.done) tw.done(); });
+    dirty = true; shadowDirty = true;
+  }
+  if (dirty){ applyCamera(); if (shadowDirty){ renderer.shadowMap.needsUpdate = true; shadowDirty = false; } renderer.render(scene, camera); placeLabels(); dirty = false; }
+  if (tweens.length) kick();
+}
+function ease(k){ return k<0.5 ? 2*k*k : 1-Math.pow(-2*k+2,2)/2; }
+function tween(dur, fn, done){ if (!motionOn || dur <= 0){ fn(1); if (done) done(); invalidate(true); return; } tweens.push({start:performance.now(), dur:dur, fn:fn, done:done}); invalidate(true); }
+function wait(ms, done){ tween(ms, function(){}, done); }
+function seq(steps, done){ var i = 0; (function next(){ if (i >= steps.length){ if (done) done(); return; } var s = steps[i++]; s(next); })(); }
+var drag = null;
+canvas.addEventListener('pointerdown', function(e){ drag = {x:e.clientX, y:e.clientY, az:view.az, el:view.el}; canvas.setPointerCapture(e.pointerId); });
+canvas.addEventListener('pointermove', function(e){ if (!drag) return; view.az = drag.az - (e.clientX-drag.x)*0.008; view.el = clamp(drag.el + (e.clientY-drag.y)*0.006, 0.2, 1.3); invalidate(); });
+canvas.addEventListener('pointerup', function(){ drag = null; });
+canvas.addEventListener('wheel', function(e){ if (!e.ctrlKey) return; e.preventDefault(); zoomBy(e.deltaY < 0 ? 1.1 : 1/1.1); }, {passive:false});
+canvas.addEventListener('keydown', function(e){
+  var used = true;
+  if (e.key==='ArrowLeft') view.az += 0.1; else if (e.key==='ArrowRight') view.az -= 0.1;
+  else if (e.key==='ArrowUp') view.el = clamp(view.el+0.08,0.2,1.3); else if (e.key==='ArrowDown') view.el = clamp(view.el-0.08,0.2,1.3);
+  else if (e.key==='+'||e.key==='=') zoomBy(1.15); else if (e.key==='-') zoomBy(1/1.15); else if (e.key==='0') resetView(); else used = false;
+  if (used){ e.preventDefault(); invalidate(); }
+});
+function clamp(v,a,b){ return Math.max(a, Math.min(b, v)); }
+function zoomBy(f){ view.zoom = clamp(view.zoom*f, 0.6, 2.6); invalidate(); }
+function resetView(){ view.az = VIEW0.az; view.el = VIEW0.el; view.zoom = 1; invalidate(); }
+$('zin').onclick = function(){ zoomBy(1.15); }; $('zout').onclick = function(){ zoomBy(1/1.15); }; $('vreset').onclick = resetView;
+function setMotion(on){
+  motionOn = on; $('motion').textContent = 'Motion: ' + (on?'on':'off'); $('motion').setAttribute('aria-pressed', on);
+  if (!on){ var guard = 0; while (tweens.length && guard++ < 200){ var l = tweens; tweens = []; l.forEach(function(tw){ tw.fn(1); if (tw.done) tw.done(); }); } invalidate(true); }
+}
+$('motion').onclick = function(){ setMotion(!motionOn); };
+
+/* ================= Scene helpers ================= */
+function drawLaptop(lines, color){
+  lapTex.userData.draw(function(g,w,h){ g.fillStyle='#0e1a22'; g.fillRect(0,0,w,h); g.textAlign='left';
+    lines.forEach(function(t,i){ g.fillStyle = i===0 ? (color||'#9fe7f5') : '#e8f1f4'; g.font = (i===0?'800 24px ':'600 19px ') + 'ui-monospace,Menlo,monospace'; g.fillText(t, 16, 38 + i*32); }); });
+  invalidate();
+}
+function resetScene(){
+  setHand([]);
+  token.visible = false; blockRing.visible = false; tokenColor('#22d3ee');
+  gate1.bar.position.y = 0.75; gate2.bar.position.y = 0.75; lampColor(gate1); lampColor(gate2);
+  lockRiley.hinge.rotation.y = 0; lockGrades.hinge.rotation.y = 0;
+  labelById('grades').el.className = 'lbl'; labelById('grades').el.textContent = 'Gradebook: teacher only';
+  keyLabelText('Security key (a small USB key): something Riley HAS', false);
+  drawPhone({}); drawLaptop(['READY','leaked list:','1,000,000 emails','+ passwords']);
+}
+function moveToken(x, dur, done){ var from = token.position.x; tween(dur, function(k){ token.position.x = from + (x-from)*k; token.position.y = PATH_Y + Math.sin(k*Math.PI)*0.35; }, done); }
+function bounce(gate, done){
+  tokenColor('#ff5470'); lampColor(gate,'bad');
+  var x0 = token.position.x;
+  tween(260, function(k){ token.position.x = x0 - Math.sin(k*Math.PI)*0.25; }, function(){
+    blockRing.position.set(token.position.x, PATH_Y, token.position.z); blockRing.visible = true; invalidate(); if (done) done(); });
+}
+function passGate(gate, done){ lampColor(gate,'ok'); tween(300, function(k){ gate.bar.position.y = 0.75 + 1.3*k; }, done); }
+function openLockers(done){
+  seq([
+    function(n){ moveToken(X_FILES, 700, n); },
+    function(n){ tween(500, function(k){ lockRiley.hinge.rotation.y = 1.7*k; }, n); },
+    function(n){ moveToken(X_GRADES - 0.5, 600, n); },
+    function(n){ var L = labelById('grades'); L.el.className = 'lbl bad'; L.el.textContent = '🔒 Gradebook: not allowed for Riley\'s account'; tween(500, function(k){ padlock.scale.setScalar(1 + 0.5*Math.sin(k*Math.PI)); }, n); }
+  ], done);
+}
+
+/* ================= Proof cards under the sign-in attempt ================= */
+var handEl = $('hand'), hand = [];
+var CHIP_PRE = {know:'KNOW · ', have:'HAVE · ', miss:'✗ MISSING · '};
+function setHand(list){ hand = list.slice(); drawHand(); }
+function addHand(kind, text){ hand.push({k:kind, t:text}); drawHand(); }
+function drawHand(){ handEl.innerHTML = hand.length ? hand.map(function(c){ return '<span class="chip ' + c.k + '">' + esc(CHIP_PRE[c.k] + c.t) + '</span>'; }).join('') : '<span class="note">nothing yet</span>'; }
+function placeHand(){}
+function say(html){ $('info').innerHTML = html; }
+
+/* ================= Run ================= */
+var busy = false;
+function val(name){ var el = document.querySelector('input[name='+name+']:checked'); return el ? el.value : null; }
+function currentRun(){
+  var m = MISSIONS[S.mission];
+  if (m.id === 1) return {attack:'known', factor:'none', label:'Stolen password, password only'};
+  if (m.id === 2){ var f = val('factor') || 'question'; return {attack:'known', factor:f, label:'Stolen password + ' + (f === 'code' ? 'code on Riley\'s phone' : 'security question (pet\'s name)')}; }
+  var r = RUNS3[val('trick') || 'tired']; return {attack:r.attack, factor:r.factor, label:r.label};
+}
+
+function animate(run, res, done){
+  resetScene(); setGate2(run.factor);
+  token.position.set(X_ATT+0.8, PATH_Y, 0); token.visible = true;
+  var fake = run.attack === 'fakepage', steps = [];
+  if (!fake) setHand([{k:'know', t:'Riley\'s password'}]);
+  if (run.attack === 'known') steps.push(function(n){ drawLaptop(['STOLEN PASSWORD','riley@… ********'], '#fbbf24'); say('The attacker has Riley\'s password from a leaked list. That is one proof: something Riley <b>knows</b>.'); wait(1300, n); });
+  if (run.attack === 'fatigue') steps.push(function(n){ drawLaptop(['SIGNING IN','2:00 a.m.','password ✓'], '#fbbf24'); say('2:00 a.m. The attacker has Riley\'s password and starts signing in.'); wait(1300, n); });
+  if (fake) steps.push(function(n){ drawLaptop(['FAKE PAGE','harbourview-portal-','login.example'], '#ff5470'); say('Riley gets an email: “Your password expires today. Sign in here.” The link opens a <b>fake copy</b> of the portal.'); wait(1800, n); },
+                       function(n){ setHand([{k:'know', t:'Riley\'s password (typed into the fake page)'}]); say('Riley types the password into the fake page. The attacker grabs it.'); wait(1400, n); });
+  steps.push(function(n){ moveToken(X_G1 - 0.55, 800, n); });
+  steps.push(function(n){ say('Check 1 needs a password. The attacker has it, so the gate opens.'); passGate(gate1, n); });
+  steps.push(function(n){ wait(500, n); });
+  if (run.factor !== 'none'){
+    steps.push(function(n){ moveToken(X_G2 - 0.55, 700, n); });
+    if (run.factor === 'question') steps.push(function(n){ drawPhone({mode:'question'}); say('Check 2 asks: “First pet\'s name?” That is another thing you <b>know</b>.'); wait(1300, n); },
+      function(n){ drawLaptop(['CHECKING PROFILE','@riley photo:','“Biscuit turns 5!”'], '#fbbf24'); addHand('know', 'pet\'s name: Biscuit (from Riley\'s profile)'); say('The attacker finds “Biscuit” on Riley\'s public profile.'); wait(1500, n); });
+    if (run.factor === 'code' && !fake) steps.push(function(n){ drawPhone({mode:'code'}); drawLaptop(['ENTER CODE:','______','(no phone)'], '#ff5470'); say('Check 2 sends a code to Riley\'s phone. Only someone who <b>has</b> the phone can read it.'); wait(1300, n); },
+      function(n){ addHand('miss', 'code from Riley\'s phone'); say('The attacker has the password but <b>not the phone</b>, so no code.'); wait(1200, n); });
+    if (run.attack === 'fatigue'){
+      var last = res.approvedAt || PUSHES_SENT, nm = run.factor === 'numberMatch';
+      if (nm) steps.push(function(n){ drawLaptop(['SIGN-IN SCREEN','Type this on','your phone:  37'], '#fbbf24'); wait(200, n); });
+      steps.push(function(n){ say(nm ? 'Each pop-up asks Riley to type the number shown on the sign-in screen.' : 'Pop-up after pop-up wakes Riley up: “Approve sign-in?”'); tween(motionOn ? 2600 : 0, function(k){ var i = Math.max(1, Math.ceil(k*last)); var tm = '2:' + ('0' + Math.min(59, i + 3)).slice(-2); drawPhone(nm ? {mode:'match', n:i, of:20, time:tm} : {mode:'push', n:i, approved: res.gotIn && i === last, time:tm}); }, n); });
+      if (nm) steps.push(function(n){ drawLaptop(['SIGN-IN SCREEN','Type this on','your phone:  37'], '#fbbf24'); addHand('miss', 'the number, typed on Riley\'s phone'); say('The number <b>37</b> is on the <b>attacker\'s</b> screen. Riley\'s phone shows <b>??</b>. Riley can\'t see it, so Riley can\'t approve, even by accident.'); wait(1800, n); });
+      else steps.push(function(n){ addHand('have', 'Approve on Riley\'s phone (a tired tap)'); say('On pop-up ' + TIRED_AT + ', Riley taps <b>Approve</b> just to make them stop. That tap is the proof the attacker needed.'); wait(1500, n); });
+    }
+    if (fake && run.factor === 'code') steps.push(function(n){ drawPhone({mode:'code'}); say('The real portal sends Riley a code. Riley types it into the fake page too.'); wait(1300, n); },
+      function(n){ addHand('have', 'code from Riley\'s phone (typed into the fake page)'); drawLaptop(['USING IT NOW','password ✓','code 418207 ✓'], '#ff5470'); say('The attacker uses the code straight away, before it runs out. (This trick works with Approve pop-ups too: Riley taps Approve, thinking it is their own sign-in.)'); wait(1800, n); });
+    if (fake && run.factor === 'key') steps.push(function(n){ say('Riley touches the <b>security key</b> (a small USB key, something Riley <b>has</b>). The key checks the website address first.'); wait(1600, n); },
+      function(n){ keyRefuse(); addHand('miss', 'an answer from Riley\'s security key'); say('This is not the real portal, so the key <b>refuses to answer</b>. The attacker has nothing to pass on.'); wait(1500, n); });
+    if (res.stoppedAt === 'second'){ steps.push(function(n){ bounce(gate2, n); }); seq(steps, done); return; }
+    steps.push(function(n){ passGate(gate2, n); });
+  }
+  steps.push(function(n){ say('Inside. Riley\'s files open, but the gradebook stays locked: Riley\'s account isn\'t allowed to open it.'); openLockers(n); });
+  seq(steps, done);
+}
+
+function run(){
+  if (busy || !S.prediction || S.pending) return;
+  var m = MISSIONS[S.mission]; if (!m) return;
+  var r = currentRun(), res = attempt({factor:r.factor}, r.attack);
+  if (!S.firstPrediction){ S.firstPrediction = S.prediction; document.querySelectorAll('input[name=p]').forEach(function(x){ x.disabled = true; }); }
+  busy = true; setButtons();
+  animate(r, res, function(){
+    busy = false;
+    S.pending = {mission:m.id, setup:r.label, outcome:res.outcome};
+    say((res.gotIn ? '<b>The attacker got in.</b> ' : '<b>The attacker was stopped.</b> ') + 'Now record what you saw, under Missions.');
+    renderMissions(); setButtons();
+    var rec = document.querySelector('#missions .record'); if (rec) rec.scrollIntoView({block:'nearest'});
+  });
+}
+
+/* ================= Missions and notebook UI ================= */
+function esc(s){ return String(s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+function shuffleFixed(arr, seed){ var a = arr.slice(), s = seed; for (var i=a.length-1;i>0;i--){ s = (s*9301+49297)%233280; var j = Math.floor(s/233280*(i+1)); var t=a[i]; a[i]=a[j]; a[j]=t; } return a; }
+function missionDone(m){ var got = S.recorded[m.id] || {}; return m.need.every(function(k){ return got[k]; }); }
+function previewGate(){ if (busy) return; resetScene(); setGate2(currentRun().factor); }
+function renderControls(){
+  var m = MISSIONS[S.mission], c = $('ctl');
+  if (!S.prediction){ $('ctlTitle').textContent = 'Make your prediction first'; c.innerHTML = '<p class="note" style="margin:0">The Run button opens when you have predicted.</p>'; $('run').textContent = 'Run'; return; }
+  if (!m){ $('ctlTitle').textContent = 'All missions done'; c.innerHTML = '<p class="note" style="margin:0">Read “What you found”, then say it in your own words.</p>'; $('run').textContent = 'Run'; return; }
+  $('ctlTitle').textContent = 'Mission ' + m.id + ' · ' + m.title;
+  var html = '';
+  if (m.id === 1) html = '<p class="note" style="margin:0">Nothing to choose yet. Just watch.</p>';
+  if (m.id === 2) html = '<div class="choices" role="radiogroup" aria-label="Second check"><label><input type="radio" name="factor" value="question" checked>Security question (pet\'s name)</label><label><input type="radio" name="factor" value="code">Code on Riley\'s phone</label></div>';
+  if (m.id === 3) html = '<div class="choices" role="radiogroup" aria-label="Trick or fix">' + Object.keys(RUNS3).map(function(k,i){ return '<label><input type="radio" name="trick" value="' + k + '"' + (i===0?' checked':'') + '>' + esc(RUNS3[k].label) + '</label>'; }).join('') + '</div>';
+  c.innerHTML = html;
+  c.querySelectorAll('input').forEach(function(r){ r.addEventListener('change', previewGate); });
+  $('run').textContent = m.run;
+  previewGate();
+}
+function renderMissions(){
+  var html = '';
+  MISSIONS.forEach(function(m, i){
+    var state = i < S.mission ? 'done' : i === S.mission ? 'current' : 'locked';
+    if (!S.prediction && state === 'current') state = 'locked';
+    html += '<div class="mission ' + state + '"><div class="mh"><b>Mission ' + m.id + ' · ' + esc(m.title) + '</b><span class="st">' + (state === 'done' ? '✓ done' : state === 'current' ? 'now' : 'locked') + '</span></div>';
+    if (state === 'current') html += '<p>' + esc(m.goal) + '</p><p class="note">' + esc(m.needText) + '</p>';
+    if (state === 'done') html += '<div class="fb ok" style="margin:6px 0 0"><b>What this shows:</b> ' + m.lesson + '</div>';
+    if (state === 'current' && S.pending && S.pending.mission === m.id){
+      var opts = shuffleFixed([S.pending.outcome].concat(DISTRACT[S.pending.outcome]), S.notebook.length + m.id*7);
+      html += '<div class="record" role="group" aria-label="Record this run"><b>Record this run.</b> You tried: ' + esc(S.pending.setup) + '. What happened?<div class="opts">';
+      opts.forEach(function(k){ html += '<label><input type="radio" name="rec" value="' + k + '">' + esc(OUTCOMES[k]) + '</label>'; });
+      html += '</div><button class="alt" id="recBtn">Record it</button><div id="recFb"></div></div>';
+    }
+    html += '</div>';
+  });
+  $('missions').innerHTML = html;
+  var rb = $('recBtn'); if (rb) rb.onclick = recordRun;
+  $('found').hidden = S.mission < MISSIONS.length;
+}
+function recordRun(){
+  var pick = val('rec'), p = S.pending;
+  if (!pick){ $('recFb').innerHTML = '<div class="fb wait">Choose a sentence first.</div>'; return; }
+  if (pick !== p.outcome){ $('recFb').innerHTML = '<div class="fb no">Not quite. Look at “The attacker has:” under the scene: what proof did they have, and what was missing? Try again.</div>'; return; }
+  S.notebook.push({mission:p.mission, set:p.setup, happened:OUTCOMES[p.outcome], outcome:p.outcome});
+  S.recorded[p.mission] = S.recorded[p.mission] || {}; S.recorded[p.mission][p.outcome] = true;
+  if (p.outcome === 'stopNoPhone') renderPredictBack();
+  if (p.mission === 3){ var key3 = {fatigueIn:'tired', fatigueStop:'tiredFix', fakeIn:'fake', keyStopsFake:'fakeFix'}[p.outcome]; var inp = document.querySelector('input[name=trick][value=' + key3 + ']'); if (inp && !/✓/.test(inp.parentNode.textContent)) inp.parentNode.appendChild(document.createTextNode(' ✓')); }
+  S.pending = null;
+  var m = MISSIONS[S.mission];
+  if (m && missionDone(m)){
+    S.mission++; renderControls();
+    say(S.mission < MISSIONS.length ? '<b>Mission ' + m.id + ' done.</b> Read “What this shows” under it. Mission ' + (m.id+1) + ' is open.' : '<b>All three missions done.</b> Read “What you found” under your notebook.');
+  } else say('<b>Recorded.</b> ' + esc(m.needText));
+  renderNotebook(); renderMissions(); setButtons();
+}
+function renderNotebook(){
+  if (!S.notebook.length){ $('notebook').innerHTML = '<tr><td colspan="3" class="note">No runs yet.</td></tr>'; return; }
+  $('notebook').innerHTML = S.notebook.map(function(e,i){ return '<tr><td>' + (i+1) + '</td><td>' + esc(e.set) + '</td><td>' + esc(e.happened) + '</td></tr>'; }).join('');
+}
+function renderPredictBack(){
+  var p = S.prediction, right = p === 'stop';
+  var why = {in:'A right password only gets past check 1. Check 2 asked for something the attacker didn\'t have: Riley\'s phone.', knows:'The portal can\'t be sure who is typing. It checks the proof, which is why a second, different kind of proof matters.', stop:'The attacker had something Riley knows, but not something Riley has.'}[p];
+  $('pfb').innerHTML = '<div class="fb ' + (right ? 'ok' : 'no') + '"><b>' + (right ? 'Your prediction was right.' : 'Your prediction was not right.') + '</b> ' + why + '</div>';
+}
+function setButtons(){
+  $('run').disabled = busy || !S.prediction || !!S.pending || S.mission >= MISSIONS.length;
+  $('reset').disabled = busy;
+}
+
+/* ================= Own words, sort and checks ================= */
+var TERMS = ['something you know','something you have','factor','multi-factor authentication'];
+$('termBtns').textContent = TERMS.join(' · ');
+var SORT = [['Your password','know'],['Your phone','have'],['Your fingerprint','are'],['Your first pet\'s name','know'],['A security key','have'],['Your face','are']];
+$('sort').innerHTML = SORT.map(function(s,i){ return '<span>' + esc(s[0]) + '</span><span class="btns" role="group" aria-label="' + esc(s[0]) + '">' + ['know','have','are'].map(function(k){ return '<button type="button" aria-pressed="false" data-i="' + i + '" data-k="' + k + '">' + k + '</button>'; }).join('') + '</span>'; }).join('') + '<span id="sortFb" class="note" style="grid-column:1/-1" aria-live="polite"></span>';
+$('sort').querySelectorAll('button').forEach(function(b){ b.onclick = function(){
+  var i = +b.getAttribute('data-i'), k = b.getAttribute('data-k'), ok = SORT[i][1] === k;
+  b.parentNode.querySelectorAll('button').forEach(function(x){ x.setAttribute('aria-pressed', x === b); x.className = x === b ? (ok ? 'right-ans' : 'wrong-ans') : ''; });
+  S.sort[i] = k;
+  var right = SORT.filter(function(s,j){ return S.sort[j] === s[1]; }).length;
+  $('sortFb').textContent = (ok ? '✓ Right. ' : '✗ Not quite: ' + SORT[i][0].toLowerCase() + ' is something you ' + SORT[i][1] + '. ') + right + ' of 6 sorted correctly.';
+}; });
+var CHECKS = [
+  {q:'Riley adds a second password to the portal. Is that MFA?', o:['Yes: two passwords count as two different factors','Yes, as long as the second password is longer','No: both are things you know, so one kind of proof'], a:2,
+   why:['Two passwords can be stolen the same way. MFA needs different kinds of proof. Look again at the pet\'s-name run in Mission 2.','Length doesn\'t change the kind. It is still something you know.','']},
+  {q:'An attacker gets into a student\'s account. Why can\'t they open the gradebook?', o:['Authorization: the account isn\'t allowed to open it','MFA blocks the gradebook page for every attacker','The attacker forgot to try opening the gradebook page'], a:0,
+   why:['','MFA only checks who signs in. Look again at the lockers in Mission 1.','The account itself isn\'t allowed. Look again at the lockers in Mission 1.']},
+  {q:'Which trick can get past MFA with a phone code?', o:['Using a password from a list leaked online','A fake login page where Riley types the code','Guessing the password over and over again'], a:1,
+   why:['A leaked password alone is stopped at check 2. Look again at Mission 2.','','A guessed password alone is stopped at check 2 too.']}
+];
+$('checks').innerHTML = CHECKS.map(function(c,i){ return '<div class="mission"><p><b>' + (i+1) + '. ' + esc(c.q) + '</b></p><div class="opts">' + c.o.map(function(o,j){ return '<label><input type="radio" name="ck' + i + '" value="' + j + '">' + esc(o) + '</label>'; }).join('') + '</div><div id="ckfb' + i + '"></div></div>'; }).join('');
+CHECKS.forEach(function(c,i){ document.querySelectorAll('input[name=ck' + i + ']').forEach(function(r){ r.addEventListener('change', function(){ var j = +r.value; S.checks[i] = j; $('ckfb' + i).innerHTML = j === c.a ? '<div class="fb ok">Right.</div>' : '<div class="fb no">Not quite. ' + esc(c.why[j]) + '</div>'; }); }); });
+
+/* ================= Stakeholders (Go further) ================= */
+var STAKE = [
+  {id:'users', name:'Account holders (like Riley or the Uber contractor)', want:'Get in quickly and not be woken at 2 a.m.', mfa:'MFA adds a step to every sign-in and can be annoying, and MFA fatigue attacks use exactly that annoyance.'},
+  {id:'it', name:'The IT security team', want:'Stop break-ins without flooding the help desk.', mfa:'Number matching or security keys cost time, money and training, and people who lose their phones need help getting back in.'},
+  {id:'data', name:'People whose data is inside (students, customers)', want:'Their information stays private.', mfa:'They gain the most from strong sign-in, but they don\'t choose the settings.'},
+  {id:'leaders', name:'Leaders of the school or company', want:'Avoid breaches and bad news at a cost they can afford.', mfa:'They decide how strict sign-in is, and they are blamed if it fails.'}
+];
+$('stakeBtns').innerHTML = STAKE.map(function(s){ return '<button type="button" aria-pressed="false" data-s="' + s.id + '">' + esc(s.name) + '</button>'; }).join('');
+$('stakeBtns').querySelectorAll('button').forEach(function(b){ b.onclick = function(){
+  S.stake = b.getAttribute('data-s'); $('stakeBtns').querySelectorAll('button').forEach(function(x){ x.setAttribute('aria-pressed', x === b); });
+  var s = STAKE.filter(function(x){ return x.id === S.stake; })[0];
+  $('stakeOut').innerHTML = '<b>' + esc(s.name) + '.</b><br>Goal: ' + esc(s.want) + '<br>What MFA means for them: ' + esc(s.mfa);
+}; });
+
+/* ================= Tabs ================= */
+var TABS = ['lab','more'];
+function showTab(name){
+  TABS.forEach(function(t){ $('tab-'+t).hidden = t !== name; $('t-'+t).setAttribute('aria-selected', t === name); });
+  document.querySelector('.right').scrollIntoView({block:'start'});
+}
+TABS.forEach(function(t){ $('t-'+t).onclick = function(){ showTab(t); }; });
+document.querySelectorAll('[data-go]').forEach(function(b){ b.onclick = function(){ showTab(b.getAttribute('data-go')); }; });
+$('t-lab').parentNode.addEventListener('keydown', function(e){
+  if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+  var cur = $('t-lab').getAttribute('aria-selected') === 'true' ? 'more' : 'lab'; showTab(cur); $('t-'+cur).focus();
+});
+
+/* ================= Wiring ================= */
+document.querySelectorAll('input[name=p]').forEach(function(r){ r.addEventListener('change', function(){
+  var first = !S.prediction; S.prediction = r.value;
+  if (S.recorded[2] && S.recorded[2].stopNoPhone) renderPredictBack();
+  else $('pfb').innerHTML = '<div class="fb wait">Prediction saved. It locks when you start Mission 1. Mission 1 is open: use the button under the 3D scene.</div>';
+  if (first){ renderControls(); renderMissions(); say('<b>Mission 1.</b> Press <b>Send the attacker in</b> and watch “The attacker has:” under the scene.'); }
+  setButtons();
+}); });
+$('run').onclick = run;
+$('reset').onclick = function(){
+  if (busy) return; resetModel(); resetScene(); setGate2('none');
+  document.querySelectorAll('input[type=radio]').forEach(function(r){ r.checked = false; r.disabled = false; });
+  $('pfb').innerHTML = '';
+  CHECKS.forEach(function(c,i){ $('ckfb'+i).innerHTML = ''; });
+  $('sort').querySelectorAll('button').forEach(function(x){ x.setAttribute('aria-pressed', 'false'); x.className = ''; }); $('sortFb').textContent = '';
+  say('<b>Start here.</b> Read Riley\'s text message, then make your prediction.');
+  renderControls(); renderMissions(); renderNotebook(); setButtons(); showTab('lab');
+};
+
+/* ================= Start ================= */
+resetModel(); resetScene(); setGate2('none'); renderControls(); renderMissions(); renderNotebook(); setButtons(); resize();
+window.__sim = {S:function(){ return S; }, attempt:attempt, run:run, setMotion:setMotion, renderer:renderer, scene:scene, camera:camera, renderNow:function(){ applyCamera(); renderer.shadowMap.needsUpdate = true; renderer.render(scene, camera); placeLabels(); }};
+})();
+</script>
+</body>
+</html>
