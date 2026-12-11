@@ -193,3 +193,103 @@ test('a 0.14 programme save still loads, and is reported as migrated',()=>{
   assert.equal(r.valid,true,r.error);assert.equal(r.migrated,true);
   assert.equal(r.state.apprentice.training.gate,'full-modules');
 });
+
+// ---- Module 4 (0.17): addresses and masks, Network rack part 2 ----
+import {MODULE4_CARD_ANSWERS,MODULE4_EXIT_ANSWERS,MODULE3_EXIT_ANSWERS,rack as rackDrill} from './helpers.js';
+import {MODULES,MODULE_ADDRESSES} from '../../dist/apprentice/modules.js';
+const fresh4=(gate='full-modules4')=>run(createApprenticeship({campaignId:'m4.'+gate,trainingGate:gate}),{type:'OPEN_TRAINING'}).state;
+const m4=s=>v(s).training.modules['module.addresses'];
+const classifyAll=s=>{for(const [address,verdict] of [['172.20.8.0','network'],['172.20.8.77','usable'],['172.20.8.10','taken'],['172.20.9.5','other-network'],['172.20.8.255','broadcast'],['10.12.1.40','other-network']])s=run(s,{type:'CLASSIFY_ADDRESS',address,verdict}).state;return s;};
+
+test('Module 4: four cards with one check each, a prediction and three exit questions; finer codes stay pending',()=>{
+  assert.equal(MODULE_ADDRESSES.cards.length,4);assert.equal(MODULE_ADDRESSES.exit.length,3);
+  for(const c of MODULE_ADDRESSES.cards){assert.ok(c.picture&&c.analogy&&c.body);assert.equal(c.check.options.filter(o=>o.correct).length,1);for(const o of c.check.options)assert.ok(o.feedback.length>10);}
+  assert.equal(MODULES.at(-1),MODULE_ADDRESSES);
+  for(const m of MODULES.slice(0,3))assert.match(m.form,/^https:\/\/(docs\.google\.com\/forms\/d\/|forms\.gle\/)/,`${m.id} links its check-in Form`);
+  assert.equal(MODULE_ADDRESSES.form,null,'no Module 4 Form exists yet, so the game links none');
+});
+
+test('Module 4: a wrong answer explains why and is not stored; the exit check waits for the rack drill',()=>{
+  let s=fresh4();
+  assert.equal(m4(s).required,true);
+  const wrong=answer(s,'check.addr.taken','biggest');assert.equal(wrong.code,'MODULE_WRONG');assert.match(wrong.message,/broadcast/);
+  assert.equal(m4(wrong.state).answered['check.addr.taken'],undefined);
+  assert.equal(answer(s,'exit.addr.pick','free',false).code,'DRILL_FIRST');
+});
+
+test('Module 4: the rack drill takes one prediction, before the first test, from its own reasons',()=>{
+  let s=classifyAll(fresh4());
+  s=run(s,{type:'START_DRILL',drillId:'drill.addressing.bench'}).state;
+  assert.equal(run(s,{type:'PREDICT_TEST',choice:'no',reasonId:'reason.light'},false).code,'PREDICT_INVALID','Module 1 reasons do not belong to the rack');
+  assert.equal(run(run(s,{type:'RUN_TEST',testId:'reception'}).state,{type:'PREDICT_TEST',choice:'no',reasonId:'reason.moved'},false).code,'PREDICT_TOO_LATE');
+  s=run(s,{type:'PREDICT_TEST',choice:'yes',reasonId:'reason.cabled'}).state;
+  assert.equal(m4(s).predicted,true);assert.equal(v(s).training.module.predicted,false,'the Cable wall prediction is separate');
+  assert.equal(run(s,{type:'PREDICT_TEST',choice:'no',reasonId:'reason.unsure'},false).code,'PREDICT_DONE');
+  const entry=s.training.log.find(x=>x.type==='PREDICT_TEST');assert.equal(entry.drillId,'drill.addressing.bench');
+});
+
+test('Module 4: the rack drill brief and checklist describe the situation, not the fix',async()=>{
+  const {DRILLS}=await import('../../dist/apprentice/engine.js');
+  const d=DRILLS.find(x=>x.id==='drill.addressing.bench');
+  for(const text of [d.title,d.brief,d.goal])assert.doesNotMatch(text,/address|mask|172\.20/i,text);
+});
+
+test('under the 0.17 rules the Network rack card needs Module 4; under 0.16 rules it is extra practice',()=>{
+  // Everything for the rack except Module 4.
+  const play=gate=>{
+    const d=engineDriver(createApprenticeship({campaignId:'m4.card.'+gate,trainingGate:gate}));d.act({type:'OPEN_TRAINING'});
+    d.state=classifyAll(d.state);netdevices(d);for(const [q,o] of MODULE3_EXIT_ANSWERS)d.act({type:'ANSWER_MODULE',questionId:q,optionId:o});
+    d.act({type:'START_DRILL',drillId:'drill.addressing.bench'});d.act({type:'RUN_TEST',testId:'reception'});const pc=d.view.devices.find(x=>x.roleId==='role.reception');
+    d.act({type:'INSPECT_DEVICE',deviceId:pc.id});d.act({type:'NETWORK_ACTION',action:{type:'SET_STATIC_ADDRESS',deviceId:pc.id,address:'172.20.8.77',mask:'255.255.255.0'}});d.act({type:'RUN_TEST',testId:'reception'});d.act({type:'FINISH_VISIT'});
+    rackDrill(d);return d;};
+  const earned=d=>d.view.training.stations.find(x=>x.id==='station.addressing').earned;
+  const old=play('full-hospital');assert.equal(old.view.training.modules['module.addresses'].required,false);assert.equal(earned(old),true);
+  const d=play('full-modules4');assert.equal(earned(d),false,'0.17: no Module 4, no card');
+  for(const [q,o] of MODULE4_CARD_ANSWERS)d.act({type:'ANSWER_MODULE',questionId:q,optionId:o});
+  for(const [q,o] of MODULE4_EXIT_ANSWERS)d.act({type:'ANSWER_MODULE',questionId:q,optionId:o});
+  assert.equal(earned(d),false,'the prediction is part of the module');
+  // A fresh drill with a prediction first.
+  d.act({type:'START_DRILL',drillId:'drill.addressing.bench'});d.act({type:'PREDICT_TEST',choice:'no',reasonId:'reason.street'});d.act({type:'RUN_TEST',testId:'reception'});
+  const pc=d.view.devices.find(x=>x.roleId==='role.reception');d.act({type:'INSPECT_DEVICE',deviceId:pc.id});
+  d.act({type:'NETWORK_ACTION',action:{type:'SET_STATIC_ADDRESS',deviceId:pc.id,address:'172.20.8.88',mask:'255.255.255.0'}});d.act({type:'RUN_TEST',testId:'reception'});d.act({type:'FINISH_VISIT'});
+  assert.equal(earned(d),true);
+  const text=createApprenticeshipEvidence(d.state).text;
+  assert.match(text,/Module 4 \(addresses\): 7 of 7/);assert.match(text,/Module 4[^\n]*Drill predictions before testing: no \(street\)/);
+});
+
+test('a 0.16 programme save still loads under its own rules, and is reported as migrated',()=>{
+  const d=programmeDriver(createProgramme({campaignId:'m4.p16'}));
+  d.state.apprenticeRules='gated-full-hospital';d.state.apprentice.training.gate='full-hospital';
+  train(d);
+  const saved=JSON.parse(serializeProgrammeProgress(d.state));saved.buildVersion='0.16.0';
+  const r=validateProgrammeSave(saved);
+  assert.equal(r.valid,true,r.error);assert.equal(r.migrated,true);assert.equal(r.state.apprentice.training.gate,'full-hospital');
+  assert.equal(r.state.buildVersion,'0.17.0');
+  const bad=JSON.parse(serializeProgrammeProgress(d.state));bad.buildVersion='0.16.0';bad.apprenticeRules='gated-full-modules4';
+  assert.equal(validateProgrammeSave(bad).valid,false,'a 0.16 file cannot claim the 0.17 rules');
+});
+
+test('a new 0.17 programme with Module 4 work replays exactly',()=>{
+  const d=train(programmeDriver(createProgramme({campaignId:'m4.p17'})));
+  assert.equal(d.view.training.modules['module.addresses'].done,true);
+  const r=validateProgrammeSave(serializeProgrammeProgress(d.state));
+  assert.equal(r.valid,true,r.error);assert.equal(r.migrated,undefined);
+});
+
+test('rack drill: a failed test announces a symptom only, never the address or the network',()=>{
+  let s=classifyAll(fresh4());
+  s=run(s,{type:'START_DRILL',drillId:'drill.addressing.bench'}).state;
+  s=run(s,{type:'PREDICT_TEST',choice:'no',reasonId:'reason.moved'}).state;
+  const r=run(s,{type:'RUN_TEST',testId:'reception'});
+  assert.equal(r.code,'ADDRESS_WRONG_SUBNET','the model still records the real cause for evidence');
+  assert.doesNotMatch(r.message,/\d+\.\d+|uses|network|address|mask/i,r.message);
+});
+
+test('Module 4 answers: the right option moves around and is never clearly the longest',()=>{
+  const qs=[...MODULE_ADDRESSES.cards.map(c=>c.check),...MODULE_ADDRESSES.exit];
+  const positions=qs.map(x=>x.options.findIndex(o=>o.correct));
+  assert.ok(new Set(positions).size>=3,`positions ${positions}`);
+  assert.ok(positions.filter(p=>p===1).length<=1,'second place is not the usual answer');
+  for(const x of qs){const right=x.options.find(o=>o.correct).label.length,others=x.options.filter(o=>!o.correct).map(o=>o.label.length);
+    assert.ok(right<=Math.max(...others)+2,`${x.id}: right answer is the longest`);}
+});

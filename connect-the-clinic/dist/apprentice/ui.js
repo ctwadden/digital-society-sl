@@ -6,7 +6,7 @@ import {parseIPv4} from '../engine.js';
 import {mentorLine,staffLines,MENTOR,GOALS,phoneMessages} from './mentor.js';
 import {HANDBOOK} from './handbook.js';
 import {HEALTH_BRIEF,HEALTH_BRIEF_KEY} from './health-brief.js';
-import {MODULE_CABLES,MODULE_DEVICES,MODULE_NETWORK_DEVICES,LAB_TASKS,LAB_DEVICES,labReceivers} from './modules.js';
+import {MODULE_CABLES,MODULE_DEVICES,MODULE_NETWORK_DEVICES,MODULE_ADDRESSES,MODULE_BY_DRILL,LAB_TASKS,LAB_DEVICES,labReceivers} from './modules.js';
 
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
 const ROLE_LABEL={'role.reception':'Desk computer','role.records':'Service host','infra.switch':'Network switch','infra.ap':'Wireless access point','role.nurse':'Ana’s tablet'};
@@ -80,9 +80,11 @@ export function mountApprenticeUI(root,handlers){
   const readOnly=()=>['readonly','starting'].includes(view.storage?.mode);
   const dis=()=>readOnly()||busy?'disabled':'';
   const hosp=()=>view?.visit?.site==='hospital';
-  const roleLabel=r=>(hosp()?HOSP_ROLE:ROLE_LABEL)[r];
+  const rackDrill=()=>view?.visit?.id==='drill.addressing.bench';
+  // The rack drill has one name for its computer everywhere: the rack computer.
+  const roleLabel=r=>rackDrill()&&r==='role.reception'?'Rack computer':(hosp()?HOSP_ROLE:ROLE_LABEL)[r];
   const roomLabel=l=>(hosp()?HOSP_ROOM:ROOM_LABEL)[l];
-  const testLabel=id=>(hosp()?HOSP_TESTS:TESTS)[id];
+  const testLabel=id=>rackDrill()&&id==='reception'?'Test from the rack computer':(hosp()?HOSP_TESTS:TESTS)[id];
   const obsLabel=o=>hosp()&&HOSP_OBS[o.testId]?HOSP_OBS[o.testId]+(o.testId==='nurse'&&o.locationId?` (${HOSP_ROOM[o.locationId]||''})`:''):o.label;
   const staffName=()=>hosp()?'Priya':'Ana';
   const btn=(act,label,attrs='',cls='ll-btn')=>`<button type="button" class="${cls}" data-act="${act}" ${attrs}>${label}</button>`;
@@ -195,7 +197,7 @@ export function mountApprenticeUI(root,handlers){
     if(view.at==='training'){
       const slots=trainArt?.TRAINING_SLOTS||{};
       const at=r=>trainArt?.benchSlot?.(view.visit?.stationId,r)||slots[r];
-      if(inDrill())return view.roleOptions.filter(o=>!dev(o.roleId)).map(o=>{const p=at(o.roleId)||{x:700,y:420};return `<button type="button" class="ll-hot is-empty ${view.highlight?.roleSlot===o.roleId?'is-highlight':''} ${selected===`slot:${o.roleId}`?'is-selected':''}" style="${anchorPct(p.x,p.y)}" data-act="slot" data-role="${o.roleId}"><span>Empty spot: ${esc(SLOT_LABEL[o.roleId]||o.roleId)}</span></button>`;}).join('')+view.devices.map((d,i)=>{const p=at(d.roleId)||{x:700+i*120,y:420};return `<button type="button" class="ll-hot ${selected===d.id?'is-selected':''} ${view.highlight?.deviceId===d.id?'is-highlight':''}" style="${anchorPct(p.x,p.y)}" data-act="select" data-device="${esc(d.id)}"><span>${esc(BENCH_LABEL[d.roleId]||d.label)}${d.powered?'':' (no power)'}</span></button>`;}).join('');
+      if(inDrill())return view.roleOptions.filter(o=>!dev(o.roleId)).map(o=>{const p=at(o.roleId)||{x:700,y:420};return `<button type="button" class="ll-hot is-empty ${view.highlight?.roleSlot===o.roleId?'is-highlight':''} ${selected===`slot:${o.roleId}`?'is-selected':''}" style="${anchorPct(p.x,p.y)}" data-act="slot" data-role="${o.roleId}"><span>Empty spot: ${esc(SLOT_LABEL[o.roleId]||o.roleId)}</span></button>`;}).join('')+view.devices.map((d,i)=>{const p=at(d.roleId)||{x:700+i*120,y:420};return `<button type="button" class="ll-hot ${selected===d.id?'is-selected':''} ${view.highlight?.deviceId===d.id?'is-highlight':''}" style="${anchorPct(p.x,p.y)}" data-act="select" data-device="${esc(d.id)}"><span>${esc(rackDrill()&&d.roleId==='role.reception'?'Rack computer':BENCH_LABEL[d.roleId]||d.label)}${d.powered?'':' (no power)'}</span></button>`;}).join('');
       return view.training.stations.map((st,i)=>{const p=slots[st.id]||{x:300+i*180,y:500};return `<button type="button" class="ll-hot ${st.open?'':'is-empty'} ${st.earned?'is-packed':''} ${station===st.id?'is-selected':''}" style="${anchorPct(p.x,p.y)}" data-act="station" data-station="${st.id}"><span>${esc(st.title)}${st.earned?' · card earned':st.open?'':' · opens later'}</span></button>`;}).join('');
     }
     const v=view.visit;if(!v)return '';
@@ -234,7 +236,7 @@ export function mountApprenticeUI(root,handlers){
       asks=`<div class="ll-asks" role="group" aria-label="Ask Mags">${[['cables','Which cable is which?'],['address','How do addresses work?'],['devices','Which computer for which job?'],['parts','What do the parts do?']].map(([t,l])=>btn('ask',esc(l),`data-topic="${t}" ${dis()}`,'ll-chip')).join('')}</div><p class="ll-support">Training is untimed, and retries and questions are always free.</p>`;
     }else if((view.at==='site'||view.at==='training')&&view.visit){
       const topics=[['next','What should I do next?'],['why','Why does this work?'],['show','Show me where']];
-      const extra={'drill.cables.bench':[['cables','Which cable is which?']],'drill.addressing.bench':[['address','How do I pick an address?']],'drill.devices.bench':[['devices','Which computer for which job?']],'visit.1':[['cables','Which cable is which?']],'visit.2':[['address','How do I pick an address?'],['wireless','How does Wi-Fi connect?']],'visit.3':[['access','Who should get access?'],['cables','Cable guide']]}[view.visit.id]||[];
+      const extra={'drill.cables.bench':[['cables','Which cable is which?']],'drill.addressing.bench':[['address','Remind me how networks are set up']],'drill.devices.bench':[['devices','Which computer for which job?']],'visit.1':[['cables','Which cable is which?']],'visit.2':[['address','How do I pick an address?'],['wireless','How does Wi-Fi connect?']],'visit.3':[['access','Who should get access?'],['cables','Cable guide']]}[view.visit.id]||[];
       asks=`<div class="ll-asks" role="group" aria-label="Ask Mags">${[...topics,...extra].map(([t,l])=>btn('ask',esc(l),`data-topic="${t}" ${dis()}`,'ll-chip')).join('')}</div><p class="ll-support">${{alongside:'Mags works alongside you today.',supported:'Mags steps in when you ask or get stuck.',lead:'You lead. Mags answers if you ask.'}[view.visit.support]||''} Asking is always free.</p>`;
     }
     return `<div class="ll-mentor-head"><div class="ll-portrait" aria-hidden="true">${portrait}</div><div><strong>${MENTOR.name}</strong><span>${esc(MENTOR.role)}</span></div></div><blockquote class="ll-say mood-${line.mood}"><p>${esc(line.text)}</p></blockquote>${asks}${status?`<p class="ll-status ${status.tone}" role="alert">${esc(status.text)}</p>`:''}`;
@@ -258,7 +260,8 @@ export function mountApprenticeUI(root,handlers){
     const close=art?.renderCloseup?art.renderCloseup({device:{id:d.id,kind:d.kind,powered:d.powered,ports:d.ports.map(p=>({id:p.id,medium:p.medium,cableId:p.cableId}))},heldCable:view.held,highlightPortId:view.pendingEnd?.portId||null}):'';
     const allowed=view.allowedActions||[],finished=view.visit.finished;
     const insp=view.inspections.find(i=>i.deviceId===d.id);
-    const settings=['role.reception','role.nurse'].includes(d.roleId)&&allowed.includes('SET_STATIC_ADDRESS')?addressForm(d):'';
+    // Rack drill: the settings box (and its address helper) appears only after the learner has inspected this computer.
+    const settings=['role.reception','role.nurse'].includes(d.roleId)&&allowed.includes('SET_STATIC_ADDRESS')?(rackDrill()&&!insp?'<p class="ll-note">Use the inspection light to read this computer’s network settings.</p>':addressForm(d)):'';
     const wifi=d.roleId==='role.nurse'&&allowed.includes('ASSOCIATE_WIFI')?wifiForm(d):'';
     const move=d.roleId==='role.nurse'&&allowed.includes('MOVE_NURSE')?`<div class="ll-row"><span>${staffName()} is in ${esc(roomLabel(d.locationId)||d.locationId)}.</span>${btn('move',hosp()?(d.locationId==='location.exam-a'?'Ask Priya to go to Bay B':'Ask Priya to go to Bay A'):d.locationId==='location.exam-a'?'Ask Ana to go to room B':'Ask Ana to go to room A',`data-loc="${d.locationId==='location.exam-a'?'location.exam-b':'location.exam-a'}" ${dis()}`,'ll-btn ll-quiet')}</div>`:'';
     const service=d.roleId==='role.records'&&allowed.includes('SET_SERVICE_STATE')?`<div class="ll-service ${view.serviceEnabled?'is-on':'is-off'}"><h3>Records service</h3><p>${view.serviceEnabled?'Running: other computers can ask this server for patient records.':view.hospital?.attempt?.service?.observed?'Stopped. The power light is on, but nothing answers requests.':'Use the inspection light, or a test, to find out whether it’s running.'}</p>${finished||(!view.serviceEnabled&&!view.hospital?.attempt?.service?.observed)?'':btn('service',view.serviceEnabled?'Stop the records service':'Start the records service',`data-on="${view.serviceEnabled?'0':'1'}" ${dis()}`,view.serviceEnabled?'ll-btn ll-quiet':'ll-btn')}</div>`:'';
@@ -300,6 +303,8 @@ export function mountApprenticeUI(root,handlers){
     const house=Number(h.house),addr=address.trim();
     const houseMsg=h.k!==3?'':house===0?'.0 is the street’s own name, not a house':house===255?'.255 means everyone on the street, not one house':taken.includes(addr)?'that house number is already used':`house number .${house} looks free`;
     const parts=`Street <span class="ll-street">${esc(h.street)}</span>, house <span class="ll-house">.${esc(h.house)}</span>`;
+    // Rack drill: show the two halves only. The learner compares them with the practice card.
+    if(rackDrill())return `${parts}, mask ${esc(mask.trim())}. Compare with the practice network card.`;
     if(!cardMask)return `${parts}. The mask differs from the card (${esc(n.mask)}), so the street is measured differently. Use the card’s mask.`;
     if(!street)return `${parts}. The street <b>does not match</b> the card street ${esc(n.base)}. Fix the street first.`;
     return `${parts}. The street <b>matches</b> the card${houseMsg?`; ${houseMsg}`:''}.`;
@@ -308,25 +313,26 @@ export function mountApprenticeUI(root,handlers){
     const ap=dev('infra.ap');
     return `<div class="ll-row"><span>Wi-Fi: ${d.wifiApId?'joined to the clinic access point':'not joined'}</span>${ap&&d.wifiApId!==ap.id?btn('join','Join the clinic access point',`data-device="${esc(d.id)}" data-ap="${esc(ap.id)}" ${dis()}`,'ll-btn'):''}</div>`;
   }
-  function predictionForm(){
-    const P=M1.prediction;
+  function predictionForm(M=M1){
+    const P=M.prediction;
     return `<form class="ll-form ll-predict" data-form="predict"><h3>Predict first</h3><p>${esc(P.text)}</p><fieldset><legend class="ll-sr">Your prediction</legend>${P.choices.map(([id,l])=>`<label class="ll-pchoice"><input type="radio" name="choice" value="${id}" ${predDraft.choice===id?'checked':''}> ${esc(l)}</label>`).join('')}</fieldset><fieldset><legend>Why do you think so?</legend>${P.reasons.map(([id,l])=>`<label class="ll-pchoice"><input type="radio" name="reasonId" value="${id}" ${predDraft.reasonId===id?'checked':''}> ${esc(l)}</label>`).join('')}</fieldset><button class="ll-btn ll-primary" ${dis()}>Save my prediction</button><p class="ll-fine">Any answer is fine. Predicting first helps you notice what the test tells you.</p></form>`;
   }
-  function predictionNote(t){
+  function predictionNote(t,M=M1){
     const p=view.prediction;if(!p)return '';
-    const choice=Object.fromEntries(M1.prediction.choices)[p.choice],why=Object.fromEntries(M1.prediction.reasons)[p.reasonId];
+    const choice=Object.fromEntries(M.prediction.choices)[p.choice],why=Object.fromEntries(M.prediction.reasons)[p.reasonId];
     const first=view.observations.at(-1);const right=first?(p.choice==='yes')===first.pass:null;
     return `<p class="ll-m-pred"><b>You predicted:</b> ${esc(choice)}, because “${esc(why)}”${first?` · The first test ${first.pass?'passed':'failed'}, so your prediction was ${right?'<b>right</b>':'<b>not right</b>: what did you miss?'}`:''}</p>`;
   }
   function testerPanel(){
-    const benchDrill=view.visit?.id==='drill.cables.bench';
-    if(benchDrill&&!view.prediction&&!view.observations.length&&!view.visit.finished)return `<header class="ll-panel-head"><h2>Service tester</h2><p>Runs a real check through the current network.</p>${btn('close-panel','Close','aria-label="Close panel"','ll-btn ll-text')}</header>${predictionForm()}`;
+    // Bench drills with a module prediction: predict before the first test, and a failed test shows where it stopped, never the cause.
+    const PM=MODULE_BY_DRILL[view.visit?.id],benchDrill=!!PM;
+    if(benchDrill&&!view.prediction&&!view.observations.length&&!view.visit.finished)return `<header class="ll-panel-head"><h2>Service tester</h2><p>Runs a real check through the current network.</p>${btn('close-panel','Close','aria-label="Close panel"','ll-btn ll-text')}</header>${predictionForm(PM)}`;
     const t=view.latestTest,routeNames=(t?.pathIds||[]).filter((_,i)=>i%2===0).map(id=>roleLabel(byId(id)?.roleId)||'device');
     const history=view.observations.slice(0,8).map(o=>`<li class="${o.pass?'ok':'bad'} ${o.stale?'stale':''}"><b>${esc(obsLabel(o))}</b> ${esc(outcome(o))}${o.locationId&&o.testId==='nurse'?` · ${esc(roomLabel(o.locationId))}`:''}${o.stale?' · out of date':''}</li>`).join('');
     return `<header class="ll-panel-head"><h2>Service tester</h2><p>Runs a real check through the current network and shows the route it used.</p>${btn('close-panel','Close','aria-label="Close panel"','ll-btn ll-text')}</header>
       <div class="ll-testbtns">${view.allowedTests.map(id=>btn('test',esc(testLabel(id)),`data-test="${id}" ${view.visit.finished?'disabled':''} ${dis()}`,'ll-btn ll-primary')).join('')}</div>
-      ${t?(view.lastRun.length>1?`<div class="ll-result ${view.lastRun.every(o=>o.pass)?'ok':'bad'} ${t.stale?'stale':''}" role="status"><strong>${view.lastRun.filter(o=>o.pass).length} of ${view.lastRun.length} checks as required</strong><ul class="ll-runlist">${view.lastRun.map(o=>`<li class="${o.pass?'ok':'bad'}"><b>${esc(obsLabel(o))}</b> — ${esc(outcome(o))}</li>`).join('')}</ul>${t.stale?'<p class="ll-warn">Something changed since this check. Run it again.</p>':''}</div>`:`<div class="ll-result ${t.pass?'ok':'bad'} ${t.stale?'stale':''}" role="status"><strong>${t.pass?'✓':'✕'} ${benchDrill&&!t.pass?'No reply':esc(outcome(t))}</strong><p>${benchDrill&&!t.pass?(t.stale?'This test is out of date.':esc(benchStop().text)+' Select that device and use the inspection light to find out why.'):esc(t.message)}</p>${routeNames.length?`<p class="ll-route">Route: ${routeNames.map(esc).join(' → ')}</p>`:'<p class="ll-route">No complete route was found.</p>'}${t.stale?'<p class="ll-warn">Something changed since this test. Test again.</p>':''}</div>`):'<p class="ll-note">No tests yet. Lights and cables are clues; a test is proof.</p>'}
-      ${benchDrill?predictionNote(t):''}${history&&!benchDrill?`<h3>Recent tests</h3><ul class="ll-history">${history}</ul>`:''}`;
+      ${t?(view.lastRun.length>1?`<div class="ll-result ${view.lastRun.every(o=>o.pass)?'ok':'bad'} ${t.stale?'stale':''}" role="status"><strong>${view.lastRun.filter(o=>o.pass).length} of ${view.lastRun.length} checks as required</strong><ul class="ll-runlist">${view.lastRun.map(o=>`<li class="${o.pass?'ok':'bad'}"><b>${esc(obsLabel(o))}</b> — ${esc(outcome(o))}</li>`).join('')}</ul>${t.stale?'<p class="ll-warn">Something changed since this check. Run it again.</p>':''}</div>`:`<div class="ll-result ${t.pass?'ok':'bad'} ${t.stale?'stale':''}" role="status"><strong>${t.pass?'✓':'✕'} ${benchDrill&&!t.pass?'No reply':esc(outcome(t))}</strong><p>${benchDrill&&!t.pass?(t.stale?'This test is out of date.':PM===M1?esc(benchStop().text)+' Select that device and use the inspection light to find out why.':'No reply. The request left the rack computer, but the service host never answered it. Use the inspection light on the rack computer and compare what you find with the practice network card.'):esc(t.message)}</p>${routeNames.length?`<p class="ll-route">Route: ${routeNames.map(esc).join(' → ')}</p>`:'<p class="ll-route">No complete route was found.</p>'}${t.stale?'<p class="ll-warn">Something changed since this test. Test again.</p>':''}</div>`):'<p class="ll-note">No tests yet. Lights and cables are clues; a test is proof.</p>'}
+      ${benchDrill?predictionNote(t,PM):''}${history&&!benchDrill?`<h3>Recent tests</h3><ul class="ll-history">${history}</ul>`:''}`;
   }
   function cardPanel(){
     const n=view.network;
@@ -337,10 +343,15 @@ export function mountApprenticeUI(root,handlers){
     const h=hosp(),label=p=>h&&HOSP_POLICY[p.id]?HOSP_POLICY[p.id][0]:p.label,desc=p=>h&&HOSP_POLICY[p.id]?HOSP_POLICY[p.id][1]:p.description;
     return `<header class="ll-panel-head"><h2>Access rules</h2><p>${h?'Who may open patient records and book beds on Ward 3.':'Who may use bookings and the clinical workspace.'}</p>${btn('close-panel','Close','aria-label="Close panel"','ll-btn ll-text')}</header><fieldset class="ll-policies"><legend>Choose one rule set</legend>${view.policies.map(p=>`<label class="${p.id===view.policy.id?'is-current':''}"><input type="radio" name="policy" value="${esc(p.id)}" ${p.id===view.policy.id?'checked':''} ${view.visit.finished?'disabled':''} ${dis()}><b>${esc(label(p))}</b><small>${esc(desc(p))}</small></label>`).join('')}</fieldset>${btn('policy','Apply this rule set',`${view.visit.finished?'disabled':''} ${dis()}`,'ll-btn ll-primary')}<p class="ll-fine">${h?'Fictional ward and patients. No real accounts or health records.':'Simulated roles only. No real accounts or clinic records.'}</p>`;
   }
+  /** Checklist details are stored with the engine's result code (saves depend on it); students see the sentence only. */
+  const plainDetail=t=>String(t||'').replace(/^[A-Z][A-Z_]+: /,'');
   function jobPanel(){
     const v=view.visit,seen=code=>view.observations.some(o=>!o.pass&&o.code===code);
-    const hidden=c=>v.id==='drill.cables.bench'&&!c.met&&((c.id==='bench.power'&&!seen('SWITCH_OFF'))||(c.id==='bench.cable'&&!seen('PORT_DISCONNECTED')));
-    const checks=view.checks.map(c=>hidden(c)?`<li class="is-hidden"><span aria-hidden="true">?</span><div><b>A fault to find</b><small>Test, see where the request stops, then inspect that device.</small></div><span class="ll-sr">not found yet</span></li>`:`<li class="${c.met?'met':''}"><span aria-hidden="true">${c.met?'✓':'○'}</span><div><b>${esc(c.label)}</b>${v.support!=='lead'||c.met?`<small>${esc(c.detail)}</small>`:''}</div><span class="ll-sr">${c.met?'done':'not yet'}</span></li>`).join('');
+    // A fault stays a '?' until the learner has found it: by a test that fails there (cables), or a failed test then an inspection of the computer (rack).
+    const rackFound=view.observations.some(o=>!o.pass)&&(view.inspections||[]).some(i=>i.roleId==='role.reception');
+    // Rack rows stay hidden even when already met (the mask starts right), so the list never hints at the cause.
+    const hidden=c=>(v.id==='drill.cables.bench'&&!c.met&&((c.id==='bench.power'&&!seen('SWITCH_OFF'))||(c.id==='bench.cable'&&!seen('PORT_DISCONNECTED'))))||(v.id==='drill.addressing.bench'&&['rack.address','rack.mask'].includes(c.id)&&!rackFound);
+    const checks=view.checks.map(c=>hidden(c)?`<li class="is-hidden"><span aria-hidden="true">?</span><div><b>A fault to find</b><small>${v.id==='drill.addressing.bench'?'Test, then inspect the rack computer and compare it with the practice network card.':'Test, see where the request stops, then inspect that device.'}</small></div><span class="ll-sr">not found yet</span></li>`:`<li class="${c.met?'met':''}"><span aria-hidden="true">${c.met?'✓':'○'}</span><div><b>${esc(c.label)}</b>${v.support!=='lead'||c.met?`<small>${esc(plainDetail(c.detail))}</small>`:''}</div><span class="ll-sr">${c.met?'done':'not yet'}</span></li>`).join('');
     const x=view.explanation;
     const explain=v.site==='hospital'?incidentNote(v,x):v.id==='visit.3'?`<form class="ll-form" data-form="explain"><h3>Explain the job</h3><label>What was wrong, what you changed, and who it helps or restricts<textarea name="text" rows="5" maxlength="2000" ${v.finished?'disabled':''} ${dis()}>${esc(draft??x?.text??'')}</textarea></label><label class="ll-check"><input type="checkbox" name="oral" ${x?.oral?'checked':''} ${v.finished?'disabled':''} ${dis()}> I will explain this aloud to my teacher</label>${x?.submitted?`<p class="ll-note">${x.stale?'Saved before your last change — save again.':'Saved exactly as written.'}</p>`:''}<button class="ll-btn" ${v.finished?'disabled':''} ${dis()}>Save explanation</button></form>`:'';
     const access=v.id==='visit.3'||v.site==='hospital'?btn('panel','Open access rules','data-panel="access"','ll-btn ll-quiet'):'';
@@ -379,7 +390,7 @@ export function mountApprenticeUI(root,handlers){
     return `<header class="ll-panel-head"><h2>Training Centre</h2><p>Earn a training card at each open station. Each card opens a ride-along with Mags${String(t.gate).startsWith('full')?', or your own van':''}.</p></header><ul class="ll-stations">${t.stations.map(st=>`<li class="${st.earned?'done':''} ${st.open?'':'locked'}">${btn('station',`<b>${esc(st.title)}</b><small>${esc(st.lesson)}${st.open?'':' · opens later in the course'}</small><span class="ll-tag ${st.earned?'ok':''}">${st.earned?'Card earned':st.open?(unlockText(st.unlocks)||'Extra practice'):'Handbook only'}</span>`,`data-station="${st.id}"`,'ll-stationbtn')}</li>`).join('')}</ul>${t.gate?'':'<p class="ll-fine">Your saved progress started before the Training Centre, so training is optional for you.</p>'}${btn('yard','Back to the depot',dis(),'ll-btn ll-quiet')}`;
   }
   // ---------- MODULE 1 (Cable wall) ----------
-  const M1=MODULE_CABLES,M2=MODULE_DEVICES,M3=MODULE_NETWORK_DEVICES;
+  const M1=MODULE_CABLES,M2=MODULE_DEVICES,M3=MODULE_NETWORK_DEVICES,M4=MODULE_ADDRESSES;
   const rightOf=x=>x.options.find(o=>o.correct);
   /** One check question: buttons until answered right; feedback from the engine's last marked answer. */
   function questionBlock(x,{num=null}={}){
@@ -400,8 +411,28 @@ export function mountApprenticeUI(root,handlers){
     if(kind==='devices')return deviceTiles();
     if(kind==='server-role')return serverRole();
     if(kind==='tradeoff')return `<div class="ll-m-trade" role="img" aria-label="Tablet: moves with you, but a small screen and slow typing. Desktop: big screen, keyboard and lower cost, but it stays at the desk.">${[['tablet','Tablet',['Moves with you','Light, works in one hand'],['Small screen','Slow to type long notes']],['desktop','Desktop',['Big screen and keyboard','Lower cost for its power'],['Stays at one desk','Needs a socket']]].map(([k,t,plus,minus])=>`<div class="ll-m-side"><div class="ll-m-dev">${deviceIcon(k)}</div><b>${t}</b><ul>${plus.map(x=>`<li class="plus">${x}</li>`).join('')}${minus.map(x=>`<li class="minus">${x}</li>`).join('')}</ul></div>`).join('<span class="ll-m-vs" aria-hidden="true">or</span>')}</div>`;
+    if(kind==='addr-houses')return addrHouses();
+    if(kind==='addr-street')return addrStreet();
+    if(kind==='addr-reserved')return addrReserved();
+    if(kind==='addr-path')return routeDiagram({links:[false,true],switchOn:true,stopAt:0,label:'The desk’s address is right, but its cable to the switch is missing. The request never leaves the desk.'});
     if(kind==='route-gap')return routeDiagram({links:[true,false],switchOn:true,stopAt:1,label:'The request reaches the switch. No cable to the host, so it stops.'});
     return routeDiagram({links:[false,true],switchOn:true,stopAt:0,label:'The switch light is on, but the desk has no cable. The request never leaves the desk.'});
+  }
+  /** Module 4 pictures: a street of houses (addresses), the mask moving the street line, and the two numbers no device can use. */
+  function house(x,num,{fill='#f3e6d6',warn=false,tag=''}={}){
+    return `<g transform="translate(${x} 34)"><path d="M0,30 L28,6 L56,30 L56,74 L0,74 Z" fill="${fill}" stroke="${warn?'#c0432f':'#8a6a4a'}" stroke-width="${warn?3:1.5}"/><rect x="21" y="48" width="14" height="26" fill="#8a6a4a"/><rect x="8" y="36" width="40" height="11" rx="2" fill="#fff" stroke="#a4481b"/><text x="28" y="45" text-anchor="middle" font-size="10" font-weight="700" fill="#a4481b">${num}</text>${tag?`<text x="28" y="90" text-anchor="middle" font-size="11" fill="#173b40">${tag}</text>`:''}</g>`;
+  }
+  function addrHouses(){
+    const label='Four houses on the street 172.20.8: the host is .10, the desk is .20, and two computers both claim .25. A letter for .25 stops between them: which door?';
+    return `<figure class="ll-m-fig"><svg viewBox="0 0 360 150" class="ll-m-svg" role="img" aria-label="${esc(label)}"><rect x="0" y="108" width="360" height="16" fill="#d9dcdc"/><text x="8" y="18" font-size="12" font-weight="700" fill="#17675f">Street 172.20.8</text>${house(14,'.10',{tag:'Host'})}${house(100,'.20',{tag:'Desk'})}${house(196,'.25',{warn:true,fill:'#fbe4df',tag:'PC A'})}${house(282,'.25',{warn:true,fill:'#fbe4df',tag:'PC B'})}<g transform="translate(266 10)"><rect x="-16" y="-8" width="32" height="20" rx="2" fill="#fff" stroke="#173b40"/><path d="M-16,-8 L0,4 L16,-8" fill="none" stroke="#173b40"/><text x="24" y="7" font-size="18" font-weight="700" fill="#c0432f">?</text></g></svg><figcaption>Two computers with the same address: the reply can’t find the right door.</figcaption></figure>`;
+  }
+  function addrStreet(){
+    const m=maskView==='16'?'255.255.0.0':'255.255.255.0',a='172.20.8.40',b='172.20.9.40',same=maskView==='16';
+    return `<div class="ll-halves ll-m-street"><p class="ll-mono ll-big">${splitHtml(a,m)}</p><p class="ll-mono ll-big">${splitHtml(b,m)}</p><p class="ll-fine">Mask ${m} (${same?'/16: the street is the first 2 numbers':'/24: the street is the first 3 numbers'}). <span class="ll-street">Street</span> · <span class="ll-house">house</span></p><p class="ll-m-verdict ${same?'ok':'bad'}">${same?'Same street (172.20): the switch can deliver directly.':'Different streets (172.20.8 and 172.20.9): they’d need a router.'}</p><div class="ll-choicebar" role="group" aria-label="Choose a mask to compare">${btn('maskview','/24 mask',`data-mask="24" aria-pressed="${!same}"`,'ll-chip')}${btn('maskview','/16 mask',`data-mask="16" aria-pressed="${same}"`,'ll-chip')}</div><p class="ll-fine">The check below uses the /24 mask.</p></div>`;
+  }
+  function addrReserved(){
+    const label='The street 172.20.8. The .0 end is the street sign. Houses run from .1 to .254. The .255 end is a megaphone that reaches every house.';
+    return `<figure class="ll-m-fig"><svg viewBox="0 0 360 150" class="ll-m-svg" role="img" aria-label="${esc(label)}"><rect x="0" y="108" width="360" height="16" fill="#d9dcdc"/><g transform="translate(34 30)"><rect x="-2" y="0" width="4" height="78" fill="#6f6656"/><rect x="-26" y="6" width="56" height="26" rx="3" fill="#17675f"/><text x="2" y="24" text-anchor="middle" font-size="13" font-weight="700" fill="#fff">.0</text><text x="2" y="96" text-anchor="middle" font-size="10" fill="#173b40">street sign</text></g>${house(76,'.1')}${house(140,'.2')}<text x="212" y="80" font-size="22" fill="#8a6a4a">…</text>${house(236,'.254')}<g transform="translate(318 46)"><path d="M-14,8 L6,-8 L6,32 L-14,16 Z" fill="#c0432f"/><rect x="-22" y="6" width="9" height="12" fill="#c0432f"/><path d="M12,0 q8,12 0,24 M18,-6 q12,18 0,36" fill="none" stroke="#c0432f" stroke-width="2.5"/><text x="0" y="56" text-anchor="middle" font-size="13" font-weight="700" fill="#c0432f">.255</text><text x="0" y="80" text-anchor="middle" font-size="10" fill="#173b40">everyone</text></g></svg><figcaption>.0 and .255 are never a device. Devices use .1 to .254.</figcaption></figure>`;
   }
   /** Simple device drawings: the same four kinds as the Device locker. */
   function deviceIcon(k){
@@ -482,7 +513,7 @@ export function mountApprenticeUI(root,handlers){
   }
   function exitPart(M=M1,n=4){
     const m=view.training.modules?.[M.id]||view.training.module,done=M.exit.every(x=>m.answered[x.id]===rightOf(x).id);
-    return `<h3>${n} · Exit check ${done?'✓':''}${m.required?'':' <small>(extra practice)</small>'}</h3>${!m.exitOpen?`<p class="ll-help">Finish the ${M.practice==='lab'?'Lab 2 bench':'bench drill'} first. Then three new situations check what you remember.</p>`:`<p class="ll-help">Three new situations. Use what you learned ${M.practice==='lab'?'in Lab 2':'at the bench'}.</p>${M.exit.map((x,j)=>questionBlock(x,{num:j+1})).join('')}${done?`<p class="ll-m-next"><b>Next:</b> your teacher will post the Module ${M.number} check-in on Google Classroom. Answer it from memory.</p>`:''}`}`;
+    return `<h3>${n} · Exit check ${done?'✓':''}${m.required?'':' <small>(extra practice)</small>'}</h3>${!m.exitOpen?`<p class="ll-help">Finish the ${M.practice==='lab'?'Lab 2 bench':'bench drill'} first. Then three new situations check what you remember.</p>`:`<p class="ll-help">Three new situations. Use what you learned ${M.practice==='lab'?'in Lab 2':'at the bench'}.</p>${M.exit.map((x,j)=>questionBlock(x,{num:j+1})).join('')}${done?`<p class="ll-m-next"><b>Next:</b> close the game and do the Module ${M.number} check-in from memory. ${M.form?`<a href="${esc(M.form)}" target="_blank" rel="noopener noreferrer">Open the Module ${M.number} check-in</a> (Google Form, opens in a new tab; your teacher also posts it on Google Classroom).`:'Your teacher will post it on Google Classroom.'} Don’t type names or personal details.</p>`:''}`}`;
   }
   /** Where a bench request stopped, read from the current equipment: a symptom, not a diagnosis. */
   function benchStop(){
@@ -497,7 +528,7 @@ export function mountApprenticeUI(root,handlers){
   /** Network rack: Part 1 is Module 3 (devices that join networks), Part 2 is addresses. Starts on the first unfinished part. */
   function rackPartOne(){const m=view.training.modules?.['module.netdevices'];if(!m)return false;if(rackTab===null)rackTab=!m.required||(m.done&&view.training.lab.done)?'addresses':'devices';return rackTab==='devices';}
   function rackTabs(){const m=view.training.modules['module.netdevices'],one=m.done&&view.training.lab.done;
-    return `<div class="ll-tabs" role="tablist" aria-label="Network rack parts">${[['devices',`Part 1 · Hubs, switches and routers${one?' ✓':''}`],['addresses','Part 2 · Addresses']].map(([id,l])=>`<button type="button" role="tab" class="ll-tab ${rackTab===id?'is-on':''}" aria-selected="${rackTab===id}" data-act="rack-tab" data-tab="${id}">${l}</button>`).join('')}</div>`;}
+    return `<div class="ll-tabs" role="tablist" aria-label="Network rack parts">${[['devices',`Part 1 · Hubs, switches and routers${one?' ✓':''}`],['addresses',`Part 2 · Addresses and masks${view.training.stations.find(x=>x.id==='station.addressing')?.earned?' ✓':''}`]].map(([id,l])=>`<button type="button" role="tab" class="ll-tab ${rackTab===id?'is-on':''}" aria-selected="${rackTab===id}" data-act="rack-tab" data-tab="${id}">${l}</button>`).join('')}</div>`;}
   function stationPanel(){
 
     const t=view.training,st=t.stations.find(x=>x.id===station);if(!st)return overviewPanel();
@@ -515,26 +546,23 @@ export function mountApprenticeUI(root,handlers){
     }else if(rackPartOne()){
       part1=`${rackTabs()}${modulePart(M3,'Cards done: now try the Lab 2 bench')}${labPart()}${exitPart(M3,3)}`;
     }else{
-      part1=`${rackTabs()}${halvesPart()}<h3>2 · Read the practice card ${st.parts.classify?'✓':''}</h3><p class="ll-help">Practice network ${esc(view.network.cidr)}, mask 255.255.255.0. The service host already uses .10. Classify each address.</p><ul class="ll-sortlist">${t.candidates.map(c=>`<li class="${c.done?'done':''}"><span class="ll-sortname ll-mono">${splitHtml(c.address,'255.255.255.0')}</span>${c.done?`<span class="ll-tag ok">${esc(VERDICT_LABEL[t.classified[c.address]])} ✓</span>`:`<span class="ll-choicebar" role="group" aria-label="Verdict for ${esc(c.address)}">${Object.entries(VERDICT_LABEL).map(([v,l])=>btn('classify',esc(l),`data-address="${esc(c.address)}" data-verdict="${v}" ${dis()}`,'ll-chip')).join('')}</span>`}</li>`).join('')}</ul>`;
+      part1=`${rackTabs()}${modulePart(M4,'Cards done: now read the practice card')}${magsExample()}<h3>2 · Read the practice card ${st.parts.classify?'✓':''}</h3><p class="ll-help">Practice network ${esc(view.network.cidr)}, mask 255.255.255.0. The service host already uses .10. Classify each address.</p><ul class="ll-sortlist">${t.candidates.map(c=>`<li class="${c.done?'done':''}"><span class="ll-sortname ll-mono">${splitHtml(c.address,'255.255.255.0')}</span>${c.done?`<span class="ll-tag ok">${esc(VERDICT_LABEL[t.classified[c.address]])} ✓</span>`:`<span class="ll-choicebar" role="group" aria-label="Verdict for ${esc(c.address)}">${Object.entries(VERDICT_LABEL).map(([v,l])=>btn('classify',esc(l),`data-address="${esc(c.address)}" data-verdict="${v}" ${dis()}`,'ll-chip')).join('')}</span>`}</li>`).join('')}</ul>`;
     }
     if(st.id==='station.addressing'&&rackPartOne())return `${head}${st.earned?`<p class="ll-cardearned">Training card earned.</p>`:''}${read}${part1}`;
     const drill=t.drills.find(d=>d.stationId===st.id),active=drill&&t.inDrill&&t.drillId===drill.id;
     const n0=st.id==='station.addressing'?4:st.id==='station.cables'||st.id==='station.devices'?3:2;
-    const part2=(st.id==='station.addressing'?predictPart():'')+(drill?`<h3>${n0} · Bench drill ${drill.completed?'✓':''}</h3><p class="ll-help">${esc(drill.title)}.</p>${btn('drill',drill.completed?'Do the drill again':active?'Continue the drill':'Start the bench drill',`data-drill="${drill.id}" ${dis()}`,drill.completed?'ll-btn ll-quiet':'ll-btn ll-primary')}`:st.id==='station.parts'?tracePart():'')+(st.id==='station.addressing'?whyPart():'')+(st.id==='station.cables'?exitPart():'')+(st.id==='station.devices'?exitPart(M2,4):'');
+    const part2=(st.id==='station.addressing'?predictPart():'')+(drill?`<h3>${n0} · Bench drill ${drill.completed?'✓':''}</h3><p class="ll-help">${esc(drill.title)}.</p>${btn('drill',drill.completed?'Do the drill again':active?'Continue the drill':'Start the bench drill',`data-drill="${drill.id}" ${dis()}`,drill.completed?'ll-btn ll-quiet':'ll-btn ll-primary')}`:st.id==='station.parts'?tracePart():'')+(st.id==='station.addressing'?whyPart()+exitPart(M4,6):'')+(st.id==='station.cables'?exitPart():'')+(st.id==='station.devices'?exitPart(M2,4):'');
     const card=st.earned?`<p class="ll-cardearned">Training card earned. ${st.unlocks.filter(u=>u!=='van').length?`Visit ${st.unlocks.filter(u=>u!=='van').map(u=>u.slice(-1)).join(', ')} needs it at the depot.`:''}${st.unlocks.includes('van')?' Mags will hand over your van once your three visits are done.':''}</p>`:'';
     return `${head}${card}${read}${part1}${part2}<details class="ll-details ll-ican"><summary>I-can goals</summary><ul>${(page?.ican||[]).map(i=>`<li>${esc(i.text)}</li>`).join('')}</ul><p class="ll-fine">Proposed goals for reflection with your teacher; not official IB codes and not a grade.</p></details>`;
   }
-  /** Network rack teaching: the two halves of an address, a worked example from Mags, predictions and the reason the fix worked. */
-  function halvesPart(){
-    const m=maskView==='16'?'255.255.0.0':'255.255.255.0';
+  /** Mags's worked example (I do), on a different computer from the bench drill so the drill is still the learner's to solve. */
+  function magsExample(){
     const steps=[
-      ['The rack computer says 192.168.0.25. The card says 172.20.8.0/24.','With a /24 mask the street is the first three numbers. 192.168.0 is not 172.20.8, so it’s on the wrong street.'],
+      ['The library laptop says 10.40.10.15. The practice card says 172.20.8.0/24.','With a /24 mask the street is the first three numbers. 10.40.10 is not 172.20.8, so it’s on the wrong street.'],
       ['Keep the card’s street: 172.20.8.','Only the house number is mine to choose.'],
-      ['Pick a free house number: not .0 (the street’s name), not .255 (everyone), not .10 (the host).','I’ll take .77. Mask exactly as the card: 255.255.255.0. Then test: the tester proves it, not me.']];
+      ['Pick a free house number: not .0 (the street sign), not .255 (everyone), not .10 (the host).','I’ll take .52. Mask exactly as the card: 255.255.255.0. Then test: the tester proves it, not me.']];
     const i=Math.min(magsStep,steps.length-1);
-    return `<h3>1 · Two halves of an address</h3><p class="ll-help">An address is a <span class="ll-street">street</span> and a <span class="ll-house">house number</span>. The mask says where the street ends. Devices on the same street talk through the switch; another street needs a router.</p>
-      <div class="ll-halves"><p class="ll-mono ll-big">${splitHtml('172.20.8.77',m)}</p><p class="ll-fine">Mask ${m} (${maskView==='16'?'/16: street is 2 numbers':'/24: street is 3 numbers'})</p><div class="ll-choicebar" role="group" aria-label="Choose a mask to compare">${btn('maskview','/24 mask',`data-mask="24" aria-pressed="${maskView!=='16'}"`,'ll-chip')}${btn('maskview','/16 mask',`data-mask="16" aria-pressed="${maskView==='16'}"`,'ll-chip')}</div></div>
-      <details class="ll-details ll-mags" ${magsStep?'open':''}><summary>Watch Mags fix one</summary><ol class="ll-trace">${steps.slice(0,i+1).map(([a,b])=>`<li class="done"><span>${esc(a)}</span><small>${esc(b)}</small></li>`).join('')}</ol>${i<steps.length-1?btn('mags-step','Next step',`data-step="${i+1}"`,'ll-btn ll-quiet'):'<p class="ll-fine">Your turn on the bench in step 4.</p>'}</details>`;
+    return `<details class="ll-details ll-mags" ${magsStep?'open':''}><summary>Watch Mags fix one</summary><ol class="ll-trace">${steps.slice(0,i+1).map(([a,b])=>`<li class="done"><span>${esc(a)}</span><small>${esc(b)}</small></li>`).join('')}</ol>${i<steps.length-1?btn('mags-step','Next step',`data-step="${i+1}"`,'ll-btn ll-quiet'):'<p class="ll-fine">Your turn on the bench in step 4. Your computer is a different one.</p>'}</details>`;
   }
   function predictPart(){
     const r=view.training.rack,done=r.pairs.every(p=>p.done);

@@ -23,9 +23,13 @@ export function train(d){
   for(const [address,verdict] of [['172.20.8.0','network'],['172.20.8.77','usable'],['172.20.8.10','taken'],['172.20.9.5','other-network'],['172.20.8.255','broadcast'],['10.12.1.40','other-network']])d.act({type:'CLASSIFY_ADDRESS',address,verdict});
   const m3=!!d.view.training?.modules?.['module.netdevices']?.required;
   if(m3)netdevices(d);
-  d.act({type:'START_DRILL',drillId:'drill.addressing.bench'});const pc=dev(d,'role.reception');d.act({type:'INSPECT_DEVICE',deviceId:pc.id});
+  const m4=!!d.view.training?.modules?.['module.addresses']?.required;
+  if(m4)for(const [questionId,optionId] of MODULE4_CARD_ANSWERS)d.act({type:'ANSWER_MODULE',questionId,optionId});
+  d.act({type:'START_DRILL',drillId:'drill.addressing.bench'});if(m4){d.act({type:'PREDICT_TEST',choice:'no',reasonId:'reason.moved'});d.act({type:'RUN_TEST',testId:'reception'});}
+  const pc=dev(d,'role.reception');d.act({type:'INSPECT_DEVICE',deviceId:pc.id});
   d.act({type:'NETWORK_ACTION',action:{type:'SET_STATIC_ADDRESS',deviceId:pc.id,address:'172.20.8.77',mask:'255.255.255.0'}});d.act({type:'RUN_TEST',testId:'reception'});d.act({type:'FINISH_VISIT'});
   rack(d);parts(d);
+  if(m4)for(const [questionId,optionId] of MODULE4_EXIT_ANSWERS)d.act({type:'ANSWER_MODULE',questionId,optionId});
   if(m3)for(const [questionId,optionId] of MODULE3_EXIT_ANSWERS)d.act({type:'ANSWER_MODULE',questionId,optionId});
   const m2=!!d.view.training?.modules?.['module.devices']?.required;
   if(m2)for(const [questionId,optionId] of MODULE2_CARD_ANSWERS)d.act({type:'ANSWER_MODULE',questionId,optionId});
@@ -38,6 +42,8 @@ export const MODULE1_EXIT_ANSWERS=[['exit.cables.wall','stops'],['exit.cables.ne
 export const MODULE2_CARD_ANSWERS=[['check.devices.built','tablet'],['check.devices.server','everyone'],['check.devices.tradeoff','typing']];
 export const MODULE2_EXIT_ANSWERS=[['exit.devices.hospital','server'],['exit.devices.weekend','server'],['exit.devices.office','desktop']];
 export const MODULE3_CARD_ANSWERS=[['check.net.hub','copies'],['check.net.switch','only-dest'],['check.net.ap','no'],['check.net.router','router']];
+export const MODULE4_CARD_ANSWERS=[['check.addr.own','clash'],['check.addr.street','different'],['check.addr.taken','broadcast'],['check.addr.path','no']];
+export const MODULE4_EXIT_ANSWERS=[['exit.addr.pick','free'],['exit.addr.streets','router'],['exit.addr.mask','match']];
 export const MODULE3_EXIT_ANSWERS=[['exit.net.lab','switch'],['exit.net.hospital','uplink'],['exit.net.which','router']];
 /** Module 3: the four cards, then the Lab 2 bench (hub prediction, swap, switch prediction, router, uplink). */
 export function netdevices(d){

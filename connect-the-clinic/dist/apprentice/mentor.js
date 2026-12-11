@@ -81,9 +81,9 @@ function nextStep(view,level){
     'kit.cable':['They’re on islands.','Each computer needs Ethernet to the switch.','Patch cable: computer RJ45 → a free switch port. Do it for both.'],
     'kit.pass':['Prove the kit works.','Run the booking test from the desk computer.','Open the tester and choose “Test from the desk computer”.'],
     'rack.inspect':['Look before you change anything.','Inspect the rack computer and compare its address with the practice card.','Use the inspection light on the rack computer. Compare with 172.20.8.0/24.'],
-    'rack.address':['That address came from another office.','Two halves: the street must match the card, 172.20.8, and the house number must be free. The settings box shows both halves as you type.','Type 172.20.8, then a free house number from 1 to 254 that isn’t .10, with mask 255.255.255.0.'],
+    'rack.address':['Compare what the light showed with the practice network card.','Two halves: the street must match the card, 172.20.8, and the house number must be free. The settings box shows both halves as you type.','Type 172.20.8, then a free house number from 1 to 254 that isn’t .10, with mask 255.255.255.0.'],
     'rack.mask':['Check the mask matches the card.','The practice card says 255.255.255.0.','Set the mask to exactly 255.255.255.0.'],
-    'rack.pass':['Test after your change.','Run the service test from the rack computer.','Choose “Test from the desk computer” in the tester.'],
+    'rack.pass':['Test after your change.','Run the service test from the rack computer.','Choose “Test from the rack computer” in the tester.'],
     'svc.observed':['Sam says records won’t open. Before you touch anything, what do you know?','Test from the ward desk, or put the light on the records server.','Run “Test from the ward desk” and read the code. Then inspect the server: power isn’t the same as the service.'],
     'svc.repaired':['The server has power. So why no records?','The records service itself has stopped. Start it, then prove the desk works.','Select the records server, choose “Start the records service”, then test from the ward desk.'],
     'link.observed':['Priya’s tablet fails too. Same reason, or a different one?','Test from the tablet and compare its code with the desk’s.','Run “Test from Priya’s tablet”. A different code means a different fault. Then look at the access point.'],
@@ -236,6 +236,8 @@ export function mentorLine(view){
     }
     // Cables drill (0.13): the learner diagnoses. Mags points at the symptom, never the fix.
     if(v.id==='drill.cables.bench')return {mood:'thinking',text:'No reply. Look at the dots: where did the request stop? Put the inspection light on that device before you change anything.'};
+    // Rack drill (0.17): same rule. Point at the symptom and the evidence to compare, never the fix.
+    if(v.id==='drill.addressing.bench')return {mood:'thinking',text:level===2&&asks>0?'No reply, and the cables and lights look fine. Inspect the rack computer, then hold its settings up against the practice network card. What doesn’t match?':'No reply. The cables look fine, so what else could stop it? Inspect the rack computer before you change anything.'};
     if(r.code==='ADDRESS_WRONG_SUBNET'&&t){
       const src=view.devices.find(d=>d.id===t.sourceDeviceId)||dev(view,'role.reception');
       const street=src?.address?src.address.split('.').slice(0,3).join('.'):null;
@@ -292,7 +294,7 @@ function arrival(view){
   const id=view.visit.id;
   if(id==='drill.cables.bench')return 'Bench drill. Someone left this broken on purpose. Rule one: test before you touch anything. Then fix one thing, and test again.';
   if(id==='drill.devices.bench')return 'Empty bench, powered switch, full locker. Two jobs: a fixed booking desk, and the host every computer relies on. Fetch what’s built for each, then prove it works.';
-  if(id==='drill.addressing.bench')return 'The cable and power are fine on this one — I checked. The address isn’t. Read the practice card, then the computer.';
+  if(id==='drill.addressing.bench')return 'This one came from another office, and now it can’t book anything. Same rule as the cable wall: predict, test before you touch anything, then find out why.';
   if(id==='visit.1')return 'Here we are. Theo opens the front desk in an hour and the booking service is unavailable — nothing’s installed. You do the hands-on work; I’ll be right here. Start with the desk.';
   if(id==='visit.2')return 'Two jobs today. Theo’s new desk computer still has its old office’s address, and Ana needs her tablet working in both exam rooms. I’ll help when you ask — and I’ll speak up if you get stuck.';
   if(id==='visit.hospital')return 'Mags here, on the phone. Northgate General called me, and I said you’re ready. Ward 3 can’t open patient records, and it’s the middle of the night. Test before you fix. Ring me if you need me.';

@@ -6,7 +6,7 @@
  */
 import {createGame,dispatch as dispatchNetwork,derive as deriveNetwork,maskPrefix} from '../engine.js';
 import {CATALOG,POLICIES} from '../catalog.js';
-import {MODULE_CABLES,MODULE_DEVICES,MODULE_NETWORK_DEVICES,MODULES,MODULE_QUESTIONS,LAB_TASKS,LAB_DEVICES,labReceivers} from './modules.js';
+import {MODULE_CABLES,MODULE_DEVICES,MODULE_NETWORK_DEVICES,MODULE_ADDRESSES,MODULE_BY_DRILL,MODULES,MODULE_QUESTIONS,LAB_TASKS,LAB_DEVICES,labReceivers} from './modules.js';
 
 const APP_ID='lanternline.apprenticeship';
 const clone=x=>JSON.parse(JSON.stringify(x));
@@ -93,12 +93,13 @@ export const STATIONS=Object.freeze([
  *  or 'full-lessons' (0.13+: as 'full-rack', and the Cable wall card also needs Module 1: its card checks, a drill prediction and the exit check),
  *  or 'full-modules' (0.14+: as 'full-lessons', and the Device locker card also needs Module 2),
  *  or 'full-modules3' (0.15+: as 'full-modules', and the Network rack card also needs Module 3 and its Lab 2 bench). */
-const isFull=g=>g==='full'||g==='full-rack'||g==='full-lessons'||g==='full-modules'||g==='full-modules3'||g==='full-hospital';
-const rackRules=g=>g==='full-rack'||g==='full-lessons'||g==='full-modules'||g==='full-modules3'||g==='full-hospital';
-/** 0.16 rules ('full-hospital'): as 'full-modules3', plus Visit 4 at the hospital after Visit 3. */
-const hospitalRules=s=>training(s).gate==='full-hospital';
+const isFull=g=>g==='full'||g==='full-rack'||g==='full-lessons'||g==='full-modules'||g==='full-modules3'||g==='full-hospital'||g==='full-modules4';
+const rackRules=g=>g==='full-rack'||g==='full-lessons'||g==='full-modules'||g==='full-modules3'||g==='full-hospital'||g==='full-modules4';
+/** 0.16 rules ('full-hospital'): as 'full-modules3', plus Visit 4 at the hospital after Visit 3.
+ *  0.17 rules ('full-modules4'): as 'full-hospital', and the Network rack card also needs Module 4 (its cards, a prediction before the rack drill's first test, and the exit check). */
+const hospitalRules=s=>['full-hospital','full-modules4'].includes(training(s).gate);
 /** Which learning modules a card needs under each rule set. */
-const moduleRequired=(g,m)=>m.id==='module.cables'?['full-lessons','full-modules','full-modules3','full-hospital'].includes(g):m.id==='module.devices'?['full-modules','full-modules3','full-hospital'].includes(g):m.id==='module.netdevices'?['full-modules3','full-hospital'].includes(g):false;
+const moduleRequired=(g,m)=>m.id==='module.cables'?['full-lessons','full-modules','full-modules3','full-hospital','full-modules4'].includes(g):m.id==='module.devices'?['full-modules','full-modules3','full-hospital','full-modules4'].includes(g):m.id==='module.netdevices'?['full-modules3','full-hospital','full-modules4'].includes(g):m.id==='module.addresses'?g==='full-modules4':false;
 export const VISIT_CARDS=Object.freeze({'visit.1':['card.cables'],'visit.2':['card.addressing'],'visit.3':['card.cables','card.addressing']});
 export const VISIT_CARDS_FULL=Object.freeze({'visit.1':['card.cables','card.devices'],'visit.2':['card.addressing'],'visit.3':['card.cables','card.addressing']});
 export const VAN_CARDS_FULL=Object.freeze(['card.parts']);
@@ -143,18 +144,18 @@ export const PREDICTIONS=Object.freeze(['talk','different-network','conflict']);
 /** After the rack drill: choose why the fix worked. Exactly one reason matches what the model checked. */
 export const FIX_REASONS=Object.freeze([
   {id:'why.cable',text:'Changing the address reconnected the cable.',correct:false},
-  {id:'why.match',text:'Its network part now matches 172.20.8, so it is on the same network as the host, and .77 is a device number nobody else uses.',correct:true},
-  {id:'why.bigger',text:'The new number is bigger than the service host’s number.',correct:false},
-  {id:'why.any',text:'Any address works once the computer has power.',correct:false}]);
+  {id:'why.bigger',text:'The new number is bigger than the host’s number.',correct:false},
+  {id:'why.any',text:'Any address works once the computer has power.',correct:false},
+  {id:'why.match',text:'It’s on the host’s street, with a free number.',correct:true}]);
 export const ADDRESS_VERDICTS=Object.freeze(['usable','network','broadcast','taken','other-network']);
 export const DRILLS=Object.freeze([
   {id:'drill.cables.bench',stationId:'station.cables',number:0,support:'alongside',title:'Bench fault: find the dead link',
    brief:'The practice bench has a computer, a switch and a service host. Someone left it broken. Test it, read what the tester tells you, fix one thing at a time and test again.',
    goal:'Run a test that fails, fix each cause you find, and finish with a passing test.',
    roles:{},actions:['POWER_DEVICE','CONNECT_PORTS','DISCONNECT_CABLE'],tests:['reception'],network:'practice'},
-  {id:'drill.addressing.bench',stationId:'station.addressing',number:0,support:'alongside',title:'Rack fault: the wrong address',
-   brief:'The rack computer was moved here from another office. Its cable and power are fine. Read the practice network card, give it a valid unused address with the right mask, and test.',
-   goal:'Inspect the computer, apply a valid unused address with the card’s mask, and finish with a passing test.',
+  {id:'drill.addressing.bench',stationId:'station.addressing',number:0,support:'alongside',title:'Rack fault: the computer from another office',
+   brief:'The rack computer was moved here from another office, and now it can’t reach the booking service. Predict, test, find out why, fix it yourself and test again.',
+   goal:'Find out why the rack computer can’t reach the service host, fix it, and finish with a passing test.',
    roles:{},actions:['POWER_DEVICE','CONNECT_PORTS','DISCONNECT_CABLE','SET_STATIC_ADDRESS'],tests:['reception'],network:'practice'},
   {id:'drill.devices.bench',stationId:'station.devices',number:0,support:'alongside',title:'Kit out the bench',
    brief:'The bench has a powered switch and two empty spots: a fixed booking desk and the service host every computer relies on. Fetch a computer for each from the locker, power and cable them, and prove the booking service works.',
@@ -196,13 +197,16 @@ const moduleQuestionsDone=(s,m)=>[...m.cards.map(c=>c.check),...m.exit].every(x=
 const lab=s=>training(s).lab||{box:'hub',answered:{}};
 const labDone=s=>LAB_TASKS.every(t=>lab(s).answered[t.id]);
 const practiceDone=(s,m)=>m.practice==='lab'?labDone(s):drillDone(s,m.drillId);
-const moduleDone=(s,m)=>moduleQuestionsDone(s,m)&&(!m.prediction||lessons(s).predicted);
+/** Module 1's prediction keeps its 0.13 key ('predicted'); Module 4's is 'predictedRack', created only when made. */
+const predictKey=m=>m.id==='module.cables'?'predicted':'predictedRack';
+const modulePredicted=(s,m)=>!!lessons(s)[predictKey(m)];
+const moduleDone=(s,m)=>moduleQuestionsDone(s,m)&&(!m.prediction||modulePredicted(s,m));
 const cablesModuleDone=s=>moduleDone(s,MODULE_CABLES);
-const moduleView=(s,m)=>({required:moduleRequired(training(s).gate,m),answered:clone(lessons(s).answered),predicted:lessons(s).predicted,exitOpen:practiceDone(s,m),done:moduleDone(s,m)});
+const moduleView=(s,m)=>({required:moduleRequired(training(s).gate,m),answered:clone(lessons(s).answered),predicted:m.prediction?modulePredicted(s,m):false,exitOpen:practiceDone(s,m),done:moduleDone(s,m)});
 /** Cards come only from the learner's own sorting/classifying plus a completed bench drill. */
 export function cardEarned(s,cardId){
   if(cardId==='card.cables')return sortDone(s)&&drillDone(s,'drill.cables.bench')&&(!moduleRequired(training(s).gate,MODULE_CABLES)||cablesModuleDone(s));
-  if(cardId==='card.addressing')return classifyDone(s)&&drillDone(s,'drill.addressing.bench')&&(!rackRules(training(s).gate)||(predictionsDone(s)&&rack(s).explained))&&(!moduleRequired(training(s).gate,MODULE_NETWORK_DEVICES)||(moduleDone(s,MODULE_NETWORK_DEVICES)&&labDone(s)));
+  if(cardId==='card.addressing')return classifyDone(s)&&drillDone(s,'drill.addressing.bench')&&(!rackRules(training(s).gate)||(predictionsDone(s)&&rack(s).explained))&&(!moduleRequired(training(s).gate,MODULE_NETWORK_DEVICES)||(moduleDone(s,MODULE_NETWORK_DEVICES)&&labDone(s)))&&(!moduleRequired(training(s).gate,MODULE_ADDRESSES)||moduleDone(s,MODULE_ADDRESSES));
   if(cardId==='card.parts')return partsDone(s)&&traceDone(s);
   if(cardId==='card.devices')return devicesMatched(s)&&drillDone(s,'drill.devices.bench')&&(!moduleRequired(training(s).gate,MODULE_DEVICES)||moduleDone(s,MODULE_DEVICES));
   return false;
@@ -211,7 +215,7 @@ const visitGateOpen=(s,visitId)=>!training(s).gate||visitCards(s,visitId).every(
 const cardTitle=c=>STATIONS.find(x=>x.card===c).title;
 
 export function createApprenticeship({campaignId='apprentice.local',trainingGate='full'}={}){
-  need([true,false,'full','full-rack','full-lessons','full-modules','full-modules3','full-hospital'].includes(trainingGate),'TRAINING_RULES','Unknown training rules.');
+  need([true,false,'full','full-rack','full-lessons','full-modules','full-modules3','full-hospital','full-modules4'].includes(trainingGate),'TRAINING_RULES','Unknown training rules.');
   need(typeof campaignId==='string'&&/^[A-Za-z0-9._:-]{1,120}$/.test(campaignId),'CAMPAIGN_INVALID','Use an anonymous campaign identifier.');
   return {appId:APP_ID,schemaVersion:1,campaignId,revision:0,at:'yard',packed:[],yardLog:[],attemptSequence:0,current:null,completionRecords:[],truck:{claimed:false,claimedRevision:null},
     training:{gate:trainingGate,current:null,sorted:{},classified:{},log:[],records:[],support:[],...(isFull(trainingGate)?{kit:EMPTY_KIT()}:{})}};
@@ -621,13 +625,14 @@ function apply(s,action){
     }
     case 'PREDICT_TEST':{
       need(T&&s.at==='training','TRAINING_REQUIRED','Open the Training Centre first.');
-      const a=T.current;need(a&&!a.finished&&a.visitId==='drill.cables.bench','PREDICT_NOT_HERE','Predictions are made at the Cable wall bench drill.');
+      const a=T.current,M=a&&MODULE_BY_DRILL[a.visitId];need(a&&!a.finished&&M,'PREDICT_NOT_HERE','Predictions are made at the Cable wall and Network rack bench drills.');
       need(!a.prediction,'PREDICT_DONE','You already made a prediction for this drill.');
       need(!a.observations.some(o=>o.origin==='learner'),'PREDICT_TOO_LATE','Predict before your first test.');
-      need(MODULE_CABLES.prediction.choices.some(([id])=>id===action.choice)&&MODULE_CABLES.prediction.reasons.some(([id])=>id===action.reasonId),'PREDICT_INVALID','Choose a prediction and a reason.');
+      need(M.prediction.choices.some(([id])=>id===action.choice)&&M.prediction.reasons.some(([id])=>id===action.reasonId),'PREDICT_INVALID','Choose a prediction and a reason.');
       a.prediction={choice:action.choice,reasonId:action.reasonId,technicalRevision:a.technicalRevision};
-      if(!T.lessons)T.lessons={answered:{},predicted:false};T.lessons.predicted=true;
-      T.log.push({type:'PREDICT_TEST',choice:action.choice,reasonId:action.reasonId,revision:s.revision+1});if(T.log.length>300)T.log.splice(0,T.log.length-300);
+      if(!T.lessons)T.lessons={answered:{},predicted:false};T.lessons[predictKey(M)]=true;
+      // The Cable wall entry keeps its 0.13 shape so older saves replay byte for byte; others name their drill.
+      T.log.push({type:'PREDICT_TEST',...(M===MODULE_CABLES?{}:{drillId:a.visitId}),choice:action.choice,reasonId:action.reasonId,revision:s.revision+1});if(T.log.length>300)T.log.splice(0,T.log.length-300);
       return{code:'PREDICTED',message:'Prediction saved. Now test it.'};
     }
     case 'SORT_PART':case 'TRACE_STEP':case 'MATCH_DEVICE':{
@@ -724,7 +729,9 @@ function apply(s,action){
       return{code:'NETWORK_UPDATED',message:changed?'Changed. Earlier tests are now out of date until you test again.':'No change to the network.'};
     }
     case 'INSPECT_DEVICE':inspect(a,action.deviceId);return{code:'INSPECTED',message:'Inspected. Inspection is free.'};
-    case 'RUN_TEST':{const added=runTest(a,action.testId),failed=added.find(o=>!o.pass);return{code:failed?.code||'TESTS_PASSED',message:failed?failed.message:'The service check passed.'};}
+    case 'RUN_TEST':{const added=runTest(a,action.testId),failed=added.find(o=>!o.pass);
+      // Predict-first drills: the announced message is the symptom only, so the learner still has to find the cause.
+      return{code:failed?.code||'TESTS_PASSED',message:failed?(MODULE_BY_DRILL[a.visitId]?'No reply. Find out where the request stopped, and why.':failed.message):'The service check passed.'};}
     case 'SAVE_EXPLANATION':{
       need(a.visitId==='visit.3'||isHospital(a),'EXPLANATION_NOT_IN_VISIT','The written explanation belongs to Visit 3 and the hospital visit.');
       need(typeof action.text==='string'&&action.text.length<=2000&&typeof action.oral==='boolean','EXPLANATION_INVALID','Use at most 2,000 characters, or choose an oral explanation.');
@@ -902,8 +909,8 @@ export function createApprenticeshipEvidence(state){
       for(const m of MODULES){
         const ids=new Set([...m.cards.map(c=>c.check.id),...m.exit.map(x=>x.id)]),got=Object.keys(L.answered).filter(id=>ids.has(id)).length;
         const wrongM=T.log.filter(x=>x.type==='ANSWER_MODULE'&&!x.correct&&ids.has(x.questionId)).map(x=>`${x.questionId}→${x.optionId}`);
-        if(!got&&!wrongM.length&&!(m.prediction&&L.predicted))continue;
-        const pred=m.prediction?` Drill predictions before testing: ${T.log.filter(x=>x.type==='PREDICT_TEST').map(x=>`${x.choice} (${x.reasonId.slice(7)})`).join(', ')||'none yet'}.`:'';
+        if(!got&&!wrongM.length&&!(m.prediction&&L[predictKey(m)]))continue;
+        const pred=m.prediction?` Drill predictions before testing: ${T.log.filter(x=>x.type==='PREDICT_TEST'&&(x.drillId||'drill.cables.bench')===m.drillId).map(x=>`${x.choice} (${x.reasonId.slice(7)})`).join(', ')||'none yet'}.`:'';
         lines.push(`  Module ${m.number} (${m.id.slice(7)}): ${got} of ${ids.size} questions answered correctly. Wrong first tries: ${wrongM.join(', ')||'none'}.${pred}`);
       }}}
     {const wl=T.log.filter(x=>x.type==='LAB_ANSWER'&&!x.correct);if(T.lab)lines.push(`  Lab 2 bench (hubs and switches): ${Object.keys(T.lab.answered).length} of ${LAB_TASKS.length} tasks done; ${T.lab.box==='switch'?'hub swapped for a switch':'hub still in'}. Wrong first tries: ${wl.map(x=>`${x.taskId.slice(4)}→${x.answer}`).join(', ')||'none'}.`);}

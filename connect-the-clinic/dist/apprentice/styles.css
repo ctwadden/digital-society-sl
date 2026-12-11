@@ -218,3 +218,9 @@
 
 /* Health briefing before Visit 4 */
 .ll-hbrief{max-width:600px;display:grid;gap:10px}.ll-hbrief h2{margin:0}.ll-hbrief>p{margin:0;line-height:1.5}.ll-hbrief .ll-fine{margin:0}
+
+/* Module 4 (0.17): street picture with two addresses */
+.ll-m-street .ll-big{margin:2px 0}
+.ll-m-verdict{font-weight:700;margin:6px 0;padding:4px 8px;border-radius:6px}
+.ll-m-verdict.ok{background:#e7f4f1;color:#17675f}
+.ll-m-verdict.bad{background:#fbe9e5;color:#8f2f20}

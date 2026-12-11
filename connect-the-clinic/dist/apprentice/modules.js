@@ -3,7 +3,9 @@
  * Module 1 (Cable wall): four idea cards, each with one check, then a prediction in the bench drill
  * and a three-question exit check. The engine marks answers from this data; the screen only shows it.
  * Module 2 (Device locker): three cards and a three-question exit check (no prediction).
- * Course references: IB DS 3.4 (Modules 1 and 3), IB DS 3.3 (Module 2). Finer outcome codes: ALIGNMENT PENDING.
+ * Module 4 (Network rack, part 2): four cards on addresses and masks, a prediction before the rack drill's first test, and an exit check.
+ * Each module may name its student check-in Form (form); the game only links to it and never sends anything.
+ * Course references: IB DS 3.4 (Modules 1, 3 and 4), IB DS 3.3 (Module 2). Finer outcome codes: ALIGNMENT PENDING.
  */
 
 const q=(id,text,options)=>Object.freeze({id,text,options:Object.freeze(options.map(([oid,label,correct,feedback])=>Object.freeze({id:oid,label,correct,feedback})))});
@@ -14,6 +16,7 @@ export const MODULE_CABLES=Object.freeze({
   drillId:'drill.cables.bench',
   number:1,
   title:'Module 1 · Cables and connections',
+  form:'https://docs.google.com/forms/d/1ICr0vzwvfnS2E10Mw0X3zt64KO8FLEsjNXxwn8h8s1M/viewform',
   ican:'I can pick the right cable for a job, and explain why a power light doesn’t prove the network works.',
   cards:Object.freeze([
     Object.freeze({id:'cables.jobs',title:'Every cable has one job',picture:'cables',
@@ -76,6 +79,7 @@ export const MODULE_DEVICES=Object.freeze({
   drillId:'drill.devices.bench',
   number:2,
   title:'Module 2 · The right computer for the job',
+  form:'https://docs.google.com/forms/d/14TD-z5ywUhWgvBnAbDeqIRAgzjLXdxB8PQ-G7txNJRA/viewform',
   ican:'I can choose a computer for a job and explain one trade-off against another choice.',
   cards:Object.freeze([
     Object.freeze({id:'devices.built',title:'Built for the job',picture:'devices',
@@ -124,6 +128,7 @@ export const MODULE_NETWORK_DEVICES=Object.freeze({
   practice:'lab',
   number:3,
   title:'Module 3 · Switches, hubs, access points and routers',
+  form:'https://forms.gle/1UcrXcSKegTzdYYG9',
   ican:'I can explain what a hub, switch, access point and router each do, and why schools replaced hubs with switches.',
   cards:Object.freeze([
     Object.freeze({id:'net.hub',title:'The hub shouts',picture:'hub',
@@ -171,6 +176,72 @@ export const MODULE_NETWORK_DEVICES=Object.freeze({
   ])
 });
 
+export const MODULE_ADDRESSES=Object.freeze({
+  id:'module.addresses',
+  stationId:'station.addressing',
+  drillId:'drill.addressing.bench',
+  number:4,
+  title:'Module 4 · Addresses and masks',
+  form:null,
+  ican:'I can give a device a valid, unused address on the right network, and explain why a wrong one fails.',
+  cards:Object.freeze([
+    Object.freeze({id:'addr.own',title:'Every device needs its own address',picture:'addr-houses',
+      body:'Data finds a device by its IP address: four numbers, like 172.20.8.25. Each device on a network needs its own. If two devices share one address, replies go to the wrong one, or get lost.',
+      analogy:'A house number, so the mail reaches the right door. Two houses with the same number, and the mail carrier can’t tell them apart.',
+      check:q('check.addr.own','Two lab computers both get 172.20.8.25. What goes wrong?',[
+        ['share','They take turns using it.',false,'Addresses can’t be shared. The network can’t tell which computer a reply is for.'],
+        ['faster','Both computers run faster.',false,'Sharing an address doesn’t change speed. It confuses where replies go.'],
+        ['clash','Replies go to the wrong one.',true,'Right. That’s an address conflict, and both can fail. Each device needs its own.'],
+        ['off','One of them switches off.',false,'Neither switches off. Replies just can’t find the right computer.']])}),
+    Object.freeze({id:'addr.street',title:'Street and house number',picture:'addr-street',
+      body:'The mask splits an address in two: the network (the street) and the device (the house number). With mask 255.255.255.0, the first three numbers are the street and the last one is the house. Devices on the same street talk through the switch. Another street needs a router.',
+      analogy:'Same street: you walk the letter to the door. Different street: it has to go through the post office first. The router is the post office.',
+      check:q('check.addr.street','Mask 255.255.255.0. Is 172.20.8.40 on the same street as 172.20.9.40?',[
+        ['different','No: the streets differ.',true,'Right. With this mask the first three numbers are the street, and they don’t match.'],
+        ['same','Yes: both end in .40.',false,'The house numbers match, but look at the third number: 8 and 9. Different streets.'],
+        ['mask','Yes: they use the same mask.',false,'Same mask, but the streets it marks out (172.20.8 and 172.20.9) are different.']])}),
+    Object.freeze({id:'addr.taken',title:'Two numbers are never a device',picture:'addr-reserved',
+      body:'On the street 172.20.8, the address ending .0 is the name of the network itself, and .255 is the broadcast: a message to every device on the street at once. Neither one can belong to a single device. Devices use .1 to .254, minus any already taken.',
+      analogy:'.0 is the street sign, not a house. .255 is a megaphone that talks to every house at once.',
+      check:q('check.addr.taken','Mask 255.255.255.0. Can a computer use 172.20.8.255?',[
+        ['biggest','Yes: it’s the biggest number.',false,'.255 is the broadcast. A message sent there goes to every device on the street.'],
+        ['server','Only if it’s a server.',false,'No device can use .255, not even a server. It’s the broadcast.'],
+        ['printer','Yes, but only for a printer.',false,'A printer is a device too. .255 is the broadcast for the whole street.'],
+        ['broadcast','No: .255 is the broadcast.',true,'Right. It reaches every device on the street. Pick from .1 to .254, and skip any number that’s taken.']])}),
+    Object.freeze({id:'addr.path',title:'An address can’t fix a cable',picture:'addr-path',
+      body:'An address only helps if the path is there: power, cables and the switch. If the route stops at an unplugged cable, no address will get the data through. Check the path first, then the address.',
+      analogy:'The right house number won’t help if the road to the house is washed out.',
+      check:q('check.addr.path','Ana’s tablet has a correct address, but the access point’s uplink cable is unplugged. Will changing her address help?',[
+        ['no','No: plug in the uplink first.',true,'Right. The route stops at the access point. Her address was never the problem.'],
+        ['yes','Yes: a new address finds a new route.',false,'An address can’t make a route that isn’t there. The uplink cable is the gap.'],
+        ['mask','Yes, if her mask changes too.',false,'No setting can carry data across an unplugged cable. Fix the path first.']])})
+  ]),
+  prediction:Object.freeze({
+    text:'Before you test: will the rack computer reach the service host?',
+    choices:Object.freeze([['yes','Yes, it will work'],['no','No, it won’t work']]),
+    reasons:Object.freeze([
+      ['reason.cabled','Its cable and power look fine.'],
+      ['reason.moved','It was set up for a different office.'],
+      ['reason.street','Its address might be on another street.'],
+      ['reason.unsure','I can’t tell without testing.']])
+  }),
+  exit:Object.freeze([
+    q('exit.addr.pick','A laptop arrives from head office with 192.168.0.25. The school network is 10.12.1.0, mask 255.255.255.0, and the server is 10.12.1.10. Which address should the laptop get?',[
+      ['server','10.12.1.10',false,'That’s the server’s address. Two devices can’t share one.'],
+      ['sign','10.12.1.0',false,'.0 is the network’s own name, the street sign. No device can use it.'],
+      ['free','10.12.1.60',true,'Right: the school’s street, and a house number nobody else uses.'],
+      ['old','192.168.0.26',false,'That’s still head office’s street. It needs the school’s street, 10.12.1.']]),
+    q('exit.addr.streets','Two Lab 2 computers are on the same switch: 10.12.1.40 and 10.12.2.40, mask 255.255.255.0. Can they talk directly?',[
+      ['switch','Yes: they share a switch.',false,'Same switch, different streets: 10.12.1 and 10.12.2. A computer only talks directly to its own street.'],
+      ['house','Yes: both end in .40.',false,'Matching house numbers don’t matter. The streets are different.'],
+      ['router','No: they need a router.',true,'Right. Their streets (10.12.1 and 10.12.2) differ, so a router has to join them.']]),
+    q('exit.addr.mask','A tablet has the right street and a free house number, but its mask is 255.255.0.0. The network card says 255.255.255.0. What should you do?',[
+      ['match','Set 255.255.255.0, then test.',true,'Right. The mask has to match the network, and a fresh test proves it.'],
+      ['leave','Leave it: the bench test passed.',false,'A wrong mask can pass on a small bench and fail later. Match the card.'],
+      ['broadcast','Change its address to .255.',false,'.255 is the broadcast. No device can use it.']])
+  ])
+});
+
 /** Lab 2 bench (Module 3 practice): four lab computers and a printer on one central box, which starts as an old hub.
  *  Who receives a message is computed by labReceivers, the same rule the cards teach. */
 export const LAB_DEVICES=Object.freeze([['pc1','PC 1'],['pc2','PC 2'],['pc3','PC 3'],['pc4','PC 4'],['printer','Printer']]);
@@ -182,6 +253,9 @@ export const LAB_TASKS=Object.freeze([
   Object.freeze({id:'lab.uplink',short:'The tablet’s gap:',kind:'pick',text:'The tablet has joined the access point’s Wi-Fi, but it can’t print. The access point has power. Where is the gap?',options:Object.freeze([['ap-switch','Between the access point and the switch'],['switch-router','Between the switch and the router'],['printer-power','The printer’s power'],['tablet-screen','The tablet’s screen']]),answer:'ap-switch'})
 ]);
 
-export const MODULES=Object.freeze([MODULE_CABLES,MODULE_DEVICES,MODULE_NETWORK_DEVICES]);
-export const MODULE_BY_STATION=Object.freeze(Object.fromEntries(MODULES.map(m=>[m.stationId,m])));
+export const MODULES=Object.freeze([MODULE_CABLES,MODULE_DEVICES,MODULE_NETWORK_DEVICES,MODULE_ADDRESSES]);
+/** First module at each station (the Network rack also has Module 4 in part 2). */
+export const MODULE_BY_STATION=Object.freeze(Object.fromEntries([...MODULES].reverse().map(m=>[m.stationId,m])));
+/** The module whose prediction belongs to a bench drill. */
+export const MODULE_BY_DRILL=Object.freeze(Object.fromEntries(MODULES.filter(m=>m.drillId&&m.prediction).map(m=>[m.drillId,m])));
 export const MODULE_QUESTIONS=Object.freeze(Object.fromEntries(MODULES.flatMap(m=>[...m.cards.map(c=>c.check),...m.exit].map(x=>[x.id,{...x,moduleId:m.id,exit:m.exit.includes(x)}]))));

@@ -25,9 +25,9 @@ function hospital(d,{policyId='policy.roles-separated'}={}){
   return d;
 }
 
-test('new programmes use the 0.16 hospital rules, and the hospital opens only after Visit 3',()=>{
+test('new programmes use the 0.17 rules (hospital included), and the hospital opens only after Visit 3',()=>{
   const p=programmeDriver(createProgramme({campaignId:'h.0'}));
-  assert.equal(p.state.apprenticeRules,'gated-full-hospital');assert.equal(p.view.hospital.available,true);assert.equal(p.view.hospital.unlocked,false);
+  assert.equal(p.state.apprenticeRules,'gated-full-modules4');assert.equal(p.view.hospital.available,true);assert.equal(p.view.hospital.unlocked,false);
   const d=visit2(visit1(pack(engineDriver(createApprenticeship({campaignId:'h.0b',trainingGate:'full-hospital'})))));
   assert.equal(d.act({type:'START_VISIT',visitId:H},false).code,'VISIT_LOCKED');
   visit3(d);assert.equal(d.view.hospital.unlocked,true);
@@ -88,7 +88,7 @@ test('a 0.15 programme save still loads under its own rules, and is reported as 
   assert.equal(r.valid,true,r.error);assert.equal(r.migrated,true);assert.equal(r.state.apprentice.training.gate,'full-modules3');
 });
 
-test('a finished 0.16 hospital save replays exactly',()=>{
+test('a finished 0.17 hospital save replays exactly',()=>{
   const d=programmeDriver(createProgramme({campaignId:'h.8'}));
   visit3(visit2(visit1(pack(d))));hospital(d);d.act({type:'FINISH_VISIT'});
   const r=validateProgrammeSave(serializeProgrammeProgress(d.state));
