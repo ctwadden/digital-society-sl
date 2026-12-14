@@ -1,0 +1,616 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Thread: plan, write and check exam answers</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Thread v2: an investigator's pinboard for Paper 1 part (c) and Paper 2, then write, then check.
+   Original practice material, not IB-issued. */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#121418);--ink:light-dark(#15171c,#eceef2);--soft:light-dark(#5d6370,#a3a9b5);
+--panel:light-dark(#f4f5f7,#1b1e24);--line:light-dark(#dcdfe5,#2c3039);--paper:light-dark(#fbfaf7,#171a1f);
+--red:light-dark(#d8282f,#ff5a5f);--co:light-dark(#2343d0,#7b93ff);--am:light-dark(#b86e00,#ffb547);--te:light-dark(#00808a,#3fd0d9);--src:light-dark(#7a2fb8,#c79bff);
+--co-bg:light-dark(#e6ebff,#1f2850);--am-bg:light-dark(#fff1d6,#3a2a10);--te-bg:light-dark(#d9f4f5,#0f3236);--src-bg:light-dark(#f2e7fb,#2e1d40);
+--ok:light-dark(#0b7a3b,#5fd68e);--warn:light-dark(#9a5b00,#ffc25e);--warn-bg:light-dark(#fff4e0,#3a2a10)}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+button,select,textarea,input{font:inherit;color:inherit}
+button{cursor:pointer;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--bg);font-weight:600}
+button:hover{border-color:var(--ink)}
+button:focus-visible,textarea:focus-visible,select:focus-visible,input:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--co);outline-offset:2px}
+button.pri{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button.ghost{border-color:transparent;background:transparent}
+button:disabled{opacity:.45;cursor:not-allowed}
+textarea{width:100%;font-size:16px;border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--bg);resize:vertical}
+select{min-height:44px;font-size:16px;border:1px solid var(--line);border-radius:10px;padding:0 10px;background:var(--bg)}
+h1,h2,h3{font-family:Archivo,Inter,sans-serif;letter-spacing:-.02em;line-height:1.1;margin:0}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px;padding:14px max(3vw,16px);border-bottom:1px solid var(--line)}
+header h1{font-size:clamp(28px,3vw,36px);font-weight:800}
+header h1 span{color:var(--red)}
+.tabs{display:flex;gap:4px;background:var(--panel);padding:4px;border-radius:12px}
+.tabs button{border:0;background:transparent}
+.tabs button[aria-selected=true]{background:var(--bg);box-shadow:0 1px 3px rgb(0 0 0/.15)}
+.tools{display:flex;gap:8px;margin-left:auto;flex-wrap:wrap;align-items:center}
+.label{font-size:13px;color:var(--soft);text-align:center;padding:6px 16px;border-bottom:1px solid var(--line)}
+main{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);min-height:calc(100% - 110px)}
+.boardwrap{background:var(--paper);border-right:1px solid var(--line);padding:12px;display:flex;flex-direction:column;gap:8px}
+.fig{position:relative;flex:1;min-height:580px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%;touch-action:manipulation}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;color:var(--soft)}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+.hint{font-size:14px;color:var(--soft)}
+aside{padding:18px max(2vw,16px);display:flex;flex-direction:column;gap:16px;overflow:auto}
+.card{background:var(--panel);border-radius:14px;padding:16px}
+.card h2{font-size:22px;margin-bottom:8px}
+.card h3{font-size:17px;margin-bottom:6px}
+.meter{display:grid;grid-template-columns:repeat(auto-fit,minmax(112px,1fr));gap:6px}
+.step{border-radius:10px;padding:8px;background:var(--bg);border:1px solid var(--line);font-size:13px;line-height:1.3}
+.step b{display:block;font-size:14px;margin-bottom:2px}
+.step.on{border-color:var(--ok);box-shadow:inset 0 0 0 1px var(--ok)}
+.step.on b::before{content:"✓ ";color:var(--ok)}
+.tag{display:inline-block;padding:2px 10px;border-radius:99px;font-size:13px;font-weight:600;white-space:nowrap}
+.g-concept{background:var(--co-bg);color:var(--co)}.g-content{background:var(--am-bg);color:var(--am)}.g-context{background:var(--te-bg);color:var(--te)}.g-source{background:var(--src-bg);color:var(--src)}.g-art{background:var(--ink);color:var(--bg)}
+.pair{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-bottom:10px}
+.status{font-size:14px;margin-top:6px}
+.status.bad{color:var(--red)}.status.good{color:var(--ok)}
+.q{border-left:4px solid var(--red);padding:10px 12px;background:var(--bg);border-radius:0 10px 10px 0;font-weight:600;margin:8px 0}
+.qbox{border:2px solid var(--ink);border-radius:12px;padding:10px 12px;background:var(--bg);font-weight:600}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.qa{font-size:14px;border-top:1px solid var(--line);padding-top:8px;margin-top:8px}
+.qa p{margin:2px 0}
+.qa .who{color:var(--soft)}
+.small{font-size:13px;color:var(--soft)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+ul.stake{margin:6px 0 0;padding-left:20px}
+details.src{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:8px 12px;margin-top:8px}
+details.src summary{cursor:pointer;font-weight:600;min-height:32px;display:flex;align-items:center}
+details.src p{margin:6px 0;font-size:15px}
+/* write view */
+.write{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:20px;padding:20px max(3vw,16px)}
+.plist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.plist li{background:var(--panel);border-radius:12px;padding:10px 12px;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:start}
+.plist .n{font-family:Archivo,sans-serif;font-weight:800;font-size:22px;color:var(--red);line-height:1}
+.plist .mv{display:flex;flex-direction:column;gap:4px}
+.plist .mv button{min-height:36px;min-width:44px;padding:0}
+.plist p{margin:4px 0 0;font-size:14px}
+.scaf{background:var(--paper);border:1px dashed var(--line);border-radius:12px;padding:12px 14px;font-size:15px}
+.scaf p{margin:6px 0}
+.checks{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.checks span{font-size:13px;padding:4px 10px;border-radius:99px;border:1px solid var(--line);white-space:nowrap}
+.checks span.on{border-color:var(--ok);color:var(--ok)}
+.checks span.on::before{content:"✓ "}
+.empty{color:var(--soft);font-size:15px}
+/* check view */
+.check{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:20px;padding:20px max(3vw,16px);align-items:start}
+.palette{position:sticky;top:0;z-index:2;background:var(--bg);padding:8px 0;display:flex;flex-wrap:wrap;gap:6px;border-bottom:1px solid var(--line)}
+.palette button{min-height:40px;padding:0 12px;font-size:14px;border-width:2px}
+.palette button.on{color:var(--bg)!important}
+.sents{font-size:17px;line-height:1.75}
+.sents p{margin:0 0 14px}
+.sent{cursor:pointer;border-radius:6px;padding:2px 2px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.sent:hover{background:var(--panel)}
+.sent.sel{outline:2px solid var(--ink);background:var(--panel)}
+.sent .chips{display:inline-flex;gap:3px;margin-left:4px;vertical-align:2px}
+.chip{font-size:11px;font-weight:700;padding:1px 6px;border-radius:99px;color:#fff;white-space:nowrap;line-height:1.5}
+.levels{display:flex;flex-direction:column;gap:8px}
+.lvl{display:block;text-align:left;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);min-height:auto;font-weight:400}
+.lvbtn{display:block;width:100%;text-align:left;background:none;border:0;padding:0;min-height:auto;font-weight:400;border-radius:6px}
+.lvl b{font-family:Archivo,sans-serif;font-size:16px}
+.lvl.on{border:2px solid var(--ink);background:var(--panel)}
+.lvl .marks{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+.lvl .marks button{min-height:36px;min-width:44px;padding:0 10px}
+.lvl .marks button.on{background:var(--ink);color:var(--bg)}
+.flag{border-radius:10px;padding:10px 12px;font-size:14px;background:var(--warn-bg);color:var(--warn);border:1px solid currentColor}
+.flag.good{background:transparent;color:var(--ok)}
+.counts{display:flex;flex-wrap:wrap;gap:6px}
+.short{display:flex;flex-direction:column;gap:14px}
+.sitem{background:var(--panel);border-radius:12px;padding:14px}
+.sitem h3{font-size:16px;font-family:Inter,sans-serif;font-weight:600;letter-spacing:0}
+.mv-row{display:flex;gap:8px;align-items:flex-start;margin-top:6px;font-size:15px}
+.mv-row input{width:22px;height:22px;margin-top:2px;flex:none}
+.model{margin-top:8px;padding:10px 12px;border-radius:10px;background:var(--bg);border:1px dashed var(--line);font-size:15px}
+/* modal */
+.modal{position:fixed;inset:0;background:rgb(0 0 0/.45);display:none;align-items:center;justify-content:center;padding:16px;z-index:10}
+.modal.open{display:flex}
+.modal .box{background:var(--bg);border-radius:16px;padding:20px;max-width:640px;width:100%;max-height:90%;overflow:auto;display:flex;flex-direction:column;gap:10px}
+.modal textarea{font-family:ui-monospace,monospace;font-size:13px;min-height:160px}
+label.file{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border:1px solid var(--line);border-radius:10px;font-weight:600;cursor:pointer}
+label.file input{display:none}
+@media(max-width:900px){main,.check{grid-template-columns:minmax(0,1fr)}.boardwrap{border-right:0;border-bottom:1px solid var(--line)}.fig{min-height:540px}.write{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.fig{min-height:500px}.tools{margin-left:0}}
+@media(prefers-reduced-motion:no-preference){.thread.new{animation:draw .6s ease-out}@keyframes draw{from{stroke-dashoffset:600}to{stroke-dashoffset:0}}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Thread<span>.</span></h1>
+  <div class="tabs" role="tablist" aria-label="Steps">
+    <button id="tab-plan" role="tab" aria-selected="true">1 Plan</button>
+    <button id="tab-write" role="tab" aria-selected="false">2 Write</button>
+    <button id="tab-check" role="tab" aria-selected="false">3 Check</button>
+  </div>
+  <div class="tools">
+    <label for="packSel" class="sr">Practice set</label>
+    <select id="packSel" aria-label="Practice set"></select>
+    <button id="undo" class="ghost">Undo</button>
+    <button id="io">Save / load</button>
+  </div>
+</header>
+<div class="label">Original practice material, not IB-issued. Your teacher's mark is the real one.</div>
+
+<main id="view-plan">
+  <section class="boardwrap">
+    <div class="legend" id="legend"></div>
+    <div class="fig"><svg id="board" aria-label="Connection board"></svg></div>
+    <div class="hint" id="hint"></div>
+  </section>
+  <aside id="panel"></aside>
+</main>
+<main id="view-write" hidden></main>
+<main id="view-check" hidden></main>
+
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="mtitle">
+  <div class="box">
+    <h2 id="mtitle">Save or load your work</h2>
+    <p class="small">Your work saves in this browser automatically. Export it to move to another device, or to keep a copy.</p>
+    <textarea id="json" readonly aria-label="Your saved work"></textarea>
+    <div class="row">
+      <button id="copy" class="pri">Copy</button>
+      <button id="dl">Download .json</button>
+      <label class="file">Load a file<input type="file" id="file" accept=".json,application/json"></label>
+      <button id="reset" class="ghost">Start this set fresh</button>
+      <button id="close" class="ghost">Close</button>
+    </div>
+    <p class="small" id="msg" role="status"></p>
+    <p class="small">Teachers: a practice set is a .json file with <code>title</code>, <code>summary</code>, <code>question</code>, <code>paper</code> ("p1" or "p2"), and optionally <code>stakeholders</code>, <code>sources</code> (id, title, text), <code>q3</code> and <code>short</code> (q, marks, moves, model). Load one to start a new board.</p>
+  </div>
+</div>
+
+<script>
+{
+/* ---------- fixed course data (guide lists, studio wording) ---------- */
+const NODES=[
+ ['c-change','Change','concept','How and why digital systems shift over time, and what that disrupts.'],
+ ['c-expression','Expression','concept','How people create, communicate and share through technology.'],
+ ['c-identity','Identity','concept','How technology shapes who people are and how they are seen.'],
+ ['c-power','Power','concept','Who controls, influences or is controlled through digital systems.'],
+ ['c-space','Space','concept','How tech changes physical and virtual places, borders and access.'],
+ ['c-systems','Systems','concept','Parts that interact, with inputs, outputs and feedback loops.'],
+ ['c-values','Values & ethics','concept','What is right, fair or harmful, and who decides.','Ethics'],
+ ['ct-data','Data','content','Collection, storage, use and ownership of data.'],
+ ['ct-algo','Algorithms','content','Step-by-step rules that sort, rank and decide.','Algos'],
+ ['ct-comp','Computers','content','Hardware, devices and sensors that process data.','Comps'],
+ ['ct-media','Media','content','Digital media and how it is made, shared and consumed.'],
+ ['ct-net','Networks','content','The internet and networks that move data between devices.','Nets'],
+ ['ct-ai','AI','content','Machine learning and systems that imitate intelligent behaviour.'],
+ ['ct-robot','Robots','content','Robots and autonomous technologies acting in the world.'],
+ ['x-cult','Cultural','context','Customs, traditions, art and shared ways of life.','Cult.'],
+ ['x-econ','Economic','context','Jobs, money, markets and business models.','Econ.'],
+ ['x-env','Environmental','context','Energy, e-waste, climate and the natural world.','Env.'],
+ ['x-health','Health','context','Physical and mental health, care and medicine.'],
+ ['x-know','Human knowledge','context','How we learn, research and decide what is true.','Know.'],
+ ['x-pol','Political','context','Governments, laws, rights and civic life.','Pol.'],
+ ['x-soc','Social','context','Relationships, communities and inequality.','Social']
+].map(([id,label,group,gloss,short])=>({id,label,group,gloss,short:short||label}));
+
+/* words that show a content area or context is named in writing (checks look for words, not quality) */
+const VOCAB={content:['data','dataset','algorithm','computer','device','sensor','hardware','smartwatch','camera','phone','app ','media','video','platform','network','internet','wi-fi','wifi','bluetooth','cloud','server','artificial intelligence','machine learning','facial recognition','biometric',' ai ','robot','autonomous','drone'],
+ context:['cultur','econom','cost','price','money','insur','job','business','environment','energy','e-waste','carbon','health','medical','doctor','wellbeing','knowledge','research','misinformation','accuracy','law','government','policy','regulat','rights','gdpr','ban','social','communit','inequal','family','families','school','education']};
+
+const Q={
+ any:[['Which exact detail from the article or a source proves this thread is real?',0],['Who benefits from this connection, and who pays the cost?',1],['Under what conditions would this connection stop being true?',1],['What would someone who disagrees with you say?',1],['Does this link change your answer to the question, or does it just rename it?',0]],
+ concept:{'c-change':['What was it like before this technology, and what is different now?'],'c-expression':['Whose voice gets louder here, and whose gets quieter?'],'c-identity':['How might this change how someone sees themselves or is labelled by others?'],'c-power':['Who gains control here, and who loses it?'],'c-space':['Does this move something from a physical place into a digital one? What is lost?'],'c-systems':['What chain reaction does this set off? Name the input, process and output.'],'c-values':['Is this fair? Fair to whom, and by whose rules?']},
+ content:['How does the technology actually work here? Explain it to a Grade 9 student.','What would break if this technology failed or was hacked?'],
+ context:{'x-health':['Is the health effect on one person or on a whole population?'],'x-econ':['Who makes money from this, and who spends it?'],'x-pol':['Should a law control this? Which one, and who would enforce it?'],'x-soc':['Does this widen or close a gap between groups of people?'],'x-cult':['Would this play out differently in another culture or country?'],'x-env':['What does this cost the planet in energy, materials or waste?'],'x-know':['How does this change what we know, or how sure we can be?']},
+ source:['Who made this source, and why might they see it this way?','Which other source agrees or disagrees with this one? Tie them together.'],
+ chain:[['You joined two ideas that are not the article. How does this chain lead back to the question?',0],['Which link in your chain is weakest? Strengthen it or admit its limits.',1]]
+};
+
+const TERMS={'To what extent':'consider how far the claim holds, set out the arguments for and against it, and reach a conclusion you can support',Discuss:'offer a balanced review that weighs a range of arguments, ending in a conclusion backed by evidence',Evaluate:'weigh up strengths and limitations, then make a judgment',Examine:'look at the assumptions and connections underneath the issue','Compare and contrast':'give the similarities and the differences, referring to both at the same time throughout'};
+
+/* ---------- demo practice sets (original, fictional) ---------- */
+const PACKS={
+ watch:{paper:'p1',title:'Your watch is snitching',source:'Fictional article written for practice. Original practice material, not IB-issued.',
+  summary:'A teen’s smartwatch tracks heart rate, sleep and steps around the clock. The data syncs to the maker’s cloud, and a health insurer now offers families a discount if they share it. Some doctors say early warnings from wearables save lives; privacy groups warn the same data could be used to raise prices or deny cover.',
+  stakeholders:['Teens who wear the watch','Parents paying for insurance','Insurance companies','Doctors and nurses','The watch maker and app developers'],
+  question:'To what extent do the benefits of sharing teens’ smartwatch health data with an insurer outweigh the risks?',term:'To what extent',
+  short:[
+   {id:'s1',part:'Part (a)',q:'Identify two types of data the smartwatch collects.',marks:2,moves:['A first type, named specifically (not just “health data”)','A second type that is different from the first'],model:'Any two of: heart rate; sleep; step count. “Health data” alone is too general.'},
+   {id:'s2',part:'Part (a)',q:'Outline how the watch’s data reaches the insurer.',marks:2,moves:['Names the step: the watch syncs the data to the maker’s cloud','Adds what happens next here: the family chooses to share it with the insurer for a discount'],model:'The watch syncs readings to the maker’s cloud servers [1]; when a family opts in, the data is shared from there with the insurer in return for a discount [1].'},
+   {id:'s3',part:'Part (b)',q:'Explain one risk to teens of sharing their watch data with an insurer.',marks:2,moves:['Names a specific risk (not just “privacy”)','Says the consequence for teens or their families in this scenario'],model:'The insurer could use readings that look less healthy to raise prices or refuse cover [1], so the family pays more or loses the discount because of their teen’s data [1].'}
+  ]},
+ gates:{paper:'p2',title:'School gates that know your face',source:'Four fictional sources written for practice (Source D mentions real public cases). Original practice material, not IB-issued.',
+  summary:'A school district is trialling GateSense, a camera at the school entrance that recognises students’ faces and marks attendance automatically. Read Sources A–D.',
+  stakeholders:['Students','Parents and carers','Teachers and office staff','The school district','GateSense (the company)','Data protection regulators'],
+  sources:[
+   {id:'A',title:'Source A: GateSense product page (company website)',text:'GateSense takes attendance as students walk in. A camera at the entrance compares each face with the school’s photo roll in under a second, then updates the register. No more paper lists, no more lost minutes at the start of class. Office staff get an alert when a student has not arrived. All images are encrypted and stored on our secure cloud servers.'},
+   {id:'B',title:'Source B: post on a parents’ forum',text:'Nobody asked us before the cameras went up. My son’s face is now in a database run by a company I had never heard of, and the school can’t tell me which country its servers are in. If you say no, your child has to queue at the office for a paper slip every morning, in front of everyone. That isn’t a real choice for a fourteen-year-old.'},
+   {id:'C',title:'Source C: notes from the district board’s pilot review',text:'Six-week pilot at one school. Morning attendance was recorded faster and staff said registers were more complete. Problems: the system mixed up two pairs of twins and failed more often in low winter light. Face images are deleted after 30 days. Families may opt out and use an ID card instead. The board will decide in spring whether to extend the trial.'},
+   {id:'D',title:'Source D: explainer on biometric data and the law',text:'Many data protection laws treat face data used to identify someone as especially sensitive, which usually means a stronger reason and clear consent are needed. Regulators have pushed back on schools before: in 2019 Sweden’s data protection authority fined a municipality over a facial recognition attendance trial, and France’s regulator said face-recognition gates at two high schools were not lawful. In 2023 New York State banned facial recognition in its schools.'}
+  ],
+  q3:'Compare and contrast what Source A and Source C reveal about how reliable GateSense is for taking attendance.',
+  question:'With reference to Sources A–D and your own knowledge, discuss whether schools should use facial recognition to take attendance.',term:'Discuss',
+  short:[
+   {id:'p1',part:'Question 1',q:'Identify two things GateSense does, according to Source A.',marks:2,moves:['A first action taken from Source A, stated precisely','A second, different action from Source A'],model:'Any two of: compares faces with the photo roll; updates the register; alerts staff when a student has not arrived; encrypts and stores images in the cloud.'},
+   {id:'p2',part:'Question 2',q:'Explain two reasons why the parent in Source B objects to GateSense.',marks:4,moves:['Reason 1, taken from Source B','Reason 1 developed: why it matters for the student or family','Reason 2, different from reason 1','Reason 2 developed: why it matters for the student or family'],model:'No consent was asked [1], so families lost control over a sensitive kind of data [1]. Opting out means queuing for a paper slip in public [1], so refusing is singled out and is not a free choice for a teenager [1]. (Unknown server location is also a valid reason.)'}
+  ]}
+};
+
+/* ---------- levels for Check (studio wording, not IB descriptors) ---------- */
+const LEVELS={
+ p1c:{name:'Paper 1 part (c)',max:8,tags:['focus','system','context','evidence','stake','counter','synth','judge'],
+  bands:[[7,8,'Strongest','Stays on the question from start to finish. Weighs both sides with accurate detail from the scenario and your own knowledge, draws points together, and ends in a judgement your paragraphs support. Easy to follow.'],
+   [5,6,'Solid','Answers the question with accurate knowledge and real “why/how” analysis, but the weighing, the drawing-together or the judgement is thin.'],
+   [3,4,'Developing','Some analysis, but parts slide into description, drift off the question or lose accuracy. Order is patchy.'],
+   [1,2,'Starting','Mostly description or claims with no support. Reads more like a list than an argument.']]},
+ p2q3:{name:'Paper 2 Question 3',max:6,tags:['focus','sim','diff','evidence','impact'],
+  bands:[[5,6,'Strongest','Both a similarity and a difference between the two sources, each tied to what the question asks about, with both sources named in the same sentence. At 6 each point is explained in detail.'],
+   [3,4,'Developing','Describes what the sources show and links them some of the time, but may cover only part of the question or only compare or only contrast.'],
+   [1,2,'Starting','Picks out specific points, but the two sources are not really linked to each other.']]},
+ p2q4:{name:'Paper 2 Question 4',max:12,tags:['focus','system','context','evidence','stake','counter','synth','judge'],
+  bands:[[10,12,'Strongest','One argument on the question’s focus, built from at least three sources and your own knowledge, woven together by theme with each source named. Ends in a supported judgement.'],
+   [7,9,'Solid','Accurate knowledge and good use of sources, but sources are sometimes taken one at a time, or the weighing slips in places.'],
+   [4,6,'Developing','Some relevant knowledge; the sources are mentioned more than they are used.'],
+   [1,3,'Starting','Little relevant knowledge, and the sources are not used to build an argument.']]}
+};
+const TAGS={focus:['Answers the question','#d8282f'],system:['Digital system','#b86e00'],context:['Context','#00808a'],evidence:['Evidence','#0b7a3b'],stake:['Stakeholder','#2343d0'],counter:['Counter','#a0368a'],synth:['Synthesis','#5b3fd0'],judge:['Judgement','#15171c'],sim:['Similarity','#0b7a3b'],diff:['Difference','#a0368a'],impact:['Impact named','#b86e00']};
+
+/* ---------- state ---------- */
+const KEY='thread-v2';
+const blankWork=()=>({links:[],order:[],draft:'',q3draft:'',tags:{},level:{},short:{},checkMode:null,sel:null,selLink:null,term:null});
+let ALL;try{ALL=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+if(!ALL||!ALL.work)ALL={cur:'watch',view:'plan',custom:{},work:{}};
+const packOf=k=>PACKS[k]||ALL.custom[k];
+if(!packOf(ALL.cur))ALL.cur='watch';
+let S,P;
+function loadCur(){P=packOf(ALL.cur);ALL.work[ALL.cur]=Object.assign(blankWork(),ALL.work[ALL.cur]||{});S=ALL.work[ALL.cur];
+ if(!S.links.length&&ALL.cur==='watch'&&!S.seeded){S.seeded=1;S.links=[
+  {id:'l1',a:'art',b:'ct-data',because:'The watch collects heart rate, sleep and step data every few minutes and syncs it to the company cloud, so the whole story is about who gets to use that personal data.',focus:'',qi:1,qa:[]},
+  {id:'l2',a:'art',b:'c-power',because:'',focus:'',qi:0,qa:[]}];S.selLink='l2'}}
+loadCur();
+const hist=[];
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(ALL))}catch(e){}};
+const snap=()=>{hist.push(JSON.stringify(S));if(hist.length>40)hist.shift()};
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const words=s=>(s||'').trim().split(/\s+/).filter(Boolean).length;
+const isP2=()=>P.paper==='p2';
+const srcNodes=()=>(P.sources||[]).map(s=>({id:'src-'+s.id,label:'Source '+s.id,short:s.id,group:'source',gloss:s.title,text:s.text}));
+const node=id=>id==='art'?{id:'art',label:'The question',group:'art',short:'Question'}:NODES.find(n=>n.id===id)||srcNodes().find(n=>n.id===id);
+const pinned=l=>words(l.because)>=12;
+const focused=l=>pinned(l)&&words(l.focus)>=6;
+const grpName={concept:'Key concept',content:'Content',context:'Context',source:'Source',art:'Question'};
+const termOf=()=>S.term||P.term||(Object.keys(TERMS).find(t=>(P.question||'').toLowerCase().includes(t.toLowerCase()))||'Discuss');
+
+function pool(l){
+ const p=Q.any.map(([q,ev])=>({q,ev}));
+ [l.a,l.b].forEach(id=>{const n=node(id);if(!n)return;
+  if(n.group==='concept')(Q.concept[id]||[]).forEach(q=>p.unshift({q,ev:1}));
+  if(n.group==='context')(Q.context[id]||[]).forEach(q=>p.unshift({q,ev:1}));
+  if(n.group==='source')Q.source.forEach(q=>p.unshift({q,ev:1}));
+  if(n.group==='content')Q.content.forEach(q=>p.splice(1,0,{q,ev:0}));});
+ if(l.a!=='art'&&l.b!=='art')Q.chain.forEach(([q,ev])=>p.unshift({q,ev}));
+ const seen=new Set();return p.filter(x=>!seen.has(x.q)&&seen.add(x.q));
+}
+
+function comps(list){const par={};const f=x=>par[x]===undefined||par[x]===x?(par[x]=x):(par[x]=f(par[x]));
+ list.forEach(l=>{par[f(l.a)]=f(l.b)});const c={};list.forEach(l=>[l.a,l.b].forEach(id=>{(c[f(id)]=c[f(id)]||new Set()).add(id)}));return Object.values(c)}
+function levels(){
+ const Pn=S.links.filter(pinned),F=S.links.filter(focused);
+ const cs=comps(Pn).map(set=>[...set].map(node).filter(Boolean));
+ const chain=isP2()?cs.some(g=>g.filter(n=>n.group==='source').length>=3)
+  :cs.some(g=>g.some(n=>n.group==='content')&&g.some(n=>n.group==='context'));
+ const evals=S.links.reduce((t,l)=>t+l.qa.filter(x=>x.ev&&words(x.a)>=8).length,0);
+ return [
+  {t:'Naming',d:'Tie at least 3 threads',on:S.links.length>=3},
+  {t:'Explaining',d:`Explain 3 threads (${Math.min(Pn.length,3)}/3)`,on:Pn.length>=3},
+  {t:'Focused',d:`Say how 3 threads answer the question (${Math.min(F.length,3)}/3)`,on:F.length>=3},
+  {t:'Connecting',d:isP2()?'One chain that joins 3 sources':'One chain: a content area + a context',on:chain},
+  {t:'Judging',d:`Answer 2 “who / when / what if” questions (${Math.min(evals,2)}/2)`,on:evals>=2}];
+}
+
+/* ---------- board ---------- */
+const svg=document.getElementById('board');
+let pos={},fresh1=null;
+function wrap(t,n,max){const w=String(t).split(' ');const out=[''];let cut=false;w.forEach(x=>{if(cut)return;if((out[out.length-1]+' '+x).trim().length>n){if(out.length<max)out.push(x);else{out[out.length-1]+='…';cut=true}}else out[out.length-1]=(out[out.length-1]+' '+x).trim()});return out}
+function draw(){
+ const W=svg.clientWidth,H=svg.clientHeight;if(!W||!H)return;
+ const narrow=W<560,cx=W/2,cy=H/2;
+ const rx=Math.max(110,cx-(narrow?44:70)),ry=Math.max(150,cy-30);
+ pos={art:{x:cx,y:cy}};
+ NODES.forEach((n,i)=>{const a=(i/NODES.length)*Math.PI*2-Math.PI/2+Math.PI/NODES.length;const k=i%2?0.8:1;
+  pos[n.id]={x:cx+Math.cos(a)*rx*k,y:cy+Math.sin(a)*ry*k}});
+ const SN=srcNodes();SN.forEach((n,i)=>{const a=Math.PI/4+i*(Math.PI*2/Math.max(SN.length,1))-(SN.length===4?0:Math.PI/4);
+  pos[n.id]={x:cx+Math.cos(a)*rx*0.6,y:cy+Math.sin(a)*ry*0.58}});
+ const aw=Math.min(narrow?160:230,W*0.44);
+ const ql=wrap(P.question||'Tap here and type the question you are answering.',narrow?20:30,3),th=58+ql.length*17;
+ /* collision pass: push overlapping pins apart, keep the question card fixed */
+ const all=[...NODES,...SN],bw={};all.forEach(n=>bw[n.id]=(narrow?n.short:n.label).length*7.6+26);
+ const boxes=all.map(n=>({id:n.id,w:bw[n.id],h:34,p:pos[n.id]})),card={w:aw+12,h:th+12,p:pos.art,fixed:1};
+ for(let it=0;it<80;it++){let moved=0;const L=[...boxes,card];
+  for(let i=0;i<L.length;i++)for(let j=i+1;j<L.length;j++){const A=L[i],B=L[j];
+   const ox=(A.w+B.w)/2+6-Math.abs(A.p.x-B.p.x),oy=(A.h+B.h)/2+4-Math.abs(A.p.y-B.p.y);
+   if(ox>0&&oy>0){moved=1;const ax=ox<oy*1.6,sx=A.p.x<B.p.x?-1:1,sy=A.p.y<B.p.y?-1:1,d=(ax?ox:oy)/(A.fixed||B.fixed?1:2);
+    [[A,1],[B,-1]].forEach(([X,sg])=>{if(X.fixed)return;if(ax)X.p.x+=sx*sg*d;else X.p.y+=sy*sg*d})}}
+  boxes.forEach(b=>{b.p.x=Math.max(b.w/2+2,Math.min(W-b.w/2-2,b.p.x));b.p.y=Math.max(19,Math.min(H-19,b.p.y))});
+  if(!moved)break}
+ const col={concept:'var(--co)',content:'var(--am)',context:'var(--te)',source:'var(--src)'};
+ const bg={concept:'var(--co-bg)',content:'var(--am-bg)',context:'var(--te-bg)',source:'var(--src-bg)'};
+ let h='';
+ S.links.forEach(l=>{const A=pos[l.a],B=pos[l.b];if(!A||!B)return;
+  const mx=(A.x+B.x)/2,my=(A.y+B.y)/2,k=(l.a==='art'||l.b==='art')?0:0.4;
+  const d=`M${A.x},${A.y} Q${mx+(cx-mx)*k},${my+(cy-my)*k} ${B.x},${B.y}`;const on=pinned(l),s=S.selLink===l.id;
+  h+=`<path d="${d}" fill="none" stroke="${on?'var(--red)':'var(--soft)'}" stroke-width="${s?5:on?3:2}" ${on?'':'stroke-dasharray="6 6"'} class="thread${l.id===fresh1?' new':''}" ${l.id===fresh1?'stroke-dasharray="600" ':''}stroke-linecap="round"/>`;
+  if(focused(l)){h+=`<circle cx="${(A.x+B.x)/2+((cx-mx)*k)/2}" cy="${(A.y+B.y)/2+((cy-my)*k)/2}" r="5" fill="var(--red)"/>`}
+  h+=`<path d="${d}" fill="none" stroke="transparent" stroke-width="22" data-l="${l.id}" style="cursor:pointer"><title>${esc(node(l.a).label)} – ${esc(node(l.b).label)}</title></path>`});
+ [...NODES,...SN].forEach(n=>{const p=pos[n.id],lab=narrow?n.short:n.label,w=lab.length*7.6+26,s=S.sel===n.id;
+  const used=S.links.some(l=>l.a===n.id||l.b===n.id),src=n.group==='source';
+  h+=`<g data-n="${n.id}" tabindex="0" role="button" aria-label="${esc(n.label)}" style="cursor:pointer">
+   <rect x="${p.x-w/2}" y="${p.y-17}" width="${w}" height="34" rx="${src?6:17}" fill="${s?col[n.group]:bg[n.group]}" stroke="${col[n.group]}" stroke-width="${s?3:used?2:1}"/>
+   <circle cx="${p.x-w/2+12}" cy="${p.y}" r="4" fill="${s?'var(--bg)':col[n.group]}"/>
+   <text x="${p.x+5}" y="${p.y+5}" text-anchor="middle" font-size="13.5" font-weight="600" fill="${s?'var(--bg)':col[n.group]}">${esc(lab)}</text></g>`});
+ const sA=S.sel==='art';
+ h+=`<g data-n="art" tabindex="0" role="button" aria-label="The question: ${esc(P.question)}" style="cursor:pointer">
+  <rect x="${cx-aw/2+4}" y="${cy-th/2+5}" width="${aw}" height="${th}" rx="6" fill="var(--line)"/>
+  <rect x="${cx-aw/2}" y="${cy-th/2}" width="${aw}" height="${th}" rx="6" fill="${sA?'var(--ink)':'var(--bg)'}" stroke="var(--ink)" stroke-width="${sA?3:1.5}"/>
+  <circle cx="${cx}" cy="${cy-th/2}" r="7" fill="var(--red)"/>
+  <text x="${cx}" y="${cy-th/2+24}" text-anchor="middle" font-size="12" fill="${sA?'var(--bg)':'var(--soft)'}">${esc(wrap(P.title,narrow?22:32,1)[0])}</text>
+  <text x="${cx}" y="${cy-th/2+44}" text-anchor="middle" font-size="12" font-weight="700" letter-spacing=".08em" fill="var(--red)">THE QUESTION</text>
+  ${ql.map((ln,i)=>`<text x="${cx}" y="${cy-th/2+64+i*17}" text-anchor="middle" font-size="13.5" font-weight="800" font-family="Archivo,sans-serif" fill="${sA?'var(--bg)':'var(--ink)'}">${esc(ln)}</text>`).join('')}</g>`;
+ svg.innerHTML=h;fresh1=null;
+}
+new ResizeObserver(()=>{if(ALL.view==='plan')draw()}).observe(svg);
+
+function pick(id){
+ if(S.sel&&S.sel!==id){
+  const a=S.sel,b=id;const ex=S.links.find(l=>(l.a===a&&l.b===b)||(l.a===b&&l.b===a));
+  if(ex){S.selLink=ex.id}else{snap();const nl={id:'l'+Date.now(),a,b,because:'',focus:'',qi:0,qa:[]};S.links.push(nl);S.selLink=nl.id;fresh1=nl.id}
+  S.sel=null;
+ }else if(S.sel===id){S.sel=null}else{S.sel=id;S.selLink=null}
+ render();
+ if(S.selLink){const t=document.getElementById('because');if(t&&!t.value)t.focus({preventScroll:true})}
+}
+svg.addEventListener('click',e=>{const n=e.target.closest('[data-n]'),l=e.target.closest('[data-l]');
+ if(n)pick(n.dataset.n);else if(l){S.selLink=l.dataset.l;S.sel=null;render()}else{S.sel=null;S.selLink=null;render()}});
+svg.addEventListener('keydown',e=>{const n=e.target.closest('[data-n]');if(n&&(e.key==='Enter'||e.key===' ')){e.preventDefault();pick(n.dataset.n)}});
+
+const panel=document.getElementById('panel');
+function meterHTML(){return `<div class="card" id="meter"><h3>How deep is your plan?</h3><div class="meter">${levels().map(s=>`<div class="step${s.on?' on':''}"><b>${s.t}</b>${esc(s.d)}</div>`).join('')}</div>
+ <p class="small" style="margin:8px 0 0">A rough guide to the thinking higher marks need. It is not an IB score.</p></div>`}
+function sourcesHTML(open){return (P.sources||[]).map(s=>`<details class="src"${open===s.id?' open':''}><summary>${esc(s.title)}</summary><p>${esc(s.text)}</p></details>`).join('')}
+function renderPanel(){
+ let h=meterHTML();const l=S.links.find(x=>x.id===S.selLink);
+ if(l){const A=node(l.a),B=node(l.b),n=words(l.because),p=pool(l),cur=p[l.qi%p.length];
+  const tagFor=X=>`<span class="tag g-${X.group}">${esc(X.group==='art'?'The question':X.label)}</span>`;
+  h+=`<div class="card"><div class="pair">${tagFor(A)}<span aria-hidden="true">⟷</span>${tagFor(B)}</div>
+  <h2>Why are these connected?</h2>
+  <label for="because" class="small">Explain the thread in your own words. It holds at 12 words.</label>
+  <textarea id="because" rows="4" placeholder="These connect because…">${esc(l.because)}</textarea>
+  <div class="status ${n>=12?'good':'bad'}" id="bstat" aria-live="polite">${n>=12?'Pinned. This thread holds.':`${n}/12 words. The thread is loose until you explain it.`}</div>
+  <label for="focus" class="small" style="display:block;margin-top:12px"><b>So what for the question?</b> One line on how this helps you answer it.</label>
+  <textarea id="focus" rows="2" placeholder="This helps answer the question because…">${esc(l.focus)}</textarea>
+  <div class="qbox small" style="margin-top:8px">${esc(P.question)}</div></div>
+  <div class="card"><h3>Socratic check</h3><div class="q" id="qtext">${esc(cur.q)}</div>
+  <label for="ans" class="sr">Your answer</label>
+  <textarea id="ans" rows="3" placeholder="Answer in a sentence or two…"></textarea>
+  <div class="row"><button class="pri" id="saveAns">Save answer</button><button id="nextQ">Ask me another</button></div>
+  ${l.qa.map(x=>`<div class="qa"><p class="who">${esc(x.q)}</p><p>${esc(x.a)}</p></div>`).join('')}</div>
+  <div class="row"><button id="delL" class="ghost">Cut this thread</button></div>`;
+ }else if(S.sel&&S.sel!=='art'){const N=node(S.sel);
+  h+=`<div class="card"><span class="tag g-${N.group}">${esc(grpName[N.group])}</span><h2 style="margin-top:8px">${esc(N.label)}</h2>
+  ${N.group==='source'?`<p><b>${esc(N.gloss)}</b></p><p>${esc(N.text)}</p>`:`<p>${esc(N.gloss)}</p>`}
+  <p class="small">Now tap another pin to tie a thread from here.${N.group==='source'?' Try another source, or the content or context this source shows.':' Try one from a different colour.'}</p></div>`;
+ }else{
+  h+=`<div class="card"><span class="tag g-art">${isP2()?'Paper 2 practice':'Paper 1 practice'}</span><h2 style="margin-top:8px">${esc(P.title)}</h2><p>${esc(P.summary)}</p>
+  ${sourcesHTML()}
+  ${(P.stakeholders||[]).length?`<h3 style="margin-top:12px">Stakeholders</h3><ul class="stake">${P.stakeholders.map(s=>`<li>${esc(s)}</li>`).join('')}</ul>`:''}
+  <p class="small">${esc(P.source||'')}</p></div>
+  <div class="card"><h3>The question</h3><label for="qedit" class="small">Everything on the board has to help answer this. Edit it if your teacher set a different one.</label>
+  <textarea id="qedit" rows="3">${esc(P.question)}</textarea></div>
+  <div class="card"><h3>How it works</h3><p style="margin:0">Tie threads from the question to content, contexts, concepts${isP2()?' and sources':''}. Tie pins to each other to build a chain${isP2()?', for example Source A → AI → Source D → Political':', such as computers → networks → health'}. Explain every thread and say how it answers the question. Then go to <b>2 Write</b>.</p></div>`;
+ }
+ panel.innerHTML=h;
+ const qe=document.getElementById('qedit');if(qe)qe.oninput=()=>{P.question=qe.value;if(!PACKS[ALL.cur])ALL.custom[ALL.cur]=P;else S.qOverride=qe.value;save();draw()};
+ if(l){
+  const b=document.getElementById('because'),st=document.getElementById('bstat'),f=document.getElementById('focus');let snapped=false;
+  b.addEventListener('input',()=>{if(!snapped){snap();snapped=true}l.because=b.value;const n=words(b.value);
+   st.className='status '+(n>=12?'good':'bad');st.textContent=n>=12?'Pinned. This thread holds.':`${n}/12 words. The thread is loose until you explain it.`;
+   save();draw();renderMeter()});
+  f.addEventListener('input',()=>{l.focus=f.value;save();draw();renderMeter()});
+  document.getElementById('nextQ').onclick=()=>{l.qi++;save();renderPanel()};
+  document.getElementById('saveAns').onclick=()=>{const a=document.getElementById('ans').value.trim();if(!a)return;snap();const p=pool(l),c=p[l.qi%p.length];l.qa.push({q:c.q,a,ev:c.ev});l.qi++;save();renderPanel()};
+  document.getElementById('delL').onclick=()=>{snap();S.links=S.links.filter(x=>x!==l);S.selLink=null;render()};
+ }
+}
+function renderMeter(){const m=document.getElementById('meter');if(m)m.outerHTML=meterHTML()}
+
+/* ---------- write ---------- */
+const lower=t=>' '+(t||'').toLowerCase().replace(/\s+/g,' ')+' ';
+const srcCount=t=>new Set([...(t||'').matchAll(/\bsources?\s+([A-D])\b/gi)].map(m=>m[1].toUpperCase())).size;
+const keyWords=q=>[...new Set(lower(q).match(/[a-z’']{5,}/g)||[])].filter(w=>!/^(which|whether|their|there|these|those|about|should|would|could|extent|reference|sources|knowledge|discuss|evaluate|examine|benefits|outweigh)$/.test(w));
+function writeChecks(t){
+ const L=lower(t),paras=(t||'').split(/\n\s*\n|\n/).map(x=>x.trim()).filter(Boolean),last=lower(paras[paras.length-1]||'');
+ const kw=keyWords(P.question),back=kw.filter(w=>last.includes(w)).length>=2;
+ const st=(P.stakeholders||[]).some(s=>s.toLowerCase().split(/\s+/).filter(w=>w.length>4).some(w=>L.includes(w)));
+ const items=[['Names a digital system',VOCAB.content.some(w=>L.includes(w))],['Names a context',VOCAB.context.some(w=>L.includes(w))],['Names a stakeholder',st]];
+ if(isP2())items.push([`Uses 3+ sources (${srcCount(t)}/4)`,srcCount(t)>=3]);
+ items.push(['Gives a counter-argument',/\b(however|although|on the other hand|critics|whereas|but some|yet)\b/.test(L)],['Reaches a judgement',/\b(overall|therefore|to a large extent|to a limited extent|ultimately|on balance|in conclusion)\b/.test(L)],['Last paragraph comes back to the question',back]);
+ return items;
+}
+const wv=document.getElementById('view-write');
+function renderWrite(){
+ const Pn=S.links.filter(pinned);
+ S.order=S.order.filter(id=>Pn.some(l=>l.id===id));Pn.forEach(l=>{if(!S.order.includes(l.id))S.order.push(l.id)});
+ const L=S.order.map(id=>Pn.find(l=>l.id===id));const term=termOf();
+ const termOpts=Object.keys(TERMS).map(t=>`<option${t===term?' selected':''}>${t}</option>`).join('');
+ const nm=n=>n.group==='art'?'The question':n.label;
+ wv.innerHTML=`<div class="write">
+ <section><h2 style="font-size:28px;margin-bottom:6px">Your plan, in order</h2><p class="small" style="margin-top:0">Each explained thread becomes one point. Put the strongest first. Loose threads stay on the board.</p>
+ ${L.length?`<ol class="plist">${L.map((l,i)=>{const A=node(l.a),B=node(l.b);return `<li><span class="n">${i+1}</span><div><div class="pair" style="margin:0"><span class="tag g-${A.group}">${esc(nm(A))}</span>⟷<span class="tag g-${B.group}">${esc(nm(B))}</span></div><p>${esc(l.because)}</p>${l.focus?`<p><b>So what:</b> ${esc(l.focus)}</p>`:''}</div>
+ <div class="mv"><button data-up="${i}" aria-label="Move up"${i?'':' disabled'}>↑</button><button data-dn="${i}" aria-label="Move down"${i<L.length-1?'':' disabled'}>↓</button></div></li>`}).join('')}</ol>`:'<p class="empty">No explained threads yet. Explain a thread on the board and it shows up here.</p>'}
+ ${sourcesHTML()}
+ </section>
+ <section style="display:flex;flex-direction:column;gap:12px">
+ <div class="qbox">${esc(P.question)}</div>
+ <div class="row" style="margin:0;align-items:center"><label for="term"><b>Command term</b></label><select id="term">${termOpts}</select></div>
+ <div class="scaf"><p><b>Your task:</b> ${esc(TERMS[term])}.</p>
+ <p><b>Open:</b> Answer the question in one sentence. Name the digital system, the context and who is affected.</p>
+ ${L.map((l,i)=>`<p><b>Point ${i+1}:</b> ${esc(nm(node(l.a)))} → ${esc(nm(node(l.b)))}. Make the claim, back it with a detail ${isP2()?'from a named source (“Source C shows…”), then link a second source or your own knowledge':'from the article or your own knowledge'}, then say why it matters for this question and for whom.</p>`).join('')}
+ <p><b>Counter:</b> Which point is weakest? Give the strongest objection to it.</p>
+ <p><b>Judge:</b> Answer the question directly. How far, for whom, under what conditions?</p></div>
+ <label for="draft"><b>Draft</b> <span class="small" id="wc"></span></label>
+ <textarea id="draft" rows="14" placeholder="Write your response here…">${esc(S.draft)}</textarea>
+ <div class="checks" id="checks"></div>
+ <p class="small" style="margin:0">These checks look for words, not quality. Step 3 is where you judge quality.</p>
+ <div class="row" style="margin:0"><button id="copyDraft">Copy draft</button><button class="pri" id="goCheck">Check it →</button><span class="small" id="cmsg" role="status" style="align-self:center"></span></div>
+ </section></div>`;
+ wv.querySelectorAll('[data-up],[data-dn]').forEach(b=>b.onclick=()=>{const i=+(b.dataset.up??b.dataset.dn),j=b.dataset.up!==undefined?i-1:i+1;[S.order[i],S.order[j]]=[S.order[j],S.order[i]];save();renderWrite()});
+ document.getElementById('term').onchange=e=>{S.term=e.target.value;save();renderWrite()};
+ const d=document.getElementById('draft');d.oninput=()=>{S.draft=d.value;save();checks()};
+ document.getElementById('copyDraft').onclick=()=>copyText(S.draft,document.getElementById('cmsg'),d);
+ document.getElementById('goCheck').onclick=()=>{S.checkMode=isP2()?'p2q4':'p1c';setView('check')};
+ checks();
+}
+function checks(){document.getElementById('checks').innerHTML=writeChecks(S.draft).map(([k,v])=>`<span class="${v?'on':''}">${esc(k)}</span>`).join('');
+ document.getElementById('wc').textContent=`${words(S.draft)} words`}
+async function copyText(t,m,fallback){try{await navigator.clipboard.writeText(t);m.textContent='Copied.'}catch(e){if(fallback){fallback.focus();fallback.select()}m.textContent='Selected. Press Ctrl+C to copy.'}}
+
+/* ---------- check ---------- */
+const cv=document.getElementById('view-check');
+let selSent=null;
+function modes(){const m=[];if((P.short||[]).length)m.push(['short','Short answers ('+(isP2()?'Questions 1–2':'parts a and b')+')']);
+ if(isP2()){if(P.q3)m.push(['p2q3','Question 3: compare and contrast']);m.push(['p2q4','Question 4: the essay'])}else m.push(['p1c','Part (c): the essay']);return m}
+const textFor=mode=>mode==='p2q3'?S.q3draft:S.draft;
+const questionFor=mode=>mode==='p2q3'?P.q3:P.question;
+function sentences(t){return (t||'').split(/\n+/).map(p=>p.trim()).filter(Boolean).map(p=>p.match(/[^.!?]+[.!?]+["”’)]*|[^.!?]+$/g).map(s=>s.trim()).filter(Boolean))}
+function flagsFor(mode){
+ const t=textFor(mode),tg=S.tags[mode]||{},lv=S.level[mode],D=LEVELS[mode];
+ const cnt={};Object.values(tg).forEach(a=>a.forEach(k=>cnt[k]=(cnt[k]||0)+1));
+ const out=[];if(words(t)<40){out.push('Write or paste your answer first (at least a few sentences).');return {cnt,out}}
+ const tagged=Object.keys(tg).filter(k=>tg[k].length).length;
+ if(!tagged)out.push('Tag your sentences first: click a sentence, then click what it does.');
+ const top=lv&&lv.band===0,mid=lv&&lv.band===1;
+ if(mode==='p2q3'){
+  const n=srcCount(t);if(n<2)out.push('Only one source is named. This question needs both sources, named.');
+  const paired=sentences(t).flat().filter(s=>srcCount(s)>=2).length;
+  if(n>=2&&!paired)out.push('No sentence names both sources together. Put them side by side: “Source A claims…, whereas Source C found…”.');
+  if(top&&!(cnt.sim&&cnt.diff))out.push('You chose the top level, but you have not tagged both a similarity and a difference.');
+  if(top&&!cnt.impact)out.push('You chose the top level, but no sentence is tagged as naming the impact the question asks about.');
+ }else{
+  const need=[['focus','a sentence that answers the question directly'],['evidence','evidence'],['counter','a counter-argument'],['synth','a synthesis move (two ideas drawn together)'],['judge','a judgement']];
+  if(top){const miss=need.filter(([k])=>!cnt[k]).map(x=>x[1]);if(miss.length)out.push('You chose the top level, but you have not tagged: '+miss.join(', ')+'. Look again, or move down a level.')}
+  if(mid&&!(cnt.evidence&&(cnt.counter||cnt.judge)))out.push('For this level, tag at least one piece of evidence and a counter-argument or judgement.');
+  if(!cnt.system||!cnt.context)out.push('Name the digital system and the context in your own words. Tag where you do it'+(cnt.system?' (context missing).':cnt.context?' (digital system missing).':'.'));
+  if(mode==='p2q4'){const n=srcCount(t);if(n<3)out.push(`You name ${n} source${n===1?'':'s'}. Strong answers use at least three, named.`);
+   const paras=(t||'').split(/\n+/).map(x=>x.trim()).filter(x=>words(x)>15);
+   if(paras.length>=3&&paras.filter(p=>srcCount(p)===1).length>=paras.length-1)out.push('Each paragraph uses one source. That reads source-by-source. Try building each paragraph around a theme and bringing two sources into it.')}
+ }
+ return {cnt,out};
+}
+function renderCheck(){
+ const ms=modes();if(!ms.some(m=>m[0]===S.checkMode))S.checkMode=ms[ms.length-1][0];
+ const mode=S.checkMode;
+ const sel=`<label for="cmode"><b>What are you checking?</b></label> <select id="cmode">${ms.map(([k,v])=>`<option value="${k}"${k===mode?' selected':''}>${esc(v)}</option>`).join('')}</select>`;
+ if(mode==='short'){renderShort(sel);return}
+ const D=LEVELS[mode],t=textFor(mode),paras=sentences(t),tg=(S.tags[mode]=S.tags[mode]||{});
+ const lv=S.level[mode];const {cnt,out}=flagsFor(mode);
+ cv.innerHTML=`<div class="check">
+ <section>
+  <div class="row" style="margin:0 0 10px;align-items:center">${sel}</div>
+  <div class="qbox">${esc(questionFor(mode))}</div>
+  ${mode==='p2q3'?`<label for="ctext" class="small" style="display:block;margin-top:12px"><b>Your Question 3 answer</b> (type or paste it here)</label><textarea id="ctext" rows="6">${esc(S.q3draft)}</textarea>${sourcesHTML()}`:
+   `<details style="margin-top:10px"><summary class="small" style="cursor:pointer;min-height:32px">Edit or paste your answer (it is the draft from step 2)</summary><textarea id="ctext" rows="8">${esc(S.draft)}</textarea></details>`}
+  <h2 style="font-size:22px;margin:16px 0 4px">1. Tag what each sentence does</h2>
+  <p class="small" style="margin:0 0 6px">Click a sentence, then click a tag. A sentence can have more than one. Be honest: untagged is fine.</p>
+  <div class="palette" id="palette">${D.tags.map(k=>`<button data-tag="${k}" style="border-color:${TAGS[k][1]};color:${TAGS[k][1]}" ${selSent==null?'disabled':''}>${TAGS[k][0]}</button>`).join('')}</div>
+  <div class="sents" id="sents">${paras.length?paras.map(p=>`<p>${p.map(s=>{const a=tg[s]||[];return `<span class="sent${selSent===s?' sel':''}" tabindex="0" role="button" data-s="${esc(s)}">${esc(s)}${a.length?`<span class="chips">${a.map(k=>`<span class="chip" style="background:${TAGS[k][1]}">${TAGS[k][0]}</span>`).join('')}</span>`:''}</span> `}).join('')}</p>`).join(''):'<p class="empty">No answer yet. Write it in step 2'+(mode==='p2q3'?' or in the box above':'')+'.</p>'}</div>
+ </section>
+ <aside style="padding:0;overflow:visible">
+  <div class="card"><h3>What you tagged</h3><div class="counts">${D.tags.map(k=>`<span class="tag" style="border:1px solid ${TAGS[k][1]};color:${TAGS[k][1]}">${TAGS[k][0]}: ${cnt[k]||0}</span>`).join('')}</div></div>
+  <div class="card"><h3>2. Pick the best fit (${esc(D.name)}, ${D.max} marks)</h3>
+   <p class="small" style="margin-top:0">Read all of them. Pick the one that fits your answer best <i>overall</i>, then the mark inside it. These are our descriptions, not the IB’s.</p>
+   <div class="levels">${D.bands.map(([lo,hi,nm,desc],i)=>`<div class="lvl${lv&&lv.band===i?' on':''}"><button class="lvbtn" data-band="${i}" aria-pressed="${lv&&lv.band===i}"><b>${nm} · ${lo}–${hi}</b><br><span style="font-size:15px">${esc(desc)}</span></button>
+    ${lv&&lv.band===i?`<div class="marks">${Array.from({length:hi-lo+1},(_,k)=>lo+k).map(m=>`<button data-mark="${m}" class="${lv.mark===m?'on':''}">${m}</button>`).join('')}</div>`:''}</div>`).join('')}</div></div>
+  <div class="card"><h3>3. Does your evidence match your choice?</h3><div style="display:flex;flex-direction:column;gap:8px">${out.length?out.map(x=>`<div class="flag">${esc(x)}</div>`).join(''):`<div class="flag good">${lv?'Your tags back up the level you chose. Now ask: would someone else tag it the same way?':'Pick a level to see if your tags back it up.'}</div>`}</div>
+   <div class="row"><button class="pri" id="copySum">Copy summary for my teacher</button><span class="small" id="smsg" role="status" style="align-self:center"></span></div></div>
+ </aside></div>`;
+ document.getElementById('cmode').onchange=e=>{S.checkMode=e.target.value;selSent=null;save();renderCheck()};
+ const ct=document.getElementById('ctext');if(ct)ct.onchange=()=>{if(mode==='p2q3')S.q3draft=ct.value;else S.draft=ct.value;save();renderCheck()};
+ cv.querySelectorAll('.sent').forEach(el=>{const go=()=>{selSent=el.dataset.s;renderCheck();const n=[...cv.querySelectorAll('.sent')].find(x=>x.dataset.s===selSent);if(n)n.focus({preventScroll:true})};el.onclick=go;el.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go()}}});
+ cv.querySelectorAll('[data-tag]').forEach(b=>b.onclick=()=>{if(selSent==null)return;snap();const a=tg[selSent]=tg[selSent]||[];const k=b.dataset.tag;tg[selSent]=a.includes(k)?a.filter(x=>x!==k):[...a,k];save();renderCheck()});
+ cv.querySelectorAll('[data-band]').forEach(b=>b.onclick=()=>{const i=+b.dataset.band;S.level[mode]={band:i,mark:null};save();renderCheck()});
+ cv.querySelectorAll('[data-mark]').forEach(b=>b.onclick=()=>{S.level[mode].mark=+b.dataset.mark;save();renderCheck()});
+ document.getElementById('copySum').onclick=()=>{const L=S.level[mode],B=L?D.bands[L.band]:null;
+  const s=[`Thread check: ${D.name} (${P.title})`,`Question: ${questionFor(mode)}`,`My best fit: ${B?`${B[2]} (${B[0]}–${B[1]})`:'not chosen'}${L&&L.mark?`, I give it ${L.mark}/${D.max}`:''}`,
+   `Tagged: ${D.tags.map(k=>`${TAGS[k][0]} ${cnt[k]||0}`).join(', ')}`,`Flags: ${out.length?out.join(' | '):'none'}`,'Self-check only. Original practice material, not IB-issued.'].join('\n');
+  copyText(s,document.getElementById('smsg'))};
+}
+function renderShort(sel){
+ const items=P.short||[];let got=0,max=0;
+ items.forEach(it=>{const r=S.short[it.id]||{};max+=it.marks;got+=Math.min(it.marks,(r.ticks||[]).filter(Boolean).length)});
+ cv.innerHTML=`<div class="check"><section>
+  <div class="row" style="margin:0 0 10px;align-items:center">${sel}</div>
+  <p class="small" style="margin-top:0">Short parts are marked point by point, so here the ticks do add up. Answer first, then tick only the moves your answer really makes.${isP2()?'':' Use the article on the Plan tab.'}</p>
+  ${isP2()?sourcesHTML():`<details class="src"><summary>The article: ${esc(P.title)}</summary><p>${esc(P.summary)}</p></details>`}
+  <div class="short" style="margin-top:12px">${items.map(it=>{const r=S.short[it.id]||{};const tk=r.ticks||[];return `<div class="sitem"><p class="small" style="margin:0">${esc(it.part)}</p><h3>${esc(it.q)} [${it.marks}]</h3>
+   <label for="a-${it.id}" class="sr">Your answer</label><textarea id="a-${it.id}" data-a="${it.id}" rows="3" placeholder="Your answer…">${esc(r.a||'')}</textarea>
+   <p class="small" style="margin:8px 0 0"><b>Tick each move your answer makes</b> (1 mark each):</p>
+   ${it.moves.map((m,k)=>`<label class="mv-row"><input type="checkbox" data-t="${it.id}:${k}" ${tk[k]?'checked':''} ${words(r.a)<3?'disabled':''}> <span>${esc(m)}</span></label>`).join('')}
+   <div class="row"><button data-show="${it.id}" ${words(r.a)<3?'disabled':''}>${r.show?'Hide':'Show'} what earns the marks</button><span class="small" style="align-self:center">${Math.min(it.marks,tk.filter(Boolean).length)}/${it.marks}</span></div>
+   ${r.show?`<div class="model"><b>What would earn it:</b> ${esc(it.model)}</div>`:''}</div>`}).join('')}</div>
+ </section><aside style="padding:0;overflow:visible"><div class="card"><h3>Your short-answer total</h3><p style="font-family:Archivo,sans-serif;font-size:44px;font-weight:800;margin:4px 0">${got}<span class="small" style="font-size:22px"> / ${max}</span></p>
+  <p class="small">Short parts carry more than half the marks on both papers. The habit that earns the second mark: say the consequence <b>for someone in this scenario</b>, then stop.</p>
+  <div class="row"><button class="pri" id="copySum">Copy summary for my teacher</button><span class="small" id="smsg" role="status" style="align-self:center"></span></div></div></aside></div>`;
+ document.getElementById('cmode').onchange=e=>{S.checkMode=e.target.value;save();renderCheck()};
+ cv.querySelectorAll('[data-a]').forEach(ta=>{ta.oninput=()=>{const r=S.short[ta.dataset.a]=S.short[ta.dataset.a]||{};const was=words(r.a)>=3;r.a=ta.value;save();if((words(r.a)>=3)!==was){const pos=ta.selectionStart;renderCheck();const n=document.getElementById(ta.id);n.focus();n.setSelectionRange(pos,pos)}}});
+ cv.querySelectorAll('[data-t]').forEach(c=>c.onchange=()=>{const [id,k]=c.dataset.t.split(':');const r=S.short[id]=S.short[id]||{};r.ticks=r.ticks||[];r.ticks[+k]=c.checked;save();renderCheck()});
+ cv.querySelectorAll('[data-show]').forEach(b=>b.onclick=()=>{const r=S.short[b.dataset.show]=S.short[b.dataset.show]||{};r.show=!r.show;save();renderCheck()});
+ document.getElementById('copySum').onclick=()=>{const s=[`Thread check: short answers (${P.title})`,...items.map(it=>{const r=S.short[it.id]||{};return `${it.q} [${it.marks}]: I give it ${Math.min(it.marks,(r.ticks||[]).filter(Boolean).length)}/${it.marks}`}),`Total: ${got}/${max}`,'Self-check only. Original practice material, not IB-issued.'].join('\n');copyText(s,document.getElementById('smsg'))};
+}
+
+/* ---------- views ---------- */
+const views={plan:document.getElementById('view-plan'),write:wv,check:cv};
+function setView(v){ALL.view=v;save();Object.entries(views).forEach(([k,el])=>el.hidden=k!==v);
+ ['plan','write','check'].forEach(k=>document.getElementById('tab-'+k).setAttribute('aria-selected',k===v));render()}
+function render(){
+ if(S.qOverride&&PACKS[ALL.cur])P.question=S.qOverride;
+ document.getElementById('legend').innerHTML=`<span><i style="background:var(--co)"></i>Key concepts</span><span><i style="background:var(--am)"></i>Content</span><span><i style="background:var(--te)"></i>Contexts</span>${isP2()?'<span><i style="background:var(--src);border-radius:2px"></i>Sources</span>':''}<span><i style="background:var(--red);border-radius:2px;height:4px;vertical-align:3px"></i>Explained thread (<b style="color:var(--red)">●</b> = tied to the question)</span>`;
+ if(ALL.view==='write')renderWrite();else if(ALL.view==='check')renderCheck();else{draw();renderPanel()}
+ const h=document.getElementById('hint');h.textContent=S.sel?`Tie a thread from ${node(S.sel).label}: tap another pin.`:'Tap a pin, then tap another pin to tie a thread. A thread only holds once you explain it.';save()}
+function fillPacks(){const s=document.getElementById('packSel');
+ s.innerHTML=[...Object.entries(PACKS),...Object.entries(ALL.custom)].map(([k,p])=>`<option value="${esc(k)}"${k===ALL.cur?' selected':''}>${p.paper==='p2'?'Paper 2':'Paper 1'}: ${esc(p.title)}</option>`).join('')}
+document.getElementById('packSel').onchange=e=>{ALL.cur=e.target.value;loadCur();selSent=null;hist.length=0;save();render()};
+['plan','write','check'].forEach(k=>document.getElementById('tab-'+k).onclick=()=>setView(k));
+document.getElementById('undo').onclick=()=>{const p=hist.pop();if(p){Object.assign(S,JSON.parse(p));render()}};
+
+const modal=document.getElementById('modal'),js=document.getElementById('json'),msg=document.getElementById('msg');
+document.getElementById('io').onclick=()=>{js.value=JSON.stringify({thread:2,pack:P,work:S},null,1);msg.textContent='';modal.classList.add('open');document.getElementById('copy').focus()};
+document.getElementById('close').onclick=()=>modal.classList.remove('open');
+modal.addEventListener('click',e=>{if(e.target===modal)modal.classList.remove('open')});
+document.getElementById('copy').onclick=()=>copyText(js.value,msg,js);
+document.getElementById('dl').onclick=()=>{try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([js.value],{type:'application/json'}));a.download='thread-'+ALL.cur+'.json';a.click();msg.textContent='Download started. If nothing happened, use Copy instead.'}catch(e){msg.textContent='Downloads are blocked here. Use Copy instead.'}};
+document.getElementById('reset').onclick=()=>{snap();ALL.work[ALL.cur]=Object.assign(blankWork(),{seeded:1});loadCur();modal.classList.remove('open');render()};
+function cleanPack(o){const s=x=>String(x??'');return {paper:o.paper==='p2'?'p2':'p1',title:s(o.title),source:s(o.source),summary:s(o.summary),question:s(o.question),term:o.term&&TERMS[o.term]?o.term:undefined,q3:o.q3?s(o.q3):undefined,
+ stakeholders:(o.stakeholders||[]).map(s),sources:(o.sources||[]).slice(0,6).map((x,i)=>({id:s(x.id||'ABCDEF'[i]).slice(0,1).toUpperCase(),title:s(x.title),text:s(x.text)})),
+ short:(o.short||[]).map((x,i)=>({id:'k'+i,part:s(x.part||'Short answer'),q:s(x.q),marks:Math.max(1,Math.min(6,+x.marks||2)),moves:(x.moves||[]).map(s),model:s(x.model)}))}}
+document.getElementById('file').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();
+ r.onload=()=>{try{const o=JSON.parse(r.result);let p,w;
+  if(o.thread===2&&o.pack){p=cleanPack(o.pack);w=o.work}
+  else if(o.thread&&o.pack){p=cleanPack(o.pack);w={links:o.links,order:o.order,draft:o.draft}}
+  else if(o.title&&(o.summary||o.question)){p=cleanPack(o)}
+  else{msg.textContent='That file is not a Thread file or practice set.';return}
+  if(!p.question)p.question='Type the question you are answering here.';
+  const k=Object.keys(PACKS).find(k=>PACKS[k].title===p.title)||('c-'+p.title.toLowerCase().replace(/[^a-z0-9]+/g,'-').slice(0,40));
+  if(!PACKS[k])ALL.custom[k]=p;ALL.cur=k;ALL.work[k]=Object.assign(blankWork(),{seeded:1},w||{});loadCur();
+  S.sel=null;S.selLink=null;fillPacks();msg.textContent=w?'Work loaded.':'Practice set loaded. New board started.';render()}catch(err){msg.textContent='Could not read that file.'}};r.readAsText(f);e.target.value=''};
+document.addEventListener('keydown',e=>{if(e.key==='Escape')modal.classList.remove('open');if((e.ctrlKey||e.metaKey)&&e.key==='z'&&!/TEXTAREA|INPUT/.test(document.activeElement.tagName)){e.preventDefault();document.getElementById('undo').click()}});
+
+fillPacks();setView(ALL.view||'plan');
+}
+</script>
+</body>
+</html>
