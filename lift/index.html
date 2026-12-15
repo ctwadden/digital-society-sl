@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lift: fix the answer, earn the marks</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Lift: 15-minute writing drills for Paper 1 and Paper 2. Original practice material, not IB-issued. */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#121418);--ink:light-dark(#15171c,#eceef2);--soft:light-dark(#5d6370,#a3a9b5);
+--panel:light-dark(#f4f5f7,#1b1e24);--line:light-dark(#dcdfe5,#2c3039);
+--red:light-dark(#d8282f,#ff5a5f);--co:light-dark(#2343d0,#7b93ff);
+--ok:light-dark(#0b7a3b,#5fd68e);--ok-bg:light-dark(#e3f5ea,#10301e);--bad-bg:light-dark(#fde8e8,#3a1517);
+/* segment colours */
+--t1:light-dark(#e6ebff,#1f2850);--t1i:light-dark(#2343d0,#9aaeff);
+--t2:light-dark(#fff1d6,#3a2a10);--t2i:light-dark(#8a5200,#ffc25e);
+--t3:light-dark(#d9f4f5,#0f3236);--t3i:light-dark(#00646c,#5fdde6);
+--t4:light-dark(#f2e7fb,#2e1d40);--t4i:light-dark(#6a2aa0,#d2adff);
+--t5:light-dark(#e3f5ea,#10301e);--t5i:light-dark(#0b6a34,#6fe09c);
+--t6:light-dark(#fde8e8,#3a1517);--t6i:light-dark(#a8171d,#ff8a8e)}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+button,textarea{font:inherit;color:inherit}
+button{cursor:pointer;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--bg);font-weight:600}
+button:hover{border-color:var(--ink)}
+button:focus-visible,textarea:focus-visible,[tabindex]:focus-visible,summary:focus-visible{outline:3px solid var(--co);outline-offset:2px}
+button.pri{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button.ghost{border-color:transparent;background:transparent}
+button:disabled{opacity:.45;cursor:not-allowed}
+textarea{width:100%;font-size:17px;line-height:1.55;border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--bg);resize:vertical;min-height:120px}
+h1,h2,h3{font-family:Archivo,Inter,sans-serif;letter-spacing:-.02em;line-height:1.15;margin:0}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:10px 20px;padding:14px max(3vw,16px);border-bottom:1px solid var(--line)}
+header h1{font-size:clamp(28px,3vw,36px);font-weight:800}
+header h1 span{color:var(--red)}
+.tabs{display:flex;gap:4px;background:var(--panel);padding:4px;border-radius:12px;flex-wrap:wrap}
+.tabs button{border:0;background:transparent}
+.tabs button[aria-selected=true]{background:var(--bg);box-shadow:0 1px 3px rgb(0 0 0/.15)}
+.label{font-size:13px;color:var(--soft);text-align:center;padding:6px 16px;border-bottom:1px solid var(--line)}
+.wrap{max-width:900px;margin:0 auto;padding:22px max(3vw,16px) 60px}
+.lead{font-size:19px;margin:0 0 18px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.card{background:var(--panel);border-radius:14px;padding:16px}
+.sess{display:flex;flex-direction:column;gap:8px}
+.sess h3{font-size:20px}
+.sess ul{margin:0;padding-left:18px;font-size:15px}
+.bar{height:8px;border-radius:99px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--ok)}
+.small{font-size:14px;color:var(--soft)}
+.badge{display:inline-block;padding:2px 10px;border-radius:99px;font-size:13px;font-weight:600;background:var(--ink);color:var(--bg);white-space:nowrap}
+.badge.soft{background:var(--bg);color:var(--ink);border:1px solid var(--line)}
+.dots{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.dots button{min-height:36px;min-width:36px;padding:0;border-radius:50%}
+.dots button.done{background:var(--ok);color:#fff;border-color:var(--ok)}
+.dots button[aria-current=true]{outline:3px solid var(--ink);outline-offset:2px}
+.top{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin-bottom:14px}
+.top .grow{flex:1}
+.stim{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin:10px 0;font-size:16px}
+.stim p{margin:4px 0}
+.q{border-left:4px solid var(--red);padding:10px 14px;background:var(--panel);border-radius:0 12px 12px 0;font-weight:600;margin:12px 0}
+.q .m{color:var(--soft);font-weight:500;white-space:nowrap}
+.weak{background:var(--panel);border-radius:12px;padding:12px 14px;white-space:pre-line;font-style:italic}
+.weak::before{content:"A student wrote:";display:block;font-style:normal;font-size:13px;font-weight:600;color:var(--soft);margin-bottom:4px}
+.step{margin-top:22px}
+.step h3{font-size:19px;margin-bottom:8px;display:flex;gap:10px;align-items:center}
+.step h3 .n{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--red);color:#fff;font-size:16px;flex:none}
+.opts{display:flex;flex-direction:column;gap:8px}
+.opt{text-align:left;padding:10px 14px;height:auto;line-height:1.45;font-weight:500}
+.opt.right{background:var(--ok-bg);border-color:var(--ok)}
+.opt.wrong{background:var(--bad-bg);border-color:var(--red)}
+.fb{margin:8px 0 0;font-size:16px}
+.fb b{color:var(--ok)}
+.fb.no b{color:var(--red)}
+.rule{border:2px solid var(--ink);border-radius:12px;padding:10px 14px;margin-top:10px}
+.rule .fr{font-family:ui-monospace,Menlo,monospace;font-size:15px;color:var(--soft);display:block;margin-top:4px}
+.model{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px 14px;white-space:pre-line;line-height:1.9}
+.seg{border-radius:6px;padding:1px 3px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.legend{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.legend span{font-size:13px;font-weight:600;padding:2px 10px;border-radius:99px}
+.checks label{display:flex;gap:10px;align-items:flex-start;padding:8px 0;cursor:pointer}
+.checks input{width:22px;height:22px;margin-top:3px;flex:none;accent-color:var(--ok)}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;align-items:center}
+.cmp{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.cmp h4{margin:0 0 6px;font-size:14px;color:var(--soft);font-family:Inter,sans-serif}
+.mine{background:var(--panel);border-radius:12px;padding:12px 14px;white-space:pre-wrap;min-height:60px}
+.moves{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.mv h3{font-size:18px;margin-bottom:2px}
+.mv p{margin:6px 0 0;font-size:15px}
+.mv .fr{font-family:ui-monospace,Menlo,monospace;font-size:14px;color:var(--soft)}
+details.t{background:var(--panel);border-radius:14px;padding:12px 16px;margin-top:18px}
+details.t summary{cursor:pointer;font-weight:700;min-height:32px}
+details.t li{margin:4px 0}
+table{border-collapse:collapse;width:100%;font-size:15px;margin-top:8px}
+td,th{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:10px;font-weight:600;z-index:9}
+@media (max-width:640px){.cmp{grid-template-columns:1fr}body{font-size:16px}}
+@media print{header,.label,.noprint,details.t{display:none!important}.wrap{padding:0;max-width:none}.card{break-inside:avoid;border:1px solid #ccc;background:#fff}body{font-size:12pt}}
+</style>
+</head>
+<body>
+<header>
+ <h1>L<span>i</span>ft</h1>
+ <nav class="tabs" role="tablist" aria-label="Sections">
+  <button role="tab" id="tab-home" aria-selected="true" data-v="home">Sessions</button>
+  <button role="tab" id="tab-moves" aria-selected="false" data-v="moves">The 12 moves</button>
+  <button role="tab" id="tab-sum" aria-selected="false" data-v="sum">My summary</button>
+ </nav>
+</header>
+<div class="label">Original practice material, not IB-issued. The answers here were written for practice. Your teacher's mark is the real one.</div>
+
+<section id="v-home" class="wrap">
+ <p class="lead">Each session takes 15 minutes. You read an answer that loses marks, say what's wrong, rewrite it, then compare it with a stronger version.</p>
+ <div class="grid" id="sessions"></div>
+ <details class="t">
+  <summary>For teachers: how to run a session</summary>
+  <ol>
+   <li><b>1 min:</b> students open the session. Project the first drill if you want to do it together.</li>
+   <li><b>Per drill, about 3 min:</b> diagnose (30 s), rewrite (90 s), compare and tick the checks (60 s).</li>
+   <li><b>Last 2 min:</b> "My summary" → <i>Copy for my teacher</i>, then paste it into the Classroom assignment.</li>
+  </ol>
+  <p>Sessions follow the teaching order: short answers first (the cheapest marks), then part (c), then Paper 2. The rewrites are self-checked; read a sample from the pasted summaries to see whether the checks match the writing.</p>
+  <table><tr><th>Session</th><th>Suggested date</th><th>Moves</th></tr><tbody id="plan"></tbody></table>
+  <p class="small">Every scenario, question, weak answer and stronger answer here was written by the studio for practice. None of it is copied from IB papers, markschemes or student scripts.</p>
+ </details>
+</section>
+
+<section id="v-drill" class="wrap" hidden>
+ <div class="top">
+  <button class="ghost" id="back">← Sessions</button>
+  <span class="grow"></span>
+  <div class="dots" id="dots" aria-label="Drills in this session"></div>
+ </div>
+ <article id="drill"></article>
+</section>
+
+<section id="v-moves" class="wrap" hidden>
+ <div class="row noprint" style="margin:0 0 14px"><p class="lead" style="margin:0;flex:1">The moves that the sessions practise. Keep this sheet beside you when you write.</p><button id="print">Print this sheet</button></div>
+ <div class="moves" id="moves"></div>
+</section>
+
+<section id="v-sum" class="wrap" hidden>
+ <p class="lead">Your progress is saved in this browser only. Copy the summary to hand it in.</p>
+ <div id="sumbody"></div>
+ <div class="row"><button class="pri" id="copy">Copy for my teacher</button><button id="reset" class="ghost">Clear my work</button></div>
+</section>
+
+<script src="data.js"></script>
+<script>
+const TAGS={
+ d:['Definition','t1'], a:['Applied to the case','t3'], i:['Point','t1'], s:['So what, here','t5'],
+ t:['Names the technology','t4'], e:['Effect','t5'], c:['Sources compared','t4'], m:['Impact on the named group','t5'],
+ f:['Question\'s own words','t6'], v:['Developed','t3'], l:['Limit or condition','t2'], x:['Evidence','t4'],
+ j:['Judgement','t6'], h:['Theme across sources','t1'], r:['Realistic risk + control','t2']};
+const DATES=['Week of 1 Feb','Week of 8 Feb','Week of 1 Mar','Week of 8 Mar','Week of 22 Mar','Week of 29 Mar'];
+const SNAME=['Short answers I','Short answers II','From short to part (c)','Part (c) moves','Part (c) and Paper 2','Paper 2 and evidence'];
+const KEY='lift-v1';
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const MV=Object.fromEntries(MOVES.map(m=>[m.id,m]));
+let st; try{st=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){st={}}
+st.a=st.a||{};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
+const rec=id=>st.a[id]||(st.a[id]={pick:null,first:null,text:'',shown:false,checks:[]});
+const sessionDrills=s=>DRILLS.filter(d=>d.s===s);
+const isDone=d=>{const r=st.a[d.id];return !!(r&&r.shown&&r.pick!==null&&d.opts[r.pick][1])};
+let cur={s:1,i:0};
+
+function toast(t){const e=document.createElement('div');e.className='toast';e.textContent=t;document.body.append(e);setTimeout(()=>e.remove(),1800)}
+function view(v){
+ for(const x of ['home','drill','moves','sum'])$('#v-'+x).hidden=x!==v;
+ document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.v===v||(v==='drill'&&b.dataset.v==='home'))));
+ if(v==='home')home(); if(v==='moves')moves(); if(v==='sum')summary();
+ window.scrollTo(0,0);
+}
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>view(b.dataset.v));
+
+function home(){
+ $('#sessions').innerHTML=[1,2,3,4,5,6].map(s=>{
+  const ds=sessionDrills(s),n=ds.filter(isDone).length;
+  const names=[...new Set(ds.map(d=>MV[d.move].name))];
+  return `<div class="card sess"><span class="small">Session ${s}</span><h3>${SNAME[s-1]}</h3>
+   <ul>${names.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>
+   <div class="bar" aria-hidden="true"><i style="width:${n/ds.length*100}%"></i></div>
+   <span class="small">${n} of ${ds.length} done</span>
+   <button class="${n<ds.length?'pri':''}" data-s="${s}">${n===0?'Start':n<ds.length?'Continue':'Review'}</button></div>`}).join('');
+ $('#sessions').querySelectorAll('button').forEach(b=>b.onclick=()=>{const s=+b.dataset.s,ds=sessionDrills(s);const i=ds.findIndex(d=>!isDone(d));open(s,i<0?0:i)});
+ $('#plan').innerHTML=[1,2,3,4,5,6].map(s=>`<tr><td>${s}</td><td>${DATES[s-1]}</td><td>${[...new Set(sessionDrills(s).map(d=>d.move+' '+MV[d.move].name))].map(esc).join(', ')}</td></tr>`).join('');
+}
+
+function open(s,i){cur={s,i};view('drill');drill()}
+$('#back').onclick=()=>view('home');
+
+function sources(d){
+ let h='';
+ if(d.stim)h+=`<div class="stim"><p>${esc(d.stim)}</p></div>`;
+ if(d.src)h+=`<div class="stim">${d.src.map(k=>`<p>${esc(PARK[k])}</p>`).join('')}</div>`;
+ return h;
+}
+function segs(d){return d.model.map(([t,x])=>`<span class="seg" style="background:var(--${TAGS[t][1]});color:var(--${TAGS[t][1]}i)">${esc(x)}</span>`).join('')}
+function legend(d){const ts=[...new Set(d.model.map(m=>m[0]))];return `<div class="legend">${ts.map(t=>`<span style="background:var(--${TAGS[t][1]});color:var(--${TAGS[t][1]}i)">${TAGS[t][0]}</span>`).join('')}</div>`}
+const words=t=>(t.trim().match(/\S+/g)||[]).length;
+
+function drill(){
+ const ds=sessionDrills(cur.s),d=ds[cur.i],r=rec(d.id),mv=MV[d.move];
+ $('#dots').innerHTML=ds.map((x,k)=>`<button class="${isDone(x)?'done':''}" aria-current="${k===cur.i}" aria-label="Drill ${k+1}${isDone(x)?', done':''}" data-k="${k}">${k+1}</button>`).join('');
+ $('#dots').querySelectorAll('button').forEach(b=>b.onclick=()=>{cur.i=+b.dataset.k;drill();window.scrollTo(0,0)});
+ const picked=r.pick!==null, right=picked&&d.opts[r.pick][1];
+ let h=`<div class="row" style="margin:0"><span class="badge">${esc(mv.name)}</span><span class="badge soft">${esc(d.part)}</span><span class="small">Session ${cur.s} · drill ${cur.i+1} of ${ds.length}</span></div>
+  <p style="margin:12px 0 0">${esc(d.scen)}</p>${sources(d)}
+  <div class="q">${esc(d.q)} <span class="m">[${d.marks}]</span></div>
+  <div class="weak">${esc(d.weak)}</div>
+  <div class="step"><h3><span class="n">1</span>What would lift this answer most?</h3><div class="opts" role="group" aria-label="Choose one">`;
+ d.opts.forEach((o,k)=>{
+  const cls=!picked?'':(o[1]?'right':(k===r.pick?'wrong':''));
+  h+=`<button class="opt ${cls}" data-k="${k}" ${right?'disabled':''}>${esc(o[0])}</button>`;
+ });
+ h+=`</div>`;
+ if(picked){const o=d.opts[r.pick];h+=`<p class="fb ${o[1]?'':'no'}" role="status"><b>${o[1]?'Right.':'Not quite.'}</b> ${esc(o[2])}${o[1]?'':' Try another.'}</p>`}
+ if(right)h+=`<div class="rule"><b>${esc(mv.id.replace('M','Move '))}: ${esc(mv.name)}.</b> ${esc(mv.rule)}<span class="fr">${esc(mv.frame)}</span></div>`;
+ h+=`</div>`;
+ if(right){
+  h+=`<div class="step"><h3><span class="n">2</span>Rewrite it</h3>
+   <label class="small" for="rw">Write your improved version. Use the move above.</label>
+   <textarea id="rw" placeholder="Your rewrite…">${esc(r.text)}</textarea>
+   <div class="row"><button class="pri" id="show" ${r.shown||words(r.text)>=8?'':'disabled'}>Compare with a stronger answer</button><span class="small" id="wc">${words(r.text)} words${r.shown?'':' (write at least 8 first)'}</span></div></div>`;
+ }
+ if(right&&r.shown){
+  h+=`<div class="step"><h3><span class="n">3</span>Compare and check</h3>
+   <div class="cmp"><div><h4>Yours</h4><div class="mine">${esc(r.text)||'<span class="small">(empty)</span>'}</div></div>
+   <div><h4>A stronger version</h4><div class="model">${segs(d)}</div>${legend(d)}</div></div>
+   <p class="small">This is one strong answer, not the only one. Yours can make different points and still do the move.</p>
+   <div class="checks" role="group" aria-label="Check your rewrite">${d.checks.map((c,k)=>`<label><input type="checkbox" data-k="${k}" ${r.checks[k]?'checked':''}> <span>My rewrite: ${esc(c)}</span></label>`).join('')}</div>
+   <div class="row">${cur.i>0?'<button id="prev">← Previous</button>':''}${cur.i<ds.length-1?'<button class="pri" id="next">Next drill →</button>':'<button class="pri" id="fin">Finish session</button>'}</div></div>`;
+ }
+ $('#drill').innerHTML=h;
+ $('#drill').querySelectorAll('.opt').forEach(b=>b.onclick=()=>{r.pick=+b.dataset.k;if(r.first===null)r.first=r.pick;save();drill();
+  const t=document.getElementById(d.opts[r.pick][1]?'rw':'drill');if(t&&t.id==='rw'){t.focus({preventScroll:true});t.scrollIntoView({block:'center',behavior:'smooth'})}});
+ const rw=$('#rw');
+ if(rw)rw.oninput=()=>{r.text=rw.value;save();const n=words(rw.value);$('#wc').textContent=n+' words'+(r.shown?'':' (write at least 8 first)');$('#show').disabled=!r.shown&&n<8};
+ if($('#show'))$('#show').onclick=()=>{r.shown=true;save();drill();document.querySelector('.cmp').scrollIntoView({block:'start',behavior:'smooth'})};
+ $('#drill').querySelectorAll('.checks input').forEach(c=>c.onchange=()=>{r.checks[+c.dataset.k]=c.checked;save()});
+ if($('#next'))$('#next').onclick=()=>{cur.i++;drill();window.scrollTo(0,0)};
+ if($('#prev'))$('#prev').onclick=()=>{cur.i--;drill();window.scrollTo(0,0)};
+ if($('#fin'))$('#fin').onclick=()=>{toast('Session saved. Copy your summary to hand it in.');view('sum')};
+}
+
+function moves(){
+ $('#moves').innerHTML=MOVES.map(m=>`<div class="card mv"><span class="small">${m.id.replace('M','Move ')} · ${esc(m.where)}</span><h3>${esc(m.name)}</h3><p>${esc(m.rule)}</p><p class="fr">${esc(m.frame)}</p></div>`).join('');
+}
+$('#print').onclick=()=>window.print();
+
+function summaryText(){
+ const L=['Lift summary (practice drills)',''];
+ for(const s of [1,2,3,4,5,6]){
+  const ds=sessionDrills(s).filter(d=>st.a[d.id]&&st.a[d.id].shown);
+  if(!ds.length)continue;
+  L.push(`Session ${s}: ${SNAME[s-1]}`);
+  for(const d of ds){const r=st.a[d.id];const ok=r.checks.filter(Boolean).length;
+   L.push(`- ${MV[d.move].name} (${d.part}): diagnosed ${d.opts[r.first]&&d.opts[r.first][1]?'first try':'after a retry'}; checks ${ok}/${d.checks.length}`);
+   L.push(`  My rewrite: ${r.text.trim().replace(/\s+/g,' ')}`);}
+  L.push('');
+ }
+ if(L.length===2)L.push('No drills finished yet.');
+ return L.join('\n');
+}
+function summary(){
+ const all=DRILLS.length,done=DRILLS.filter(isDone).length;
+ const first=DRILLS.filter(d=>{const r=st.a[d.id];return r&&r.first!==null&&d.opts[r.first][1]}).length;
+ const tried=DRILLS.filter(d=>{const r=st.a[d.id];return r&&r.first!==null}).length;
+ const weak=MOVES.filter(m=>DRILLS.some(d=>d.move===m.id&&st.a[d.id]&&st.a[d.id].shown&&st.a[d.id].checks.filter(Boolean).length<d.checks.length));
+ $('#sumbody').innerHTML=`<div class="grid"><div class="card"><span class="small">Drills finished</span><h2>${done} / ${all}</h2></div>
+  <div class="card"><span class="small">Diagnosed on the first try</span><h2>${first} / ${tried}</h2></div></div>
+  ${weak.length?`<div class="card" style="margin-top:12px"><h3>Moves to practise again</h3><p class="small">Your rewrite didn't meet every check for:</p><ul>${weak.map(m=>`<li>${esc(m.name)}</li>`).join('')}</ul></div>`:''}
+  <details class="t"><summary>Preview what gets copied</summary><pre style="white-space:pre-wrap;font-size:14px">${esc(summaryText())}</pre></details>`;
+}
+$('#copy').onclick=async()=>{const t=summaryText();try{await navigator.clipboard.writeText(t);toast('Copied. Paste it into Classroom.')}catch(e){const a=document.createElement('textarea');a.value=t;document.body.append(a);a.select();document.execCommand('copy');a.remove();toast('Copied.')}};
+$('#reset').onclick=()=>{if(confirm('Clear all your Lift work in this browser? This cannot be undone.')){st={a:{}};save();summary();toast('Cleared.')}};
+
+home();
+</script>
+</body>
+</html>
