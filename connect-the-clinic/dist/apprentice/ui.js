@@ -6,6 +6,7 @@ import {parseIPv4} from '../engine.js';
 import {mentorLine,staffLines,MENTOR,GOALS,phoneMessages} from './mentor.js';
 import {HANDBOOK} from './handbook.js';
 import {HEALTH_BRIEF,HEALTH_BRIEF_KEY} from './health-brief.js';
+import {PICTURE_IT} from './picture-it.js';
 import {MODULE_CABLES,MODULE_DEVICES,MODULE_NETWORK_DEVICES,MODULE_ADDRESSES,MODULE_BY_DRILL,LAB_TASKS,LAB_DEVICES,labReceivers} from './modules.js';
 
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
@@ -506,7 +507,7 @@ export function mountApprenticeUI(root,handlers){
       <p class="ll-help">${esc(M.ican)}</p>
       <div class="ll-m-card"><div class="ll-m-dots" aria-hidden="true">${cards.map((x,j)=>`<i class="${m.answered[x.check.id]===rightOf(x.check).id?'done':''} ${j===i?'now':''}"></i>`).join('')}</div>
         <p class="ll-m-count">Card ${i+1} of ${cards.length}</p><h4>${esc(c.title)}</h4>${modulePicture(c.picture)}<p>${esc(c.body)}</p>
-        <div class="ll-m-analogy"><b>Picture it</b>${esc(c.analogy)}</div>
+        <div class="ll-m-analogy">${PICTURE_IT[c.id]?`<img class="ll-m-pic" src="${new URL(PICTURE_IT[c.id].src,import.meta.url)}" alt="${esc(PICTURE_IT[c.id].alt)}" width="960" height="540" loading="lazy" decoding="async">`:''}<b>Picture it</b>${esc(c.analogy)}</div>
         ${questionBlock(c.check)}
         <div class="ll-m-nav">${i?btn('module-card','◂ Back',`data-module="${M.id}" data-card="${i-1}"`,'ll-btn ll-quiet'):'<span></span>'}${i<cards.length-1?btn('module-card','Next card ▸',`data-module="${M.id}" data-card="${i+1}" ${ok?'':'disabled'}`,'ll-btn ll-primary'):ok?`<span class="ll-tag ok">${doneText}</span>`:''}</div>
       </div></section>`;

@@ -247,3 +247,5 @@
 .ll-bubble.who-reception::after{left:50%;right:auto;top:auto;bottom:-8px;transform:translateX(-50%);border:8px solid transparent;border-top-color:#fffdf7;border-bottom:0}
 .ll-bubble.who-reception{transform:translate(-82%,calc(-100% - 26px))}
 .ll-bubble.who-reception::after{left:82%}
+/* "Picture it" illustrations on the teaching cards (17 Dec 2026) */
+.ll-m-pic{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;border-radius:6px;margin:0 0 8px;background:#fbf5e8}
