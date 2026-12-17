@@ -506,9 +506,8 @@ export function mountApprenticeUI(root,handlers){
     return `<section class="ll-module" aria-label="${esc(M.title)}"><h3>1 · Learn ${learnt===cards.length?'✓':''}${m.required?'':' <small>(extra practice)</small>'}</h3>
       <p class="ll-help">${esc(M.ican)}</p>
       <div class="ll-m-card"><div class="ll-m-dots" aria-hidden="true">${cards.map((x,j)=>`<i class="${m.answered[x.check.id]===rightOf(x.check).id?'done':''} ${j===i?'now':''}"></i>`).join('')}</div>
-        <p class="ll-m-count">Card ${i+1} of ${cards.length}</p><h4>${esc(c.title)}</h4>${modulePicture(c.picture)}<p>${esc(c.body)}</p>
-        <div class="ll-m-analogy">${PICTURE_IT[c.id]?`<img class="ll-m-pic" src="${new URL(PICTURE_IT[c.id].src,import.meta.url)}" alt="${esc(PICTURE_IT[c.id].alt)}" width="960" height="540" loading="lazy" decoding="async">`:''}<b>Picture it</b>${esc(c.analogy)}</div>
-        ${questionBlock(c.check)}
+        <p class="ll-m-count">Card ${i+1} of ${cards.length}</p><div class="ll-m-split"><div class="ll-m-main"><h4>${esc(c.title)}</h4>${modulePicture(c.picture)}<p>${esc(c.body)}</p>${questionBlock(c.check)}</div><div class="ll-m-side">
+        <div class="ll-m-analogy">${PICTURE_IT[c.id]?`<img class="ll-m-pic" src="${new URL(PICTURE_IT[c.id].src,import.meta.url)}" alt="${esc(PICTURE_IT[c.id].alt)}" width="960" height="540" decoding="async">`:''}<b>Picture it</b>${esc(c.analogy)}</div></div></div>
         <div class="ll-m-nav">${i?btn('module-card','◂ Back',`data-module="${M.id}" data-card="${i-1}"`,'ll-btn ll-quiet'):'<span></span>'}${i<cards.length-1?btn('module-card','Next card ▸',`data-module="${M.id}" data-card="${i+1}" ${ok?'':'disabled'}`,'ll-btn ll-primary'):ok?`<span class="ll-tag ok">${doneText}</span>`:''}</div>
       </div></section>`;
   }
@@ -533,6 +532,7 @@ export function mountApprenticeUI(root,handlers){
   function stationPanel(){
 
     const t=view.training,st=t.stations.find(x=>x.id===station);if(!st)return overviewPanel();
+    wide=true;
     const page=HANDBOOK.find(h=>h.stationId===st.id);
     const head=`<header class="ll-panel-head"><h2>${esc(st.title)}</h2><p>${esc(page?.lessonRef||st.lesson)}</p>${btn('panel','All stations','data-panel="overview"','ll-btn ll-text')}</header>`;
     const read=page?`<div class="ll-hb-summary"><p>${esc(page.summary)}</p>${btn('panel','Read the handbook page','data-panel="handbook"','ll-btn')}</div>`:'';
@@ -580,9 +580,12 @@ export function mountApprenticeUI(root,handlers){
   }
   function handbookPanel(){
     const page=HANDBOOK.find(h=>h.stationId===station);if(!page)return overviewPanel();
+    wide=true;
     return `<header class="ll-panel-head"><h2>${esc(page.title)}</h2><p>${esc(page.lessonRef)} · ${page.status==='practised'?'Practised in the game':'Explained here; practised later'}</p>${btn('panel','Back','data-panel="station"','ll-btn ll-text')}</header><article class="ll-handbook">${page.sections.map(sec=>`<h3>${esc(sec.heading)}</h3>${sec.paragraphs.map(p=>`<p>${esc(p)}</p>`).join('')}`).join('')}<h3>Key terms</h3><dl class="ll-terms">${page.terms.map(([t,d])=>`<dt>${esc(t)}</dt><dd>${esc(d)}</dd>`).join('')}</dl><h3>Check yourself</h3><ul>${page.checkYourself.map(q=>`<li>${esc(q)}</li>`).join('')}</ul>${page.notPractised?.length?`<p class="ll-fine"><b>Explained, not simulated in this game:</b> ${page.notPractised.map(esc).join(' ')}</p>`:''}</article>`;
   }
+  let wide=false;
   function panelHtml(){
+    wide=false;
     if(panel==='phone')return phonePanel();
     if(view.at==='training'){
       if(panel==='guide')return guidePanel();
@@ -649,7 +652,7 @@ export function mountApprenticeUI(root,handlers){
     set('hud',hud());set('storage',storage());
     const sceneHtml=scene();const sceneEl=R('scene');if(sceneEl.dataset.sig!==String(sceneHtml.length)+view.revision){sceneEl.innerHTML=sceneHtml;sceneEl.dataset.sig=String(sceneHtml.length)+view.revision;}
     sceneEl.classList.toggle('is-bench',!!cam);
-    set('hotspots',hotspots());set('bubbles',bubbles());set('bag',bag());set('mentor',mentor());set('panel',panelHtml());set('overlay',overlay());
+    set('hotspots',hotspots());set('bubbles',bubbles());set('bag',bag());set('mentor',mentor());set('panel',panelHtml());root.querySelector('.ll-game')?.classList.toggle('is-lesson',wide);set('overlay',overlay());
     root.querySelector('.ll-game').classList.toggle('is-yard',view.at==='yard');
     root.querySelector('.ll-game').classList.toggle('is-training',view.at==='training');
     root.querySelector('.ll-game').classList.toggle('is-holding',!!view.held&&view.at!=='yard');
