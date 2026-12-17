@@ -92,3 +92,62 @@ Remaining acceptance gaps for the lead:
 - Integration: future technician calls the controller’s `open(deviceId)`; engine remains the sole state authority. No live entry integration or school-readiness assertion.
 
 Contract inputs: read the root AGENTS.md/GLOSSARY.md/STATUS.md, project teacher handoff, worker contract and job 04 interface brief. Applied local learning-simulation-interface and delegate skills within the worker boundary; no workers spawned. `TICKET.md` and the root connected-unit-contract skill file were not present at the checked locations; the supplied Ticket 3 contract controls the task. No new instructional package or narration was authored.
+
+## Ticket 3b · Equipment close-ups · 17 December 2026
+
+The local Visit 1 prototype is the scope. The existing apprentice engine, live entry, course files, vendor build and test registration are unchanged. Worktree baseline was `c4b8ab3` on `clinic-module-3`. The lead owns integration and release.
+
+### What to check
+
+| Action | Visible result | Equivalent control |
+| --- | --- | --- |
+| Double-click the installed case | The actual case fills the work area. The desktop and server face backwards, the switch faces forwards. | Devices & connections → Close-up |
+| Drag a rack plug | The model follows the pointer. A matching opening glows. The engine receives the chosen socket even for a mismatch. | Keyboard controls → cable → socket |
+| Try a phone lead in Ethernet | The rejected plug shakes and returns. Mags shows the engine message. | Choose Telephone and the Ethernet socket |
+| Connect one Ethernet end | A lead trails out of the face. Go to the switch takes the same pending end to the front panel. | Select the second socket or Put back |
+| Check a connected port | Its lead and link lights are visible. The switch strip names the peer. | Unplug by port in the disclosure |
+| Select Screen or Settings | Bookings use the monitor texture. HTML fields and the inspection snapshot use the projected screen bounds. | Tab to the view and Run inspection |
+| Open Service tester | The room stays behind the handheld. The LCD and three key legends project onto the recessed face and physical keys. | Keyboard controls → Test bookings, Route or Clear |
+| Return | The close-up clears and the previous room pose returns. | Back to room or Escape |
+
+Each USB opening has its own visual key. Both map to the engine's existing practice socket. Non-network plugs can prompt teaching messages and never award network success. Geometry is illustrative. The paired lights show the derived link condition, with no independent traffic simulation. The camera uses the installed object's local bounds transformed by its actual scale and orientation. A 96 px strip and nearby rack share the canvas. Other room meshes are hidden for equipment views. The tester instead uses camera-relative geometry and a translucent shade.
+
+### Observed automated results
+
+- **Pass** — Node v24.15.0, `node --check` for all ten JS and MJS files including vendored Three r149 and the browser probe. `git diff --check` passed.
+- **Pass** — `node check-flow.mjs` replayed 19 shared actions. The phone mistake, failed and passing routes, six met checks, working reception, and stale result after switching off power were observed. The address guard blocked changes in Visit 1.
+- **Pass** — `node check-room.mjs` used the actual Three scene and raycaster with a stub renderer. It checked room framing and drag, projected install buttons, packet cleanup, the phone mistake, rack motion at the pointer, matching highlights, power and two-end Ethernet drops, completion, disclosure state, and the locked form handler. It checked all three tester keys and compared the actual camera world and projection matrices before and during the handheld view and after exit. A non-reduced 600 ms flight settled and stopped scheduling frames.
+- **Pass** — 25 rays per inspected face reached the actual installed case or screen without an opaque room mesh in front. Nine more rays per free RJ45 checked the opening against the close-up geometry, including adjacent cords. The test also checked screen direction, rack and label bounds, and the eight-port switch.
+- **Pass** — `npm test` from `dist/3d` ran the existing parent suite. The final run passed 334 tests with zero failures, skips or cancellations.
+
+| Canvas | Desktop centre and height | Switch centre and height | Server centre and height | Monitor centre and height |
+| --- | --- | --- | --- | --- |
+| 1056 × 563 | (50%, 41.5%), 61% | (50%, 41.5%), 61% | (50%, 41.5%), 61% | (50%, 41.5%), 58.5% |
+| 744 × 563 | (50%, 41.5%), 61% | (58.4%, 41.5%), 51.3% | (58.5%, 41.5%), 52.2% | (50%, 41.5%), 58.5% |
+
+The percentages above are geometric projections with the origin at the canvas's top left. The thresholds are within 10% of centre on each axis and at least 50% height.
+
+### Browser measurements
+
+I served the course tree over loopback HTTP and opened the real local entry and `check-browser.html` in native Google Chrome on macOS. A separate headless Chrome process exited with SIGABRT before launch. The native browser check uses a fresh copy of `front-desk.html` in a sized frame. It activates the three chooser buttons, chooses the desktop, four-port switch and server, powers them, connects two Ethernet cables, tests bookings and checks for the completion card before measuring. The preview scales to fit its window. The device pixel ratio reported by Chrome was 2, with the game renderer capped at 1.5.
+
+| Settled close-up, powered and connected | Triangles | Draw calls |
+| --- | ---: | ---: |
+| Desk back | 10,190 | 13 |
+| Four-port switch front | 13,462 | 15 |
+| Server back | 14,482 | 13 |
+| Bookings screen | 42 | 3 |
+| Settings | 42 | 3 |
+| Tester with room behind | 9,592 | 119 |
+
+These are observed `renderer.info.render` values from the 1366 × 768 game frame with reduced motion. The case and screen views include the background pass. The static eight-port switch was checked separately in Node at 13,244 triangles and 8 visible mesh submissions with empty ports. That count excludes WebGL background work. None of these measurements establishes frame rate.
+
+The first browser view exposed washed-out equipment and a power cord crossing the switch's last socket. One focused visibility repair converted detail vertex colours to linear space for the existing r149 legacy colour settings, adjusted the light and routed switch power out to the right before it drops. The free-port ray check covers this obstruction. The engine did not change.
+
+### Verification boundary and handoff
+
+- **Observed before the focused repair** — Chrome displayed the live clinic, projected install buttons, the rack beside the desktop, the switch with numbered ports, two Ethernet cables, switch status, the dimmed room and the tester with a complete passing route. Its six-view report supplied the WebGL table above. The local HTTP log included an unrelated missing `/favicon.ico`. Browser console output was not captured.
+- **Observed after the repair** — syntax, flow, geometry, occlusion, and the parent regression suite passed again. The final browser pass is incomplete. Chrome's local check window stopped repainting and native controls timed out. Safari reached the completed job and responded to the switch control, but the canvas remained blank during observation and the measurement page stayed at “Loading the local game…”. The cause is unresolved. The final palette, final visual cable routing, post-repair WebGL counters and 1024 × 768 browser layout need a fresh visible-window check. The Node figures are not substituted for those missing measurements.
+- **Not tested** — physical Chromebook, 200% zoom, console, browser drag timing, audio, a complete keyboard-only browser walkthrough, and independent recognition or classroom review. No screenshot files were written. Package and link validators were not run because this ticket modifies an existing game only. No narration or outcome codes were added.
+- **Lead integration** — serve the existing course root as described in README. Open `dist/3d/check-browser.html` and confirm that both size presets settle. Then use `dist/3d/front-desk.html` with normal motion for a wrong phone drop, a two-end connection, Route, and Escape. The measurement page is a local QA aid only. The future Use key can continue calling `open(deviceId)`. No engine contract changes, deployment or registration are needed.
+- **Scope references** — the studio AGENTS, GLOSSARY, WEEKEND_ROUTINE, CONNECTED_UNIT_CONTRACT, PRIVACY_AND_STUDENT_DATA, IB_DIGITAL_SOCIETY_VISUAL_TEACHING_STANDARD, OPERATION_7_PRESENTATIONS_REFERENCE and the shared 3D_BOOK_STANDARD informed the applicable accessibility and visual checks. The game's r149 contract supplies the actual runtime and budgets. Read the shared connected-unit-contract skill, interface job 04, worker contract, teacher handoff, local delegate, learning-simulation-interface and ds-3d-scene guidance. This is a bounded game change, with no unit package, presentation or release.

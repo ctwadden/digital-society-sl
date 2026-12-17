@@ -1,4 +1,3 @@
-import {dropActions} from './closeup-view.js';
 import {createCloseups} from './closeups.js';
 import {arrive,choose,hold,plug,cableActions,dispatchApprenticeship,deriveApprenticeship} from './actions.js';
 import {mentorLine,staffLines} from '../apprentice/mentor.js';
@@ -12,8 +11,8 @@ const reduced=matchMedia('(prefers-reduced-motion: reduce)');$('reduce').checked
 function el(tag,text,cls){const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n;}
 function button(text,fn,key){const b=el('button',text);b.type='button';b.onclick=fn;if(key)b.dataset.focus=key;return b;}
 function notice(text){$('notice').textContent=text;}
-function send(action){const r=dispatchApprenticeship(state,action);if(r.accepted)state=r.state;view=deriveApprenticeship(state);notice(r.message);render();closeups?.render();if(action.type==='PLUG')room?.plugFeedback(r,action.deviceId,action.socketId);return r;}
-function batch(actions){let last;for(const action of actions){last=send(action);if(!last.accepted||last.code==='MISTAKE'||view.lastResult?.code==='MISTAKE')break;}return last;}
+function send(action,key){const held=view.held;const r=dispatchApprenticeship(state,action);if(r.accepted)state=r.state;view=deriveApprenticeship(state);notice(r.message);render();closeups?.render();if(action.type==='PLUG'){room?.plugFeedback(r,action.deviceId,action.socketId,held,key);closeups?.feedback(r);}return r;}
+function batch(actions,key){let last;for(const action of actions){last=send(action,key);if(!last.accepted||last.code==='MISTAKE'||view.lastResult?.code==='MISTAKE')break;}return last;}
 function closeCard(){cardDevice=null;$('card').close();}
 function openCard(title){$('card-title').textContent=title;$('card-body').replaceChildren();if(!$('card').open)$('card').showModal();return $('card-body');}
 function install(roleId){cardDevice=null;const body=openCard(`Choose ${names[roleId].toLowerCase()}`);const options=view.roleOptions.find(r=>r.roleId===roleId);for(const c of options?.choices||[]){const b=button('',()=>{send(choose(roleId,c.kind));closeCard();});b.className='choice';b.append(el('strong',c.label),el('span',c.description));body.append(b);}body.append(el('p','You can change your choice later. Changing a device can remove its cables.'));}
@@ -49,6 +48,8 @@ $('ask').onclick=()=>send({type:'ASK_MENTOR',topic:'show'});$('why').onclick=()=
 function restart(){closeups?.close();room?.cancel();inspection=false;send({type:'RESTART_VISIT'});closeCard();}
 $('restart').onclick=restart;$('again').onclick=restart;$('reset-view').onclick=()=>room?.reset();$('left').onclick=()=>room?.camera(-.12);$('right').onclick=()=>room?.camera(.12);$('zoom-in').onclick=()=>room?.camera(0,.12);$('zoom-out').onclick=()=>room?.camera(0,-.12);
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(closeups?.isOpen()){closeups.close();return;}room?.cancel();send({type:'RELEASE_CABLE'});}});
-try{room=createRoom($('canvas-host'),{install,closeupPort:(id,socket)=>send(plug(id,socket)),closeupDrop(type,id,socket){if(['ethernet','power','hdmi','usb','phone'].includes(type))batch(dropActions(view,type,id,socket));},testerButton:index=>closeups.testerButton(index),closeup:id=>closeups.open(id),device:deviceClick,tool:selectTool,test,connect(type,from,to){batch(cableActions(type,from,to));},cancel(){send({type:'RELEASE_CABLE'});},dragHint(text){$('drag-tip').hidden=!text;$('drag-tip').textContent=text;},hover(text,x,y){$('hover').hidden=!text;$('hover').textContent=text;if(text){$('hover').style.left=Math.max(8,Math.min(x+14,$('room').clientWidth-270))+'px';$('hover').style.top=Math.max(8,y-45)+'px';}}});}catch(error){console.error(error);$('scene-fallback').hidden=false;$('device-panel').open=true;}
+try{room=createRoom($('canvas-host'),{install,project:rects=>closeups?.project(rects),closeupSelect:type=>closeups.select(type),
+ closeupPort:(id,socket,key)=>send(plug(id,socket),key),
+ closeupDrop:(...args)=>closeups.drop(...args),testerButton:index=>closeups.testerButton(index),closeup:id=>closeups.open(id),device:deviceClick,tool:selectTool,test,connect(type,from,to){batch(cableActions(type,from,to));},cancel(){send({type:'RELEASE_CABLE'});},dragHint(text){$('drag-tip').hidden=!text;$('drag-tip').textContent=text;},hover(text,x,y){$('hover').hidden=!text;$('hover').textContent=text;if(text){$('hover').style.left=Math.max(8,Math.min(x+14,$('room').clientWidth-270))+'px';$('hover').style.top=Math.max(8,y-45)+'px';}}});}catch(error){console.error(error);$('scene-fallback').hidden=false;$('device-panel').open=true;}
 closeups=createCloseups({getView:()=>view,send,batch,room:()=>room,host:$('room'),reduced:()=>$('reduce').checked});
 render();

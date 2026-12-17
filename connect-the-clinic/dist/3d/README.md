@@ -1,6 +1,6 @@
 # Opening Shift · 3D front desk
 
-A playable Visit 1 slice of the existing Lantern Line apprenticeship. The shared engine owns devices, power, cables, mistakes, tests, staff responses and completion. All geometry is original and generated in `room.js`; only the supplied Three.js r149 is used. No installs or build step.
+A playable Visit 1 slice of the existing Lantern Line apprenticeship. The shared engine owns devices, power, cables, mistakes, tests, staff responses and completion. All geometry is original and generated in `room.js` and `equipment.js`; only the supplied Three.js r149 is used. No installs or build step.
 
 From this directory, serve the course repository root:
 
@@ -14,9 +14,10 @@ Open **http://localhost:8768/connect-the-clinic/dist/3d/front-desk.html**. Do no
 
 - Click a mint installation spot or its floating **+** button; choose a device. Floating buttons also accept keyboard focus.
 - Double-click a device or use **Close-up** in its card / keyboard controls. **Back to room** or Escape returns.
-- In **Back panel**, choose a cable in the rack, then press a port’s **Plug selected cable** button. Alternatively drag an HTML rack plug onto a port button / 3D port, or drag a modeled 3D rack plug onto a 3D port. After the first Ethernet end, use **Go to the switch** to finish the cable. **Unplug** removes an existing Ethernet cable.
+- Drag a plug from the rack to a 3D socket, or select the plug and click a socket. The desktop and server show their backs. The switch shows its numbered front ports. A glow hints at a matching opening. Mags reports rejected drops. Use **Go to the switch** after the first Ethernet end, then choose an empty port. **Unplug** releases a cable or removes power.
+- Open **Keyboard controls** in the bottom strip for plug, socket, unplug and tester buttons. Tab to a choice and press Space or Enter. **Put back** cancels the current cable.
 - **Service tester** opens the handheld tester. **Test bookings** records a real engine test; **Route** replays its packet in the room with the screen in a corner; **Clear** clears only the display. Changed networks mark old tests out of date.
-- The desk close-up includes **Bookings** and **Network settings**. **Run inspection** displays the engine snapshot. Address and mask are locked in Visit 1. The switch’s **Front / port status** is read-only.
+- On the desk computer, choose **Screen** to see bookings and **Settings** to inspect the connection. **Run inspection** shows the last recorded details. Address and mask are locked in Visit 1. The read-only switch status list shows the other end of each cable and its link state.
 - Press a device’s RJ45 port, drag to another device’s free port, release. A drag from the device body uses its first free Ethernet port.
 - Drag from the wall socket or closet power strip to a device. Or select **Power cord** and click a device.
 - Choose any cable in the tool bag and click sockets to try it. Ethernet takes two ends. **Put cable back** or Escape cancels.
@@ -32,10 +33,10 @@ A straightforward route: desktop at reception, four-port switch, server; power a
 
 Run `node check-flow.mjs`, `node check-room.mjs`, and `node --check` on each local JavaScript file. The room check uses actual Three geometry and raycasting with a **stub renderer**. It is not a browser or performance test. Run the existing regression using `npm test` (npm finds the parent package).
 
-See `QA.md` for observed results. Browser rendering and the five-minute play review remain necessary. There is no save, audio, later visit, live-game entry integration, publishing, or automatic grade. Reload starts fresh. No storage keys are read or written. The model simplifies powering a device to one power-inlet action; the displayed black cord represents that powered state. Official curriculum mapping: **ALIGNMENT PENDING**.
+See `QA.md` for observed results. The lead owns the five-minute play review. No save, later visit, live-game entry integration, publishing, or automatic grade is included. Reload starts fresh. No storage keys are read or written. The model simplifies powering a device to one power-inlet action; the displayed black cord represents that powered state. Official curriculum mapping: **ALIGNMENT PENDING**.
 
-## Ticket 3 integration status
+## Close-up integration
 
-`createCloseups(...).open(deviceId)` is the entry for a future technician’s Use key; `open('tester')` opens the tester. `closeup-view.js` contains render-from-view route/status selectors and guarded action constructors. The room supplies detailed procedural port and tester geometry; the controller owns HTML controls. No engine files were changed.
+Call `createCloseups(...).open(deviceId)` from a future Use key or `open('tester')` for the handheld. Keep the room’s projection callback connected to the controller. The camera uses the installed case or monitor bounds. Case views isolate that equipment against a dark background. The handheld sits in front of the unchanged room camera. The two USB openings share the engine’s practice socket ID. The link lights represent power and cable state, and do not certify service.
 
-This ticket is **partial** pending browser acceptance and remaining presentation work. Modeled rack plugs support pointer selection/dragging; accepted plugs slide in and rejected plugs shake/drop back; an accepted plug produces a short synthesized click when browser audio is available. The detail representation is generated at the device location rather than a turn around the exact room mesh. Bookings/settings remain a side overlay rather than a monitor-aligned OS window. Link lights show the engine state; independent activity animation is pending. Tester Route keeps its HTML display in the corner. Real rendering budgets, audio and focus/reflow need browser verification. See QA.md.
+For a repeatable local GPU check, open [check-browser.html](./check-browser.html) on the same HTTP server. It uses a fresh game frame, operates the existing controls to complete the network, selects reduced motion, and reports triangles and draw calls for each view. Switch between 1366 × 768 and 1024 × 768 or select one view. The preview scales to the browser window while the game keeps the chosen layout size. Reload the check page to start over.

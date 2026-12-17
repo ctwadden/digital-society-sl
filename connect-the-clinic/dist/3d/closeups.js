@@ -1,27 +1,225 @@
-import {dropActions,addressAction,routeText,renderPortStatus} from './closeup-view.js';
-export function createCloseups({getView,send,batch,room,host,reduced}){
- const panel=document.createElement('section');panel.className='closeup';panel.hidden=true;panel.setAttribute('aria-label','Equipment close-up');host.append(panel);
- let active=null,mode='back',origin=null,originKey=null,timer=null;
- const node=(tag,text)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;return n;};
- function button(text,fn){const b=node('button',text);b.type='button';b.onclick=fn;return b;}
- function close(){clearInterval(timer);panel.hidden=true;active=null;room()?.leaveCloseup();if(origin?.isConnected)origin.focus();else if(originKey)[...document.querySelectorAll('[data-focus]')].find(b=>b.dataset.focus===originKey)?.focus();}
- function open(id,next='back'){origin=document.activeElement;originKey=origin?.dataset?.focus||'closeup-'+id;active=id;mode=next;document.getElementById('card').close();room()?.closeup(id,next);panel.hidden=false;render();panel.querySelector('button').focus();}
- function render(){if(!active)return;const focusIndex=[...panel.querySelectorAll('button,input')].indexOf(document.activeElement);clearInterval(timer);queueMicrotask(()=>{if(focusIndex>=0)panel.querySelectorAll('button,input')[focusIndex]?.focus();});const v=getView(),d=v.devices.find(d=>d.id===active);panel.replaceChildren(button('◀ Back to room',close));
- if(active==='tester'){
- panel.classList.add('tester');panel.append(node('h2','Service tester'));let screen=node('pre',routeText(v));screen.setAttribute('role','status');panel.append(screen);
- panel.append(button('Test bookings',()=>{send({type:'RUN_TEST',testId:'reception'});screen=panel.querySelector('pre');const text=routeText(getView());if(!reduced()){screen.textContent='';let i=0;timer=setInterval(()=>{screen.textContent=text.slice(0,++i);if(i>=text.length)clearInterval(timer);},15);}}),button('Route',()=>{room()?.leaveCloseup();room()?.animateTest(getView().latestTest,reduced());panel.classList.add('corner');}),button('Clear',()=>{clearInterval(timer);screen.textContent='Ready. Test bookings to trace the route.';}));return;
- }
- panel.classList.remove('tester','corner');if(!d){close();return;}panel.append(node('h2',d.label));panel.append(button('Back panel',()=>{mode='back';room()?.closeup(active,mode);render();}));if(d.roleId==='role.reception')panel.append(button('Bookings',()=>{mode='bookings';room()?.closeup(active,mode);render();}),button('Network settings',()=>{mode='settings';room()?.closeup(active,mode);render();}));if(d.kind.startsWith('switch'))panel.append(button('Front / port status',()=>{mode='front';room()?.closeup(active,mode);render();}));
- if(mode==='front'){panel.append(node('p','Switch · read-only in Visit 1'));for(const p of renderPortStatus(v,d))panel.append(node('p',p.text));return;}
- if(mode==='bookings'){panel.append(node('p',v.staff.reception==='working'?'08:00 Room A preparation · 08:15 Equipment check · 08:30 Team briefing':'◷ Waiting for bookings service'));return;}
- if(mode==='settings'){
- panel.append(node('p',`Connection: ${d.ports.some(p=>p.cableId)?'Ethernet':'not connected'}`));const form=node('form'),address=node('input'),mask=node('input'),locked=!v.allowedActions.includes('SET_STATIC_ADDRESS');address.value=d.address||'';mask.value=d.mask||'';address.disabled=mask.disabled=locked;for(const [text,input]of [['Address',address],['Mask',mask]]){const label=node('label',text);label.append(input);form.append(label);}if(locked)form.append(node('p',"🔒 You'll change addresses with Mags in Visit 2."));const save=node('button','Apply settings');save.disabled=locked;form.append(save);form.onsubmit=e=>{e.preventDefault();const a=addressAction(getView(),d.id,address.value,mask.value);if(a)send(a);};panel.append(form,button('Run inspection',()=>send({type:'INSPECT_DEVICE',deviceId:d.id})));const i=v.inspections.find(i=>i.deviceId===d.id);if(i)panel.append(node('pre',`${i.stale?'Out of date inspection\n':''}${JSON.stringify(i.snapshot,null,2)}`));return;
- }
- const rack=node('div');rack.className='plug-rack';rack.append(node('h3','Cable rack · choose or drag a plug'));
- for(const [type,label,shape]of [['ethernet','Ethernet','▥'],['power','Power','▣'],['hdmi','HDMI','▰'],['usb','USB','▤'],['phone','Telephone','▯']]){const b=button(`${shape} ${label}`,()=>send({type:'HOLD_CABLE',cableType:type}));b.draggable=true;b.ondragstart=e=>e.dataTransfer.setData('text/plain',type);rack.append(b);}panel.append(rack);
- for(const p of [...d.ports,{id:d.id+'.power',label:'IEC power inlet',medium:'power'},...(!d.kind.startsWith('switch')?[{id:d.id+'.usb',label:'USB-A 1 / 2'},...(d.roleId==='role.reception'?[{id:d.id+'.hdmi',label:'HDMI'},{id:d.id+'.audio',label:'3.5 mm audio jack'}]:[])]:[])]){const row=node('div');row.className='socket-row';const b=button(`${p.label} · Plug selected cable into this port`,()=>{send({type:'PLUG',deviceId:d.id,socketId:p.id});});b.ondragover=e=>e.preventDefault();b.ondrop=e=>{e.preventDefault();const type=e.dataTransfer.getData('text/plain');if(['ethernet','power','hdmi','usb','phone'].includes(type))batch(dropActions(getView(),type,d.id,p.id));};row.append(b);if(p.cableId)row.append(button('Unplug',()=>send({type:'NETWORK_ACTION',action:{type:'DISCONNECT_CABLE',cableId:p.cableId}})));panel.append(row);}
- if(v.pendingEnd){panel.append(node('p','Now plug the other end into a free switch port'));const sw=v.devices.find(d=>d.kind.startsWith('switch'));if(sw)panel.append(button('Go to the switch',()=>{active=sw.id;room()?.closeup(sw.id);render();panel.querySelector('button').focus();}));}
- }
- panel.addEventListener('keydown',e=>{if(e.key==='Escape'){e.stopPropagation();close();}if(e.key==='Tab'){const bs=[...panel.querySelectorAll('button,input')].filter(b=>!b.disabled);if(e.shiftKey&&document.activeElement===bs[0]){e.preventDefault();bs.at(-1).focus();}else if(!e.shiftKey&&document.activeElement===bs.at(-1)){e.preventDefault();bs[0].focus();}}});
- return {open,close,render,isOpen:()=>!!active,testerButton(index){if(active==='tester')panel.querySelectorAll('button')[index+1]?.click();}};
+import {addressAction,dropActions,panelPorts,rackTypes,renderPortStatus,routeText,testerKeys,unplugAction} from './closeup-view.js';
+
+function node(tag,text,cls) {
+  const n=document.createElement(tag);
+  if(text!==undefined)n.textContent=text;
+  if(cls)n.className=cls;
+  return n;
+}
+function button(text,fn,key=text) {
+  const b=node('button',text);
+  b.type='button';b.onclick=fn;b.dataset.control=key;
+  return b;
+}
+
+export function createCloseups({getView,send,batch,room,host,reduced}) {
+  const panel=node('section',undefined,'closeup');
+  panel.hidden=true;panel.setAttribute('aria-label','Equipment close-up');host.append(panel);
+  let active=null,mode='back',origin,originKey,timer,keys,lcd,marks,bubble,corner=false;
+  let projected=new Map(),cleared=false;
+  const controls=()=>[...panel.querySelectorAll('button,input,summary')];
+  const device=()=>getView().devices.find(d=>d.id===active);
+
+  function close() {
+    if(!active)return;
+    clearInterval(timer);panel.hidden=true;active=null;room()?.leaveCloseup();
+    const source=origin?.isConnected&&!origin.closest?.('dialog') ? origin :
+      [...document.querySelectorAll('[data-focus]')].find(b=>b.dataset.focus===originKey);
+    if(source?.closest?.('details'))source.closest('details').open=true;
+    source?.focus();
+  }
+  function open(id,next='back') {
+    if(!active) {
+      const trigger=document.activeElement;
+      origin=trigger!==document.body && (trigger?.dataset?.focus||trigger?.dataset?.tool)?trigger:null;
+      originKey=origin?.dataset?.focus||'closeup-'+id;
+    }
+    active=id;mode=next;cleared=corner=false;keys=null;
+    document.getElementById('card').close();room()?.closeup(id,next);
+    panel.hidden=false;render();panel.querySelector('button').focus();
+  }
+  function tab(text,next) {
+    const b=button(text,()=>{
+      mode=next;room()?.closeup(active,mode);render();
+    });
+    b.setAttribute('aria-pressed',String(mode===next));return b;
+  }
+  function feedback(result) {
+    if(!active||!bubble)return;
+    bubble.hidden=result.accepted&&result.code!=='MISTAKE';
+    if(!bubble.hidden)bubble.replaceChildren(node('strong','Mags'),node('span',result.message));
+  }
+  function select(type) {
+    const v=getView();
+    if(v.pendingEnd&&v.held===type)return;
+    send({type:'HOLD_CABLE',cableType:type});
+  }
+  function drop(type,id,socket,key) {
+    if(id!==active||!rackTypes.some(([t])=>t===type))return;
+    batch(dropActions(getView(),type,id,socket),key);
+  }
+  function unplug(key) {
+    const d=device(),p=d&&panelPorts(getView(),d).find(s=>s.key===key);
+    const action=p&&unplugAction(d,p);
+    if(action)send(action);
+  }
+
+  // Reuse text elements during animation. All four bounds come from the
+  // projected hardware in the same camera frame as the canvas.
+  function project(rects) {
+    if(!active)return;
+    marks.hidden=!rects.length;
+    if(lcd)lcd.hidden=!rects.length;
+    for(const r of rects) {
+      let n=projected.get(r.key);
+      if(!n) {
+        if(r.kind==='screen')n=lcd;
+        else if(r.kind==='unplug') {
+          n=button('Unplug',()=>unplug(r.key.slice(7)),r.key);n.tabIndex=-1;
+          n.setAttribute('aria-label','Unplug '+panelPorts(getView(),device()).find(p=>'unplug-'+p.key===r.key)?.label);
+        }else{
+          n=node('span',r.text);n.setAttribute('aria-hidden','true');
+        }
+        if(!n)continue;
+        if(n!==lcd){n.className='face-mark '+r.kind;marks.append(n);}
+        projected.set(r.key,n);
+      }
+      Object.assign(n.style,{left:r.left+'px',top:r.top+'px',width:r.width+'px',height:r.height+'px'});
+      if(n!==lcd)n.style.fontSize=Math.max(9,Math.min(14,r.height*.78,r.width/(r.text.length*.57)))+'px';
+    }
+  }
+
+  function testerButton(index) {
+    if(active!=='tester')return;
+    clearInterval(timer);
+    const v=getView(),latest=v.latestTest;
+    if(index===0) {
+      corner=cleared=false;
+      send({type:'RUN_TEST',testId:'reception'});
+      const text=routeText(getView()),screen=lcd.querySelector('pre');
+      if(!reduced()){
+        screen.textContent='';let i=0;
+        timer=setInterval(()=>{
+          screen.textContent=reduced()?text:text.slice(0,++i);
+          if(screen.textContent===text)clearInterval(timer);
+        },15);
+      }
+    } else if(index===1) {
+      cleared=false;corner=!!latest&&!latest.stale&&!reduced();
+      lcd.querySelector('pre').textContent=routeText(v);
+      room()?.animateTest(corner?latest:null,reduced());
+    } else {
+      cleared=true;corner=false;room()?.animateTest(null,true);
+      lcd.querySelector('pre').textContent='Ready. Test bookings to trace the route.';
+    }
+    panel.classList.toggle('corner',corner);
+    room()?.testerPress(index,corner);
+  }
+
+  function monitor(d,v) {
+    if(mode==='bookings') {
+      const working=v.staff.reception==='working';
+      lcd.className='equipment-screen bookings';
+      lcd.append(node('span',working?'08:00 Prepare Room A · 08:15 Check equipment · 08:30 Team briefing':'Waiting for bookings service',working&&room()?'sr-only':'waiting'));
+      return;
+    }
+    lcd.className='equipment-screen settings';
+    lcd.append(node('strong','Network settings'),node('p','Connection · '+(d.ports.some(p=>p.medium==='ethernet'&&p.cableId)?'Ethernet':'not connected')));
+    const form=node('form'),address=node('input'),mask=node('input');
+    const locked=!v.allowedActions.includes('SET_STATIC_ADDRESS');
+    address.value=d.address||'';mask.value=d.mask||'';address.disabled=mask.disabled=locked;
+    for(const [text,input] of [['Address',address],['Mask',mask]]) {
+      const label=node('label',text);input.dataset.control=text;label.append(input);form.append(label);
+    }
+    if(locked)form.append(node('p',"🔒 You'll change addresses with Mags in Visit 2."));
+    const save=node('button','Apply settings');save.disabled=locked;save.dataset.control='apply';form.append(save);
+    form.onsubmit=e=>{
+      e.preventDefault();
+      const action=addressAction(getView(),d.id,address.value,mask.value);
+      if(action)send(action);
+    };
+    lcd.append(form,button('Run inspection',()=>send({type:'INSPECT_DEVICE',deviceId:d.id})));
+    const inspection=v.inspections.find(i=>i.deviceId===d.id);
+    if(inspection){
+      const s=inspection.snapshot;
+      lcd.append(node('p',[
+        inspection.stale?'Out of date inspection':'Last inspection',s.label,s.powered?'power on':'power off',
+        s.address,s.mask,...s.ports.map(p=>p.label+(p.cableId?' connected':' empty'))
+      ].join(' · '),'snapshot'));
+    }
+  }
+  function keyboardPorts(v,d) {
+    const choice=node('div',undefined,'keyboard-plugs');
+    for(const [type,label] of rackTypes) {
+      const b=button(label,()=>select(type),'pick-'+type);
+      b.setAttribute('aria-pressed',String(v.held===type));choice.append(b);
+    }
+    keys.append(choice);
+    for(const p of panelPorts(v,d)) {
+      const row=node('div',undefined,'socket-row');
+      const b=button(p.label+' · Plug selected cable into this port',
+        ()=>send({type:'PLUG',deviceId:d.id,socketId:p.id},p.key),'plug-'+p.key);
+      row.append(b);
+      if(p.occupied)row.append(button('Unplug '+p.label,()=>unplug(p.key),'remove-'+p.key));
+      keys.append(row);
+    }
+  }
+  function render() {
+    if(!active)return;
+    const v=getView(),d=device(),tester=active==='tester';
+    if(!tester&&!d){close();return;}
+    const focus=document.activeElement?.dataset?.control,expanded=keys?.open,scroll=keys?.scrollTop||0;
+    const strip=node('div',undefined,'bench-strip'),identity=node('div',undefined,'equipment-title');
+    const sw=d?.kind.startsWith('switch'),screen=mode==='settings'||mode==='bookings';
+    clearInterval(timer);projected=new Map();
+    marks=node('div',undefined,'face-marks');lcd=null;
+    bubble=node('div',undefined,'mags-bubble');bubble.hidden=true;bubble.setAttribute('role','status');
+    panel.className='closeup'+(tester?' tester':'')+(corner?' corner':'')+(room()?'':' fallback');
+    identity.append(button('◀ Back to room',close,'back'),node('h2',tester?'Service tester':d.label));
+    strip.append(identity);
+    keys=node('details',undefined,'keyboard-controls');keys.open=!!expanded||!room();
+    const summary=node('summary','Keyboard controls');summary.dataset.control='keyboard';keys.append(summary);
+    if(tester||screen) {
+      lcd=node('div',undefined,'equipment-screen tester-lcd');lcd.hidden=!!room();
+      if(tester) {
+        const text=node('pre',cleared&&!v.latestTest?.stale?'Ready. Test bookings to trace the route.':routeText(v));
+        text.setAttribute('role','status');lcd.append(text);
+        testerKeys.forEach((name,i)=>keys.append(button(name,()=>testerButton(i))));
+      } else monitor(d,v);
+    }
+    if(!tester) {
+      if(d.roleId==='role.reception') {
+        const tabs=node('div',undefined,'equipment-tabs');
+        tabs.append(tab('Back panel','back'),tab('Screen','bookings'),tab('Settings','settings'));strip.append(tabs);
+      }
+      if(sw) {
+        const status=node('div',undefined,'port-status');status.setAttribute('aria-label','Switch front · port status');
+        renderPortStatus(v,d).forEach((p,i)=>status.append(node('span',v.pendingEnd?.portId===p.id?
+          'Port '+(i+1)+' · first end':p.text.replace(/^Ethernet /,'Port '))));
+        strip.append(status);
+      }
+      const held=node('div',undefined,'cable-state');
+      held.append(node('span',v.pendingEnd?'One end in · choose a free port':v.held?
+        rackTypes.find(([type])=>v.held===type)?.[1]+' in hand':'Drag a plug or click it, then a port.'));
+      if(v.pendingEnd&&!sw) {
+        const target=v.devices.find(o=>o.kind.startsWith('switch'));
+        if(target)held.append(button('Go to the switch',()=>open(target.id),'switch'));
+      }
+      if(v.held)held.append(button('Put back',()=>send({type:'RELEASE_CABLE'})));
+      strip.append(held);keyboardPorts(v,d);
+    }
+    strip.append(keys);
+    panel.replaceChildren(strip,marks,...(lcd?[lcd]:[]),bubble);
+    keys.scrollTop=scroll;
+    if(focus)(controls().find(n=>n.dataset.control===focus)||summary).focus();
+  }
+  panel.addEventListener('keydown',e=>{
+    if(e.key==='Escape'){e.stopPropagation();close();return;}
+    if(e.key!=='Tab')return;
+    const list=controls().filter(b=>!b.disabled&&b.tabIndex!==-1&&
+      (!b.closest?.('details')||b.tagName==='SUMMARY'||keys.open)&&!b.closest?.('[hidden]'));
+    if(e.shiftKey&&document.activeElement===list[0]){e.preventDefault();list.at(-1).focus();}
+    else if(!e.shiftKey&&document.activeElement===list.at(-1)){e.preventDefault();list[0].focus();}
+  });
+  return {open,close,render,project,feedback,select,drop,testerButton,isOpen:()=>!!active};
 }

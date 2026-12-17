@@ -1,0 +1,65 @@
+// Local, opt-in browser probe. Drive a new copy of the real UI, never a
+// learner's open game. No dependencies, engine edits, save access or network.
+const frame=document.querySelector('iframe'),status=document.querySelector('pre');
+const find=selector=>frame.contentDocument.querySelector(selector);
+const click=selector=>{
+  const target=find(selector);
+  if(!target)throw Error('Missing control '+selector);
+  target.click();
+};
+function resize(width=Number(frame.width)) {
+  frame.width=width;
+  const scale=Math.min(1,innerWidth/width,Math.max(.3,(innerHeight-175)/768));
+  frame.style.transform='scale('+scale+')';
+  frame.parentElement.style.height=768*scale+'px';
+}
+const paint=()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+const views=['Desk','Switch','Server','Screen','Settings','Tester'];
+const buttons=[];
+for(const [i,label] of views.entries()){
+  const b=document.createElement('button');b.textContent=label;
+  b.onclick=()=>display(i);buttons.push(b);document.querySelector('nav').append(b);
+}
+async function display(i) {
+  if(find('.closeup:not([hidden])'))click('[data-control="back"]');
+  if(i===5)click('[data-tool="tester"]');
+  else {
+    const d=i>2?0:i;
+    frame.contentDocument.querySelectorAll('[data-focus^="closeup-"]')[d].click();
+    if(i>2)click('[data-control="'+views[i]+'"]');
+  }
+  await paint();
+  const c=find('#canvas-host'),{triangles,drawCalls}=c.dataset;
+  return views[i]+' '+triangles+' / '+drawCalls;
+}
+async function measure(){
+  try{
+    const rows=[];
+    for(let i=0;i<views.length;i++)rows.push(await display(i));
+    await display(0);
+    status.textContent=frame.width+' × 768 · triangles / calls · DPR '+devicePixelRatio+'\n'+rows.join('   ');
+  }catch(error){status.textContent=error.message;}
+}
+async function start(){
+  if(!find('canvas'))throw Error('WebGL unavailable');
+  if(!find('#reduce').checked)click('#reduce');
+  for(let i=0;i<3;i++){
+    click('.install-label');click('#card .choice');
+  }
+  const controls=selector=>[...frame.contentDocument.querySelectorAll(selector)];
+  for(const power of [0,1,2])controls('[data-focus^="power-"]')[power].click();
+  for(const [a,b] of [[0,1],[5,2]]){
+    click('[data-tool="ethernet"]');
+    for(const i of [a,b])controls('[data-focus^="port-"]')[i].click();
+  }
+  click('[data-focus="test-bookings"]');
+  if(find('#complete').hidden)throw Error('UI route did not restore bookings');
+  await measure();
+}
+document.querySelector('#run').onclick=measure;
+document.querySelector('#wide').onclick=()=>{resize(1366);measure();};
+document.querySelector('#narrow').onclick=()=>{resize(1024);measure();};
+window.onresize=()=>resize();
+resize();
+if(frame.contentDocument.readyState==='complete'&&find('#room'))start().catch(e=>status.textContent=e.message);
+else frame.addEventListener('load',()=>start().catch(e=>status.textContent=e.message),{once:true});
