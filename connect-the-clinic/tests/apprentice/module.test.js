@@ -293,3 +293,20 @@ test('Module 4 answers: the right option moves around and is never clearly the l
   for(const x of qs){const right=x.options.find(o=>o.correct).label.length,others=x.options.filter(o=>!o.correct).map(o=>o.label.length);
     assert.ok(right<=Math.max(...others)+2,`${x.id}: right answer is the longest`);}
 });
+
+test('Modules 1–4 checks: three or more real choices, one right, never clearly the longest, positions spread',async()=>{
+  const {MODULES}=await import('../../dist/apprentice/modules.js');
+  for(const m of MODULES){
+    const qs=[...m.cards.map(c=>c.check),...m.exit];
+    const positions=qs.map(x=>x.options.findIndex(o=>o.correct));
+    for(const x of qs){
+      assert.ok(x.options.length>=3,`${x.id}: only ${x.options.length} choices`);
+      assert.equal(x.options.filter(o=>o.correct).length,1,`${x.id}: one right answer`);
+      for(const o of x.options)assert.ok(o.feedback.length>10,`${x.id}/${o.id}: feedback`);
+      const right=x.options.find(o=>o.correct).label.length,others=x.options.filter(o=>!o.correct).map(o=>o.label.length);
+      assert.ok(right<=Math.max(...others)+2,`${x.id}: right answer is the longest`);
+    }
+    const most=Math.max(...[0,1,2,3].map(p=>positions.filter(x=>x===p).length));
+    assert.ok(most<=Math.ceil(qs.length/2),`Module ${m.number}: right answers bunch in one place (${positions})`);
+  }
+});

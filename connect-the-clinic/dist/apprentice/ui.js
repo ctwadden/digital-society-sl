@@ -529,6 +529,13 @@ export function mountApprenticeUI(root,handlers){
   function rackPartOne(){const m=view.training.modules?.['module.netdevices'];if(!m)return false;if(rackTab===null)rackTab=!m.required||(m.done&&view.training.lab.done)?'addresses':'devices';return rackTab==='devices';}
   function rackTabs(){const m=view.training.modules['module.netdevices'],one=m.done&&view.training.lab.done;
     return `<div class="ll-tabs" role="tablist" aria-label="Network rack parts">${[['devices',`Part 1 · Hubs, switches and routers${one?' ✓':''}`],['addresses',`Part 2 · Addresses and masks${view.training.stations.find(x=>x.id==='station.addressing')?.earned?' ✓':''}`]].map(([id,l])=>`<button type="button" role="tab" class="ll-tab ${rackTab===id?'is-on':''}" aria-selected="${rackTab===id}" data-act="rack-tab" data-tab="${id}">${l}</button>`).join('')}</div>`;}
+  /** Cable wall sort, asked the way the job asks it: a real task, then which cable does it. Names alone no longer give the answer. */
+  const CABLE_TASKS=[['network','Join the desk computer to the switch, so it can reach bookings.'],['power','Get the switch’s lights on.'],['phone-line','Plug the front-desk telephone into the wall phone socket.'],['display','Show the bookings on a second monitor.'],['peripheral','Connect Theo’s keyboard and a backup drive.']];
+  function cableJobs(t,st){
+    const doneBy=job=>Object.keys(t.sorted).find(type=>t.sorted[type]===job);
+    const left=SORTED_ORDER.filter(type=>!t.sorted[type]);
+    return `<h3>2 · Which cable does the job? ${st.parts.sort?'✓':''}</h3><p class="ll-help">Pick the cable for each job. Wrong answers are not counted against you; try again.</p><ul class="ll-sortlist ll-joblist">${CABLE_TASKS.map(([job,text])=>{const got=doneBy(job);return `<li class="${got?'done':''}"><span class="ll-sortname">${esc(text)}</span>${got?`<span class="ll-tag ok"><i class="s-${got}" aria-hidden="true"></i> ${esc(CABLES.find(c=>c.type===got).label)} ✓</span>`:`<span class="ll-choicebar" role="group" aria-label="Cable for: ${esc(text)}">${left.map(type=>btn('sort',esc(CABLES.find(c=>c.type===type).label),`data-cable="${type}" data-job="${job}" ${dis()}`,'ll-chip')).join('')}</span>`}</li>`;}).join('')}</ul>`;
+  }
   function stationPanel(){
 
     const t=view.training,st=t.stations.find(x=>x.id===station);if(!st)return overviewPanel();
@@ -539,7 +546,7 @@ export function mountApprenticeUI(root,handlers){
     if(!st.open)return `${head}${read}<p class="ll-note">This station opens later in the course. You can read its handbook page now.</p>`;
     let part1='';
     if(st.id==='station.cables'){
-      part1=`${modulePart()}<h3>2 · Sort the cable wall ${t.stations.find(x=>x.id===st.id).parts.sort?'✓':''}</h3><p class="ll-help">Put each cable in the bin for its job. Wrong answers are not counted against you; try again.</p><ul class="ll-sortlist">${SORTED_ORDER.map(type=>{const done=t.sorted[type];return `<li class="${done?'done':''}"><span class="ll-sortname"><i class="s-${type}" aria-hidden="true"></i>${esc(CABLES.find(c=>c.type===type).label)}</span>${done?`<span class="ll-tag ok">${esc(SORT_JOB_LABEL[done])} ✓</span>`:`<span class="ll-choicebar" role="group" aria-label="Job for ${esc(CABLES.find(c=>c.type===type).label)}">${Object.entries(SORT_JOB_LABEL).map(([job,l])=>btn('sort',esc(l),`data-cable="${type}" data-job="${job}" ${dis()}`,'ll-chip')).join('')}</span>`}</li>`;}).join('')}</ul>`;
+      part1=`${modulePart()}${cableJobs(t,st)}`;
     }else if(st.id==='station.parts'){
       part1=`<h3>1 · Sort the parts ${st.parts.sort?'✓':''}</h3><p class="ll-help">What does each part do in a computer? Wrong answers are not counted against you; try again.</p><ul class="ll-sortlist">${t.parts.map(p=>`<li class="${p.done?'done':''}"><span class="ll-sortname">${esc(p.label)}</span>${p.done?`<span class="ll-tag ok">${esc(PART_JOB_LABEL[p.job])} ✓</span>`:`<span class="ll-choicebar" role="group" aria-label="Job for ${esc(p.label)}">${Object.entries(PART_JOB_LABEL).map(([job,l])=>btn('sort-part',esc(l),`data-part="${p.id}" data-job="${job}" ${dis()}`,'ll-chip')).join('')}</span>`}</li>`).join('')}</ul>`;
     }else if(st.id==='station.devices'){
