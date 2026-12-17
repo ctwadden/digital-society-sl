@@ -1,0 +1,5 @@
+// Presentation selectors only: all mutations still go through the engine.
+export function dropActions(view,type,deviceId,socketId){return [...(view.pendingEnd&&view.held===type?[]:[{type:'HOLD_CABLE',cableType:type}]),{type:'PLUG',deviceId,socketId}];}
+export function addressAction(view,deviceId,address,mask){return view.allowedActions.includes('SET_STATIC_ADDRESS')?{type:'NETWORK_ACTION',action:{type:'SET_STATIC_ADDRESS',deviceId,address,mask}}:null;}
+export function routeText(view){const t=view.latestTest;if(!t)return 'Ready. Test bookings to trace the route.';if(t.stale)return 'Out of date: test again';const path=t.pathIds.map(id=>view.devices.find(d=>d.id===id)?.label||(view.cables.some(c=>c.id===id)?'cable':id));return [...path,t.pass?'✓ Bookings answered':`✕ stopped here: ${t.message}`].join('\n→ ');}
+export function renderPortStatus(view,device){return device.ports.map(p=>{const c=view.cables.find(c=>c.id===p.cableId),peer=c&&view.devices.find(d=>d.id===(c.fromDeviceId===device.id?c.toDeviceId:c.fromDeviceId));return {id:p.id,text:`${p.label}: ${peer?peer.label+' ('+(device.powered&&peer.powered?'link up':'link down')+')':'empty'}`};});}
