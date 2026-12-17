@@ -1,6 +1,6 @@
 # Opening Shift · 3D front desk
 
-Play Visit 1 as the Lantern Line apprentice at Harbour Street Clinic. The shared engine owns equipment, power, cables, mistakes, service tests, staff responses and completion. The prototype uses the supplied Three.js r149 global and original procedural models. There is no build or install step.
+Play Visits 1 and 2 as the Lantern Line apprentice at Harbour Street Clinic. The shared engine owns equipment, power, cables, mistakes, service tests, staff responses and completion. The prototype uses the supplied Three.js r149 global and original procedural models. There is no build or install step.
 
 ## Run locally
 
@@ -10,7 +10,7 @@ From this directory, serve the course repository root over loopback HTTP.
 python3 -m http.server 8768 --bind 127.0.0.1 --directory ../../..
 ```
 
-Open [the front desk](http://127.0.0.1:8768/connect-the-clinic/dist/3d/front-desk.html). ES modules require HTTP here.
+Open [Visit 1](http://127.0.0.1:8768/connect-the-clinic/dist/3d/front-desk.html) or [Visit 2](http://127.0.0.1:8768/connect-the-clinic/dist/3d/front-desk.html?visit=2). The first visit also offers **Next: Visit 2** when the job is complete. ES modules require HTTP here.
 
 ## Walk the clinic
 
@@ -18,11 +18,11 @@ Open [the front desk](http://127.0.0.1:8768/connect-the-clinic/dist/3d/front-des
 - Find **You** on the entrance mat. Click or tap the floor, or hold **WASD** or the **arrow keys** to walk relative to the view. Release to stop. The first movement dismisses the hint.
 - Press **E** or **Space** in the room to use the highlighted prompt. Tap any nearby prompt to choose it directly. At the rack, the switch is above the service host. Stand slightly left for the switch and right for the host.
 - Click a mint spot or **+** label to walk over and open its chooser. Click installed equipment to walk over and open its card, or double-click for a close-up. With a cable or inspection light selected, a single click uses that tool on arrival. Click elsewhere or start walking to cancel the queued action.
-- Talk to Theo to check how bookings are going. Talk to Mags for **Ask Mags**, **Why this step?** and **Cable guide**. Mags walks with you. If she occupies a corner, pick a clear spot nearby.
+- Talk to Theo to check how bookings are going. Talk to Mags for **Ask Mags**, **Why this step?** and **Cable guide**. Mags follows you and steps aside in narrow spaces.
 - Use the turn and zoom buttons to adjust the view. **Reset view** restores the default angle and zoom and follows your current position. **Restart visit** returns you to the entrance with a fresh job.
 - **Controls & comfort → Reduce motion and skip packet animation** keeps walking available without bobbing. The room also respects the system reduced-motion preference.
 
-## Do the job
+## Visit 1 · Restore bookings
 
 1. Install a desktop at reception, a four-port switch and a server on the closet shelf. Try a telephone cord in an Ethernet port to see how Mags explains the mistake.
 2. Power each device. Walk up to the wall socket or power strip and use its prompt to take a power cord. Click the device, or drag directly from an outlet to a device. You can also choose **Power cord** in the bag.
@@ -34,16 +34,25 @@ You can still drag between devices in the overview. Start at a particular RJ45 s
 
 On the desktop, **Screen** shows bookings and **Settings** shows the connection. **Run inspection** records the current details. The address and mask are locked in Visit 1. The switch lists connected peers and link states. A green link light alone cannot confirm the service works.
 
-## Complete the visit without walking or dragging
+## Visit 2 · New computer, new rooms
+
+1. Use the **Inspection light** on the replacement desk computer, or open its **Settings** and choose **Run inspection**.
+2. Walk to the closet and press **E** at the **Network card**. Compare the details on the card with the computer’s settings. Apply an unused address and the clinic mask. Test bookings and read the route if the test fails.
+3. Use the access point above the doorway. Plug in its power and connect its uplink to a free switch port. The ring shows coverage when the access point has power. A test checks the whole route.
+4. Open **Ana’s tablet**, join the access point and test her workspace. Send Ana through the doorway to the other exam room and test there too. Reduced motion keeps the ring still and moves Ana immediately.
+
+Visit 2 replays accepted practice actions from `lanternline.3d-prototype.visit2.v1` in this browser. **Restart visit** starts this job again. A damaged or conflicting save is left untouched and a warning appears. Visit 1 starts fresh on reload and never uses storage.
+
+## Complete either visit without walking or dragging
 
 Open **Devices & connections · keyboard controls**. Use Tab and Enter or Space to activate the controls. Install and power each device there. Choose **Ethernet** in the bag, then activate one socket on each device. Repeat for the server and switch. Choose **Test bookings from the desk**.
 
-**Connect to…**, **Info / Inspect…** and **Close-up** also work directly from the panel. Each close-up has **Keyboard controls** for plugs, sockets, unplugging or tester buttons. Escape returns to the room. The panel stays available if WebGL cannot start.
+In Visit 2 the panel also has the network card, inspection, settings, access point, tablet, room choices and both tests. Each close-up has **Keyboard controls** for plugs, sockets, unplugging or tester buttons. Escape returns to the room. The panel stays available if WebGL cannot start.
 
 ## Checks and handoff
 
-Run `node check-flow.mjs`, `node check-room.mjs`, `node --check` on each JS and MJS file, and `npm test` from this directory. The room check uses real Three.js geometry and a stub renderer. For WebGL counters, open [check-browser.html](./check-browser.html) over the same HTTP server. It completes a fresh visit using the panel and measures the room and six close-up views. Choose **1366 × 768** or **1024 × 768**. The preview scales to fit the browser while preserving the requested frame size.
+Run `node check-flow.mjs`, `node check-room.mjs`, `node --check` on each JS and MJS file, and `npm test` from this directory. The room check uses real Three.js geometry and a stub renderer. For WebGL counters, open the [Visit 1 probe](./check-browser.html) or [Visit 2 probe](./check-browser.html?visit=2) over the same HTTP server. Each completes a fresh visit in an isolated frame and measures the room and close-ups without accessing a practice save. Choose **1366 × 768** or **1024 × 768**. The preview scales to fit the browser while preserving the requested frame size.
 
-`walking.js` owns floor movement and clearance. Keep its rectangles in sync with the furniture in `room.js`. `floor.js` controls proximity, projected prompts and queued interactions. `people.js` builds the figures and uses the rack plug from `equipment.js`. The Use key opens the existing `closeups.js` controller. All equipment actions still go through the engine.
+`walking.js` owns floor movement and clearance. Keep its rectangles in sync with the furniture in `clinic.js` and `exam-wing.js`. `floor.js` controls proximity, projected prompts and queued interactions. `people.js` builds the figures and uses the rack plug from `equipment.js`. The Use key opens the existing `closeups.js` controller. All equipment actions still go through the engine.
 
-See [QA.md](./QA.md) for measured results and limits. The lead owns integration and final review. This slice has no save, accounts, live entry integration or later visits. It reads and writes no storage keys. Power is simplified to one inlet action. Both USB openings use the existing practice socket ID. **ALIGNMENT PENDING**.
+See [the Visit 2 report](./TICKET-6-visit2.report.md) and [historical Visit 1 QA](./QA.md) for results and limits. The lead owns integration and final review. Neither visit reads the live game’s saves or requires an account. Power is simplified to one inlet action. Both USB openings use the existing practice socket ID. **ALIGNMENT PENDING**.

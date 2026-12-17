@@ -1,29 +1,80 @@
 import {createCloseups} from './closeups.js';
-import {arrive,choose,hold,plug,cableActions,dispatchApprenticeship,deriveApprenticeship} from './actions.js';
+import {startSession,choose,hold,plug,cableActions,inspect,runTest,moveAna,joinWifi,examRooms,dispatchApprenticeship,deriveApprenticeship} from './actions.js';
 import {mentorLine,staffLines} from '../apprentice/mentor.js';
 import {createRoom} from './room.js';
 const $=id=>document.getElementById(id);
-let state=arrive(),view=deriveApprenticeship(state),room=null,inspection=false,cardDevice=null;
+const visit2=new URLSearchParams(globalThis.location?.search).get('visit')==='2';
+// The opt-in browser check runs in a disposable frame with no save access.
+const preview=visit2&&globalThis.parent!==globalThis&&new URLSearchParams(globalThis.location?.search).has('preview');
+const session=startSession(visit2?2:1,preview?()=>{let data=null;return {getItem:()=>data,setItem:(_,s)=>{data=s;}};}:undefined);
+let view=deriveApprenticeship(session.state),room=null,inspection=false,cardDevice=null;
+let settingsError='';
+const visitHeading='Visit '+view.visit.number+' · '+view.visit.title;
+$('visit-heading').textContent=visitHeading;
+$('next-visit').hidden=visit2;
+$('next-visit').onclick=()=>{globalThis.location.href='./front-desk.html?visit=2';};
+if(visit2){
+  $('room').classList.add('visit-two');
+  $('walk-title').textContent='VISIT 02 · EXAM ROOMS';
+  $('saving').textContent=preview?'Practice preview. Reload to start again.':'Visit 2 saves on this browser only. Restart visit clears this practice run.';
+  notice(view.canFinish?'Visit complete. Both rooms have been tested.':view.visit.brief);
+}else $('ending').textContent='You restored bookings and tested the route.';
 let closeups;
-const names={'role.reception':'Desk computer','infra.switch':'Network switch','role.records':'Service host'};
+const names={'role.reception':'Desk computer','infra.switch':'Network switch','role.records':'Service host','infra.ap':'Wireless access point','role.nurse':'Ana’s tablet'};
 const tools=[['ethernet','Ethernet'],['power','Power cord'],['hdmi','HDMI'],['usb','USB'],['phone','Telephone cord'],['tester','Service tester'],['inspect','Inspection light']];
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');$('reduce').checked=reduced.matches;reduced.addEventListener('change',e=>{$('reduce').checked=e.matches;room?.setReduced(e.matches);if(e.matches)room?.animateTest(null,true);});$('reduce').onchange=()=>{room?.setReduced($('reduce').checked);if($('reduce').checked)room?.animateTest(null,true);};
 function el(tag,text,cls){const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n;}
 function button(text,fn,key){const b=el('button',text);b.type='button';b.onclick=fn;if(key)b.dataset.focus=key;return b;}
 function notice(text){$('notice').textContent=text;}
-function send(action,key){const held=view.held;const r=dispatchApprenticeship(state,action);if(r.accepted)state=r.state;view=deriveApprenticeship(state);notice(r.message);render();closeups?.render();if(action.type==='PLUG'){room?.plugFeedback(r,action.deviceId,action.socketId,held,key);closeups?.feedback(r);}return r;}
+function send(action,key){const held=view.held;const r=session.send(action);view=deriveApprenticeship(session.state);
+ if(action.action?.type==='SET_STATIC_ADDRESS')settingsError=r.accepted?'':r.message;
+ if(action.type==='RUN_TEST'||action.type==='RESTART_VISIT')settingsError='';
+ notice(r.message);render();closeups?.render();if(action.type==='PLUG'){room?.plugFeedback(r,action.deviceId,action.socketId,held,key);closeups?.feedback(r);}return r;}
 function batch(actions,key){let last;for(const action of actions){last=send(action,key);if(!last.accepted||last.code==='MISTAKE'||view.lastResult?.code==='MISTAKE')break;}return last;}
 function closeCard(){cardDevice=null;$('card').close();}
 function openCard(title){room?.cancel();$('card-title').textContent=title;$('card-body').replaceChildren();if(!$('card').open)$('card').showModal();return $('card-body');}
 function install(roleId){cardDevice=null;const body=openCard(`Choose ${names[roleId].toLowerCase()}`);const options=view.roleOptions.find(r=>r.roleId===roleId);for(const c of options?.choices||[]){const b=button('',()=>{send(choose(roleId,c.kind));closeCard();});b.className='choice';b.append(el('strong',c.label),el('span',c.description));body.append(b);}body.append(el('p','You can change your choice later. Changing a device can remove its cables.'));}
+function networkCard(){
+  const n=view.network;
+  const body=openCard('Clinic network card');
+  const card=el('section',undefined,'network-card');
+  card.append(el('strong','HARBOUR STREET CLINIC'),el('h3','Network settings'));
+  for(const [label,value] of [['Network',n.cidr],['Subnet mask',n.mask],['Server',n.serverAddress],
+    ['Original desk',n.receptionAddress],['Ana’s tablet',n.inheritedNurseAddress]]){
+    if(label==='Server')card.append(el('h3','Addresses on the card'));
+    const row=el('p');row.append(el('span',label),el('code',value));card.append(row);
+  }
+  card.append(el('small','The old desk is gone. Check the replacement computer’s settings.'));
+  body.append(card);
+}
 function socketFor(d){return view.held==='power'?d.id+'.power':d.ports.find(p=>p.medium==='ethernet'&&!p.cableId)?.id||d.ports.find(p=>p.medium==='ethernet')?.id||d.id+'.usb';}
-function deviceClick(id,socketId){const d=view.devices.find(d=>d.id===id);if(!d)return;if(inspection){send({type:'INSPECT_DEVICE',deviceId:id});inspection=false;showDevice(id);return;}if(view.held){send(plug(id,socketId||socketFor(d)));return;}showDevice(id);}
+function deviceClick(id,socketId){
+  const d=view.devices.find(d=>d.id===id);if(!d)return;
+  if(inspection){
+    inspection=false;send(inspect(id));
+    if(visit2&&d.roleId==='role.reception')closeups.open(id,'settings');
+    else if(visit2&&d.kind==='tablet')closeups.open(id,'tablet');
+    else showDevice(id);
+    return;
+  }
+  if(view.held){send(plug(id,socketId||socketFor(d)));return;}
+  showDevice(id);
+}
 function power(id){batch([hold('power'),plug(id,id+'.power')]);}
-function test(){const r=send({type:'RUN_TEST',testId:'reception'});if(r.accepted)room?.animateTest(view.latestTest,$('reduce').checked);}
+function test(testId='reception'){
+  const r=send(runTest(testId));
+  if(r.accepted)room?.animateTest(view.latestTest,$('reduce').checked);
+}
+function openDevice(id){
+  if(inspection&&visit2){deviceClick(id);return;}
+  const d=view.devices.find(d=>d.id===id);
+  closeups.open(id,d?.kind==='tablet'?'tablet':'back');
+}
 function selectTool(type){room?.cancel();inspection=type==='inspect';if(type==='tester'){closeups.open('tester');return;}if(type==='inspect'){send({type:'RELEASE_CABLE'});notice('Inspection light ready. Choose a device to inspect.');render();return;}send(hold(type));}
-function showDevice(id){const d=view.devices.find(d=>d.id===id);if(!d)return;cardDevice=id;const body=openCard(d.label);body.append(el('p',`${d.roleLabel} · Power ${d.powered?'on':'off'}`));body.append(button('Inspect',()=>{send({type:'INSPECT_DEVICE',deviceId:id});showDevice(id);}),button(d.powered?'Power off':'Plug in power',()=>{d.powered?send({type:'NETWORK_ACTION',action:{type:'POWER_DEVICE',deviceId:id,on:false}}):power(id);showDevice(id);}));body.append(button('Close-up',()=>closeups.open(id)));body.append(button('Change device…',()=>install(d.roleId)));
+function showDevice(id){const d=view.devices.find(d=>d.id===id);if(!d)return;cardDevice=id;const body=openCard(d.label);body.append(el('p',`${d.roleLabel} · Power ${d.powered?'on':'off'}`));body.append(button('Inspect',()=>{send({type:'INSPECT_DEVICE',deviceId:id});showDevice(id);}),button(d.powered?'Power off':'Plug in power',()=>{d.powered?send({type:'NETWORK_ACTION',action:{type:'POWER_DEVICE',deviceId:id,on:false}}):power(id);showDevice(id);}));body.append(button('Close-up',()=>closeups.open(id)));if(!visit2)body.append(button('Change device…',()=>install(d.roleId)));
+ if(visit2&&d.roleId==='role.reception')body.append(button('Settings',()=>closeups.open(id,'settings')));
  const powerRow=el('div',undefined,'socket-row');powerRow.append(el('span','Power inlet'),button('Plug held cable here',()=>{send(plug(id,id+'.power'));showDevice(id);}));body.append(powerRow);
- for(const p of d.ports){const row=el('div',undefined,'socket-row');row.append(el('strong',`${p.label} · ${p.cableId?'cable connected':'empty'}`));row.append(button('Plug held cable here',()=>{send(plug(id,p.id));showDevice(id);}));if(p.cableId)row.append(button('Unplug',()=>{send({type:'NETWORK_ACTION',action:{type:'DISCONNECT_CABLE',cableId:p.cableId}});showDevice(id);}));body.append(row);}
+ for(const p of d.ports.filter(p=>!visit2||p.medium==='ethernet')){const row=el('div',undefined,'socket-row');row.append(el('strong',`${p.label} · ${p.cableId?'cable connected':'empty'}`));row.append(button('Plug held cable here',()=>{send(plug(id,p.id));showDevice(id);}));if(p.cableId)row.append(button('Unplug',()=>{send({type:'NETWORK_ACTION',action:{type:'DISCONNECT_CABLE',cableId:p.cableId}});showDevice(id);}));body.append(row);}
  body.append(button('Connect to…',()=>connectionCard(id)));
  if(view.inspections.some(i=>i.deviceId===id))body.append(el('p',`Address: ${d.address||'Not used'} · Mask: ${d.mask}. ${d.ports.filter(p=>p.medium==='ethernet').length} Ethernet ports.`));
  body.append(el('p','Link lights: off when unpowered; amber when the far end has no power; green when both ends have power. A green light is not a service test.'));
@@ -34,18 +85,63 @@ function connectionCard(id){cardDevice=null;const d=view.devices.find(d=>d.id===
  if(view.pendingEnd)body.append(el('p','First end plugged in. Choose the other end below.'));
  for(const other of view.devices.filter(o=>o.id!==id)){body.append(el('h3',other.label));for(const p of other.ports.filter(p=>p.medium==='ethernet'))body.append(button(`${p.label}${p.cableId?' (used)':''}`,()=>{if(!view.pendingEnd){const own=d.ports.find(q=>q.medium==='ethernet'&&!q.cableId);if(own){if(!view.held)send(hold('ethernet'));send(plug(id,own.id));}}send(plug(other.id,p.id));if(!view.pendingEnd&&!view.held)closeCard();else connectionCard(id);}));}
 }
+function renderVisit2(devices){
+  $('save-warning').hidden=!session.warning;
+  $('save-warning').textContent=session.warning;
+  const nurse=staffLines(view).find(l=>l.person==='nurse');
+  $('ana').hidden=false;$('ana').textContent='Ana · Room '+examRooms[view.staff.nurse.locationId]+' · “'+nurse.text+'”';
+  if(view.canFinish){
+    // Ask the engine for the actual ending in a throwaway result. Keeping
+    // the playable attempt open lets learners unplug, retry and see stale tests.
+    const finished=dispatchApprenticeship(session.state,{type:'FINISH_VISIT'});
+    if(finished.accepted)$('ending').textContent='Mags · “'+mentorLine(deriveApprenticeship(finished.state)).text+'”';
+    $('finished-checks').hidden=false;
+    $('finished-checks').replaceChildren(...view.checks.map(c=>el('li','✓ '+c.label)));
+  }
+  devices.append(button('Read network card',networkCard,'network-card'));
+  const ap=view.devices.find(d=>d.roleId==='infra.ap');
+  for(const roleId of Object.keys(names)){
+    const d=view.devices.find(d=>d.roleId===roleId);
+    const row=el('section',undefined,'device-row');
+    row.append(el('h3',names[roleId]),button('Close-up',()=>openDevice(d.id),'closeup-'+d.id));
+    if(roleId==='role.nurse'){
+      const joined=d.wifiApId===ap.id;
+      const join=button((joined?'✓ Joined ':'Join ')+ap.label,()=>{if(!joined)send(joinWifi(d.id,ap.id));},'join-wifi');
+      join.setAttribute('aria-disabled',String(joined));
+      row.append(el('p',nurse.text),join);
+      for(const [id,label] of Object.entries(examRooms))
+        row.append(button('Ana, go to room '+label,()=>send(moveAna(id)),'move-'+label));
+      row.append(button('Test tablet in room '+examRooms[d.locationId],()=>test('nurse'),'test-nurse'));
+    }else{
+      row.append(el('p',d.label+' · Power '+(d.powered?'on':'off')),
+        button('Inspect',()=>{send(inspect(d.id));if(roleId==='role.reception')closeups.open(d.id,'settings');else showDevice(d.id);},'inspect-'+d.id));
+      if(roleId==='role.reception')row.append(button('Settings',()=>closeups.open(d.id,'settings'),'settings'),
+        button('Test bookings from the desk',()=>test(),'test-bookings'));
+      row.append(button(d.powered?'Power off':'Power',()=>d.powered?
+        send({type:'NETWORK_ACTION',action:{type:'POWER_DEVICE',deviceId:d.id,on:false}}):power(d.id),'power-'+d.id),
+        button('Connect to…',()=>connectionCard(d.id),'connect-'+d.id),
+        button('Power inlet · plug',()=>send(plug(d.id,d.id+'.power')),'powerport-'+d.id));
+      for(const p of d.ports.filter(p=>p.medium==='ethernet')){
+        row.append(button(p.label+': '+(p.cableId?'used':'empty')+' · plug',()=>send(plug(d.id,p.id)),'port-'+p.id));
+        if(p.cableId)row.append(button('Unplug '+p.label,()=>send({type:'NETWORK_ACTION',action:{type:'DISCONNECT_CABLE',cableId:p.cableId}}),'remove-'+p.id));
+      }
+    }
+    devices.append(row);
+  }
+}
 function render(){const focus=document.activeElement?.dataset.focus;const devices=$('devices');devices.replaceChildren();$('visit-title').textContent=view.visit.title;$('goal').textContent=view.visit.goal;$('checks').replaceChildren(...view.checks.map(c=>{const li=el('li',c.label,c.met?'met':'');li.title=c.detail;return li;}));$('mags').textContent=mentorLine(view).text;$('theo').textContent=staffLines(view).filter(l=>l.person==='reception').map(l=>`${l.name}: “${l.text}”`).join(' ');$('appointments').hidden=view.staff.reception!=='working';$('complete').hidden=!view.canFinish;$('held').textContent=inspection?'Inspection light ready':view.pendingEnd?'One end in · choose the other':view.held?`${tools.find(t=>t[0]===view.held)?.[1]} in hand`:'Choose a tool or grab a port';
  for(const[type]of tools){const b=document.querySelector(`[data-tool="${type}"]`);b.setAttribute('aria-pressed',String(type==='inspect'?inspection:view.held===type));}room?.setReduced($('reduce').checked);room?.setTool(view.held);room?.update(view);
- for(const role of view.roleOptions){if(!names[role.roleId])continue;const d=view.devices.find(d=>d.roleId===role.roleId);const row=el('section',undefined,'device-row');row.append(el('h3',names[role.roleId]));if(!d){row.append(button('Install…',()=>install(role.roleId),'install-'+role.roleId));}else{row.append(el('p',`${d.label} · Power ${d.powered?'on':'off'}`));row.append(button('Close-up',()=>closeups.open(d.id),'closeup-'+d.id));row.append(button('Info / Inspect…',()=>showDevice(d.id),'info-'+d.id),button('Power',()=>power(d.id),'power-'+d.id),button('Connect to…',()=>connectionCard(d.id),'connect-'+d.id),button('Change…',()=>install(d.roleId),'change-'+d.id));for(const p of d.ports){row.append(button(`${p.label}: ${p.cableId?'used':'empty'} · plug`,()=>send(plug(d.id,p.id)),'port-'+p.id));}row.append(button('Power inlet · plug',()=>send(plug(d.id,d.id+'.power')),'powerport-'+d.id));}devices.append(row);}
- if(view.latestTest){const t=view.latestTest,p=el('p',`${t.stale?'Previous result (setup changed)':t.pass?'PASS':'FAIL'} · ${t.code}: ${t.message}`);p.id='test-path';devices.append(p);const path=view.latestTest.pathIds.map(id=>view.devices.find(d=>d.id===id)?.label|| (view.cables.find(c=>c.id===id)?'Ethernet cable':id));devices.append(el('p','Recorded route: '+(path.join(' → ')||'No route reached.')));}
- devices.append(button('Test bookings from the desk',test,'test-bookings'));
+ if(visit2)renderVisit2(devices);
+ else for(const role of view.roleOptions){if(!names[role.roleId])continue;const d=view.devices.find(d=>d.roleId===role.roleId);const row=el('section',undefined,'device-row');row.append(el('h3',names[role.roleId]));if(!d){row.append(button('Install…',()=>install(role.roleId),'install-'+role.roleId));}else{row.append(el('p',`${d.label} · Power ${d.powered?'on':'off'}`));row.append(button('Close-up',()=>closeups.open(d.id),'closeup-'+d.id));row.append(button('Info / Inspect…',()=>showDevice(d.id),'info-'+d.id),button('Power',()=>power(d.id),'power-'+d.id),button('Connect to…',()=>connectionCard(d.id),'connect-'+d.id),button('Change…',()=>install(d.roleId),'change-'+d.id));for(const p of d.ports){row.append(button(`${p.label}: ${p.cableId?'used':'empty'} · plug`,()=>send(plug(d.id,p.id)),'port-'+p.id));}row.append(button('Power inlet · plug',()=>send(plug(d.id,d.id+'.power')),'powerport-'+d.id));}devices.append(row);}
+ if(view.latestTest){const t=view.latestTest,p=el('p',`${t.stale?'Previous result (setup changed)':t.pass?'PASS':'FAIL'} · ${t.code}: ${t.message}`);p.id='test-path';devices.append(p);const path=view.latestTest.pathIds.map(id=>view.devices.find(d=>d.id===id)?.label|| (view.cables.find(c=>c.id===id)?'Ethernet cable':view.devices.some(d=>d.ports.some(p=>p.id===id&&p.medium==='wifi'))?'Wi-Fi':id));devices.append(el('p','Recorded route: '+(path.join(' → ')||'No route reached.')));}
+ if(!visit2)devices.append(button('Test bookings from the desk',()=>test(),'test-bookings'));
  if(focus){[...document.querySelectorAll('[data-focus]')].find(n=>n.dataset.focus===focus)?.focus();}
 }
 for(const[type,label]of tools){const b=button(label,()=>selectTool(type));b.dataset.tool=type;$('tools').append(b);}
 $('close-card').onclick=closeCard;$('card').addEventListener('close',()=>{cardDevice=null;});
 $('put-back').onclick=()=>{inspection=false;room?.cancel();send({type:'RELEASE_CABLE'});};
 $('ask').onclick=()=>send({type:'ASK_MENTOR',topic:'show'});$('why').onclick=()=>send({type:'ASK_MENTOR',topic:'why'});$('cable-help').onclick=()=>send({type:'ASK_MENTOR',topic:'cables'});
-function restart(){closeups?.close();room?.restart();inspection=false;send({type:'RESTART_VISIT'});closeCard();}
+function restart(){closeups?.close();closeups?.resetDraft();room?.restart();inspection=false;send({type:'RESTART_VISIT'});closeCard();}
 $('restart').onclick=restart;$('again').onclick=restart;$('reset-view').onclick=()=>room?.reset();$('left').onclick=()=>room?.camera(-.12);$('right').onclick=()=>room?.camera(.12);$('zoom-in').onclick=()=>room?.camera(0,.12);$('zoom-out').onclick=()=>room?.camera(0,-.12);
 function focusRoom(){
   $('canvas-host').querySelector('canvas')?.focus({preventScroll:true});
@@ -93,16 +189,16 @@ $('skip-look').onclick=()=>{hideLooks();focusRoom();};
 for(const b of document.querySelectorAll('[data-look]')){
   b.onclick=()=>{room?.look(Number(b.dataset.look));hideLooks();focusRoom();};
 }
-try{room=createRoom($('canvas-host'),{install,talk,
+try{room=createRoom($('canvas-host'),{install,talk,networkCard,visit2,inspecting:()=>visit2&&inspection,
   begin:hideLooks,moved(){hideLooks();$('walk-hint').hidden=true;},
   project:rects=>closeups?.project(rects),closeupSelect:type=>closeups.select(type),
  closeupPort:(id,socket,key)=>send(plug(id,socket),key),
- closeupDrop:(...args)=>closeups.drop(...args),testerButton:index=>closeups.testerButton(index),closeup:id=>closeups.open(id),device:deviceClick,tool:selectTool,test,connect(type,from,to){batch(cableActions(type,from,to));},cancel(){send({type:'RELEASE_CABLE'});},dragHint(text){$('drag-tip').hidden=!text;$('drag-tip').textContent=text;},hover(text,x,y){$('hover').hidden=!text;$('hover').textContent=text;if(text){$('hover').style.left=Math.max(8,Math.min(x+14,$('room').clientWidth-270))+'px';$('hover').style.top=Math.max(8,y-45)+'px';}}});}catch(error){console.error(error);$('scene-fallback').hidden=false;$('device-panel').open=true;}
+ closeupDrop:(...args)=>closeups.drop(...args),testerButton:index=>closeups.testerButton(index),closeup:openDevice,device:deviceClick,tool:selectTool,test,connect(type,from,to){batch(cableActions(type,from,to));},cancel(){send({type:'RELEASE_CABLE'});},dragHint(text){$('drag-tip').hidden=!text;$('drag-tip').textContent=text;},hover(text,x,y){$('hover').hidden=!text;$('hover').textContent=text;if(text){$('hover').style.left=Math.max(8,Math.min(x+14,$('room').clientWidth-270))+'px';$('hover').style.top=Math.max(8,y-45)+'px';}}});}catch(error){console.error(error);$('scene-fallback').hidden=false;$('device-panel').open=true;}
 if(room){$('looks').hidden=false;$('walk-hint').hidden=false;}
-closeups=createCloseups({getView:()=>view,send,batch,room:()=>room,host:$('room'),reduced:()=>$('reduce').checked});
+closeups=createCloseups({getView:()=>view,getError:()=>settingsError,networkCard,send,batch,room:()=>room,host:$('room'),reduced:()=>$('reduce').checked});
 render();
 
 // Cover the empty canvas and unplaced labels until the first full render.
 {const host=document.getElementById('canvas-host'),cover=document.getElementById('room-loading');
  const done=()=>{if(host?.dataset.firstRenderMs){cover.hidden=true;return true;}};
- if(cover&&!done()&&globalThis.MutationObserver)new MutationObserver((_,o)=>{if(done())o.disconnect();}).observe(host,{attributes:true});}
+ if(cover&&!room)cover.hidden=true;else if(cover&&!done()&&globalThis.MutationObserver)new MutationObserver((_,o)=>{if(done())o.disconnect();}).observe(host,{attributes:true});}

@@ -4,7 +4,7 @@ const T=globalThis.THREE;
 const looks=[
   ['#ba724e','#292127','curls'],['#f0be91','#9b4626','crop'],['#814c35','#211b26','bun']
 ];
-export function createPeople(scene,{ball,box,cylinder,rounded,shadow,art,plug}) {
+export function createPeople(scene,{ball,box,cylinder,rounded,shadow,art,plug,visit2}) {
   const fabric=new T.MeshStandardMaterial({vertexColors:true,roughness:.86,envMapIntensity:.19});
   function joint(parent,x,y,z) {
     const g=new T.Group();g.position.set(x,y,z);parent.add(g);return g;
@@ -28,7 +28,8 @@ export function createPeople(scene,{ball,box,cylinder,rounded,shadow,art,plug}) 
   }
   function make(name,x,z,yaw,look) {
     const [skin,hair,style]=look,seated=name==='Theo',you=name==='You';
-    const shirt=seated?'#eaa653':you?'#098780':'#17675f';
+    const nurse=name==='Ana';
+    const shirt=nurse?'#438fc6':seated?'#eaa653':you?'#098780':'#17675f';
     const root=joint(scene,x,0,z);root.rotation.y=yaw;root.name=name;
     const body=joint(root,0,seated?.36:.075,0);
     const head=joint(body,0,1.59,0),arms=[],legs=[];
@@ -42,14 +43,20 @@ export function createPeople(scene,{ball,box,cylinder,rounded,shadow,art,plug}) 
       merge(leg);legs.push(leg);
       const arm=joint(body,.34*side,1.23,0);
       ball(arm,shirt,[0,-.185,0],[.117,.283,.129]);
-      if(!seated)cylinder(arm,'#ff952d',[0,-.21,0],[.122,.085,.134]);
+      if(!seated&&!nurse)cylinder(arm,'#ff952d',[0,-.21,0],[.122,.085,.134]);
       ball(arm,skin,[0,-.45,.014],[.10,.124,.106]);
-      if(!seated)cylinder(arm,'#134645',[0,-.361,0],[.096,.092,.11]);
+      if(!seated&&!nurse)cylinder(arm,'#134645',[0,-.361,0],[.096,.092,.11]);
       merge(arm);arms.push(arm);
     }
     ball(body,shirt,[0,1.035,0],[.35,.418,.247]);
     cylinder(body,skin,[0,1.385,0],[.113,.17,.12]);
-    if(!seated){
+    if(nurse){
+      // V-neck scrubs, contrast piping, stitched pocket and badge.
+      for(const sign of [-1,1])box(body,'#c6edeb',[sign*.072,1.29,.177],[.044,.26,.042]).rotation.z=sign*-.57;
+      box(body,'#286592',[-.161,1.098,.218],[.178,.161,.032]);
+      box(body,'#fff5d2',[-.161,1.179,.239],[.14,.083,.013]);
+      box(body,'#2b709f',[0,.831,0],[.568,.133,.32]);
+    }else if(!seated){
       cylinder(body,'#ff8e29',[0,1.1,0],[.35,.094,.25]);
       cylinder(body,'#144a49',[0,1.34,0],[.21,.079,.18]);
       if(you){
@@ -67,12 +74,12 @@ export function createPeople(scene,{ball,box,cylinder,rounded,shadow,art,plug}) 
     if(seated){
       for(const sign of [-1,1])box(body,'#24645d',[sign*.073,1.225,.192],[.032,.338,.032]).rotation.z=.374*sign;
       rounded(body,'#fff5d9',[0,1.009,.25],[.146,.125,.024]);
-    }else{
+    }else if(!nurse){
       box(body,'#18423d',[0,1.087,.245],[.021,.425,.018]);
       rounded(body,'#ffe9ab',[-.156,1.214,.194],[.138,.138,.048]);
     }
     merge(body);
-    if(!seated)art.print(body,'lantern',[-.156,1.214,.221],[.132,.133],'#ffffff','decal');
+    if(!seated&&!nurse)art.print(body,'lantern',[-.156,1.214,.221],[.132,.133],'#ffffff','decal');
     // Project the print onto a curved patch just above the skin. It turns
     // with the original head joint instead of billboarding to the camera.
     head.rotation.x=-.255;
@@ -97,8 +104,13 @@ export function createPeople(scene,{ball,box,cylinder,rounded,shadow,art,plug}) 
       ball(head,hair,[-.091,.211,.126],[.185,.089,.116]).rotation.z=.33;
       ball(head,hair,[.114,.218,.133],[.145,.082,.103]).rotation.z=-.44;
     }
+    if(nurse){
+      ball(head,hair,[0,.013,-.252],[.144,.214,.133]);
+      ball(head,hair,[0,-.169,-.292],[.127,.148,.109]);
+      cylinder(head,'#f1a555',[0,-.068,-.269],[.142,.052,.133]);
+    }
     merge(head);
-    const id=seated?'theo':you?'technician':'mags';
+    const id=seated?'theo':you||nurse?'technician':'mags';
     const mask=new T.SphereGeometry(1,12,8,Math.PI/2-.909,1.818,1.008,1.415);
     const face=art.print(head,id,[0,0,0],[],'#ffffff','decal',mask);
     face.scale.set(.258,.292,.251);
@@ -106,6 +118,15 @@ export function createPeople(scene,{ball,box,cylinder,rounded,shadow,art,plug}) 
   }
   const theo=make('Theo',-3.05,-.15,1.35,['#d49a73','#3b302b','crop']);
   const mags=make('Mags',0,0,-.18,['#d49a73','#452f26','bun']);
+  const ana=visit2?make('Ana',0,0,-.2,['#a05d41','#281f28','crop']):null;
+  if(ana){
+    const pad=joint(ana.body,0,1.046,.465);
+    pad.rotation.x=-.28;
+    ana.case=rounded(pad,'#163740',[0,0,0],[.704,.496,.064]);
+    ana.screen=box(pad,'#85cad4',[0,0,.034],[.639,.426,.009]);
+    ana.screen.name='tablet-display';
+    ana.arms.forEach((arm,i)=>{arm.rotation.x=-1.18;arm.rotation.z=i?-.11:.11;});
+  }
   let you,held,model;
   function hold(type){
     if(type===held)return;
@@ -140,6 +161,7 @@ export function createPeople(scene,{ball,box,cylinder,rounded,shadow,art,plug}) 
     const swing=length>1e-6&&!reduced?Math.sin(actor.phase):0;
     body.position.y=actor.base+.035*Math.abs(swing);
     legs[0].rotation.x=.42*swing;legs[1].rotation.x=-.42*swing;
+    if(actor===ana)return turning||length>1e-6;
     arms[0].rotation.x=actor===you&&held?-1.19:-.34*swing;
     arms[1].rotation.x=.34*swing;
     return turning||length>1e-6;
@@ -151,5 +173,5 @@ export function createPeople(scene,{ball,box,cylinder,rounded,shadow,art,plug}) 
     theo.arms.forEach((arm,i)=>arm.rotation.z=cheer?(i?-2.6:2.6):0);
     return turning||following||cheer;
   }
-  return {look,hold,pose,theo,mags,hand:()=>model?.getWorldPosition(new T.Vector3())};
+  return {look,hold,pose,theo,mags,ana,poseAna(p,old,dt,reduced){return step(ana,p,old,dt,reduced,{x:p.x-.16,z:p.z+1});},hand:()=>model?.getWorldPosition(new T.Vector3())};
 }

@@ -14,7 +14,9 @@ function resize(width=Number(frame.width)) {
   frame.parentElement.style.height=768*scale+'px';
 }
 const paint=()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+const second=new URLSearchParams(location.search).get('visit')==='2';
 const views=['Desk','Switch','Server','Screen','Settings','Tester','Room'];
+if(second)views.push('Access point','Tablet');
 const buttons=[];
 for(const [i,label] of views.entries()){
   const b=document.createElement('button');b.textContent=label;
@@ -24,9 +26,9 @@ async function display(i) {
   if(find('.closeup:not([hidden])'))click('[data-control="back"]');
   if(i===5)click('[data-tool="tester"]');
   else if(i!==6){
-    const d=i>2?0:i;
+    const d=i===7?3:i===8?4:i>2?0:i;
     frame.contentDocument.querySelectorAll('[data-focus^="closeup-"]')[d].click();
-    if(i>2)click('[data-control="'+views[i]+'"]');
+    if(i===3||i===4)click('[data-control="'+views[i]+'"]');
   }
   const c=find('#canvas-host'),deadline=performance.now()+5000;
   while(+c.dataset.artPending>0&&performance.now()<deadline)await paint();
@@ -34,7 +36,7 @@ async function display(i) {
   const {triangles,drawCalls,artPending,artMissing}=c.dataset;
   if(+artPending||+artMissing)throw Error('Art incomplete in '+views[i]+' · pending '+artPending+' · missing '+(artMissing||0));
   if(!triangles||!drawCalls)throw Error('No renderer counters for '+views[i]);
-  if(+triangles>=60000||+drawCalls>=150)throw Error('Over budget in '+views[i]+': '+triangles+' / '+drawCalls);
+  if(+triangles>=60000||+drawCalls>=(second?90:150))throw Error('Over budget in '+views[i]+': '+triangles+' / '+drawCalls);
   return views[i]+' '+triangles+' / '+drawCalls;
 }
 async function measure(){
@@ -52,6 +54,33 @@ async function start(){
   if(!find('#reduce').checked)click('#reduce');
   click('#skip-look');
   find('#device-panel').open=true;
+  if(second){
+    const back=()=>click('[data-control="back"]');
+    const control=key=>click('[data-control="'+key+'"]');
+    const focus=key=>click('[data-focus="'+key+'"]');
+    const open=i=>frame.contentDocument.querySelectorAll('[data-focus^="closeup-"]')[i].click();
+    focus('network-card');
+    if(!find('.network-card').textContent.includes('10.12.1.0/24'))throw Error('Card missing');
+    click('#close-card');
+    focus('settings');control('Run inspection');
+    function apply(ip){
+      find('[data-control="Address"]').value=ip;
+      find('[data-control="Mask"]').value='255.255.255.0';
+      control('apply');control('Test bookings');
+    }
+    apply('10.12.1.10');
+    if(!find('.tester-lcd pre').textContent.includes('also active'))throw Error('Missing duplicate diagnosis');
+    back();focus('settings');apply('10.12.1.25');back();
+    open(3);
+    const plug=(type,i)=>{control('pick-'+type);frame.contentDocument.querySelectorAll('[data-control^="plug-"]')[i].click();};
+    plug('power',1);plug('ethernet',0);control('switch');plug('ethernet',2);back();
+    open(4);control('join');control('tablet-test');back();
+    open(4);control('go-B');open(4);control('tablet-test');back();
+    if(find('#complete').hidden||frame.contentDocument.querySelectorAll('#finished-checks li').length!==8)
+      throw Error('Visit 2 did not finish');
+    find('#device-panel').open=false;
+    await measure();return;
+  }
   for(let i=0;i<3;i++){
     click('[data-focus^="install-"]');click('#card .choice');
   }
@@ -72,5 +101,5 @@ document.querySelector('#wide').onclick=()=>{resize(1366);measure();};
 document.querySelector('#narrow').onclick=()=>{resize(1024);measure();};
 window.onresize=()=>resize();
 resize();
-if(frame.contentDocument.readyState==='complete'&&find('#room'))start().catch(e=>status.textContent=e.message);
-else frame.addEventListener('load',()=>start().catch(e=>status.textContent=e.message),{once:true});
+frame.addEventListener('load',()=>start().catch(e=>status.textContent=e.message),{once:true});
+frame.src='./front-desk.html'+(second?'?visit=2&preview':'');

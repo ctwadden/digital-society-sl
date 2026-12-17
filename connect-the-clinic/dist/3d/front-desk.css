@@ -152,3 +152,27 @@ canvas:focus-visible{outline:3px solid var(--orange);outline-offset:-4px}
 #room-loading .spinner{width:22px;height:22px;border:3px solid #f7f0df55;border-top-color:#e07a3a;border-radius:50%;animation:roomspin .9s linear infinite}
 @keyframes roomspin{to{transform:rotate(360deg)}}
 @media (prefers-reduced-motion:reduce){#room-loading .spinner{animation:none}}
+
+/* Visit identity and the two portable references. */
+#visit-heading{font:600 15px/1.2 system-ui;color:var(--teal);margin-left:12px}
+#save-warning,.apply-result{border-left:3px solid var(--orange);padding-left:8px}
+#next-visit,.wifi-choice button,.settings button[data-control="tablet-test"]{background:var(--teal);color:white}
+#finished-checks{padding:0;list-style:none;font-size:13px}
+#finished-checks li{margin-block:5px}
+.network-card{margin-top:14px;background:linear-gradient(115deg,#fffef6 20%,#ecf3e9 60%,#fffef6 80%);border:5px double #6e9a8b;border-radius:14px;padding:18px;box-shadow:0 3px 8px #153a3930}
+.network-card strong{font-size:12px;letter-spacing:.12em;color:var(--teal)}
+.network-card h3{margin:12px 0 6px;font:600 21px Georgia}
+.network-card p,.wifi-choice{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px;border-bottom:1px solid #c9d6ca;padding:4px 0}
+.network-card code{font:bold 16px ui-monospace,monospace}
+.settings form small{grid-column:1/-1;color:#8a421e}
+.visit-two .settings button{margin:3px 5px 0 0}
+.tablet h3{font-size:15px;margin:10px 0 4px}
+.wifi-choice{padding:6px 10px;margin:6px 0 10px;background:white;border-radius:8px}
+.wifi-choice b{color:#17675f}
+.tablet{border-radius:9px}
+.visit-two .tester-lcd pre{font-size:clamp(11px,5cqw,15px);line-height:1.32;padding:3.5cqw}
+.visit-two .corner .tester-lcd pre{font-size:clamp(10px,5.8cqw,12px);line-height:1.2}
+.visit-two .use-prompt.landmark{font-size:11px;min-height:25px;padding:3px 9px;background:#164c49ed;color:white;border:1px solid #ffdf9a}
+.visit-two .use-prompt.landmark:hover{background:#0a3135}
+@media(max-width:1100px){#visit-heading{display:block;margin:2px 0 0;font-size:13px}h1{font-size:21px}}
+@media(max-width:760px){#visit-heading{font-size:12px}.header-actions{flex-wrap:wrap;justify-content:end}}

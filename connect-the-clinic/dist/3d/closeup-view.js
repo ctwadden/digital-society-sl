@@ -1,7 +1,19 @@
+import {examRooms} from './actions.js';
 // Presentation selectors only: all mutations still go through the engine.
 export function dropActions(view,type,deviceId,socketId){return [...(view.pendingEnd&&view.held===type?[]:[{type:'HOLD_CABLE',cableType:type}]),{type:'PLUG',deviceId,socketId}];}
 export function addressAction(view,deviceId,address,mask){return view.allowedActions.includes('SET_STATIC_ADDRESS')?{type:'NETWORK_ACTION',action:{type:'SET_STATIC_ADDRESS',deviceId,address,mask}}:null;}
-export function routeText(view){const t=view.latestTest;if(!t)return 'Ready. Test bookings to trace the route.';if(t.stale)return 'Out of date: test again';const path=t.pathIds.map(id=>view.devices.find(d=>d.id===id)?.label||(view.cables.some(c=>c.id===id)?'cable':id));return [...path,t.pass?'✓ Bookings answered':`✕ stopped here: ${t.message}`].join('\n→ ');}
+export function routeText(view,rejection=''){
+  if(rejection)return 'Settings not applied. '+rejection;
+  const t=view.latestTest;
+  if(!t)return 'Ready. Test bookings to trace the route.';
+  if(t.stale)return 'Out of date: test again';
+  const wireless=t.testId==='nurse';
+  const path=t.pathIds.map(id=>view.devices.find(d=>d.id===id)?.label||
+    (view.cables.some(c=>c.id===id)?'cable':
+      view.devices.some(d=>d.ports.some(p=>p.id===id&&p.medium==='wifi'))?'Wi-Fi':id));
+  if(wireless)path[0]='Tablet · room '+examRooms[t.locationId];
+  return [...path,t.pass?(wireless?'✓ Workspace open':'✓ Bookings answered'):`✕ stopped here: ${t.message}`].join('\n→ ');
+}
 export function renderPortStatus(view,device){return device.ports.map(p=>{const c=view.cables.find(c=>c.id===p.cableId),peer=c&&view.devices.find(d=>d.id===(c.fromDeviceId===device.id?c.toDeviceId:c.fromDeviceId));return {id:p.id,text:`${p.label}: ${peer?peer.label+' ('+(device.powered&&peer.powered?'link up':'link down')+')':'empty'}`};});}
 
 // The engine uses one practice socket ID for both USB openings. The key is
@@ -19,7 +31,7 @@ export function panelPorts(view, d) {
     const peer = cable && view.devices.find(other =>
       other.id === (cable.fromDeviceId === d.id ? cable.toDeviceId : cable.fromDeviceId));
     const pending = view.pendingEnd?.portId === p.id;
-    return {...p, key:p.id, legend:sw ? String(i+1) : 'Ethernet', pending,
+    return {...p, key:p.id, legend:sw ? String(i+1) : d.kind==='access-point'?'Uplink':'Ethernet', pending,
       occupied:!!cable || pending, link:d.powered && cable ? peer?.powered ? 'up' : 'down' : 'off'};
   });
   function socket(medium, label, legend, suffix='') {
@@ -27,7 +39,7 @@ export function panelPorts(view, d) {
     sockets.push({id, key:id+suffix, medium, label, legend, occupied:medium==='power' && d.powered});
   }
   socket('power','IEC power inlet','Power');
-  if (!sw) {
+  if (!sw && d.kind!=='access-point') {
     socket('usb','USB-A 1','USB 1','-1');
     socket('usb','USB-A 2','USB 2','-2');
     if (d.roleId==='role.reception') {

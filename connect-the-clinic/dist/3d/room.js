@@ -1,18 +1,22 @@
 import {createFloor} from './floor.js';
 import {createPeople} from './people.js';
-import {route,distance} from './walking.js';
+import {coverage} from './exam-wing.js';
+import {route,distance,advance,clinic,stations,apPoint,cardPoint} from './walking.js';
 import {createEquipment} from './equipment.js';
-import {morning,linear,roundedBox,createFinishes} from './finishes.js';
+import {morning,linear,roundedBox,createFinishes,batchPaint} from './finishes.js';
 import {furnish} from './clinic.js';
 import {panelPorts} from './closeup-view.js';
 const T=globalThis.THREE;
 export function createRoom(host,callbacks){
  if(!T)throw Error('Three.js did not load');
+ const visit2=!!callbacks.visit2;
  const scene=new T.Scene();
  const renderer=new T.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(globalThis.devicePixelRatio||1,1.5));renderer.outputEncoding=T.sRGBEncoding;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.05;host.append(renderer.domElement);
  renderer.domElement.tabIndex=0;
  renderer.domElement.setAttribute?.('aria-label','Walk the clinic. Use WASD or arrows, E to use, T for the service tester.');
- const camera=new T.OrthographicCamera();const target=new T.Vector3(0,0.4,0);let angle=0.235,zoom=1;
+ const camera=new T.OrthographicCamera();const target=new T.Vector3(visit2?3.1:0,.4,visit2?-1:0);
+ const startAngle=visit2?.16:.235;
+ let angle=startAngle,zoom=1;
  morning(scene,renderer);
  const art=createFinishes(dirty,host);
  const fixed=new T.Group(),dynamic=new T.Group(),preview=new T.Group();scene.add(fixed,dynamic,preview);
@@ -50,11 +54,21 @@ export function createRoom(host,callbacks){
    });
    fixed.add(shadows);
  }
- furnish(fixed,{box,rounded,cylinder,ball,fixedShadows,art,outlets,mat});
+ furnish(fixed,{box,rounded,cylinder,ball,fixedShadows,art,outlets,mat,visit2});
+ const wifi=visit2?coverage(scene):null;
+ const paint=new T.MeshStandardMaterial({vertexColors:true,roughness:.68,metalness:.06,envMapIntensity:.32});
+ const lamps=new T.MeshBasicMaterial({vertexColors:true,toneMapped:false});
  // Decorations never intercept a device, outlet, or walking command.
  const pickers=[];outlets.forEach((p,i)=>{const hit=box(scene,'#fffdf7',p.toArray(),[.28,.55,.5],{type:'outlet',index:i,label:i?'Power strip':'Wall socket'});hit.material=new T.MeshBasicMaterial({visible:false});pickers.push(hit);});
  const positions={'role.reception':new T.Vector3(-1.8,1.28,.72),'infra.switch':new T.Vector3(3.2,1.12,-1.65),'role.records':new T.Vector3(3.2,.39,-1.65)};
  const roleNames={'role.reception':'Desk computer','infra.switch':'Network switch','role.records':'Service host'};
+ if(visit2){
+   positions['infra.ap']=new T.Vector3(apPoint.x,2.21,apPoint.z);
+   roleNames['infra.ap']='Access point';
+   const pick=box(scene,'#fffdf7',[cardPoint.x,1.734,cardPoint.z],[1.1,1.18,.17],
+     {type:'network',label:'Read the network card'});
+   pick.material=new T.MeshBasicMaterial({visible:false});pickers.push(pick);
+ }
  let view,portPositions=new Map(),devicePositions=new Map(),curves=new Map(),hitObjects=[...pickers],portMeshes=[],packet=null,drag=null,down=null,frame=0,selectedTool=null;
  const spotMeshes=[];let hoverDevice=null,working=false,cheerStart=-10000,reducedMotion=false;
  const motion=()=>reducedMotion||globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
@@ -79,12 +93,27 @@ export function createRoom(host,callbacks){
  const detail=new T.Group(),equipment=createEquipment(detail,art),bodies=new Map(),hidden=[];
  detail.name='equipment';scene.add(detail);
  const floor=createFloor(host,callbacks,dirty);
- const people=createPeople(scene,{ball,box,cylinder,rounded,shadow,art,plug:equipment.plug});
+ const people=createPeople(scene,{ball,box,cylinder,rounded,shadow,art,plug:equipment.plug,visit2});
  const walkers=[];
- for(const {root} of [people.theo,people.mags]){
+ for(const {root} of [people.theo,people.mags,people.ana].filter(Boolean)){
    const pick=box(root,'#fffdf7',[0,root===people.theo.root?1.56:1.12,0],[.73,1.55,.53],
      {type:'person',name:root.name,label:'Talk to '+root.name});
    pick.material=new T.MeshBasicMaterial({visible:false});walkers.push(pick);
+ }
+ // Ana's location comes from the engine. Only the walk between poses is local.
+ let anaPoint,anaGoal,anaPath=[],tabletId;
+ function moveNurse(dt,instant=false){
+   if(!anaPoint)return;
+   const old={...anaPoint};
+   if(instant||motion()){anaPoint={...anaGoal};anaPath=[];}
+   else if(anaPath.length){
+     anaPoint=advance(anaPoint,anaPath[0],dt*2.32);
+     if(distance(anaPoint,anaPath[0])<.001)anaPath.shift();
+   }
+   const turning=people.poseAna(anaPoint,old,dt,instant||motion());
+   floor.placeAna(anaPoint);
+   devicePositions.set(tabletId,people.ana.screen.getWorldPosition(new T.Vector3()));
+   if(turning||anaPath.length)dirty();
  }
  const ground=new T.Plane(new T.Vector3(0,1,0),-.09);
  const lead=new T.Group();lead.name='loose-lead';scene.add(lead);
@@ -96,8 +125,8 @@ export function createRoom(host,callbacks){
    if(!start||!end)return;
    // Let the lead fall off the furniture lip, lie along the walkable
    // floor through the doorway, then lift the free end to the moving hand.
-   const foot=new T.Vector3(start.x,.15,start.z>0?1.82:-.90);
-   const path=route(foot,floor.walk.player);
+   const foot=new T.Vector3(start.x,.15,start.z>0?1.82:start.x>5?.08:-.90);
+   const path=(visit2?clinic.route:route)(foot,floor.walk.player);
    const points=[start,start.clone().lerp(foot,.75).setY(start.y-.09),foot];
    let prev=foot;
    for(const p of path){
@@ -120,8 +149,10 @@ export function createRoom(host,callbacks){
    const p=floor.walk.player;
    const local=new T.Vector3(p.x,1,p.z).applyMatrix4(camera.matrixWorldInverse);
    const limit=T.MathUtils.clamp,span=camera.right-camera.left,height=camera.top-camera.bottom;
-   const target=new T.Vector2(limit((local.x-centreX)*.46,-span*.14,span*.14),
-     limit((local.y-centreY)*.46,-height*.14,height*.14));
+   const factor=visit2?limit((zoom-1)*1.18,0,.92):.46;
+   const range=visit2?.43:.14;
+   const target=new T.Vector2(limit((local.x-centreX)*factor,-span*range,span*range),
+     limit((local.y-centreY)*factor,-height*range,height*range));
    if(instant||motion()||pan.distanceTo(target)<.001)pan.copy(target);
    else{pan.lerp(target,1-Math.exp(-5*dt));dirty();}
    camera.left=centreX+pan.x-span/2;camera.right=centreX+pan.x+span/2;
@@ -146,15 +177,22 @@ export function createRoom(host,callbacks){
  lastFrame=now;
  let arrived;
  if(!closeDevice&&view){
-   const step=floor.tick(dt,Math.atan2(camera.position.x,camera.position.z));
+   const step=floor.tick(dt,Math.atan2(camera.position.x-target.x,camera.position.z-target.z));
+   moveNurse(dt);
    if(distance(step.before,floor.walk.player)>0)following=true;
    const cheer=!motion()&&working&&now-cheerStart<1500;
    if(people.pose(floor.walk,step,dt,motion(),step.face,cheer)||step.active)dirty();
    follow(dt);updateLead();arrived=step.action;
  }
  const moving=!motion()&&!closeDevice,pulse=moving?.65+.35*Math.sin(now/480):1;
+ if(wifi?.visible){
+   const radius=7.32+(moving?.29*Math.sin(now/720):0);
+   wifi.scale.set(radius,radius,1);
+   wifi.material.opacity=moving?.79+.18*Math.sin(now/720):.87;
+   if(moving)dirty();
+ }
  for(const m of spotMeshes)m.material.opacity=.45+.3*pulse;
- for(const p of portMeshes)if(drag?.type==='ethernet'&&!p.port.cableId&&p.device.id!==drag.from?.deviceId){p.mesh.material=mat('#7cd6a3',true);p.mesh.scale.y=.16*(1+.15*pulse);}
+ for(const p of portMeshes)if(drag?.type==='ethernet'&&!p.port.cableId&&p.device.id!==drag.from?.deviceId){p.mesh.visible=true;p.mesh.material=mat('#7cd6a3',true);p.mesh.scale.y=.16*(1+.15*pulse);}
  if(closeMode==='bookings'&&closeDevice&&!working&&!motion())paintScreen(now);
  if(packet){const elapsed=Math.max(0,now-packet.start)/1000;const duration=2.5;let t=Math.min(elapsed/duration,1);if(packet.pass)t=t<=.5?t*2:(1-t)*2;const f=t*(packet.points.length-1),a=Math.floor(f),b=Math.min(a+1,packet.points.length-1);packet.mesh.position.copy(packet.points[a]).lerp(packet.points[b],f-a);packet.trail.forEach((m,i)=>{const f2=Math.max(0,f-(i+1)*.7),a2=Math.floor(f2);m.position.copy(packet.points[a2]).lerp(packet.points[Math.min(a2+1,packet.points.length-1)],f2-a2);m.material.opacity=(1-i/4)*.32;});
  if(!packet.pass&&elapsed>=duration){packet.mesh.material=failMat;packet.mesh.scale.set(1.05,.53,1);packet.mesh.position.y+=.25;packet.trail.forEach(m=>m.visible=false);packet.burst.visible=true;packet.burst.position.copy(packet.points.at(-1));packet.burst.scale.setScalar(.12+(elapsed-duration)*.45);packet.burst.material.opacity=Math.max(0,1-(elapsed-duration)/2);}
@@ -190,9 +228,9 @@ export function createRoom(host,callbacks){
  if(arrived)floor.arrive(arrived);
  if(!frame)lastFrame=0;
  }
- function resize(){const w=host.clientWidth,h=host.clientHeight;if(!w||!h)return;renderer.setSize(w,h);camera.near=.1;camera.far=80;camera.position.set(9*Math.sin(angle),10,12*Math.cos(angle));camera.lookAt(target);camera.updateMatrixWorld(true);
- const bounds=new T.Box3(new T.Vector3(-5.25,-.3,-3.65),new T.Vector3(5.25,3.35,3.7));let minX=Infinity,maxX=-Infinity,minY=Infinity,maxY=-Infinity;for(const x of[bounds.min.x,bounds.max.x])for(const y of[bounds.min.y,bounds.max.y])for(const z of[bounds.min.z,bounds.max.z]){const p=new T.Vector3(x,y,z).applyMatrix4(camera.matrixWorldInverse);minX=Math.min(minX,p.x);maxX=Math.max(maxX,p.x);minY=Math.min(minY,p.y);maxY=Math.max(maxY,p.y);}
- const aspect=w/h,size=Math.max(maxY-minY,(maxX-minX)/aspect)/.9/zoom,cx=(maxX+minX)/2,cy=(maxY+minY)/2;camera.left=cx-size*aspect/2;camera.right=cx+size*aspect/2;camera.top=cy+size/2;camera.bottom=cy-size/2;camera.updateProjectionMatrix();
+ function resize(){const w=host.clientWidth,h=host.clientHeight;if(!w||!h)return;renderer.setSize(w,h);camera.near=.1;camera.far=80;camera.position.set(9*Math.sin(angle)+target.x,visit2?12:10,12*Math.cos(angle)+target.z);camera.lookAt(target);camera.updateMatrixWorld(true);
+ const bounds=new T.Box3(new T.Vector3(-5.25,-.3,visit2?-5.75:-3.65),new T.Vector3(visit2?11.5:5.25,3.35,3.7));let minX=Infinity,maxX=-Infinity,minY=Infinity,maxY=-Infinity;for(const x of[bounds.min.x,bounds.max.x])for(const y of[bounds.min.y,bounds.max.y])for(const z of[bounds.min.z,bounds.max.z]){const p=new T.Vector3(x,y,z).applyMatrix4(camera.matrixWorldInverse);minX=Math.min(minX,p.x);maxX=Math.max(maxX,p.x);minY=Math.min(minY,p.y);maxY=Math.max(maxY,p.y);}
+ const aspect=w/h,size=Math.max(maxY-minY,(maxX-minX)/aspect)/(visit2?.94:.9)/zoom,cx=(maxX+minX)/2,cy=(maxY+minY)/2;camera.left=cx-size*aspect/2;camera.right=cx+size*aspect/2;camera.top=cy+size/2;camera.bottom=cy-size/2;camera.updateProjectionMatrix();
  centreX=cx;centreY=cy;follow(0,true);
  if(closeDevice){
    roomPose=camera.clone();flight=null;
@@ -203,10 +241,25 @@ export function createRoom(host,callbacks){
  new ResizeObserver(resize).observe(host);
  function clear(group){for(const o of[...group.children]){o.traverse(m=>{if(!m.isSprite&&m.geometry&&![boxGeo,sphereGeo,cylGeo,bevel,edge,shadowGeo].includes(m.geometry))m.geometry.dispose();});o.removeFromParent();}}
  function tube(group,start,end,color,radius=.033){const mid=start.clone().lerp(end,.5);mid.y=Math.min(start.y,end.y)-.55;const curve=new T.CatmullRomCurve3([start,start.clone().lerp(mid,.45),mid,mid.clone().lerp(end,.55),end]);const geo=new T.TubeGeometry(curve,24,radius,5,false);const m=new T.Mesh(geo,mat(color));group.add(m);return curve;}
- function update(v){if(v.latestTest?.stale)disposePacket();restoreVisibility();bodies.clear();const next=v.staff.reception==='working';if(next&&!working)cheerStart=performance.now();working=next;view=v;floor.update(v,positions,roleNames,outlets);people.hold(v.held);paintScreen(performance.now());spotMeshes.length=0;clear(dynamic);portPositions=new Map();devicePositions=new Map();curves=new Map();hitObjects=[...pickers];portMeshes=[];
+ function update(v){if(v.latestTest?.stale||v.staff.nurse?.locationId!==view?.staff.nurse?.locationId)disposePacket();restoreVisibility();bodies.clear();const next=v.staff.reception==='working';if(next&&!working)cheerStart=performance.now();working=next;view=v;floor.update(v,positions,roleNames,outlets);people.hold(v.held);paintScreen(performance.now());spotMeshes.length=0;clear(dynamic);portPositions=new Map();devicePositions=new Map();curves=new Map();hitObjects=[...pickers];portMeshes=[];
+ if(visit2){
+   const tablet=v.devices.find(d=>d.roleId==='role.nurse');
+   tabletId=tablet.id;
+   const goal=stations[tablet.locationId];
+   if(goal!==anaGoal){
+     anaGoal=goal;
+     if(!anaPoint)anaPoint={...goal};
+     anaPath=clinic.route(anaPoint,goal);
+   }
+   moveNurse(0,!!closeDevice||!v.lastResult||v.lastResult.kind==='test');
+   bodies.set(tabletId,{body:people.ana.case,screen:people.ana.screen});
+   wifi.visible=v.devices.find(d=>d.roleId==='infra.ap').powered;
+ }
+ const lights=[];
  for(const[roleId,pos]of Object.entries(positions)){
  const d=v.devices.find(d=>d.roleId===roleId);if(!d){const spot=rounded(dynamic,'#79b9a1',[pos.x,pos.y,pos.z],[roleId==='role.reception'?1.65:1.8,.045,.8],{type:'spot',roleId,label:`Install ${roleNames[roleId]}`});hitObjects.push(spot);const edges=new T.LineSegments(new T.EdgesGeometry(spot.geometry),new T.LineBasicMaterial({color:'#50e6c3',transparent:true,opacity:.8}));edges.position.copy(spot.position);edges.scale.copy(spot.scale);dynamic.add(edges);spotMeshes.push(edges);for(const dx of[-.8,.8])box(dynamic,'#d0f3cf',[pos.x+dx,pos.y+.04,pos.z],[.04,.025,.75]);continue;}
- shadow(dynamic,pos.x,pos.y+.015,pos.z,2.1,1.1);const g=new T.Group();g.position.copy(pos);dynamic.add(g);const data={type:'device',deviceId:d.id,label:`${d.label} · ${d.powered?'power on':'power off'}`};
+ const ap=roleId==='infra.ap';
+ if(!visit2)shadow(dynamic,pos.x,pos.y+.015,pos.z,2.1,1.1);const g=new T.Group();g.position.copy(pos);dynamic.add(g);const data={type:'device',deviceId:d.id,label:`${d.label} · ${d.powered?'power on':'power off'}`};
  const sw=d.kind.startsWith('switch');let body,screen;
  if(roleId==='role.reception')screenMat.emissiveIntensity=d.powered?.93:.035;
  const ports=panelPorts(v,d).filter(p=>p.medium==='ethernet');
@@ -215,7 +268,16 @@ export function createRoom(host,callbacks){
    const cap=new T.Mesh(new T.PlaneGeometry(w*.95,depth*.91),keyMat);
    cap.rotation.x=-Math.PI/2;cap.position.set(x,y+.026,z);g.add(cap);
  }
- if(sw){
+ if(ap){
+   body=rounded(g,'#eff3de',[0,.33,0],[1.26,.68,.4],data);
+   rounded(g,'#deebdc',[0,.336,.208],[1.178,.604,.081],data);
+   box(g,'#2d6b73',[0,.15,.259],[1.09,.053,.04]);
+   for(const r of [.108,.178,.248]){
+     const arc=new T.Mesh(new T.TorusGeometry(r,.022,4,12,Math.PI*.56),mat('#236765'));
+     arc.rotation.z=.22*Math.PI;arc.position.set(-.226,.281,.268);g.add(arc);
+   }
+   ball(g,'#236765',[-.226,.292,.269],[.045,.045,.024]);
+ } else if(sw){
    body=rounded(g,'#365957',[0,.34,0],[1.36,.68,.8],data);
    art.print(g,ports.length===8?'switch8':'switch',[0,.31,.414],[1.302,.419]);
  } else if(d.kind==='laptop'){
@@ -239,9 +301,9 @@ export function createRoom(host,callbacks){
  }
  body.material=hardware;
  bodies.set(d.id,{body,screen});
- const localPower=new T.Vector3(sw?.54:roleId==='role.reception'?(d.kind==='laptop'?.49:.91):.36,sw?.61:.28,sw?.465:.42);const power=box(g,'#151f21',localPower.toArray(),[.13,.15,.055],{type:'port',deviceId:d.id,socketId:d.id+'.power',medium:'power',label:`${d.label} · Power inlet`});hitObjects.push(power);portPositions.set(d.id+'.power',localPower.clone().add(pos));
+ const localPower=ap?new T.Vector3(.436,.31,.293):new T.Vector3(sw?.54:roleId==='role.reception'?(d.kind==='laptop'?.49:.91):.36,sw?.61:.28,sw?.465:.42);const power=box(g,'#151f21',localPower.toArray(),[.13,.15,.055],{type:'port',deviceId:d.id,socketId:d.id+'.power',medium:'power',label:`${d.label} · Power inlet`});hitObjects.push(power);portPositions.set(d.id+'.power',localPower.clone().add(pos));
  for(const [i,p] of ports.entries()){
-   const local=new T.Vector3(sw?-.61+(i+.5)*1.22/ports.length:roleId==='role.reception'?.65:.12,sw?.28:.38,sw?.48:.438);
+   const local=ap?new T.Vector3(.15,.31,.307):new T.Vector3(sw?-.61+(i+.5)*1.22/ports.length:roleId==='role.reception'?.65:.12,sw?.28:.38,sw?.48:.438);
    const port=box(g,'#101f23',local.toArray(),[sw?.14:.2,.16,.08],{type:'port',deviceId:d.id,socketId:p.id,medium:'ethernet',label:data.label+' · '+p.label+(p.cableId?' · connected':' · free')});
    hitObjects.push(port);portMeshes.push({mesh:port,port:p,device:d});
    box(g,'#e4c078',[local.x,local.y+.065,local.z+.045],[.11,.02,.012]);
@@ -249,16 +311,25 @@ export function createRoom(host,callbacks){
    const point=[local.x+.057,local.y+.116,local.z+.012];
    const lamp=box(g,led,point,[.043,.036,.033]);
    if(p.link!=='off'){
-     lamp.material=mat(led,true);point[2]+=.022;art.halo(g,point,led,.158);
+     lamp.material=mat(led,true);point[2]+=.022;
+     if(visit2)lights.push({point:new T.Vector3(...point).add(pos),colour:led});
+     else art.halo(g,point,led,.158);
    }
    portPositions.set(p.id,local.clone().add(pos));
  }
- const indicator=ball(g,d.powered?'#50d58b':'#708075',[sw?-.55:roleId==='role.reception'?(d.kind==='laptop'?.49:.91):-.37,sw?.6:.16,sw?.45:.43],[.035,.035,.025]);
+ const indicator=ball(g,d.powered?'#50d58b':'#708075',[ap?-.434:sw?-.55:roleId==='role.reception'?(d.kind==='laptop'?.49:.91):-.37,ap?.528:sw?.6:.16,ap?.273:sw?.45:.43],[.035,.035,.025]);
  if(d.powered)indicator.material=mat('#50d58b',true);
  g.traverse(o=>{if(o.isMesh&&['device','test'].includes(o.userData.type))hitObjects.push(o);});devicePositions.set(d.id,pos.clone().add(new T.Vector3(0,.35,.2)));
  if(d.powered){const start=outlets[roleId==='role.reception'?0:1].clone();tube(dynamic,start,portPositions.get(d.id+'.power'),'#111819',.045);}
  }
  for(const c of v.cables){const a=portPositions.get(c.fromPortId),b=portPositions.get(c.toPortId);if(a&&b){const curve=tube(dynamic,a,b,'#197e8b');curves.set(c.id,curve);box(dynamic,'#a7cbd0',a.clone().add(new T.Vector3(0,0,.05)).toArray(),[.12,.1,.14]);box(dynamic,'#a7cbd0',b.clone().add(new T.Vector3(0,0,.05)).toArray(),[.12,.1,.14]);}}
+ if(visit2){
+   // Keep the cases and screens live for close-ups. Batch fixed cables and
+   // socket detail, retaining each unrendered port as a separate ray target.
+   art.lenses(dynamic,lights);
+   batchPaint(dynamic,paint,o=>o.material.userData.paint===true&&(o.parent.parent===dynamic||o.parent===dynamic),true);
+   batchPaint(dynamic,lamps,o=>o.material.userData.paint===false,true);
+ }
  if(closeDevice)buildDetail();scene.updateMatrixWorld(true);dirty();}
  function hit(e){
    const rect=host.getBoundingClientRect();
@@ -268,10 +339,10 @@ export function createRoom(host,callbacks){
    if(obj||closeDevice)return obj?.object.userData;
    const person=ray.intersectObjects(walkers,false)[0];if(person)return person.object.userData;
    const point=ray.ray.intersectPlane(ground,new T.Vector3());
-   if(point&&Math.abs(point.x)<=5.1&&Math.abs(point.z)<=3.65)return {type:'floor',point};
+   if(point&&point.x>=-5.1&&point.x<=(visit2?11.39:5.1)&&point.z<=3.65&&point.z>=(visit2&&point.x>5.1?-5.65:-3.65))return {type:'floor',point};
  }
  function endpoint(h,type){const d=view.devices.find(d=>d.id===h?.deviceId);if(!d)return null;const p=d.ports.find(p=>p.id===h.socketId)||d.ports.find(p=>p.medium==='ethernet'&&!p.cableId)||d.ports.find(p=>p.medium==='ethernet');return {deviceId:d.id,socketId:type==='power'?d.id+'.power':h?.medium==='power'?h.socketId:p?.id||d.id+'.usb'};}
- function stopPreview(){if(drag?.closeup)equipment.returnPlug();drag=null;clear(preview);for(const p of portMeshes)p.mesh.material=mat('#101f23');callbacks.dragHint('');dirty();}
+ function stopPreview(){if(drag?.closeup)equipment.returnPlug();drag=null;clear(preview);for(const p of portMeshes){p.mesh.material=mat('#101f23');if(visit2)p.mesh.visible=false;}callbacks.dragHint('');dirty();}
  function cancel(){
    clearTimeout(clickTimer);down=null;floor.cancel();stopPreview();
  }
@@ -328,7 +399,14 @@ export function createRoom(host,callbacks){
  });
  renderer.domElement.addEventListener('pointerleave',()=>{callbacks.hover('');hoverGlow.visible=false;dirty();});
  function disposePacket(){if(!packet)return;packet.mesh.removeFromParent();for(const m of packet.trail){m.removeFromParent();m.material.dispose();}packet.burst.removeFromParent();packet.burst.material.dispose();packet=null;}
- function animateTest(test,reduced){disposePacket();if(!test||reduced){dirty();return;}const points=[];for(let i=0;i<test.pathIds.length;i++){const id=test.pathIds[i];if(curves.has(id)){const cable=view.cables.find(c=>c.id===id);const path=curves.get(id).getPoints(20);if(cable.fromDeviceId!==test.pathIds[i-1])path.reverse();points.push(...path);}else if(devicePositions.has(id))points.push(devicePositions.get(id).clone());}if(!points.length){const d=view.devices.find(d=>d.roleId==='role.reception');points.push(devicePositions.get(d?.id)||positions['role.reception']);}const m=new T.Sprite(envelopeMat);m.scale.set(.62,.38,1);m.renderOrder=10;scene.add(m);const trail=Array.from({length:4},()=>{const n=new T.Sprite(envelopeMat.clone());n.scale.set(.4,.24,1);scene.add(n);return n;});const burst=new T.Mesh(sphereGeo,new T.MeshBasicMaterial({color:'#ff4d32',wireframe:true,transparent:true,opacity:1,depthTest:false}));burst.visible=false;scene.add(burst);packet={mesh:m,trail,burst,points,pass:test.pass,start:performance.now()};dirty();}
+ function animateTest(test,reduced){disposePacket();if(!test||reduced){dirty();return;}const points=[];for(let i=0;i<test.pathIds.length;i++){const id=test.pathIds[i];const wireless=visit2&&view.devices.find(d=>d.id===test.sourceDeviceId)?.ports.some(p=>p.medium==='wifi'&&p.id===id);
+ if(wireless){
+   const source=devicePositions.get(test.sourceDeviceId),ap=devicePositions.get(test.pathIds[i+1]);
+   if(source&&ap){
+     const mid=source.clone().lerp(ap,.5);mid.y=Math.max(source.y,ap.y)+1.94;
+     points.push(...new T.QuadraticBezierCurve3(source,mid,ap).getPoints(26));
+   }
+ }else if(curves.has(id)){const cable=view.cables.find(c=>c.id===id);const path=curves.get(id).getPoints(20);if(cable.fromDeviceId!==test.pathIds[i-1])path.reverse();points.push(...path);}else if(devicePositions.has(id))points.push(devicePositions.get(id).clone());}if(!points.length){const d=view.devices.find(d=>d.roleId==='role.reception');points.push(devicePositions.get(test.sourceDeviceId)||devicePositions.get(d?.id)||positions['role.reception']);}const m=new T.Sprite(envelopeMat);m.name='test-packet';m.scale.set(.62,.38,1);m.renderOrder=10;scene.add(m);const trail=Array.from({length:4},()=>{const n=new T.Sprite(envelopeMat.clone());n.scale.set(.4,.24,1);scene.add(n);return n;});const burst=new T.Mesh(sphereGeo,new T.MeshBasicMaterial({color:'#ff4d32',wireframe:true,transparent:true,opacity:1,depthTest:false}));burst.visible=false;scene.add(burst);packet={mesh:m,trail,burst,points,pass:test.pass,start:performance.now()};dirty();}
  function restoreVisibility(){
    for(const node of hidden)node.visible=true;
    hidden.length=0;
@@ -338,7 +416,7 @@ export function createRoom(host,callbacks){
  function buildDetail(){
    restoreVisibility();
 
-   const tester=closeDevice==='tester',monitor=['bookings','settings'].includes(closeMode);
+   const tester=closeDevice==='tester',monitor=['bookings','settings','tablet'].includes(closeMode);
    const source=bodies.get(closeDevice),object=monitor?source?.screen:source?.body;
    if(!object&&!tester){leaveCloseup();return;}
    equipment.build(view,closeDevice,closeMode,object);
@@ -361,6 +439,7 @@ export function createRoom(host,callbacks){
  function closeup(id,mode='back'){
    cancel();hoverGlow.visible=false;callbacks.hover('');
    if(!closeDevice)roomPose=camera.clone();
+   if(id===tabletId)moveNurse(0,true);
    if(id!==closeDevice)disposePacket();
    if(id==='tester'&&roomPose)camera.copy(roomPose);
    const sameSurface=id===closeDevice&&(mode===closeMode||(['bookings','settings'].includes(mode)&&['bookings','settings'].includes(closeMode)));
@@ -408,7 +487,7 @@ export function createRoom(host,callbacks){
    keyUp:floor.keyUp,
    look(index){people.look(index);dirty();},
    restart(){cancel();following=false;pan.set(0,0);floor.reset();resize();},
-   camera(delta,scale=0){if(closeDevice)return;angle=T.MathUtils.clamp(angle+delta,-.35,.55);zoom=T.MathUtils.clamp(zoom+scale,.78,1.35);resize();},
-   reset(){if(closeDevice)return;angle=.235;zoom=1;following=true;resize();},
+   camera(delta,scale=0){if(closeDevice)return;angle=T.MathUtils.clamp(angle+delta,-.35,.55);zoom=T.MathUtils.clamp(zoom+scale,.78,visit2?1.95:1.35);resize();},
+   reset(){if(closeDevice)return;angle=startAngle;zoom=1;following=true;resize();},
    stats(){return {triangles:renderer.info.render.triangles,drawCalls:renderer.info.render.calls};}};
 }

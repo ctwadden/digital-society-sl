@@ -121,6 +121,7 @@ export function createEquipment(root,art) {
       const n=ports.length-1;
       return ports.map((p,i)=>i===n?[aspect*.36,.265]:[(i-(n-1)/2)*(aspect-.18)/n,-.085]);
     }
+    if(d.kind==='access-point')return ports.map(p=>[p.medium==='power'?.38:-.23,-.081]);
     const desk=d.roleId==='role.reception';
     const positions=desk ? {
       ethernet:[-.17,-.153],power:[.17,-.153],usb:[-.185,.275],hdmi:[.122,.275],audio:[.122,.075]
@@ -150,7 +151,7 @@ export function createEquipment(root,art) {
       } else {
         for(let i=0;i<12;i++)box(ink,-.247+i*.045,-.378,.039,.021,.056,.006);
       }
-      const lampX=sw?.355:desk?.265:.727;
+      const lampX=sw?.355:desk?.265:device.kind==='access-point'?.59:.727;
       disk(ink,lampX,.35,.044,.024);
       disk(device.powered?'#78ffab':'#84928c',lampX,.35,.054,.014);
       for(const [i,p] of ports.entries()) {
@@ -238,8 +239,9 @@ export function createEquipment(root,art) {
           plate(i===0?'#134f49':'#394951',0,0,0,w,.102,.039,.019);
           plate(i===0?'#1b7667':'#53636b',0,.004,.039,w-.009,.092,.007,.017);
         });
-        pick(key,0,0,.056,w,.124,{type:'testerButton',index:i,label:testerKeys[i]});
-        mark('key-'+i,0,.002,w,.1,testerKeys[i],'key',key,.058);
+        const caption=i===0&&view.visit.id==='visit.2'?'Test':testerKeys[i];
+        pick(key,0,0,.056,w,.124,{type:'testerButton',index:i,label:caption});
+        mark('key-'+i,0,.002,w,.1,caption,'key',key,.058);
       }
     });
     // The moulded plate sits below the recessed display, key caps and screws.
@@ -259,7 +261,7 @@ export function createEquipment(root,art) {
     const bounds=object.geometry.boundingBox.clone();
     const center=bounds.getCenter(V(0,0,0)).applyMatrix4(object.matrixWorld);
     const size=bounds.getSize(V(0,0,0)).multiply(object.getWorldScale(V(0,0,0)));
-    const screen=mode==='settings'||mode==='bookings';
+    const screen=mode==='settings'||mode==='bookings'||mode==='tablet';
     object.getWorldQuaternion(root.quaternion);
     if(!screen&&!device.kind.startsWith('switch')) root.rotateY(Math.PI);
     const normal=V(0,0,1).applyQuaternion(root.quaternion);

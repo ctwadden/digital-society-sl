@@ -111,17 +111,35 @@ export function createFinishes(dirty,host) {
     sprite.position.set(...point);sprite.scale.set(size,size,1);parent.add(sprite);
     return sprite;
   }
-  return {surface,print,halo};
+  // All active lamps share one small, soft lens layer on the rack fronts.
+  const lens=new T.MeshBasicMaterial({map:glow,transparent:true,vertexColors:true,
+    depthWrite:false,blending:T.AdditiveBlending,toneMapped:false});
+  function lenses(parent,lights){
+    if(!lights.length)return;
+    const geo=new T.BufferGeometry(),positions=[],uv=[],colors=[];
+    for(const {point,colour} of lights){
+      const rgb=linear(colour);
+      for(const [u,v] of [[0,0],[1,0],[0,1],[0,1],[1,0],[1,1]]){
+        positions.push(point.x+(u-.5)*.18,point.y+(v-.5)*.18,point.z);
+        uv.push(u,v);colors.push(rgb.r,rgb.g,rgb.b);
+      }
+    }
+    geo.setAttribute('position',new T.Float32BufferAttribute(positions,3));
+    geo.setAttribute('uv',new T.Float32BufferAttribute(uv,2));
+    geo.setAttribute('color',new T.Float32BufferAttribute(colors,3));
+    parent.add(new T.Mesh(geo,lens));
+  }
+  return {surface,print,halo,lenses};
 }
 
 // Bake rigid painted parts together. Textures, lamps, instances and pick
 // targets stay separate. The lower edge of each piece picks up a soft shade.
-export function batchPaint(parent,material) {
+export function batchPaint(parent,material,include=o=>o.material.userData.paint===true,keep=false) {
   const xyz=[],normals=[],colours=[],parts=[];
   parent.updateMatrixWorld(true);
   const inverse=parent.matrixWorld.clone().invert(),v=new T.Vector3();
   parent.traverse(o=>{
-    if(!o.isMesh||o.isInstancedMesh||o.material.userData.paint!==true)return;
+    if(!o.isMesh||o.isInstancedMesh||!include(o))return;
     const g=o.geometry,m=new T.Matrix4().multiplyMatrices(inverse,o.matrixWorld);
     const norm=new T.Matrix3().getNormalMatrix(m),c=o.material.color;
     const {position,normal}=g.attributes;
@@ -137,9 +155,37 @@ export function batchPaint(parent,material) {
     }
     parts.push(o);
   });
-  parts.forEach(o=>o.removeFromParent());
+  if(!parts.length)return;
+  // Invisible originals retain their individual ray targets during a drag.
+  parts.forEach(o=>{if(keep)o.visible=false;else o.removeFromParent();});
   const geometry=new T.BufferGeometry();
   for(const [name,array] of [['position',xyz],['normal',normals],['color',colours]])
     geometry.setAttribute(name,new T.Float32BufferAttribute(array,3));
   const result=new T.Mesh(geometry,material);parent.add(result);return result;
+}
+
+// Static tiled panels share one buffer per material, including all UV repeats
+// and baked contact shading. The cached material still handles missing maps.
+export function batchPanels(parent){
+  const groups=new Map();
+  for(const m of parent.children){
+    if(!m.isMesh||m.isInstancedMesh||m.material.userData.paint||!m.geometry.attributes.uv||!m.geometry.index)continue;
+    if(!groups.has(m.material))groups.set(m.material,[]);
+    groups.get(m.material).push(m);
+  }
+  for(const [material,parts] of groups){
+    if(parts.length<2)continue;
+    const values={position:[],normal:[],uv:[]};
+    if(material.vertexColors)values.color=[];
+    for(const part of parts){
+      part.updateMatrix();
+      const geo=part.geometry.toNonIndexed();
+      geo.applyMatrix4(part.matrix);
+      for(const name of Object.keys(values))values[name].push(...geo.attributes[name].array);
+      part.removeFromParent();part.geometry.dispose();geo.dispose();
+    }
+    const merged=new T.BufferGeometry();
+    for(const [name,array] of Object.entries(values))merged.setAttribute(name,new T.Float32BufferAttribute(array,name==='uv'?2:3));
+    parent.add(new T.Mesh(merged,material));
+  }
 }

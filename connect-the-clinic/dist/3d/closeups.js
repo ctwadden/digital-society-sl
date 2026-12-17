@@ -1,3 +1,5 @@
+import {inspect,joinWifi,moveAna,runTest,examRooms} from './actions.js';
+import {staffLines} from '../apprentice/mentor.js';
 import {addressAction,dropActions,panelPorts,rackTypes,renderPortStatus,routeText,testerKeys,unplugAction} from './closeup-view.js';
 
 function node(tag,text,cls) {
@@ -12,11 +14,13 @@ function button(text,fn,key=text) {
   return b;
 }
 
-export function createCloseups({getView,send,batch,room,host,reduced}) {
+export function createCloseups({getView,getError=()=>'',networkCard,send,batch,room,host,reduced}) {
   const panel=node('section',undefined,'closeup');
   panel.hidden=true;panel.setAttribute('aria-label','Equipment close-up');host.append(panel);
   let active=null,mode='back',origin,originKey,timer,keys,lcd,marks,bubble,corner=false;
-  let projected=new Map(),cleared=false;
+  let projected=new Map(),cleared=false,draft=null,testSource='reception';
+  const route=()=>routeText(getView(),getError());
+  const lab=()=>getView().visit.id==='visit.2';
   const controls=()=>[...panel.querySelectorAll('button,input,summary')];
   const device=()=>getView().devices.find(d=>d.id===active);
 
@@ -34,6 +38,7 @@ export function createCloseups({getView,send,batch,room,host,reduced}) {
       origin=trigger!==document.body && (trigger?.dataset?.focus||trigger?.dataset?.tool||trigger?.tagName==='CANVAS')?trigger:null;
       originKey=origin?.dataset?.focus||'closeup-'+id;
     }
+    if(id==='tester')testSource=next==='nurse'?'nurse':'reception';
     active=id;mode=next;cleared=corner=false;keys=null;
     document.getElementById('card').close();room()?.closeup(id,next);
     panel.hidden=false;render();panel.querySelector('button').focus();
@@ -95,9 +100,14 @@ export function createCloseups({getView,send,batch,room,host,reduced}) {
     const v=getView(),latest=v.latestTest;
     if(index===0) {
       corner=cleared=false;
-      send({type:'RUN_TEST',testId:'reception'});
-      const text=routeText(getView()),screen=lcd.querySelector('pre');
-      if(!reduced()){
+      const result=send(runTest(testSource));
+      if(!result?.accepted)return;
+      if(testSource==='nurse'&&getView().latestTest.pass&&!reduced()){
+        corner=true;
+        room()?.animateTest(getView().latestTest,false);
+      }
+      const text=route(),screen=lcd.querySelector('pre');
+      if(!reduced()&&!corner){
         screen.textContent='';let i=0;
         timer=setInterval(()=>{
           screen.textContent=reduced()?text:text.slice(0,++i);
@@ -106,16 +116,36 @@ export function createCloseups({getView,send,batch,room,host,reduced}) {
       }
     } else if(index===1) {
       cleared=false;corner=!!latest&&!latest.stale&&!reduced();
-      lcd.querySelector('pre').textContent=routeText(v);
+      lcd.querySelector('pre').textContent=route();
       room()?.animateTest(corner?latest:null,reduced());
     } else {
       cleared=true;corner=false;room()?.animateTest(null,true);
-      lcd.querySelector('pre').textContent='Ready. Test bookings to trace the route.';
+      lcd.querySelector('pre').textContent=lab()?'Ready. Choose a test.':'Ready. Test bookings to trace the route.';
     }
     panel.classList.toggle('corner',corner);
     room()?.testerPress(index,corner);
   }
 
+  function startTest(source){
+    if(active!=='tester')open('tester',source);
+    testSource=source;testerButton(0);
+  }
+  function tablet(d,v){
+    const ap=v.devices.find(o=>o.roleId==='infra.ap'),here=examRooms[d.locationId];
+    const line=staffLines(v).find(l=>l.person==='nurse');
+    lcd.className='equipment-screen settings tablet';
+    lcd.append(node('strong','Ana’s tablet · Exam room '+here),
+      node('p','Ana · “'+line.text+'”'),node('h3','Wi-Fi settings'));
+    const wifi=node('div',undefined,'wifi-choice');
+    wifi.append(node('span',ap.label+' · '+(ap.powered?'power on':'power off')));
+    if(d.wifiApId===ap.id)wifi.append(node('b','✓ Joined'));
+    else wifi.append(button('Join',()=>send(joinWifi(d.id,ap.id)),'join'));
+    lcd.append(wifi);
+    for(const [id,label] of Object.entries(examRooms)){
+      if(id!==d.locationId)lcd.append(button('Ana, go to room '+label,()=>{close();send(moveAna(id));},'go-'+label));
+    }
+    lcd.append(button('Test tablet in room '+here,()=>startTest('nurse'),'tablet-test'));
+  }
   function monitor(d,v) {
     if(mode==='bookings') {
       const working=v.staff.reception==='working';
@@ -127,18 +157,28 @@ export function createCloseups({getView,send,batch,room,host,reduced}) {
     lcd.append(node('strong','Network settings'),node('p','Connection · '+(d.ports.some(p=>p.medium==='ethernet'&&p.cableId)?'Ethernet':'not connected')));
     const form=node('form'),address=node('input'),mask=node('input');
     const locked=!v.allowedActions.includes('SET_STATIC_ADDRESS');
-    address.value=d.address||'';mask.value=d.mask||'';address.disabled=mask.disabled=locked;
+    address.value=draft?.address??d.address??'';mask.value=draft?.mask??d.mask??'';address.disabled=mask.disabled=locked;
     for(const [text,input] of [['Address',address],['Mask',mask]]) {
       const label=node('label',text);input.dataset.control=text;label.append(input);form.append(label);
     }
+    const pending=node('small','Not applied yet');pending.hidden=!draft;
+    form.oninput=()=>{draft={address:address.value,mask:mask.value};pending.hidden=false;};
+    if(!locked)form.append(pending);
     if(locked)form.append(node('p',"🔒 You'll change addresses with Mags in Visit 2."));
     const save=node('button','Apply settings');save.disabled=locked;save.dataset.control='apply';form.append(save);
     form.onsubmit=e=>{
       e.preventDefault();
-      const action=addressAction(getView(),d.id,address.value,mask.value);
-      if(action)send(action);
+      const action=addressAction(getView(),d.id,address.value.trim(),mask.value.trim());
+      if(!action)return;
+      const values={address:address.value,mask:mask.value};
+      draft=null;
+      const result=send(action);
+      if(!result.accepted){draft=values;render();}
+      const status=node('p',result.message,'apply-result');
+      status.setAttribute('role','status');lcd.append(status);
     };
-    lcd.append(form,button('Run inspection',()=>send({type:'INSPECT_DEVICE',deviceId:d.id})));
+    lcd.append(form,button('Run inspection',()=>send(inspect(d.id))));
+    if(!locked)lcd.append(button('Network card',networkCard),button('Test bookings',()=>startTest('reception')));
     const inspection=v.inspections.find(i=>i.deviceId===d.id);
     if(inspection){
       const s=inspection.snapshot;
@@ -170,25 +210,33 @@ export function createCloseups({getView,send,batch,room,host,reduced}) {
     if(!tester&&!d){close();return;}
     const focus=document.activeElement?.dataset?.control,expanded=keys?.open,scroll=keys?.scrollTop||0;
     const strip=node('div',undefined,'bench-strip'),identity=node('div',undefined,'equipment-title');
-    const sw=d?.kind.startsWith('switch'),screen=mode==='settings'||mode==='bookings';
+    const sw=d?.kind.startsWith('switch'),isTablet=mode==='tablet',screen=mode==='settings'||mode==='bookings'||isTablet;
     clearInterval(timer);projected=new Map();
     marks=node('div',undefined,'face-marks');lcd=null;
     bubble=node('div',undefined,'mags-bubble');bubble.hidden=true;bubble.setAttribute('role','status');
     panel.className='closeup'+(tester?' tester':'')+(corner?' corner':'')+(room()?'':' fallback');
     identity.append(button('◀ Back to room',close,'back'),node('h2',tester?'Service tester':d.label));
-    if(tester)identity.append(node('small','Tests run from the desk computer.'));
+    if(tester)identity.append(node('small',lab()?
+      (testSource==='nurse'?'Testing Ana’s tablet · Room '+examRooms[v.staff.nurse.locationId]:'Testing the desk computer'):
+      'Tests run from the desk computer.'));
     strip.append(identity);
     keys=node('details',undefined,'keyboard-controls');keys.open=!!expanded||!room();
     const summary=node('summary','Keyboard controls');summary.dataset.control='keyboard';keys.append(summary);
     if(tester||screen) {
       lcd=node('div',undefined,'equipment-screen tester-lcd');lcd.hidden=!!room();
       if(tester) {
-        const text=node('pre',cleared&&!v.latestTest?.stale?'Ready. Test bookings to trace the route.':routeText(v));
+        const text=node('pre',cleared&&!v.latestTest?.stale?(lab()?'Ready. Choose a test.':'Ready. Test bookings to trace the route.'):route());
         text.setAttribute('role','status');lcd.append(text);
-        testerKeys.forEach((name,i)=>keys.append(button(name,()=>testerButton(i))));
-      } else monitor(d,v);
+        if(lab()){
+          const choices=node('div',undefined,'equipment-tabs');
+          choices.append(button('Test bookings',()=>startTest('reception'),'desk-test'),
+            button('Test tablet · Room '+examRooms[v.staff.nurse.locationId],()=>startTest('nurse'),'tablet-test'));
+          strip.append(choices);
+        }
+        testerKeys.forEach((name,i)=>keys.append(button(i===0&&lab()?'Repeat selected test':name,()=>testerButton(i))));
+      } else if(isTablet)tablet(d,v);else monitor(d,v);
     }
-    if(!tester) {
+    if(!tester&&!isTablet) {
       if(d.roleId==='role.reception') {
         const tabs=node('div',undefined,'equipment-tabs');
         tabs.append(tab('Back panel','back'),tab('Screen','bookings'),tab('Settings','settings'));strip.append(tabs);
@@ -209,7 +257,8 @@ export function createCloseups({getView,send,batch,room,host,reduced}) {
       if(v.held)held.append(button('Put back',()=>send({type:'RELEASE_CABLE'})));
       strip.append(held);keyboardPorts(v,d);
     }
-    strip.append(keys);
+    if(!isTablet)strip.append(keys);
+    else strip.append(node('span','Use Wi-Fi settings to connect, then test the workspace.'));
     panel.replaceChildren(strip,marks,...(lcd?[lcd]:[]),bubble);
     keys.scrollTop=scroll;
     if(focus)(controls().find(n=>n.dataset.control===focus)||summary).focus();
@@ -222,5 +271,5 @@ export function createCloseups({getView,send,batch,room,host,reduced}) {
     if(e.shiftKey&&document.activeElement===list[0]){e.preventDefault();list.at(-1).focus();}
     else if(!e.shiftKey&&document.activeElement===list.at(-1)){e.preventDefault();list[0].focus();}
   });
-  return {open,close,render,project,feedback,select,drop,testerButton,isOpen:()=>!!active};
+  return {open,close,resetDraft(){draft=null;},render,project,feedback,select,drop,testerButton,isOpen:()=>!!active};
 }

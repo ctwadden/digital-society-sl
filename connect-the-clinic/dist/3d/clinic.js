@@ -1,15 +1,23 @@
 // The cutaway uses the same metre coordinates as walking.js. None of this
 // decoration participates in interaction picking or dispatches an action.
-import {batchPaint,linear} from './finishes.js';
+import {furnishWing} from './exam-wing.js';
+import {batchPaint,linear,batchPanels} from './finishes.js';
 const T=globalThis.THREE;
 const ink='#14353a',teal='#17675f',pale='#f9ebcf',wood='#c47b3e',oak='#e7a358';
-export function furnish(fixed,{box,rounded,cylinder,ball,fixedShadows,art,outlets,mat}) {
+export function furnish(fixed,{box,rounded,cylinder,ball,fixedShadows,art,outlets,mat,visit2}) {
   const paint=new T.MeshStandardMaterial({vertexColors:true,roughness:.78,envMapIntensity:.28});
   const block=(colour,pos,size,g=fixed)=>box(g,colour,pos,size);
   const soft=(colour,pos,size,g=fixed)=>rounded(g,colour,pos,size);
   const post=(colour,pos,size,g=fixed)=>cylinder(g,colour,pos,size);
   const orb=(colour,pos,size,g=fixed)=>ball(g,colour,pos,size);
   function repeat(points,build){
+    if(visit2){
+      // The extended clinic batches all rigid painted props in one pass.
+      for(const p of points){
+        const copy=new T.Group();copy.position.set(...p);build(copy);fixed.add(copy);
+      }
+      return;
+    }
     const g=new T.Group();build(g);
     const model=batchPaint(g,paint);
     const copies=new T.InstancedMesh(model.geometry,paint,points.length);
@@ -53,6 +61,7 @@ export function furnish(fixed,{box,rounded,cylinder,ball,fixedShadows,art,outlet
   flat('vinyl',[3.1,.072,0],[4,7.3],[1.6,2.92],'#a6c6bb',24,42,floorLight(3.1));
   flat('rug',[-1.8,.086,3.08],[2.06,1.02],[1,1],teal);
   fixedShadows([
+    ...(visit2?[[-1.8,1.295,.72,2.1,1.1],[3.2,1.135,-1.65,2.1,1.1],[3.2,.405,-1.65,2.1,1.1]]:[]),
     ...feet.map(([x,z,w,d])=>[x,.092,z,w*2.8,d*3.5]),
     [.15,-.335,.12,15.2,10.8],[-3.31,1.253,.68,.79,.71],
     [-3.665,1.253,1.125,.556,.512],[-.447,1.253,.38,.532,.51],
@@ -277,5 +286,9 @@ export function furnish(fixed,{box,rounded,cylinder,ball,fixedShadows,art,outlet
       block(ink,[p.x,p.y+dy-.058,p.z+.13],[.045,.039,.022]);
     }
   });
+  if(visit2){
+    furnishWing(fixed,{block,soft,post,orb,art,flat,panel,fixedShadows,mat});
+    batchPanels(fixed);
+  }
   batchPaint(fixed,paint);
 }

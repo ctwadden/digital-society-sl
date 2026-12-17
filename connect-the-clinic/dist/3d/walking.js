@@ -3,8 +3,8 @@
 export const entrance = {x:-1.8, z:3.1};
 export const mentorStart = {x:-.42, z:2.51};
 export const reach = 1.22;
-const floor = [-4.69, 4.77, -3.17, 3.22];
-const blocks = [
+const originalFloor = [-4.69, 4.77, -3.17, 3.22];
+const originalBlocks = [
   [-5, .81, -3.6, -2.29],         // waiting seats, cooler and coat stand
   [-4.34, .34, -.49, 1.79],        // reception desk
   [-3.76, -2.35, -.88, .4],       // chair and Theo
@@ -14,10 +14,29 @@ const blocks = [
   [2.08, 4.92, 1.69, 3.11],       // cabinet
   [-4.9, -3.72, 2.1, 3.24]        // plant
 ];
+// A single doorway leads from the closet to B. The wide opening in the
+// low partition connects the two exam rooms beside the curtain rails.
+export const stations={
+  'location.exam-a':{x:7.13,z:-2.68},
+  'location.exam-b':{x:7.13,z:1.66}
+};
+export const cardPoint={x:1.61,z:1.87};
+export const apPoint={x:5.18,z:-.76};
+const wingBlocks=[
+  [-5,5.44,-6,-3.17], [4.77,5.44,-3.6,-.46], [4.77,5.44,1.38,3.7],
+  [5.1,5.91,-1.36,-.68],[7.97,11.6,-1.36,-.68],
+  ...[-5.55,-1.02].flatMap(back=>[
+    [5.35,6.85,back,back+1.1],           // sink
+    [8.55,10.53,back,back+3.43],         // bed and rails
+    [10.42,11.55,back,back+1.96],        // gathered curtain
+    [7.65,8.59,back+1.71,back+2.67]      // stool
+  ])
+];
 export const distance = (a,b) => Math.hypot(a.x-b.x, a.z-b.z);
 const clamp = (n,min,max) => Math.max(min,Math.min(n,max));
 const inside = ({x,z},[l,r,b,f]) => x>l && x<r && z>b && z<f;
-export function walkable(p) {
+function plan(floor,blocks){
+function walkable(p) {
   return p.x>=floor[0] && p.x<=floor[1] && p.z>=floor[2] && p.z<=floor[3] &&
     !blocks.some(rect=>inside(p,rect));
 }
@@ -51,7 +70,7 @@ function nearestFloor(p) {
 // use it, as does the loose lead on the floor. No per-frame grid search.
 const corners = blocks.flatMap(([l,r,b,f])=>[l,r].flatMap(x=>[b,f].map(z=>({x,z})))).filter(walkable);
 const links = corners.map(a=>corners.map(b=>clear(a,b)?distance(a,b):Infinity));
-export function route(start,point) {
+function route(start,point) {
   const end=nearestFloor(point);
   if(clear(start,end))return [end];
   const costs=corners.map(c=>clear(start,c)?distance(start,c):Infinity);
@@ -76,6 +95,12 @@ export function route(start,point) {
   return path;
 }
 
+return {walkable,route,clear,nearestFloor};
+}
+const reception=plan(originalFloor,originalBlocks);
+export const {route,walkable}=reception;
+export const clinic=plan([-4.69,11.04,-5.20,3.22],[...originalBlocks,...wingBlocks]);
+
 export function relativeStep(keys,yaw) {
   const pressed=(a,b)=>Number(keys.has(a)||keys.has(b));
   const h=pressed('d','arrowright')-pressed('a','arrowleft');
@@ -84,13 +109,16 @@ export function relativeStep(keys,yaw) {
   return {x:(h*Math.cos(yaw)+v*Math.sin(yaw))/length,
           z:(v*Math.cos(yaw)-h*Math.sin(yaw))/length};
 }
-function advance(a,b,step) {
+export function advance(a,b,step) {
   const length=distance(a,b);
-  if(length<=step)return {...b};
+  // Use the same tolerance as the waypoint queue. Rounding just short of a
+  // corner must not put the next leg a fraction inside the sink or a wall.
+  if(length<=step+1e-6)return {...b};
   return {x:a.x+(b.x-a.x)*step/length,z:a.z+(b.z-a.z)*step/length};
 }
 
-export function createWalk() {
+export function createWalk(visit2=false) {
+  const {walkable,route,clear,nearestFloor}=visit2?clinic:reception;
   const player={...entrance},mags={...mentorStart};
   const keys=new Set();
   let path=[],pending=null,following=false,trail=[],tracked=null;

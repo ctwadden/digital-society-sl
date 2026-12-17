@@ -1,11 +1,11 @@
 // Real Three geometry/raycast smoke check; a stub renderer means this is NOT
 // browser, WebGL, screenshot, renderer.info or frame-rate evidence.
-import {createWalk,distance,entrance,reach,walkable} from './walking.js';
+import {createWalk,distance,entrance,reach,walkable,clinic,stations,cardPoint} from './walking.js';
 import {dropActions} from './closeup-view.js';
 import fs from 'node:fs';
 import vm from 'node:vm';
 import assert from 'node:assert/strict';
-import {arrive,choose,dispatchApprenticeship,deriveApprenticeship,cableActions} from './actions.js';
+import {arrive,choose,dispatchApprenticeship,deriveApprenticeship,cableActions,moveAna,joinWifi,runTest} from './actions.js';
 const context={console};vm.createContext(context);vm.runInContext(fs.readFileSync(new URL('./vendor/three.min.js',import.meta.url),'utf8'),context);globalThis.THREE=context.THREE;
 const handlers={};let camera,scene,resize;const queue=[];
 globalThis.requestAnimationFrame=fn=>{queue.push(fn);return 1;};
@@ -318,6 +318,115 @@ motor.reset();motor.keys.add('w');
 for(let i=0;i<50;i++)motor.tick(.08,0);
 assert(motor.player.z>=1.79&&motor.player.z<1.84,'held key stops at desk');
 console.log('PASS: repeat trips, outlets, wall and furniture bounds, walking against desk.');
+
+// Walk both ways through the new doorways, including immediate reversals.
+const examA=stations['location.exam-a'],examB=stations['location.exam-b'],closet={x:3,z:0};
+assert(!walkable(examA)&&!walkable(examB),'the first visit still has its old floor');
+for(const p of [{x:5.1,z:-2},{x:8.7,z:-1.02},{x:9.53,z:-3.76},
+  {x:6.16,z:-.54},{x:8.11,z:1.17},{x:10.94,z:-4.59}])assert(!clinic.walkable(p));
+function checkWingFeet(a,b){
+  assert(distance(a,b)>.64,'Mags gives way in the exam wing');
+  for(const p of [a,b]){
+    assert(clinic.walkable(p),'clear floor at '+JSON.stringify(p));
+    if(p.x>4.77&&p.x<5.44)assert(p.z>=-.46&&p.z<=1.38,'closet door');
+    if(p.x>5.44&&p.z>-1.36&&p.z<-.68)assert(p.x>=5.91&&p.x<=7.97,'exam room door');
+  }
+}
+for(const dt of [.016,.033,.075]){
+  const walk=createWalk(true);
+  for(const dest of [closet,examA,closet,examB,closet,examA,examB,examA,cardPoint,entrance]){
+    walk.go(dest);let frames=0,step;
+    do{
+      step=walk.tick(dt,0);
+      checkWingFeet(walk.player,walk.mags);
+      assert(++frames<1000,'walk must settle');
+    }while(step.active);
+    assert(distance(walk.player,dest)<.01,'walk to '+JSON.stringify(dest));
+    assert(distance(walk.mags,dest)<=reach,'mentor reaches '+JSON.stringify(dest));
+  }
+}
+console.log('PASS: Visit 2 closet to A and back, closet to B and back, room reversals, card and reception at three frame intervals.');
+
+{
+  // Use the real Visit 2 room and callbacks. No gameplay state is assigned
+  // directly, even for the wireless path and the power indicator.
+  let state2=arrive(2);
+  const current=()=>deriveApprenticeship(state2);
+  const device=id=>current().devices.find(d=>d.roleId===id);
+  const ap=device('infra.ap'),tablet=device('role.nurse'),rack=device('infra.switch');
+  const entries=[],markers=[];
+  const wingHost={...host,append(n){markers.push(n);}};
+  function act(a){
+    const r=dispatchApprenticeship(state2,a);assert(r.accepted,r.message);
+    state2=r.state;wing.update(current());return r;
+  }
+  const wing=createRoom(wingHost,{visit2:true,hover(){},dragHint(){},
+    networkCard:()=>entries.push('card'),closeup:id=>entries.push(id),
+    closeupDrop(type,id,socket,key){
+      let result;
+      for(const action of dropActions(current(),type,id,socket))result=act(action);
+      wing.plugFeedback(result,id,socket,type,key);
+    }
+  });
+  wing.setReduced(true);wing.update(current());flush();
+  const ring=scene.getObjectByName('Wi-Fi coverage');
+  const ana=()=>scene.getObjectByName('Ana').position;
+  assert(!ring.visible&&distance(ana(),examA)<.001);
+  function useMarker(name,id){
+    const marker=markers.find(n=>!n.removed&&!n.hidden&&n.textContent?.includes(name));
+    assert(marker,name);const before=entries.length;
+    marker.onclick();flush(()=>checkWingFeet(you(),mags()));
+    wing.keyDown('e');flush();
+    assert.deepEqual(entries.slice(before),[id,id],name+' on arrival and via E');
+  }
+  for(const width of [1056,744]){
+    host.clientWidth=wingHost.clientWidth=width;
+    wing.restart();resize();flush();
+    for(const x of [-5.25,11.5])for(const y of [-.3,3.35])for(const z of [-5.75,3.7]){
+      const p=new THREE.Vector3(x,y,z).project(camera);
+      assert(Math.abs(p.x)<=.941&&Math.abs(p.y)<=.941,'four-room framing');
+    }
+    useMarker('Network card','card');
+    useMarker('Access point',ap.id);
+    useMarker('Ana’s tablet',tablet.id);
+    assert(distance(you(),examA)<reach);
+    reduced=false;wing.setReduced(false);
+    act(moveAna('location.exam-b'));
+    let crossed=false;
+    flush(()=>{assert(clinic.walkable(ana()));if(Math.abs(ana().z+1.02)<.1)crossed=true;});
+    assert(crossed&&distance(ana(),examB)<.001,'Ana walks through the exam doorway');
+    useMarker('Ana’s tablet',tablet.id);assert(distance(you(),examB)<reach);
+    reduced=true;wing.setReduced(true);act(moveAna('location.exam-a'));
+    assert(distance(ana(),examA)<.001,'reduced motion moves Ana immediately');flush();
+  }
+  console.log('PASS: Visit 2 framing, card, AP and tablet prompts plus E in both rooms, Ana walk and reduced motion at both widths.');
+  function drag(d,type,socket){
+    wing.closeup(d.id);flush();
+    const [plug]=visible(o=>o.userData.cableType===type),end=location(socket);
+    handlers.pointerdown(pointerAt(plug));handlers.pointermove(end);flush();
+    handlers.pointerup(end);flush();wing.leaveCloseup();flush();
+  }
+  drag(ap,'power',ap.id+'.power');
+  assert(ring.visible&&device('infra.ap').powered);
+  for(const p of [examA,examB])assert(distance(ring.position,p)<ring.scale.x/2);
+  assert.equal(queue.length,0,'reduced motion leaves a still ring');
+  drag(ap,'ethernet',ap.ports.find(p=>p.medium==='ethernet').id);
+  assert.equal(current().pendingEnd.deviceId,ap.id);
+  drag(rack,'ethernet',rack.ports.find(p=>!p.cableId).id);
+  assert.equal(current().pendingEnd,null);
+  act(joinWifi(tablet.id,ap.id));act(runTest('nurse'));flush();
+  const result=current().latestTest;assert(result.pass);
+  const budget=geometryBudget();assert(budget.calls<90);
+  wing.animateTest(result,false);queue.shift()(performance.now()+225);
+  assert(scene.getObjectByName('test-packet').position.y>2.6,'packet arcs above the AP');
+  assert(geometryBudget().calls<90);
+  wing.animateTest(null,true);flush();assert(!scene.getObjectByName('test-packet'));
+  reduced=false;wing.setReduced(false);
+  const initial=ring.scale.x;queue.shift()(performance.now()+200);
+  assert.notEqual(ring.scale.x,initial,'coverage pulses when motion is enabled');
+  reduced=true;wing.setReduced(true);flush();assert.equal(ring.scale.x,initial);
+  console.log('PASS: AP power and switch rack drags, coverage, wireless packet and cleanup. Geometry only',budget);
+}
 
 const sceneDocument=document;
 // Controller event wiring in a minimal DOM fixture, not a browser/accessibility claim.
