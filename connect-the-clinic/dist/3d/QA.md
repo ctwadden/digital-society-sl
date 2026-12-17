@@ -1,3 +1,59 @@
+# Ticket 4 · Walking technician · 17 December 2026
+
+**Builder handoff for the lead.** Tested the local Visit 1 prototype on the `clinic-module-3` worktree at base `41cbfc7`. This section covers the walking build. Earlier reports below describe their own versions. No changes to the shared engine, vendor file, live entry, storage, curriculum mappings or publishing.
+
+## Interaction checks
+
+| Action | Expected response | Observed evidence |
+| --- | --- | --- |
+| Choose a look and start | Optional selection, **You** at the entrance, hint disappears on movement | Brave showed all three presets and Skip. Bun followed by W moved to the desk, removed the hint and exposed **E · Install desk computer**. |
+| Cross the clinic | Stay clear of the desk, walls, shelf and people, pass through the opening, keep both rooms visible | Both simulated canvas sizes crossed with per-frame floor and separation checks. Brave showed the two walkers at the rack and the desk still visible. |
+| Click from a distance | Wait for arrival before using the target. A new destination cancels the old action. | Projected desk and switch labels opened the right choosers after walking in Brave. Movement cancelled a switch trip. Node also raycast a distant installed device, checked the delayed callback and cancelled it with a floor tap. |
+| Use a nearby target | E or Space triggers the marked action. Other visible prompts can be activated separately. | Space opened the desk chooser. E opened the desk and switch close-ups in Brave. The room fixture also exercised both shelf prompts, both characters and the tester shortcut. |
+| Ask for advice | Show the current mentor or staff response without changing network success | In Brave, E near Mags opened her choices. Cable guide produced the RJ45 / RJ11 explanation. Theo’s talk callback was exercised in Node. |
+| Carry a lead | Show the chosen plug, first end, floor trail and second connection in sequence | In Brave at 1024 × 768 a telephone plug produced the real mistake message. The first Ethernet end stayed connected while walking to the rack and installing the switch. E and Ethernet 1 finished it. The switch listed the desktop with link down while unpowered. |
+| Test away from the desk | The tester identifies the desk computer as the source | T in the closet opened the handheld with “Tests run from the desk computer.” Escape returned to the room. |
+| Use the panel only | All six checks pass with the apprentice still at the entrance | Node activated the generated controls and asserted the position across the full visit. The Brave probe activated the panel controls and reached the completed job with the movement hint still present. |
+
+## Automated checks
+
+- **Passed** on Node v24.15.0. `node --check` ran on 13 files including the two MJS checks, the browser probe and supplied Three.js. `git diff --check` passed.
+- **Passed** `node check-flow.mjs`. The 19 shared actions covered a telephone mistake, failed and passing test routes, six met checks, working reception and stale results after power removal.
+- **Passed** `node check-room.mjs`. Real r149 geometry, raycasts and controller callbacks ran with a stub renderer. The 1056 × 563 and 744 × 563 canvas fixtures correspond to the two requested desktop layouts. The check retains the previous drag, close-up framing, occlusion, tester, packet, settings and motion checks. It also checks camera-relative keys, arrival, cancellation, loose-lead endpoints, a second PLUG, direct panel completion and the frame queue settling.
+- **Passed** `npm test` from `dist/3d`. The parent suite passed 334 of 334 with no failures, skips or cancellations.
+
+## One movement repair and remaining precision limit
+
+The initial destination sweep found six short stops in 147 pairwise runs. On a reversal from Theo toward the desk or entrance, Mags could be pushed into the planter corner. The focused repair looks ahead along the approaching route so she can round the corner first, then allows small lateral steps along an edge. The permanent test now passes all 49 pairs at each of 16, 33 and 75 ms per frame.
+
+A separate deterministic walk used seed 71, multiplied by 16807 modulo 2147483647 for each coordinate. Of 250 samples across x = −4.7 to 4.7 and z = −3.13 to 3.17, 151 lay on walkable floor. At 32 ms per frame, 146 ended within 2.5 cm of the requested point. Five stopped 0.078 to 0.492 m short. In each case Mags occupied the requested point within the 0.65 m separation limit near a wall or corner. No sampled frame crossed the collision bounds. The next floor command remained usable. Choose a nearby clear spot or use a panel action. The lead can consider reserving the destination before the mentor moves in a future pass. No second repair was attempted.
+
+## Browser and render budget
+
+Served the course tree on loopback HTTP and opened `front-desk.html`, `check-browser.html` and the unchanged `dist/opening-shift.html` in Brave on macOS. The live entry showed the apprenticeship and Today’s work. The check page used a fresh game in a sized frame with reduced motion. Both sizes displayed the same settled `renderer.info.render` counts at reported DPR 2, with the game’s pixel ratio capped at 1.5. The normal-motion checks used a separate direct game tab.
+
+| Powered, connected view | 1366 × 768 triangles / calls | 1024 × 768 triangles / calls |
+| --- | ---: | ---: |
+| Room | 10,610 / 101 | 10,610 / 101 |
+| Desktop back | 10,190 / 13 | 10,190 / 13 |
+| Four-port switch | 13,462 / 15 | 13,462 / 15 |
+| Server back | 14,482 / 13 | 14,482 / 13 |
+| Bookings | 42 / 3 | 42 / 3 |
+| Settings | 42 / 3 | 42 / 3 |
+| Handheld tester | 13,716 / 106 | 13,716 / 106 |
+
+All measured views were below 60,000 triangles and 150 draws. The separate eight-port room sample with a loose lead counted 11,090 triangles and 108 visible meshes in Node. That is a geometry estimate. No moving-frame WebGL peak or frame rate was measured. A headless Chrome launch exited with SIGABRT. Native Chrome and Safari access timed out before the successful Brave run. Browser console logs were not captured.
+
+**Not run** on a physical Chromebook, touchscreen or screen reader. The full panel sequence used programmatic button activation. A full Tab-only browser visit and 200% zoom remain untested. Screenshots were inspected during the local run and no screenshot files were saved. This is a game ticket with no lesson package or narration. Package and link validators were not run.
+
+## Integration notes
+
+Serve the existing course root as in [README.md](./README.md). Keep the three new modules beside `room.js`. The scene uses metres and stable role, device and port IDs. Mags and the apprentice have procedural joint meshes in `people.js`. The apprentice has three in-memory skin and hair variants, a teal jacket with orange trim, a bag and the shared 3D rack plug. The figures are about two scene metres tall. The DOM panel remains the WebGL fallback. Neither reaching an object nor opening a view awards success.
+
+Followed the studio AGENTS, GLOSSARY, WEEKEND_ROUTINE, CONNECTED_UNIT_CONTRACT, PRIVACY_AND_STUDENT_DATA, IB_DIGITAL_SOCIETY_VISUAL_TEACHING_STANDARD, OPERATION_7_PRESENTATIONS_REFERENCE and the shared 3D_BOOK_STANDARD for applicable visual and access checks. The connected-unit skill and 3D book standard were available in the shared home checkout. The teacher handoff, worker contract, interface brief, delegate, learning-simulation-interface and ds-3d-scene guidance informed this bounded change. Three.js r149 and the game ticket govern the runtime. No provider changes, installs, registrations or release actions.
+
+---
+
 # Builder handoff · 17 December 2026
 
 Status: **partial** — implementation and available automated checks complete; browser acceptance remains open. Lead owns integration and final acceptance. No commit, deployment, sharing, Form operation or external message performed.

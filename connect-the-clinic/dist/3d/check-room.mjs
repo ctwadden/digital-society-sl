@@ -1,5 +1,6 @@
 // Real Three geometry/raycast smoke check; a stub renderer means this is NOT
 // browser, WebGL, screenshot, renderer.info or frame-rate evidence.
+import {createWalk,distance,entrance,reach,walkable} from './walking.js';
 import {dropActions} from './closeup-view.js';
 import fs from 'node:fs';
 import vm from 'node:vm';
@@ -15,13 +16,21 @@ THREE.WebGLRenderer=class {constructor(){this.domElement={style:{},addEventListe
 const {createRoom}=await import('./room.js');let state=arrive();
 function send(a){const r=dispatchApprenticeship(state,a);assert(r.accepted,r.message);state=r.state;room.update(deriveApprenticeship(state));return r;}
 const nodes=[];const host={clientWidth:1056,clientHeight:563,dataset:{},append(n){nodes.push(n);},getBoundingClientRect(){return {left:0,top:0,width:this.clientWidth,height:this.clientHeight};}};
-let projections=[],lastKey=null;const installations=[];const connections=[];const room=createRoom(host,{project(rects){projections=rects;},testerButton(i){lastKey=i;room.testerPress(i,i===1);},hover(){},dragHint(){},cancel(){send({type:'RELEASE_CABLE'});},connect(type,from,to){connections.push({type,from,to});for(const a of cableActions(type,from,to))send(a);},install(id){installations.push(id);},device(){},tool(){},test(){},closeupDrop(type,id,socket,key){
+const opened=[],talked=[],tools=[],cards=[];
+let projections=[],lastKey=null;const installations=[];const connections=[];const room=createRoom(host,{project(rects){projections=rects;},testerButton(i){lastKey=i;room.testerPress(i,i===1);},hover(){},dragHint(){},cancel(){send({type:'RELEASE_CABLE'});},connect(type,from,to){connections.push({type,from,to});for(const a of cableActions(type,from,to))send(a);},install(id){installations.push(id);},device(id){cards.push(id);},tool(type){tools.push(type);},test(){},
+ talk(name){talked.push(name);},closeup(id){opened.push(id);},closeupDrop(type,id,socket,key){
  let result;
  for(const a of dropActions(deriveApprenticeship(state),type,id,socket))result=send(a);
  room.plugFeedback(result,id,socket,type,key);
 }});
 for(const [roleId,kind]of [['role.reception','desktop'],['infra.switch','switch4'],['role.records','server']])send(choose(roleId,kind));
-function flush(){while(queue.length)queue.shift()(performance.now());}flush();
+function flush(observe=()=>{}){
+ let now=performance.now(),count=0;
+ while(queue.length){
+   assert(++count<900,'the renderer must settle');
+   queue.shift()(now+=1000/60);observe();
+ }
+}flush();
 function location(socketId){let result;scene.traverse(o=>{if(o.userData.socketId===socketId){const v=o.getWorldPosition(new THREE.Vector3()).project(camera);result={clientX:(v.x+1)*host.clientWidth/2,clientY:(1-v.y)*host.clientHeight/2,button:0,pointerId:1};}});assert(result);return result;}
 const v=deriveApprenticeship(state),desk=v.devices.find(d=>d.roleId==='role.reception'),sw=v.devices.find(d=>d.roleId==='infra.switch');
 const start=location(desk.ports[0].id),end=location(sw.ports[0].id);
@@ -39,7 +48,14 @@ room.animateTest(test,true);flush();assert(!scene.children.some(o=>o.isSprite),'
 room.update({...deriveApprenticeship(state),devices:[],cables:[]});flush();const labels=nodes.filter(n=>n.className==='install-label'&&!n.removed);assert.equal(labels.length,3);assert(labels.every(n=>n.style.transform&&!n.style.transform.includes('NaN')),'installation labels are projected');
 console.log('PASS: 90% room framing at both canvas widths, monitor orientation, fail-packet cleanup, reduced packet motion, three projected install labels.');
 
-assert(labels.every(n=>n.tagName==='BUTTON'),'labels must be keyboard buttons');labels[0].onclick();assert.equal(installations.length,1,'label opens installation chooser callback');
+assert(labels.every(n=>n.tagName==='BUTTON'),'labels must be keyboard buttons');labels[0].onclick();
+assert.equal(installations.length,0,'far label waits for arrival');
+flush();
+assert.equal(installations.length,1,'label opens installation chooser callback');
+assert.equal(installations[0],'role.reception');
+assert(labels[0].textContent.startsWith('E · Install desk computer'));
+room.keyDown('e');flush();assert.equal(installations[1],'role.reception');
+room.restart();flush();
 console.log('PASS: projected installation label button activates chooser callback.');
 
 room.update(deriveApprenticeship(state));room.setReduced(true);room.closeup(sw.id);flush();
@@ -161,6 +177,133 @@ verifyFrame(eight);assert.equal(projections.filter(p=>p.text.startsWith('Port ')
 room.leaveCloseup();flush();
 console.log('PASS: face fit, 25 occlusion rays per view, overlays, drag plane, two ends, tester pose and physical keys, flight cleanup, eight-port layout.');
 
+// Walk the actual scene at the two CSS canvas sizes. Project a world point
+// and send pointer events rather than giving the walker a synthetic path.
+function floorTap(x,z) {
+ const p=new THREE.Vector3(x,.09,z).project(camera);
+ const e={button:0,pointerId:42,pointerType:'touch',clientX:(p.x+1)*host.clientWidth/2,clientY:(1-p.y)*host.clientHeight/2};
+ handlers.pointerdown(e);handlers.pointerup(e);
+}
+const you=()=>scene.getObjectByName('You').position;
+const mags=()=>scene.getObjectByName('Mags').position;
+function checkFeet(){
+ for(const p of [you(),mags()]){
+   assert(walkable(p),'walkable '+[p.x,p.z]);
+   assert(Math.abs(p.x)<5&&Math.abs(p.z)<3.5,'clinic bounds');
+   assert(!(p.x>-4.09&&p.x<.09&&p.z>-.23&&p.z<1.53),'desk collision');
+   if(Math.abs(p.x-1.1)<.11)assert(p.z>-1.55&&p.z<1.74,'doorway only');
+ }
+ assert(distance(you(),mags())>.64,'Mags must give way');
+}
+for(const width of [1056,744]){
+ host.clientWidth=width;room.restart();resize();flush();
+ assert(distance(you(),entrance)<.001);
+ const origin=pose();
+ let crossed=false,frames=0;
+ floorTap(2.8,-.71);flush(()=>{
+   checkFeet();frames++;
+   if(Math.abs(you().x-1.1)<.1)crossed=true;
+ });
+ assert(crossed&&frames>140,'tap crosses the doorway at a walking pace');
+ assert(distance(you(),{x:2.8,z:-.71})<.01);
+ assert(distance(you(),mags())<1.21,'mentor stops within talking distance');
+ assert.notDeepEqual(pose(),origin,'camera follows the walk');
+ room.keyDown('e');flush();assert.equal(opened.at(-1),eight.id,'E opens nearest switch');
+ room.keyDown(' ');flush();assert.equal(opened.at(-1),eight.id);
+ const near=nodes.find(n=>!n.removed&&!n.hidden&&n.textContent==='Close-up · Service host');
+ assert(near,'second shelf prompt');near.onclick();flush();assert.equal(opened.at(-1),service.id);
+ room.keyDown('t');flush();assert.equal(tools.at(-1),'tester');
+ assert.equal(queue.length,0);
+ console.log('PASS: '+width+' × 563 floor tap, doorway, collision, follow, E, Space, T and second prompt.');
+}
+room.restart();flush();
+const far=location(eight.ports[0].id);
+room.setTool('power');handlers.pointerdown(far);handlers.pointerup(far);
+assert.equal(cards.length,0,'distant device action queued');
+queue.shift()(performance.now()+20);assert.equal(cards.length,0);
+floorTap(-2.7,2.45);flush(checkFeet);
+assert.equal(cards.length,0,'floor tap cancels the queued action');
+room.restart();flush();
+const farAgain=location(eight.ports[0].id);
+handlers.pointerdown(farAgain);handlers.pointerup(farAgain);
+assert.equal(cards.length,0);
+flush(checkFeet);
+assert.deepEqual(cards,[eight.id],'single far tap acts once on arrival');
+assert(distance(you(),{x:3.2,z:-1.65})<=reach);
+room.setTool(null);
+room.restart();flush();room.camera(.35);flush();
+const dx=new THREE.Vector3(1,0,0).applyQuaternion(camera.quaternion);
+const prev=you().clone();
+room.keyDown('arrowright');queue.shift()(performance.now());room.keyUp('arrowright');flush();
+assert(you().clone().sub(prev).normalize().dot(dx)>.999,'walk right follows camera yaw');
+const at=you().clone();room.keyDown('a');queue.shift()(performance.now());room.keyUp('a');flush();
+assert(you().clone().sub(at).normalize().dot(dx)<-.999,'A reverses screen-right');
+room.restart();flush();
+const theoHit=visible(o=>o.userData.name==='Theo')[0];
+const pt=pointerAt(theoHit);handlers.pointerdown(pt);handlers.pointerup(pt);flush(checkFeet);
+assert.equal(talked.at(-1),'Theo');room.keyDown('e');flush();assert.equal(talked.length,2);
+room.restart();flush();
+const magsHit=visible(o=>o.userData.name==='Mags')[0];
+const mp=pointerAt(magsHit);handlers.pointerdown(mp);handlers.pointerup(mp);flush(checkFeet);
+assert.equal(talked.at(-1),'Mags');
+console.log('PASS: queued device tap, cancellation, camera-relative keys, Theo and Mags.');
+
+// Take a real first PLUG into the room and finish at the switch.
+room.restart();flush();
+for(const c of deriveApprenticeship(state).cables)send({type:'NETWORK_ACTION',action:{type:'DISCONNECT_CABLE',cableId:c.id}});
+send({type:'HOLD_CABLE',cableType:'ethernet'});flush();
+assert(scene.getObjectByName('held-ethernet'),'actual plug in hand');
+send({type:'PLUG',deviceId:desk.id,socketId:desk.ports[0].id});flush();
+const lead=scene.getObjectByName('loose-lead');
+const first=lead.children[0].geometry;
+floorTap(2.8,-.71);flush(checkFeet);
+assert(lead.children[0].geometry!==first,'loose lead follows the hand');
+const path=lead.children[0].geometry.parameters.path,hand=scene.getObjectByName('held-ethernet');
+assert(path.getPoint(1).distanceTo(hand.getWorldPosition(new THREE.Vector3()))<.001);
+assert(path.getPoints(50).some(p=>p.y<.2&&p.x>.6&&p.x<1.5),'loose lead runs along doorway floor');
+console.log('Walking with loose cable and eight-port switch, geometry only',geometryBudget());
+dragPlug(eight,'ethernet',eight.ports[0].id);room.leaveCloseup();flush();
+assert.equal(deriveApprenticeship(state).cables.length,1);
+assert.equal(lead.children.length,0);assert(!scene.getObjectByName('held-ethernet'));
+console.log('PASS: first PLUG, trailing cable to hand, second PLUG in switch close-up, cleanup.');
+
+// Pairwise destination reversals catch a follower pinned in a tight aisle.
+// Start each pair at the entrance. Test normal and longer frame intervals.
+const stops=[{x:-1.8,z:.72},{x:2.86,z:-1.65},{x:3.54,z:-1.65},
+  {x:-4.65,z:.4},{x:4.7,z:-1},{x:-3.05,z:-.15},entrance];
+for(const dt of [.016,.033,.075])for(const from of stops)for(const to of stops){
+ const walk=createWalk();
+ for(const dest of [from,to]){
+   walk.go(dest);let frames=0;
+   do{
+     assert(walkable(walk.player)&&walkable(walk.mags));
+     assert(distance(walk.player,walk.mags)>.64);
+     assert(++frames<1000,'walk must settle');
+   }while(walk.tick(dt,0).active);
+   assert(distance(walk.player,dest)<=reach,'pairwise route '+JSON.stringify({from,to,dt,player:walk.player,mags:walk.mags}));
+ }
+}
+console.log('PASS: 147 destination pairs including the return from Theo around the plant.');
+
+// Independent floor simulation for long steps, reversals and fixed obstructions.
+const motor=createWalk();
+for(const p of [{x:-1.8,z:.72},{x:2.86,z:-1.65},{x:3.54,z:-1.65},{x:-1.8,z:.72},
+ {x:-4.65,z:.4},{x:4.7,z:-1},{x:-3.05,z:-.15},entrance]){
+ motor.go(p);let n=0,step;
+ do{
+   step=motor.tick(.05,.4);
+   assert(walkable(motor.player)&&walkable(motor.mags));
+   assert(distance(motor.player,motor.mags)>.64);
+   assert(++n<240,'path must finish');
+ }while(step.active);
+ assert(distance(motor.player,p)<=reach,'reachable '+JSON.stringify({p,player:motor.player,mags:motor.mags}));
+}
+motor.reset();motor.keys.add('w');
+for(let i=0;i<50;i++)motor.tick(.08,0);
+assert(motor.player.z>=1.79&&motor.player.z<1.84,'held key stops at desk');
+console.log('PASS: repeat trips, outlets, wall and furniture bounds, walking against desk.');
+
+const sceneDocument=document;
 // Controller event wiring in a minimal DOM fixture, not a browser/accessibility claim.
 class Element {
  constructor(tag){this.tagName=tag.toUpperCase();this.children=[];this.dataset={};this.style={};this.classList={add(){},remove(){},toggle(){}};this.isConnected=true;}
@@ -169,7 +312,7 @@ class Element {
  setAttribute(){} addEventListener(name,fn){(this.events||= {})[name]=fn;}
  querySelectorAll(query){const tags=query.split(',').map(t=>t.toUpperCase()),found=[];function walk(n){for(const c of n.children||[]){if(tags.includes(c.tagName))found.push(c);walk(c);}}walk(this);return found;}
  querySelector(query){return this.querySelectorAll(query)[0];}
- focus(){document.activeElement=this;}close(){} click(){this.onclick?.();}
+ focus(){document.activeElement=this;}close(){this.open=false;}showModal(){this.open=true;}remove(){this.removed=true;}closest(){return null;} click(){this.onclick?.();}
 }
 const controllerHost=new Element('div');globalThis.document={activeElement:null,createElement:tag=>new Element(tag),getElementById:()=>new Element('dialog'),querySelectorAll:()=>[]};
 const {createCloseups}=await import('./closeups.js');const dispatched=[];let controller;
@@ -184,3 +327,49 @@ assert.equal(dispatched.at(-1).cableType,'power');
 assert.equal(panel.querySelector('details').open,true,'disclosure stays open across renders');
 controller.close();assert(panel.hidden,'Back closes the panel');
 console.log('PASS: actual close-up controller form handler sends no action while settings are locked (minimal DOM fixture).');
+
+// Drive the actual keyboard panel's generated controls, including the chooser
+// and tester, with a live room and the existing minimal DOM/renderer fixture.
+const fields=new Map();
+function field(id){
+ if(!fields.has(id))fields.set(id,new Element('div'));
+ return fields.get(id);
+}
+const canvasHost=field('canvas-host');
+canvasHost.clientWidth=1056;canvasHost.clientHeight=563;
+const docEvents={};
+globalThis.document={
+ activeElement:null,hidden:false,getElementById:field,
+ createElement(tag){return tag==='canvas'?sceneDocument.createElement(tag):new Element(tag);},
+ addEventListener(name,fn){docEvents[name]=fn;},
+ querySelectorAll(query){
+   if(query==='[data-focus]')return field('devices').querySelectorAll('button');
+   return [];
+ },
+ querySelector(query){return field('tools').children.find(b=>query==='[data-tool="'+b.dataset.tool+'"]');}
+};
+globalThis.window={addEventListener(){}};
+globalThis.matchMedia=()=>({matches:true,addEventListener(){}});
+await import('./front-desk.js');
+flush();
+assert(canvasHost.children.some(n=>n.className==='you-label'),'3D scene initialised');
+const still=()=>assert.equal(distance(you(),entrance),0,'panel must not move the technician');
+function activate(b){
+ assert(b,'panel action exists');b.focus();b.click();flush(still);still();
+}
+const controls=prefix=>field('devices').querySelectorAll('button').filter(b=>b.dataset.focus?.startsWith(prefix));
+for(let i=0;i<3;i++){
+ activate(controls('install-')[0]);assert(field('card').open);
+ activate(field('card-body').children.find(b=>b.className==='choice'));
+}
+for(let i=0;i<3;i++)activate(controls('power-')[i]);
+for(const [a,b] of [[0,1],[5,2]]){
+ activate(field('tools').children.find(b=>b.dataset.tool==='ethernet'));
+ activate(controls('port-')[a]);activate(controls('port-')[b]);
+}
+activate(controls('test-bookings')[0]);
+assert.equal(field('complete').hidden,false);
+assert.equal(field('checks').children.length,6);
+assert(field('checks').children.every(n=>n.className==='met'));
+assert.equal(field('walk-hint').hidden,false);
+console.log('PASS: real front-desk panel controls completed Visit 1 with the technician at the entrance.');

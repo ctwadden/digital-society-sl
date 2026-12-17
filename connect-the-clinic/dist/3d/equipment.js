@@ -366,7 +366,7 @@ export function createEquipment(root) {
     if(t===1)returnPlug();
     return !!moving||!!press;
   }
-  return {build,fit,reset,holdTester,project,grab,feedback,returnPlug,tick,hits,
+  return {build,fit,reset,plug,holdTester,project,grab,feedback,returnPlug,tick,hits,
     press(index){if(keys[index])press={index,start:performance.now()};},
     corner(value){corner=value;}};
 }

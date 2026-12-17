@@ -14,7 +14,7 @@ function resize(width=Number(frame.width)) {
   frame.parentElement.style.height=768*scale+'px';
 }
 const paint=()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
-const views=['Desk','Switch','Server','Screen','Settings','Tester'];
+const views=['Desk','Switch','Server','Screen','Settings','Tester','Room'];
 const buttons=[];
 for(const [i,label] of views.entries()){
   const b=document.createElement('button');b.textContent=label;
@@ -23,28 +23,32 @@ for(const [i,label] of views.entries()){
 async function display(i) {
   if(find('.closeup:not([hidden])'))click('[data-control="back"]');
   if(i===5)click('[data-tool="tester"]');
-  else {
+  else if(i!==6){
     const d=i>2?0:i;
     frame.contentDocument.querySelectorAll('[data-focus^="closeup-"]')[d].click();
     if(i>2)click('[data-control="'+views[i]+'"]');
   }
   await paint();
   const c=find('#canvas-host'),{triangles,drawCalls}=c.dataset;
+  if(!triangles||!drawCalls)throw Error('No renderer counters for '+views[i]);
+  if(+triangles>=60000||+drawCalls>=150)throw Error('Over budget in '+views[i]+': '+triangles+' / '+drawCalls);
   return views[i]+' '+triangles+' / '+drawCalls;
 }
 async function measure(){
   try{
     const rows=[];
     for(let i=0;i<views.length;i++)rows.push(await display(i));
-    await display(0);
+    await display(6);
     status.textContent=frame.width+' × 768 · triangles / calls · DPR '+devicePixelRatio+'\n'+rows.join('   ');
   }catch(error){status.textContent=error.message;}
 }
 async function start(){
   if(!find('canvas'))throw Error('WebGL unavailable');
   if(!find('#reduce').checked)click('#reduce');
+  click('#skip-look');
+  find('#device-panel').open=true;
   for(let i=0;i<3;i++){
-    click('.install-label');click('#card .choice');
+    click('[data-focus^="install-"]');click('#card .choice');
   }
   const controls=selector=>[...frame.contentDocument.querySelectorAll(selector)];
   for(const power of [0,1,2])controls('[data-focus^="power-"]')[power].click();
@@ -54,6 +58,8 @@ async function start(){
   }
   click('[data-focus="test-bookings"]');
   if(find('#complete').hidden)throw Error('UI route did not restore bookings');
+  if(find('#walk-hint').hidden)throw Error('Panel actions moved the apprentice');
+  find('#device-panel').open=false;
   await measure();
 }
 document.querySelector('#run').onclick=measure;

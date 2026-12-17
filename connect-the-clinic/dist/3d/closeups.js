@@ -31,7 +31,7 @@ export function createCloseups({getView,send,batch,room,host,reduced}) {
   function open(id,next='back') {
     if(!active) {
       const trigger=document.activeElement;
-      origin=trigger!==document.body && (trigger?.dataset?.focus||trigger?.dataset?.tool)?trigger:null;
+      origin=trigger!==document.body && (trigger?.dataset?.focus||trigger?.dataset?.tool||trigger?.tagName==='CANVAS')?trigger:null;
       originKey=origin?.dataset?.focus||'closeup-'+id;
     }
     active=id;mode=next;cleared=corner=false;keys=null;
@@ -176,6 +176,7 @@ export function createCloseups({getView,send,batch,room,host,reduced}) {
     bubble=node('div',undefined,'mags-bubble');bubble.hidden=true;bubble.setAttribute('role','status');
     panel.className='closeup'+(tester?' tester':'')+(corner?' corner':'')+(room()?'':' fallback');
     identity.append(button('◀ Back to room',close,'back'),node('h2',tester?'Service tester':d.label));
+    if(tester)identity.append(node('small','Tests run from the desk computer.'));
     strip.append(identity);
     keys=node('details',undefined,'keyboard-controls');keys.open=!!expanded||!room();
     const summary=node('summary','Keyboard controls');summary.dataset.control='keyboard';keys.append(summary);
