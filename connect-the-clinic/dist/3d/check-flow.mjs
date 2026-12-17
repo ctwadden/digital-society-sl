@@ -85,3 +85,87 @@ assert.equal(routeText(view()),'Out of date: test again');console.log('PASS: clo
   assert.equal(data.get('lanternline.3d-prototype.v1'),'preserve');
   console.log('PASS: Visit 2 replay, stale test, restart, changed-tab and damaged-save protection, no Visit 1 storage access.');
 }
+
+// Visit 3 uses the same dispatchers, session replay, and tester selectors as
+// the page. The access IDs are observations of a single engine action.
+{
+  const {startSession,runTest,ask,inspect,permissions,explain,visitSlot,leadSlot}=await import('./actions.js');
+  const {accessLabels,accessResult,displayPath,noteReady,uplinkStatus}=await import('./closeup-view.js');
+  const {mentorLine,staffLines}=await import('../apprentice/mentor.js');
+  const store=new Map([[visitSlot,'untouched']]);
+  const storage=()=>({getItem:key=>store.get(key)??null,setItem:(key,value)=>store.set(key,value)});
+  let session=startSession(3,storage);
+  const current=()=>deriveApprenticeship(session.state);
+  const role=id=>current().devices.find(d=>d.roleId===id);
+  const check=id=>current().checks.find(c=>c.id===id).met;
+  const act=action=>{const r=session.send(action);assert(r.accepted,r.message);return r;};
+  const manager=()=>staffLines(current()).find(l=>l.person==='manager');
+  assert.equal(current().visit.support,'lead');
+  assert.equal(current().policy.id,'policy.broad-access');
+  assert(manager().text.includes('leave it all open'));
+  assert(!current().fault.observed&&!noteReady(current()));
+  assert(!store.has(leadSlot));
+  const tablet=role('role.nurse'),ap=role('infra.ap'),sw=role('infra.switch');
+  assert.equal(tablet.wifiApId,ap.id);
+  assert(uplinkStatus(current()).startsWith('No Ethernet uplink'));
+  act(runTest('nurse'));
+  const failed=current().latestTest;
+  assert(!failed.pass&&failed.code==='PORT_DISCONNECTED');
+  assert.equal(current().fault.observed.kind,'failed-test');
+  assert.deepEqual(displayPath(current(),failed),[tablet.id,tablet.ports[0].id,ap.id]);
+  assert.deepEqual(failed.pathIds,[],'display does not invent an engine route');
+  assert(routeText(current()).includes('Wi-Fi\n→ '+ap.label+'\n→ ✕ stopped here:'));
+  act(addressAction(current(),tablet.id,'10.12.1.45',current().network.mask));
+  assert.equal(role('role.nurse').address,'10.12.1.45');
+  act(runTest('nurse'));
+  assert(!current().latestTest.pass&&!current().fault.repair);
+  assert(mentorLine(current()).text.includes('address change can’t replace a missing cable'));
+  console.log('PASS: Visit 3 observes the tablet failure at the AP. A new address leaves it disconnected and triggers Mags’s diagnosis.');
+  const next=()=>{act(ask());return mentorLine(current()).text;};
+  const first=next();next();assert.notEqual(next(),first);
+  assert(!check('fault.repaired'));
+  const free=sw.ports.find(p=>!p.cableId);
+  const connect=()=>{
+    for(const [d,p] of [[ap,ap.ports.find(p=>p.medium==='ethernet')],[sw,free]])
+      for(const a of dropActions(current(),'ethernet',d.id,p.id))act(a);
+  };
+  connect();
+  assert(!check('fault.repaired'),'must retest');
+  act(runTest('nurse'));
+  assert(check('fault.repaired')&&current().latestTest.pathIds.includes(current().fault.repair.cableId));
+  assert(!noteReady(current()));
+  act(permissions('policy.broad-access'));act(runTest('access'));
+  const outsider=current().lastRun.find(o=>o.testId==='access-outsider-bookings');
+  assert(!outsider.pass&&accessResult(outsider)==='Fail · Opened');
+  assert(!check('access.tested')&&!noteReady(current()));
+  act(permissions('policy.roles-separated'));
+  assert.equal(manager().mood,'pleased');
+  assert(current().lastRun.every(o=>o.stale)&&!check('fault.repaired'));
+  act(runTest('access'));
+  assert.deepEqual(current().lastRun.map(o=>o.testId),Object.keys(accessLabels));
+  assert(current().lastRun.every(o=>o.pass&&!o.stale));
+  assert(check('fault.repaired')&&check('access.tested')&&noteReady(current())&&!current().canFinish);
+  console.log('PASS: Visit 3 uplink retest, outsider access failure under broad access, all six checks pass with roles separated.');
+  assert(!session.send(explain('   ',false)).accepted);
+  const text='  A loose uplink stopped the tablet.\nI reconnected it. Reception can book, but can’t open the workspace.  ';
+  act(explain(text,false));
+  assert.equal(current().explanation.text,text);
+  assert(current().canFinish&&current().checks.length===5&&current().checks.every(c=>c.met));
+  const finished=dispatchApprenticeship(session.state,{type:'FINISH_VISIT'});
+  assert(finished.accepted&&mentorLine(deriveApprenticeship(finished.state)).text.includes('you chose and checked who gets access'));
+  act(permissions('policy.nurse-also-books'));
+  assert(current().explanation.stale&&!current().canFinish&&!noteReady(current()));
+  act(runTest('access'));assert(noteReady(current())&&!current().canFinish);
+  assert(!store.get(leadSlot).includes('SAVE_EXPLANATION')&&!store.get(leadSlot).includes('loose uplink'));
+  session=startSession(3,storage);
+  assert(!session.warning&&noteReady(current())&&!current().explanation.submitted);
+  act(explain('',true));assert(current().canFinish&&current().explanation.oral);
+  assert.equal(store.get(visitSlot),'untouched');
+  console.log('PASS: Visit 3 5/5, verbatim note, Mags’s ending, stale note, second policy, private replay and oral option.');
+  session=startSession(3,()=>({getItem:()=>null,setItem(){}}));
+  connect();act(runTest('nurse'));assert(!check('fault.observed')&&!check('fault.repaired'));
+  act({type:'NETWORK_ACTION',action:{type:'DISCONNECT_CABLE',cableId:role('infra.ap').ports[0].cableId}});
+  act(inspect(ap.id));assert.equal(current().fault.observed.kind,'inspection');
+  connect();act(runTest('nurse'));assert(check('fault.repaired'));
+  console.log('PASS: Repair without evidence gets no credit. AP inspection before repair also works.');
+}

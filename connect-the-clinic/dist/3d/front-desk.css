@@ -176,3 +176,75 @@ canvas:focus-visible{outline:3px solid var(--orange);outline-offset:-4px}
 .visit-two .use-prompt.landmark:hover{background:#0a3135}
 @media(max-width:1100px){#visit-heading{display:block;margin:2px 0 0;font-size:13px}h1{font-size:21px}}
 @media(max-width:760px){#visit-heading{font-size:12px}.header-actions{flex-wrap:wrap;justify-content:end}}
+
+/* The manager's clipboard and server controls are native HTML throughout. */
+#lead-actions:not([hidden]){display:flex;gap:6px;flex-wrap:wrap;padding:4px 0 8px}
+#lead-actions button{flex:1 0 auto;padding:7px 9px;font-size:13px}
+#lead-actions p{margin:5px 0;font-size:13px}
+#incident,#note-submit,.access-deck [data-control="incident"],.access-monitor [data-control="access-tests"]{
+  background:var(--teal);color:white;font-weight:650
+}
+#lead-actions #incident{width:100%}
+#clipboard{background:#94512f;border:3px solid #64381f;border-radius:15px;padding:26px 14px 15px}
+#note-form{position:relative;background:var(--paper);padding:30px 19px 16px;box-shadow:0 3px 5px #27160688}
+#note-form:before{
+  content:"";position:absolute;width:36%;height:29px;left:32%;top:-15px;
+  border:2px solid #44585c;border-radius:7px 7px 4px 4px;box-shadow:0 4px 3px #14353a33;
+  background:linear-gradient(#e3eee8,#94aeaa 58%,#516869 62%,#afc3bc 94%)
+}
+#note-form label{font:600 19px/1.3 Georgia,serif}
+#note-form textarea{resize:vertical;display:block;width:100%;min-height:100px;margin:12px 0 6px;
+  border:1px solid #869f92;border-radius:5px;color:var(--ink);padding:4px 10px;font:16px/26px system-ui;
+  background:repeating-linear-gradient(transparent 0 25px,#c9dbda 25px 26px) 0 4px}
+#note-form textarea:focus-visible,#complete:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
+#note-form button{margin-bottom:5px;font-size:14px}
+#note-feedback{color:#883214}
+.access-monitor,.access-deck{position:absolute;pointer-events:auto;overflow:auto;overscroll-behavior:contain}
+.access-monitor{inset:0 0 96px;display:grid;place-items:center;padding:12px;background:#102d34db}
+.access-monitor>div{
+  width:min(555px,100%);padding:16px 20px;background:#f8f8ed;border:9px solid #213a41;
+  border-radius:16px;box-shadow:0 15px 45px #08171a99,inset 0 0 0 2px #90aca2;font-size:14px
+}
+.access-monitor h2{margin:4px 0}
+.access-monitor p{margin:5px 0 10px}
+.access-monitor button{display:block;text-align:left;width:100%;position:relative;padding:8px 12px;margin-top:6px}
+.access-monitor button span,.access-monitor button strong,.uplink-status span,.uplink-status small{display:block}
+.access-monitor button small{font-weight:650}
+.access-monitor button span{font-size:13px}
+.access-monitor button[aria-pressed=true]{background:#e0f0e5;border-left:5px solid var(--teal);color:var(--ink)}
+.access-monitor [data-control="access-tests"]{text-align:center;margin-top:12px}
+.uplink-status{max-width:180px}
+.uplink-status button{margin:4px 0}
+.access-deck{
+  width:min(33%,250px);top:8px;left:9px;max-height:calc(100% - 112px);padding:10px;
+  border-radius:12px;background:#fffdf7;box-shadow:0 6px 18px #0c222866;
+  border-top:4px solid #de8542;font-size:14px;line-height:1.25;scrollbar-gutter:stable
+}
+.access-deck small{display:block;margin:4px 0 7px}
+.access-deck button{display:block;width:100%;font-size:13px;text-align:left;padding:6px 8px;margin:4px 0;line-height:1.2}
+.access-deck button span{display:block;font-size:12px;font-weight:bold;margin-top:2px}
+.access-deck button[aria-pressed=true]{background:#e8f1ed;color:var(--ink);box-shadow:inset 3px 0 var(--teal)}
+.access-deck .passed{color:#176143}
+.access-deck .failed{color:#a5311e}
+.visit-three .tester .mags-bubble{left:12px;right:auto;width:min(31%,255px);max-height:65%;overflow:auto;pointer-events:auto}
+.visit-three .tester .equipment-tabs{max-width:380px}
+.visit-three .tester .equipment-title{max-width:185px}
+.visit-three .fallback .keyboard-controls[open]{max-height:48%}
+.visit-three .access-mode.fallback .tester-lcd{left:36%;right:4px;bottom:auto;height:33%}
+@media(max-width:900px){
+  .visit-three .bench-strip{gap:6px;padding:6px;flex-wrap:wrap;align-content:center}
+  .visit-three .bench-strip .equipment-title{max-width:152px}
+  .visit-three .equipment-title h2{font-size:14px}
+  .visit-three .tester .equipment-tabs{max-width:200px}
+  .visit-three .uplink-status{max-width:132px}
+}
+@media(max-width:760px){
+  .visit-three .tester .equipment-tabs{max-width:240px}
+  .access-deck{font-size:13px}
+}
+@media(max-width:610px){
+  .access-deck{left:3px;width:36%;top:3px;padding:5px}
+  .access-deck button{padding:5px;font-size:12px}
+  .visit-three .tester .mags-bubble{top:3px;left:4px;font-size:12px;padding:6px}
+  .visit-three .bench-strip{align-content:flex-start;overflow:auto}
+}

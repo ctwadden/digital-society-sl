@@ -239,7 +239,7 @@ export function createEquipment(root,art) {
           plate(i===0?'#134f49':'#394951',0,0,0,w,.102,.039,.019);
           plate(i===0?'#1b7667':'#53636b',0,.004,.039,w-.009,.092,.007,.017);
         });
-        const caption=i===0&&view.visit.id==='visit.2'?'Test':testerKeys[i];
+        const caption=i===0&&view.visit.id!=='visit.1'?'Test':testerKeys[i];
         pick(key,0,0,.056,w,.124,{type:'testerButton',index:i,label:caption});
         mark('key-'+i,0,.002,w,.1,caption,'key',key,.058);
       }
@@ -291,8 +291,9 @@ export function createEquipment(root,art) {
     // Work entirely in camera space. Even a rotated, zoomed or off-centre
     // room frustum stays exactly as it was before the tester was opened.
     const scale=(camera.top-camera.bottom)/camera.zoom/h;
-    const pixels=corner?Math.min(w*.31,h*.48):Math.min(w*1.05,(h-97)*.905);
-    const u=corner?w-16-pixels*.414:w*.5;
+    const gap=view.visit.id==='visit.3'?Math.min(w*.37,258):0;
+    const pixels=corner?Math.min(w*.31,h*.48):Math.min((w-gap)*1.05,(h-97)*.905);
+    const u=corner?w-16-pixels*.414:(w+gap)*.5;
     const v=corner?pixels*.51+12:(h-96)*.5;
     root.scale.setScalar(pixels*scale);
     root.quaternion.copy(camera.quaternion);

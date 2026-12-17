@@ -1,10 +1,11 @@
-import {createWalk,distance,reach,cardPoint,stations} from './walking.js';
+import {createWalk,distance,reach,cardPoint,stations,managerPoint} from './walking.js';
+import {looseUplink,noteReady} from './closeup-view.js';
 
 const T=globalThis.THREE;
 const walkKeys=['w','a','s','d','arrowleft','arrowright','arrowup','arrowdown'];
 
 export function createFloor(host,callbacks,dirty) {
-  const walk=createWalk(callbacks.visit2),targets=new Map();
+  const walk=createWalk(callbacks.visit2,callbacks.leadMode),targets=new Map();
   let view,primary,face=null,speaking=null,started=false;
   const player=walk.player;
   function overlay(tag,cls,text){
@@ -32,6 +33,8 @@ export function createFloor(host,callbacks,dirty) {
     walk.stop();face=target.at;dismiss();
     callbacks.hover('');dirty();
     if(kind==='talk')talk(target.id);
+    else if(kind==='inspectDrop')callbacks.inspectDrop();
+    else if(kind==='note')callbacks.incidentNote();
     else if(kind==='network')callbacks.networkCard();
     else if(kind==='install')callbacks.install(target.id);
     else if(kind==='power')callbacks.tool('power');
@@ -79,6 +82,12 @@ export function createFloor(host,callbacks,dirty) {
     const theo={x:-3.05,z:-.15};
     add('Theo',theo,new T.Vector3(theo.x,2.38,theo.z),'talk','Talk to Theo');
     add('Mags',walk.mags,new T.Vector3(),'talk','Talk to Mags');
+    if(callbacks.leadMode&&v.staff.manager==='present'){
+      if(looseUplink(v))add('drop',{x:3.96,z:-.29},new T.Vector3(3.96,1.68,-.29),'inspectDrop','Inspect plug');
+      const ready=noteReady(v);
+      add('Ms. Ruiz',managerPoint,new T.Vector3(managerPoint.x,2.18,managerPoint.z),
+        ready?'note':'talk',ready?'Ms. Ruiz · Incident note':'Talk to Ms. Ruiz');
+    }
     if(speaking)talk(speaking);
     refresh();
   }
@@ -89,12 +98,12 @@ export function createFloor(host,callbacks,dirty) {
     for(const t of targets.values()){
       const d=distance(player,t.at);
       t.near=d<=reach;
-      const score=d+(t.id==='Mags'?3:0);
+      const score=d+(t.id==='Mags'&&!callbacks.leadMode?3:0);
       if(t.near&&score<best){primary=t;best=score;}
     }
     for(const t of targets.values()){
       const install=t.kind==='install';
-      const marker=!t.near&&['infra.ap','role.nurse','card'].includes(t.id);
+      const marker=!t.near&&['infra.ap','role.nurse','card','Ms. Ruiz'].includes(t.id);
       t.node.hidden=(!t.near&&!install&&!marker)||t.id===speaking;
       const text=marker?(t.id==='infra.ap'?'Access point':t.text):t.near?(t===primary?'E · ':'')+t.text:'+ '+t.text.replace(/^Install (.)/,(_,c)=>c.toUpperCase());
       if(t.node.textContent!==text)t.node.textContent=text;
@@ -131,7 +140,7 @@ export function createFloor(host,callbacks,dirty) {
       bubble.hidden=false;place(bubble,targets.get(speaking).anchor);
     }
     // Project the lower slot first, so the switch always stays above it.
-    for(const id of ['role.records','infra.switch','role.reception','Theo','outlet0','outlet1','Mags','card','infra.ap','role.nurse']){
+    for(const id of ['role.records','infra.switch','role.reception','Theo','outlet0','outlet1','Mags','Ms. Ruiz','drop','card','infra.ap','role.nurse']){
       const t=targets.get(id);
       if(t&&!t.node.hidden)place(t.node,t.anchor);
     }
@@ -141,6 +150,7 @@ export function createFloor(host,callbacks,dirty) {
       cancel();face=null;callbacks.begin?.();walk.go(hit.point);return;
     }
     if(hit.type==='network')visit('card');
+    else if(hit.loose&&!view.held)visit('drop');
     else if(hit.type==='person')visit(hit.name==='Ana'?'role.nurse':hit.name);
     else if(hit.type==='spot')visit(hit.roleId);
     else if(hit.type==='outlet')visit('outlet'+hit.index);

@@ -1,11 +1,11 @@
 // Real Three geometry/raycast smoke check; a stub renderer means this is NOT
 // browser, WebGL, screenshot, renderer.info or frame-rate evidence.
-import {createWalk,distance,entrance,reach,walkable,clinic,stations,cardPoint} from './walking.js';
+import {createWalk,distance,entrance,reach,walkable,clinic,stations,cardPoint,mentorDoor,managerPoint} from './walking.js';
 import {dropActions} from './closeup-view.js';
 import fs from 'node:fs';
 import vm from 'node:vm';
 import assert from 'node:assert/strict';
-import {arrive,choose,dispatchApprenticeship,deriveApprenticeship,cableActions,moveAna,joinWifi,runTest} from './actions.js';
+import {arrive,choose,dispatchApprenticeship,deriveApprenticeship,cableActions,moveAna,joinWifi,runTest,permissions} from './actions.js';
 const context={console};vm.createContext(context);vm.runInContext(fs.readFileSync(new URL('./vendor/three.min.js',import.meta.url),'utf8'),context);globalThis.THREE=context.THREE;
 const handlers={};let camera,scene,resize;const queue=[];
 globalThis.requestAnimationFrame=fn=>{queue.push(fn);return 1;};
@@ -428,6 +428,88 @@ console.log('PASS: Visit 2 closet to A and back, closet to B and back, room reve
   console.log('PASS: AP power and switch rack drags, coverage, wireless packet and cleanup. Geometry only',budget);
 }
 
+// Visit 3 reuses the wing. The two stationary staff are part of the
+// collision map. Test both directions at each step size, including corners.
+function leadFeet(p,m){
+  checkWingFeet(p,m);
+  assert(distance(m,mentorDoor)<1e-6,'Mags stays at the doorway');
+  assert(distance(p,managerPoint)>.64,'clear of the manager');
+}
+for(const dt of [.016,.033,.075]){
+  const w=createWalk(true,true);
+  for(const dest of [managerPoint,mentorDoor,{x:-3.05,z:-.15},closet,examA,examB,cardPoint,
+    entrance,examB,examA,mentorDoor,managerPoint,closet,entrance]){
+    w.go(dest);let step,frames=0;
+    do{
+      step=w.tick(dt,0);leadFeet(w.player,w.mags);
+      assert(++frames<1000,'lead walk settles');
+    }while(step.active);
+    assert(distance(w.player,dest)<=reach,'lead walk reaches '+JSON.stringify(dest));
+  }
+  w.reset();leadFeet(w.player,w.mags);
+}
+console.log('PASS: Visit 3 routes reach both staff, both exam rooms, card, entrance and closet. Mags stays clear at all three frame intervals.');
+{
+  let state3=arrive(3);
+  const v=()=>deriveApprenticeship(state3);
+  const byRole=role=>v().devices.find(d=>d.roleId===role);
+  const ap=byRole('infra.ap'),rack=byRole('infra.switch');
+  const markers=[],entries=[];
+  const leadHost={...host,append(n){markers.push(n);}};
+  const game=createRoom(leadHost,{visit2:true,leadMode:true,hover(){},dragHint(){},
+    closeup:id=>entries.push(id),talk:name=>entries.push(name),inspectDrop:()=>entries.push('plug'),incidentNote:()=>entries.push('note'),
+    connect(type,from,to){for(const a of cableActions(type,from,to))act(a);}
+  });
+  function act(a){
+    const r=dispatchApprenticeship(state3,a);assert(r.accepted,r.message);
+    state3=r.state;game.update(v());return r;
+  }
+  const settle=()=>flush(()=>leadFeet(you(),mags()));
+  const use=(text,id)=>{
+    const b=markers.find(m=>!m.removed&&!m.hidden&&m.textContent?.includes(text));assert(b,text);
+    const n=entries.length;b.onclick();settle();game.keyDown('e');settle();
+    assert.deepEqual(entries.slice(n),[id,id],'Visit 3 click and E · '+text);
+  };
+  game.setReduced(true);game.update(v());settle();
+  const drop=scene.getObjectByName('ceiling-drop');
+  assert(drop.visible&&scene.getObjectByName('Ms. Ruiz'));
+  const initial=geometryBudget();assert(initial.calls<90);
+  for(const w of [1056,744]){
+    leadHost.clientWidth=host.clientWidth=w;
+    game.restart();resize();settle();
+    use('Ms. Ruiz','Ms. Ruiz');
+    const hit=visible(o=>o.userData.name==='Mags')[0],at=pointerAt(hit);
+    handlers.pointerdown(at);handlers.pointerup(at);settle();
+    assert.equal(entries.at(-1),'Mags');
+    game.keyDown('e');settle();assert.equal(entries.at(-1),'Mags');
+    use('Access point',ap.id);use('Ana’s tablet',byRole('role.nurse').id);
+  }
+  act(runTest('nurse'));settle();
+  game.animateTest(v().latestTest,false);queue.shift()(performance.now()+2600);
+  const stopped=scene.getObjectByName('test-packet').position;
+  assert(distance(stopped,{x:5.18,z:-.56})<.001,'failure stops at AP');
+  game.animateTest(null,true);settle();
+  const floorPoint=new THREE.Vector3(3.96,.09,-.29).project(camera);
+  const floorTap={clientX:(floorPoint.x+1)*host.clientWidth/2,clientY:(1-floorPoint.y)*host.clientHeight/2,button:0,pointerId:1};
+  handlers.pointerdown(floorTap);handlers.pointerup(floorTap);settle();
+  game.keyDown('e');settle();assert.equal(entries.at(-1),'plug','E reaches the loose plug');
+  const loose=visible(o=>o.userData.label==='Loose Ethernet plug')[0];
+  const start=pointerAt(loose),end=location(rack.ports.find(p=>!p.cableId).id);
+  handlers.pointerdown(start);handlers.pointermove(end);handlers.pointerup(end);settle();
+  assert(!drop.visible&&v().fault.repair,'dragged ceiling plug is now connected');
+  act(runTest('nurse'));act(permissions('policy.roles-separated'));act(runTest('access'));settle();
+  use('Incident note','note');
+  const connected=geometryBudget();
+  game.closeup('tester','access');settle();const tester=geometryBudget();
+  game.animateTest(v().lastRun[1],false);queue.shift()(performance.now()+320);
+  const packet=geometryBudget();assert([connected,tester,packet].every(b=>b.calls<90));
+  game.animateTest(null,true);game.leaveCloseup();settle();
+  act({type:'RESTART_VISIT'});game.restart();settle();
+  assert(drop.visible&&!v().fault.observed);
+  console.log('PASS: Visit 3 manager, Mags, AP, tablet and clipboard prompts, failed wireless hop, loose plug drag and reset. Geometry only',
+    {initial,connected,tester,packet});
+}
+
 const sceneDocument=document;
 // Controller event wiring in a minimal DOM fixture, not a browser/accessibility claim.
 class Element {
@@ -498,3 +580,48 @@ assert.equal(field('checks').children.length,6);
 assert(field('checks').children.every(n=>n.className==='met'));
 assert.equal(field('walk-hint').hidden,false);
 console.log('PASS: real front-desk panel controls completed Visit 1 with the technician at the entrance.');
+
+// Validate actual page handlers as well as the separate geometry and engine
+// checks. The minimal DOM does not simulate real Tab order or CSS.
+fields.clear();globalThis.location={search:'?visit=3&preview'};
+const leadCanvas=field('canvas-host');
+leadCanvas.clientWidth=1056;leadCanvas.clientHeight=563;
+await import('./front-desk.js?lead');
+flush();
+const leadPanel=field('room').children.find(n=>n.className==='closeup');
+const control=key=>leadPanel.querySelectorAll('button,input').find(b=>b.dataset.control===key);
+const press=key=>activate(control(key));
+const back=()=>press('back');
+const fill=(address)=>{
+ control('Address').value=address;
+ leadPanel.querySelector('form').onsubmit({preventDefault(){}});flush(still);
+};
+assert(field('visit-heading').textContent.includes('You lead')&&field('mags').hidden);
+activate(field('manager'));assert(field('card-body').children[0].textContent.includes('leave it all open'));
+activate(field('close-card'));activate(field('ask'));assert(!field('mags').hidden);
+activate(controls('closeup-')[4]);press('tablet-test');
+assert(leadPanel.querySelector('pre').textContent.includes('Wireless access point'));back();
+activate(controls('tablet-settings')[0]);fill('10.12.1.46');press('tablet-test');
+assert(field('mags').textContent.includes('missing cable'));back();
+activate(controls('closeup-')[3]);press('inspect-ap');press('pick-ethernet');
+const plugAt=i=>activate(leadPanel.querySelectorAll('button').filter(b=>b.dataset.control?.startsWith('plug-'))[i]);
+plugAt(0);press('switch');plugAt(2);back();
+activate(controls('test-nurse')[0]);
+activate(field('access-tests'));press('check-access-outsider-workspace');
+assert(leadPanel.querySelector('pre').textContent.includes('Fail · Opened'));back();
+activate(field('access-settings'));press('policy-policy.roles-separated');press('access-tests');press('access-run');
+assert(!field('incident').hidden&&field('complete').hidden);
+press('incident');assert(field('clipboard').open);
+field('note-text').value='  I reconnected the uplink. Only staff can use the service.  ';
+field('note-form').onsubmit({preventDefault(){}});flush(still);
+assert(!field('complete').hidden&&field('finished-checks').children.length===5);
+assert.equal(field('note-text').value,'');
+activate(field('incident'));assert.equal(field('note-text').value,'  I reconnected the uplink. Only staff can use the service.  ');
+field('note-text').value='Revised draft';field('note-text').oninput();activate(field('note-close'));
+activate(field('incident'));assert.equal(field('note-text').value,'Revised draft');activate(field('note-close'));
+assert(field('ending').textContent.includes('you chose and checked'));
+activate(field('access-settings'));press('policy-policy.nurse-also-books');
+assert(field('complete').hidden&&field('incident').hidden);
+press('access-tests');press('access-run');press('incident');activate(field('note-oral'));
+assert(!field('complete').hidden);
+console.log('PASS: real Visit 3 page controls completed the job from the entrance, including both note options and a stale-result retest.');

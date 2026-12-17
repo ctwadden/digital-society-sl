@@ -2,6 +2,8 @@
 // clearance. Each obstacle is [left, right, back, front] in floor space.
 export const entrance = {x:-1.8, z:3.1};
 export const mentorStart = {x:-.42, z:2.51};
+export const mentorDoor = {x:.48,z:-1.82};
+export const managerPoint = {x:-3.16,z:2.47};
 export const reach = 1.22;
 const originalFloor = [-4.69, 4.77, -3.17, 3.22];
 const originalBlocks = [
@@ -100,6 +102,10 @@ return {walkable,route,clear,nearestFloor};
 const reception=plan(originalFloor,originalBlocks);
 export const {route,walkable}=reception;
 export const clinic=plan([-4.69,11.04,-5.20,3.22],[...originalBlocks,...wingBlocks]);
+// Fixed staff stand outside the through route. Account for them in the
+// visibility graph so a queued walk can go round either person in one trip.
+const leadClinic=plan([-4.69,11.04,-5.20,3.22],[...originalBlocks,...wingBlocks,
+  ...[mentorDoor,managerPoint].map(({x,z})=>[x-.65,x+.65,z-.65,z+.65])]);
 
 export function relativeStep(keys,yaw) {
   const pressed=(a,b)=>Number(keys.has(a)||keys.has(b));
@@ -117,9 +123,10 @@ export function advance(a,b,step) {
   return {x:a.x+(b.x-a.x)*step/length,z:a.z+(b.z-a.z)*step/length};
 }
 
-export function createWalk(visit2=false) {
-  const {walkable,route,clear,nearestFloor}=visit2?clinic:reception;
-  const player={...entrance},mags={...mentorStart};
+export function createWalk(visit2=false,leadMode=false) {
+  const {walkable,route,clear,nearestFloor}=leadMode?leadClinic:visit2?clinic:reception;
+  const start=leadMode?mentorDoor:mentorStart;
+  const player={...entrance},mags={...start};
   const keys=new Set();
   let path=[],pending=null,following=false,trail=[],tracked=null;
   function stop(){
@@ -127,7 +134,7 @@ export function createWalk(visit2=false) {
   }
   function reset(){
     stop();following=false;tracked=null;trail=[];
-    Object.assign(player,entrance);Object.assign(mags,mentorStart);
+    Object.assign(player,entrance);Object.assign(mags,start);
   }
   function go(point,action=null){
     stop();path=route(player,point);
@@ -182,7 +189,7 @@ export function createWalk(visit2=false) {
     return false;
   }
   function move(next){
-    if(!walkable(next)||!clear(player,next)||!giveWay(next))return false;
+    if(!walkable(next)||!clear(player,next)||(!leadMode&&!giveWay(next)))return false;
     Object.assign(player,next);following=true;
     return true;
   }
@@ -220,7 +227,7 @@ export function createWalk(visit2=false) {
         else if(distance(player,path[0])<1e-6)path.shift();
         if(!path.length){action=pending;pending=null;}
       }
-      catchingUp=follow(2.18*dt);
+      catchingUp=!leadMode&&follow(2.18*dt);
     }
     return {before,oldMags,action,active:!!path.length||catchingUp||
       (keys.size>0&&distance(before,player)>0)};

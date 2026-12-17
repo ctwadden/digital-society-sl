@@ -1,10 +1,11 @@
 // Original Lantern Line figures. Rigid geometry is merged per joint.
 // The curved face print and jacket badges follow those joints. +Z faces forward.
+import {managerPoint} from './walking.js';
 const T=globalThis.THREE;
 const looks=[
   ['#ba724e','#292127','curls'],['#f0be91','#9b4626','crop'],['#814c35','#211b26','bun']
 ];
-export function createPeople(scene,{ball,box,cylinder,rounded,shadow,art,plug,visit2}) {
+export function createPeople(scene,{ball,box,cylinder,rounded,shadow,art,plug,visit2,leadMode}) {
   const fabric=new T.MeshStandardMaterial({vertexColors:true,roughness:.86,envMapIntensity:.19});
   function joint(parent,x,y,z) {
     const g=new T.Group();g.position.set(x,y,z);parent.add(g);return g;
@@ -119,6 +120,52 @@ export function createPeople(scene,{ball,box,cylinder,rounded,shadow,art,plug,vi
   const theo=make('Theo',-3.05,-.15,1.35,['#d49a73','#3b302b','crop']);
   const mags=make('Mags',0,0,-.18,['#d49a73','#452f26','bun']);
   const ana=visit2?make('Ana',0,0,-.2,['#a05d41','#281f28','crop']):null;
+  // Ms. Ruiz stays at reception. Bake the tailored jacket, badge and board
+  // into the same rigid joint so the extra figure needs only three draws.
+  function manager(){
+    const root=joint(scene,managerPoint.x,0,managerPoint.z);
+    root.name='Ms. Ruiz';root.rotation.y=.34;
+    const body=joint(root,0,.075,0),skin='#bb7757',hair='#362737',plum='#773860';
+    shadow(root,0,.103,0,1.3,1);
+    for(const s of [-1,1]){
+      cylinder(body,'#26364d',[s*.142,.385,0],[.125,.68,.131]);
+      rounded(body,'#1c2939',[s*.142,.102,.068],[.24,.15,.35]);
+      ball(body,plum,[s*.341,1.092,.062],[.119,.276,.128]).rotation.x=-.38;
+      ball(body,plum,[s*.304,.95,.233],[.103,.102,.206]).rotation.y=-s*.27;
+      ball(body,skin,[s*.242,.97,.405],[.092,.095,.09]);
+    }
+    ball(body,plum,[0,1.061,0],[.374,.409,.254]);
+    cylinder(body,plum,[0,.819,0],[.346,.24,.228]);
+    cylinder(body,skin,[0,1.39,0],[.123,.178,.119]);
+    box(body,'#fff4dc',[0,1.173,.217],[.258,.364,.054]);
+    for(const s of [-1,1]){
+      box(body,'#ad5672',[s*.159,1.167,.232],[.108,.4,.046]).rotation.z=-s*.415;
+      box(body,'#135e65',[s*.063,1.205,.269],[.037,.366,.023]).rotation.z=-s*.35;
+      box(body,'#efad4c',[s*.306,1.57,.069],[.069,.092,.06]);
+    }
+    box(body,'#1a4655',[0,1.026,.287],[.172,.151,.029]);
+    box(body,'#fef6cf',[0,1.023,.306],[.139,.108,.015]);
+    // A brass spring clip and three ruled lines on a cream sheet.
+    const sheet=(c,y,z,w,h,d)=>{
+      const m=box(body,c,[-.044,y,.456+z],[w,h,d]);
+      m.rotation.x=-.24;m.position.z-=(y-.901)*.24;
+    };
+    sheet('#8a481e',.901,0,.486,.55,.048);
+    sheet('#fff5d4',.901,.03,.42,.486,.015);
+    sheet('#e7ad4b',1.134,.051,.204,.086,.03);
+    for(let i=0;i<3;i++)sheet('#608082',1.013-i*.076,.043,.296-i*.032,.018,.008);
+    ball(body,skin,[0,1.59,0],[.299,.336,.288]);
+    ball(body,hair,[0,1.713,-.1],[.347,.323,.286]);
+    ball(body,hair,[-.114,1.83,.129],[.233,.11,.169]).rotation.z=.35;
+    ball(body,hair,[.177,1.815,.129],[.16,.105,.133]).rotation.z=-.49;
+    for(const s of [-1,1])ball(body,hair,[s*.283,1.59,-.047],[.08,.26,.168]);
+    merge(body);
+    const mask=new T.SphereGeometry(1,12,8,Math.PI/2-.909,1.818,1.008,1.415);
+    const face=art.print(body,'technician',[0,1.59,0],[],'#ffffff','decal',mask);
+    face.rotation.x=-.25;face.scale.set(.304,.341,.294);
+    return {root};
+  }
+  const ruiz=leadMode?manager():null;
   if(ana){
     const pad=joint(ana.body,0,1.046,.465);
     pad.rotation.x=-.28;
@@ -173,5 +220,5 @@ export function createPeople(scene,{ball,box,cylinder,rounded,shadow,art,plug,vi
     theo.arms.forEach((arm,i)=>arm.rotation.z=cheer?(i?-2.6:2.6):0);
     return turning||following||cheer;
   }
-  return {look,hold,pose,theo,mags,ana,poseAna(p,old,dt,reduced){return step(ana,p,old,dt,reduced,{x:p.x-.16,z:p.z+1});},hand:()=>model?.getWorldPosition(new T.Vector3())};
+  return {look,hold,pose,theo,mags,ana,ruiz,poseAna(p,old,dt,reduced){return step(ana,p,old,dt,reduced,{x:p.x-.16,z:p.z+1});},hand:()=>model?.getWorldPosition(new T.Vector3())};
 }

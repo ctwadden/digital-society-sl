@@ -5,7 +5,7 @@ import {route,distance,advance,clinic,stations,apPoint,cardPoint} from './walkin
 import {createEquipment} from './equipment.js';
 import {morning,linear,roundedBox,createFinishes,batchPaint} from './finishes.js';
 import {furnish} from './clinic.js';
-import {panelPorts} from './closeup-view.js';
+import {displayPath,looseUplink,panelPorts} from './closeup-view.js';
 const T=globalThis.THREE;
 export function createRoom(host,callbacks){
  if(!T)throw Error('Three.js did not load');
@@ -93,9 +93,31 @@ export function createRoom(host,callbacks){
  const detail=new T.Group(),equipment=createEquipment(detail,art),bodies=new Map(),hidden=[];
  detail.name='equipment';scene.add(detail);
  const floor=createFloor(host,callbacks,dirty);
- const people=createPeople(scene,{ball,box,cylinder,rounded,shadow,art,plug:equipment.plug,visit2});
+ const people=createPeople(scene,{ball,box,cylinder,rounded,shadow,art,plug:equipment.plug,visit2,leadMode:callbacks.leadMode});
+ // A loose ceiling drop is scenery, never an extra connected cable or
+ // pending engine end. Its brass contact plug can be inspected or dragged
+ // using exactly the AP's existing Ethernet socket.
+ const loose=new T.Group();
+ if(callbacks.leadMode){
+   loose.name='ceiling-drop';scene.add(loose);
+   const path=new T.CatmullRomCurve3([
+     [4.92,2.89,-.79],[4.6,2.91,-.78],[4.13,2.86,-.75],
+     [4.04,2.58,-.63],[4.16,1.95,-.49],[4.06,1.48,-.35],[3.99,1.35,-.31]
+   ].map(p=>new T.Vector3(...p)));
+   rounded(loose,'#435864',[4.63,2.93,-.77],[.57,.155,.18]);
+   box(loose,'#9fbbb4',[4.46,2.92,-.77],[.077,.196,.21]);
+   loose.add(new T.Mesh(new T.TubeGeometry(path,32,.048,7,false),mat('#087e95')));
+   const boot=box(loose,'#125269',[4,1.36,-.31],[.145,.19,.145]);
+   boot.rotation.z=-.39;
+   for(const y of [1.32,1.36,1.4])box(loose,'#4aaab4',[4+(y-1.36)*.4,y,-.233],[.127,.018,.013]).rotation.z=-.39;
+   const head=box(loose,'#c6e7e2',[3.924,1.196,-.276],[.195,.207,.169]);
+   head.rotation.z=-.39;
+   for(let i=0;i<8;i++)box(loose,'#db9429',[3.839+i*.019,1.168-i*.008,-.187],[.012,.096,.014]).rotation.z=-.39;
+   box(loose,'#f5ffeb',[3.904,1.207,-.18],[.172,.034,.016]).rotation.z=-.39;
+   batchPaint(loose,paint);
+ }
  const walkers=[];
- for(const {root} of [people.theo,people.mags,people.ana].filter(Boolean)){
+ for(const {root} of [people.theo,people.mags,people.ana,people.ruiz].filter(Boolean)){
    const pick=box(root,'#fffdf7',[0,root===people.theo.root?1.56:1.12,0],[.73,1.55,.53],
      {type:'person',name:root.name,label:'Talk to '+root.name});
    pick.material=new T.MeshBasicMaterial({visible:false});walkers.push(pick);
@@ -244,6 +266,15 @@ export function createRoom(host,callbacks){
  function update(v){if(v.latestTest?.stale||v.staff.nurse?.locationId!==view?.staff.nurse?.locationId)disposePacket();restoreVisibility();bodies.clear();const next=v.staff.reception==='working';if(next&&!working)cheerStart=performance.now();working=next;view=v;floor.update(v,positions,roleNames,outlets);people.hold(v.held);paintScreen(performance.now());spotMeshes.length=0;clear(dynamic);portPositions=new Map();devicePositions=new Map();curves=new Map();hitObjects=[...pickers];portMeshes=[];
  if(visit2){
    const tablet=v.devices.find(d=>d.roleId==='role.nurse');
+   if(callbacks.leadMode){
+     const drop=looseUplink(v);
+     loose.visible=!!drop;
+     if(loose.visible){
+       const hit=box(dynamic,'#ffffff',[3.96,1.3,-.29],[.38,.59,.36],
+         {type:'port',...drop,loose:true,medium:'ethernet',label:'Loose Ethernet plug'});
+       hit.material=pickers[0].material;hitObjects.push(hit);
+     }
+   }
    tabletId=tablet.id;
    const goal=stations[tablet.locationId];
    if(goal!==anaGoal){
@@ -362,7 +393,7 @@ export function createRoom(host,callbacks){
    if(flight||(down&&down.pointer!==e.pointerId))return;
    const h=hit(e);
    renderer.domElement.style.cursor=drag?'grabbing':h?.type==='rackPlug'||(!closeDevice&&h?.deviceId)?'grab':h?'pointer':'default';
-   hoverDevice=!closeDevice&&h?.deviceId;hoverGlow.visible=!!hoverDevice;
+   hoverDevice=!closeDevice&&h?.deviceId;hoverGlow.visible=!!hoverDevice&&!h.loose;
    const hp=devicePositions.get(hoverDevice);
    if(hp){hoverGlow.position.copy(hp);hoverGlow.scale.set(2.05,.9,1.05);}dirty();
    if(closeDevice&&down?.h.type==='rackPlug'&&(drag||Math.hypot(e.clientX-down.x,e.clientY-down.y)>5)){
@@ -399,14 +430,16 @@ export function createRoom(host,callbacks){
  });
  renderer.domElement.addEventListener('pointerleave',()=>{callbacks.hover('');hoverGlow.visible=false;dirty();});
  function disposePacket(){if(!packet)return;packet.mesh.removeFromParent();for(const m of packet.trail){m.removeFromParent();m.material.dispose();}packet.burst.removeFromParent();packet.burst.material.dispose();packet=null;}
- function animateTest(test,reduced){disposePacket();if(!test||reduced){dirty();return;}const points=[];for(let i=0;i<test.pathIds.length;i++){const id=test.pathIds[i];const wireless=visit2&&view.devices.find(d=>d.id===test.sourceDeviceId)?.ports.some(p=>p.medium==='wifi'&&p.id===id);
+ function animateTest(test,reduced){disposePacket();if(!test||reduced){dirty();return;}const points=[],pathIds=displayPath(view,test);for(let i=0;i<pathIds.length;i++){const id=pathIds[i];const wireless=visit2&&view.devices.find(d=>d.id===test.sourceDeviceId)?.ports.some(p=>p.medium==='wifi'&&p.id===id);
  if(wireless){
-   const source=devicePositions.get(test.sourceDeviceId),ap=devicePositions.get(test.pathIds[i+1]);
+   const source=devicePositions.get(test.sourceDeviceId),ap=devicePositions.get(pathIds[i+1]);
    if(source&&ap){
      const mid=source.clone().lerp(ap,.5);mid.y=Math.max(source.y,ap.y)+1.94;
      points.push(...new T.QuadraticBezierCurve3(source,mid,ap).getPoints(26));
    }
- }else if(curves.has(id)){const cable=view.cables.find(c=>c.id===id);const path=curves.get(id).getPoints(20);if(cable.fromDeviceId!==test.pathIds[i-1])path.reverse();points.push(...path);}else if(devicePositions.has(id))points.push(devicePositions.get(id).clone());}if(!points.length){const d=view.devices.find(d=>d.roleId==='role.reception');points.push(devicePositions.get(test.sourceDeviceId)||devicePositions.get(d?.id)||positions['role.reception']);}const m=new T.Sprite(envelopeMat);m.name='test-packet';m.scale.set(.62,.38,1);m.renderOrder=10;scene.add(m);const trail=Array.from({length:4},()=>{const n=new T.Sprite(envelopeMat.clone());n.scale.set(.4,.24,1);scene.add(n);return n;});const burst=new T.Mesh(sphereGeo,new T.MeshBasicMaterial({color:'#ff4d32',wireframe:true,transparent:true,opacity:1,depthTest:false}));burst.visible=false;scene.add(burst);packet={mesh:m,trail,burst,points,pass:test.pass,start:performance.now()};dirty();}
+ }else if(curves.has(id)){const cable=view.cables.find(c=>c.id===id);const path=curves.get(id).getPoints(20);if(cable.fromDeviceId!==pathIds[i-1])path.reverse();points.push(...path);}else if(devicePositions.has(id))points.push(devicePositions.get(id).clone());}if(!points.length){const d=view.devices.find(d=>d.roleId==='role.reception');points.push(devicePositions.get(test.sourceDeviceId)||devicePositions.get(d?.id)||positions['role.reception']);}const m=new T.Sprite(envelopeMat);m.name='test-packet';m.scale.set(.62,.38,1);m.renderOrder=10;scene.add(m);const trail=Array.from({length:4},()=>{const n=new T.Sprite(envelopeMat.clone());n.scale.set(.4,.24,1);scene.add(n);return n;});const burst=new T.Mesh(sphereGeo,new T.MeshBasicMaterial({color:'#ff4d32',wireframe:true,transparent:true,opacity:1,depthTest:false}));burst.visible=false;scene.add(burst);// A role can fail the policy check even though the server replied.
+ const reply=callbacks.leadMode&&['ACCESS_DENIED','SERVICE_AVAILABLE'].includes(test.code);
+ packet={mesh:m,trail,burst,points,pass:test.pass||reply,start:performance.now()};dirty();}
  function restoreVisibility(){
    for(const node of hidden)node.visible=true;
    hidden.length=0;
