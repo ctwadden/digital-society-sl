@@ -3,7 +3,8 @@
   "categories": [
     {"id": "story", "title": "Story games", "intro": "Longer games you play over several lessons. Your progress saves in this browser."},
     {"id": "quick", "title": "Quick games and reviews", "intro": "One lesson or less. Good for practice and review."},
-    {"id": "lab", "title": "Simulations and labs", "intro": "Try a decision, see what happens, and explain why."}
+    {"id": "lab", "title": "Simulations and labs", "intro": "Try a decision, see what happens, and explain why."},
+    {"id": "security", "title": "3.4 Security labs", "intro": "Do these with the Google Form your teacher posts: Page 1 of the Form first, then the lab, then the rest of the Form. The lab saves nothing. Your Form is your record."}
   ],
   "games": [
     {
@@ -93,6 +94,62 @@
       "play": "On your own",
       "time": "About 40 minutes",
       "learn_first": ""
+    },
+    {
+      "id": "lab-mfa-door",
+      "category": "security",
+      "title": "Who's at the door?",
+      "description": "Security lab 1. Someone has stolen a password. Find out why multi-factor authentication still keeps them out, and two ways attackers get around it anyway.",
+      "url": "simulations/mfa-door/",
+      "topics": [
+        "3.4 Networks",
+        "Security"
+      ],
+      "play": "On your own",
+      "time": "One class, with its Form",
+      "learn_first": "Open your Google Form and do Page 1 first"
+    },
+    {
+      "id": "lab-attack-route",
+      "category": "security",
+      "title": "What is the attack after?",
+      "description": "Security lab 2. Every attack goes after something. Watch attacks on a made-up sports club, name the five targets, and sort the attacks again at the end.",
+      "url": "simulations/attack-route/",
+      "topics": [
+        "3.4 Networks",
+        "Security"
+      ],
+      "play": "On your own",
+      "time": "About 20 minutes",
+      "learn_first": "Open your Google Form and do Page 1 first"
+    },
+    {
+      "id": "lab-defence-layers",
+      "category": "security",
+      "title": "Which layer stops it?",
+      "description": "Security lab 3. Put a defence on each of the five targets, name its layer, and say what it can't stop.",
+      "url": "simulations/defence-layers/",
+      "topics": [
+        "3.4 Networks",
+        "Security"
+      ],
+      "play": "On your own",
+      "time": "20 to 25 minutes",
+      "learn_first": "Open your Google Form and do Page 1 first"
+    },
+    {
+      "id": "lab-encryption",
+      "category": "security",
+      "title": "Who can read it?",
+      "description": "The mailroom encryption lab. Watch the Snoop copy a shared key and open the box, then see why a public padlock keeps the message safe.",
+      "url": "simulations/lab-encryption/",
+      "topics": [
+        "3.4 Networks",
+        "Security"
+      ],
+      "play": "On your own",
+      "time": "One class, with its Form",
+      "learn_first": "Open your Google Form and do Page 1 first"
     }
   ]
 }

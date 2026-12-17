@@ -143,6 +143,26 @@
       "id": "sim-fast-lane",
       "title": "Fast Lane",
       "visible": true
+    },
+    {
+      "id": "lab-mfa-door",
+      "title": "Who's at the door?",
+      "visible": true
+    },
+    {
+      "id": "lab-attack-route",
+      "title": "What is the attack after?",
+      "visible": true
+    },
+    {
+      "id": "lab-defence-layers",
+      "title": "Which layer stops it?",
+      "visible": true
+    },
+    {
+      "id": "lab-encryption",
+      "title": "Who can read it?",
+      "visible": true
     }
   ]
 }
