@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#113d41">
+  <meta name="robots" content="noindex,nofollow">
+  <title>Lantern Line · Bellwater Harbour</title>
+  <link rel="icon" href="../assets/favicon.svg">
+  <link rel="stylesheet" href="./city.css">
+</head>
+<body>
+<header class="mast">
+  <div class="brand">
+    <svg viewBox="0 0 54 58" width="48" height="52" fill="none" aria-hidden="true">
+      <path d="M23 11V8a4 4 0 0 1 8 0v3M11 21h32l-9-9H20zM12 45h30l-4-4H16z" fill="#ffbd57" stroke="#ffbd57" stroke-width="2" stroke-linejoin="round"/>
+      <path d="m15 21 3 21h18l3-21" stroke="#ffbd57" stroke-width="3"/>
+      <path d="m27 23 6 10-6 6-6-6z" fill="#fff3be"/>
+      <path d="M3 24h6m-4 9 5-2M51 24h-6m4 9-5-2M5 50q6 5 11 1t11 0 11 0 11 0" stroke="#ffbd57" stroke-linecap="round" stroke-width="2.6"/>
+    </svg>
+    <div><h1>Lantern Line</h1><span>City network technician</span></div>
+  </div>
+  <div class="stats" id="stats" aria-label="Career"></div>
+  <button class="amber" id="shop">Tool shop</button>
+</header>
+<div id="warning" role="alert" hidden></div>
+<main>
+  <section class="map" aria-label="Bellwater Harbour city map">
+    <div class="world" id="world">
+      <div id="scene" aria-hidden="true"></div>
+      <div id="pins"></div>
+    </div>
+    <div id="route" hidden role="status"></div>
+    <section class="mentor" aria-label="Your next step">
+      <span class="portrait picture" aria-hidden="true"></span>
+      <div><strong>Mags <span>· Mentor</span></strong><p id="tip"></p></div>
+      <button id="next" class="primary"></button>
+    </section>
+  </section>
+  <aside aria-label="City dispatch">
+    <section id="panel"></section>
+    <footer>
+      <span id="stored" role="status">Saved on this browser</span>
+      <button id="reset" class="link">Reset career</button>
+    </footer>
+    <section id="dev" hidden>
+      <button id="simulate">Simulate a finished Job 1</button>
+      <output id="metrics"></output>
+    </section>
+  </aside>
+</main>
+<dialog aria-labelledby="title" id="modal">
+  <div class="modal-head">
+    <div><span class="eyebrow" id="overline"></span><h2 id="title" tabindex="-1"></h2></div>
+    <button id="close" aria-label="Close" class="close">×</button>
+  </div>
+  <div id="body"></div>
+  <div id="feedback" role="status"></div>
+</dialog>
+<noscript>Turn on JavaScript to visit the city.</noscript>
+<script src="../3d/vendor/three.min.js"></script>
+<script type="module" src="./city.js"></script>
+</body>
+</html>

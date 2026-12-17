@@ -1,0 +1,425 @@
+import {districts, ranks, jobs, tools, questions} from './work.js';
+import {freshCareer, loadCareer, saveCareer, collectReturn, summary, shopReason, buy,
+  canStart, ready, writeDebrief, payslip} from './career.js';
+import {reportJob, cityReturnUrl, CITY_KEY, PENDING_KEY} from './job-result.js';
+import {createHarbour} from './harbour.js';
+
+const $ = id => document.getElementById(id);
+const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+const small = matchMedia('(max-width: 825px)');
+const params = new URLSearchParams(location.search);
+const modal = $('modal'), panel = $('panel');
+const paths = {
+  garage:'M2 20V8l10-5 10 5v12H2ZM6 20V10h12v10M6 14h12M6 17h12',
+  clinic:'M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2ZM7 10h3V7h4v3h3v4h-3v3h-4v-3H7z',
+  house:'m2 11 10-8 10 8M5 9v12h14V9M10 21v-7h4v7',
+  book:'M12 6Q8 3 2 5v14q6-2 10 1 4-3 10-1V5Q16 3 12 6v14',
+  hall:'M2 9h20L12 3 2 9Zm3 3v6m5-6v6m4-6v6m5-6v6M2 21h20',
+  office:'M3 21V4h11v17m0-12h7v12H2M7 8h3m-3 4h3m-3 4h3m7-3h1m-1 4h1',
+  globe:'M2 12a10 10 0 1 0 20 0 10 10 0 1 0-20 0m0 0h20M12 2q-9 10 0 20 9-10 0-20Z',
+  lock:'M6 10h12a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2Zm1 0V7a5 5 0 0 1 10 0v3m-5 4v3',
+  star:'m12 2 3 6.5 7 .9-5 5.1 1.3 7-6.3-3.4-6.3 3.4 1.3-7-5-5.1 7-.9Z',
+  badge:'M12 2 3 6v6q0 6 9 10 9-4 9-10V6l-9-4Zm-4 9 4-3 4 3m-8 4 4-3 4 3',
+  calendar:'M5 5h14q2 0 2 2v12q0 2-2 2H5q-2 0-2-2V7q0-2 2-2ZM8 3v4m8-4v4M3 10h18m-13 5h3',
+  wallet:'M19 7H5a2 2 0 0 1 0-4h13v4M3 5v14q0 2 2 2h15V7m1 5h-5a2 2 0 0 0 0 4h5Z',
+  case:'M8 7V4h8v3M3 7h18v13H3V7Zm0 6h18M8 12v3m8-3v3',
+  map:'M3 6 9 3l6 3 6-3v15l-6 3-6-3-6 3V6Zm6-3v15m6-12v15',
+  clock:'M2 12a10 10 0 1 0 20 0 10 10 0 1 0-20 0M12 6v6l4 2',
+  right:'m9 5 7 7-7 7', back:'M21 12H4m7-7-7 7 7 7', arrow:'M3 12h17m-7-7 7 7-7 7',
+  copy:'M8 8h12v13H8V8Zm-4 8H3V3h12v1', tick:'m4 12 5 5L20 6'
+};
+function icon(name,fill=false) {
+  return `<svg aria-hidden="true" class="icon" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" fill="${fill?'currentColor':'none'}"><path d="${paths[name]}"/></svg>`;
+}
+const money = n => (n<0?'−':'')+'$'+Math.abs(n).toLocaleString('en-CA');
+const getJob = id => jobs.find(j=>j.id===id);
+const jobLabel = id => 'Job '+id;
+const storageMessage = 'Career changes can’t be saved. Check browser storage and reload. Copy any open answers first.';
+function warn(message) {
+  $('warning').hidden=!message;
+  $('warning').textContent=message;
+}
+
+let state=freshCareer(), saved=null, readOnly=false, board=null, map=null, travel=false;
+let returned;
+function syncSave() {
+  saved=localStorage.getItem(CITY_KEY);
+  $('stored').textContent=saved?'Saved on this browser':'Local save only';
+}
+function stopSaving(message) {
+  readOnly=true;
+  $('stored').textContent='Saving paused';
+  warn(message);
+  if(modal.open) $('feedback').textContent=message;
+}
+function commit(next) {
+  if(readOnly)return false;
+  try {
+    if(localStorage.getItem(CITY_KEY)!==saved) {
+      stopSaving('This career changed in another tab. Copy your answers, then reload to see the latest save.');
+      return false;
+    }
+    saveCareer(localStorage,next);
+    syncSave();
+    state=next;
+    return true;
+  } catch {
+    stopSaving(storageMessage);
+    return false;
+  }
+}
+try {
+  state=loadCareer(localStorage);
+  if(params.get('return')==='1') {
+    returned=collectReturn(localStorage);
+    state=returned.state;
+    if(returned.message) warn(returned.message);
+  }
+  syncSave();
+} catch {
+  stopSaving('Couldn’t open your career. Your old save was left in place. Check storage and reload, or reset to start over.');
+}
+addEventListener('storage',e=>{
+  if(e.key===CITY_KEY||e.key===null) stopSaving('This career changed in another tab. Copy any open answers, then reload.');
+});
+
+const pinNodes=districts.slice(0,6).map((d,i)=>{
+  const button=document.createElement('button');
+  button.className='pin';
+  button.dataset.id=i;
+  const [x,y]=[[17,61],[44,44],[80,42],[27,22],[50,17],[73,23]][i];
+  button.style.left=x+'%';button.style.top=y+'%';
+  $('pins').append(button);
+  return button;
+});
+function highlight(id) {
+  document.querySelectorAll('[data-id]').forEach(el=>el.classList.toggle('active',Number(el.dataset.id)===id));
+  map?.light(id);
+}
+function connectDistrict(button) {
+  const id=Number(button.dataset.id);
+  button.onpointerenter=button.onfocus=()=>highlight(id);
+  button.onpointerleave=button.onblur=()=>highlight(null);
+  button.onclick=()=>openBoard(id);
+}
+pinNodes.forEach(connectDistrict);
+try {
+  map=createHarbour($('scene'),pinNodes,openBoard,highlight);
+} catch {
+  $('scene').replaceChildren();
+}
+if(!map) {
+  $('world').classList.add('still');
+  warn('Illustrated map mode. Use a district label or the list to open jobs.');
+}
+function renderHeader() {
+  const {wallet,stars,title,day}=summary(state);
+  const rating=[0,1,2].map(i=>icon('star',i<stars)).join('');
+  $('stats').innerHTML=[
+    ['badge','Rank',title],['','Reputation',`<span class="stars" aria-label="${stars} out of 3 stars">${rating}</span>`],
+    ['wallet','Wallet',money(wallet)],['calendar','Workday','Day '+day]
+  ].map(([name,label,value])=>`<div class="stat">${name?icon(name):''}<div><small>${label}</small><strong>${value}</strong></div></div>`).join('');
+}
+function suggestion() {
+  for(const id of [1,2,3]) {
+    const paid=state.paid[id];
+    if(paid && !ready(paid.submitted))return ['Your pay is in. Tell the clinic what changed and who it affects.', 'Debrief '+jobLabel(id),()=>debrief(id)];
+    if(paid) continue;
+    if(!canStart(state,getJob(id))) {
+      return id===1 ?
+        ['Theo needs bookings back online. Pick up a cable tester for your first job.', 'Visit tool shop',()=>shop('tester')] :
+        ['Ana needs Wi-Fi in both exam rooms. Pick up a Wi-Fi analyser for the next two jobs.', 'Visit tool shop',()=>shop('wifi')];
+    }
+    return [getJob(id).problem,'View '+jobLabel(id),()=>openBoard(1,id)];
+  }
+  return ['You’ve earned Technician rank. Revisit the clinic for free practice or explore the next districts.', 'View districts',()=>openBoard(null)];
+}
+function render() {
+  const stats=summary(state);
+  renderHeader();
+  const locks=districts.map(d=>d.rank>stats.rank);
+  pinNodes.forEach((pin,id)=>{
+    const d=districts[id];
+    pin.className='pin'+(locks[id]?' locked':'')+(board===id?' selected':'');
+    pin.innerHTML=`<span>${icon(locks[id]?'lock':d.icon)}${d.label}</span>${locks[id]?`<small>${ranks[d.rank]}</small>`:''}`;
+    pin.setAttribute('aria-label',d.name+' · '+d.area+(locks[id]?', locked until '+ranks[d.rank]:'')+' · Open board');
+    pin.title=d.name+' · '+d.area;
+  });
+  map?.update(locks,state.owned.includes('paint'));
+  const [tip,action,run]=suggestion();
+  $('tip').textContent=tip;
+  $('next').innerHTML=action+icon('arrow');
+  $('next').onclick=run;
+  if(board===null) {
+    panel.innerHTML=`<span class="eyebrow">${icon('map')} Bellwater Harbour</span>
+      <h2 tabindex="-1">City districts</h2><p class="sub">Choose a district to see its jobs.</p>
+      <nav class="districts" aria-label="District job boards">${districts.map((d,id)=>{
+        let hint=locks[id]?ranks[d.rank]:d.area;
+        if(id===1)hint='3 clinic jobs · '+Object.keys(state.paid).length+' complete';
+        if(id===6)hint='Whole city · Capstone';
+        return `<button class="district ${locks[id]?'locked':''}" data-id="${id}">
+          <span class="emblem">${icon(d.icon)}</span><span><span class="name">${d.name}</span><small>${hint}</small></span>
+          <span class="end">${icon(locks[id]?'lock':'right')}</span></button>`;
+      }).join('')}</nav>
+      <div class="progress"><div class="progress-title"><b>${stats.done===3?'Technician earned':'Next rank · Technician'}</b><b>${stats.done} / 3</b></div>
+      <div class="track">${[1,2,3].map(i=>`<i class="${i<=stats.done?'done':''}"></i>`).join('')}</div>
+      ${stats.done===3?'All clinic debriefs complete.':'Finish all three clinic jobs and debriefs.'}</div>`;
+    panel.querySelectorAll('.district').forEach(connectDistrict);
+  } else {
+    const d=districts[board];
+    panel.innerHTML=`<button class="back">${icon('back')} All districts</button>
+      <span class="eyebrow">${board?'Job board · '+ranks[d.rank]:'Training Centre'}</span>
+      <h2 tabindex="-1">${d.name}</h2><p class="sub">${board===6?'Whole city · Capstone':board?d.area:'Prepare for your first clinic call.'}</p>`;
+    panel.querySelector('.back').onclick=()=>openBoard(null);
+    if(board===0) {
+      panel.insertAdjacentHTML('beforeend',`<article class="training"><span class="picture" aria-hidden="true"></span>
+        <h3>Load the service van</h3><p>Start with a cable tester. Then open Harbour Street to meet Theo and take Job 1.</p>
+        <button class="primary" id="gear">Tool shop</button><button id="clinic">Harbour Street</button></article>
+        <article class="training"><h3>Training stations</h3><p>Try the cable wall, device locker, parts bench and network rack in Opening Shift. It has its own progress.</p>
+        <a class="action" href="../opening-shift.html">Open 2D training ${icon('arrow')}</a></article>`);
+      $('gear').onclick=()=>shop();
+      $('clinic').onclick=()=>openBoard(1);
+    }
+    jobs.filter(j=>j.district===board).forEach(jobCard);
+  }
+}
+function openBoard(id,focusJob) {
+  if(travel)return;
+  const previous=board;
+  board=id;
+  highlight(null);
+  render();
+  panel.scrollTop=0;
+  const target=focusJob?$('job-'+focusJob):id===null&&previous!==null?
+    panel.querySelector(`[data-id="${previous}"]`):panel.querySelector('h2');
+  target.focus({preventScroll:true});
+  if(small.matches) panel.scrollIntoView({block:'start'});
+  if(focusJob||id===null)target.scrollIntoView({block:'nearest'});
+}
+function jobCard(j) {
+  const d=districts[j.district], tool=tools[j.tool], paid=state.paid[j.id];
+  const card=document.createElement('article');
+  card.className='job';
+  card.tabIndex=0;
+  card.id='job-'+j.id;
+  card.setAttribute('aria-labelledby','name-'+j.id);
+  card.innerHTML=`<div class="row"><span class="tag">Job ${j.id}${paid?' · Paid':''}</span><strong>${money(j.pay)}</strong></div>
+    <h3 id="name-${j.id}">${j.title}</h3><b>${j.client}</b>
+    <p>${j.problem}</p><div class="tags"><span>${icon('clock')} ≈ ${j.minutes} min</span><span>${icon('case')} ${tool.name}</span></div>
+    <p class="sub">${j.terms}</p>`;
+  if(j.id<=3) {
+    if(paid) {
+      const b=document.createElement('button');
+      b.textContent=ready(paid.submitted)?'Review debrief':'Finish debrief';
+      b.onclick=()=>debrief(j.id);
+      card.append(b);
+    }
+    const start=document.createElement('button');
+    start.className=paid?'link':'primary';
+    start.textContent=paid?'Practice run, no pay':canStart(state,j)?'Start Job '+j.id:'Buy '+tool.name+' · '+money(tool.price);
+    start.onclick=()=>canStart(state,j)?depart(j):shop(j.tool);
+    card.append(start);
+    if(paid) {
+      const slip=document.createElement('button');
+      slip.className='link';
+      slip.textContent='View payslip';
+      slip.onclick=()=>showSlip(payslip(paid.result));
+      card.append(slip);
+    }
+  } else {
+    card.insertAdjacentHTML('beforeend',`<p class="future"><b>Coming soon${j.id===18?' in 3D':''}</b>${d.name} · ${ranks[d.rank]}</p>`);
+    if(j.id===18) {
+      const link=document.createElement('a');
+      link.href=j.url;
+      link.className='action primary';
+      link.textContent='Open 2D game';
+      link.onclick=e=>{e.preventDefault();depart(j);};
+      card.append(link);
+      card.insertAdjacentHTML('beforeend','<p class="sub">The hospital opens after Visit 3 in the 2D game. It keeps separate progress.</p>');
+    }
+  }
+  panel.append(card);
+}
+async function depart(job) {
+  if(travel || !job.url || (job.id!==18 && !canStart(state,job)))return;
+  if(readOnly && job.id!==18) {warn(storageMessage);return;}
+  travel=true;
+  $('route').textContent='On the way to '+job.client+'…';
+  $('route').hidden=false;
+  $('world').classList.add('driving');
+  document.querySelector('main').inert=true;
+  document.querySelector('header').inert=true;
+  if(small.matches)window.scrollTo(0,0);
+  await map?.drive(reduced);
+  location.assign(job.url);
+}
+addEventListener('pageshow',e=>{
+  if(!e.persisted)return;
+  travel=false;
+  $('world').classList.remove('driving');
+  $('route').hidden=true;
+  document.querySelector('main').inert=false;
+  document.querySelector('header').inert=false;
+  map?.home();
+  try {
+    if(localStorage.getItem(CITY_KEY)!==saved)location.reload();
+  } catch {stopSaving(storageMessage);}
+});
+
+let opener;
+function show(kind,overline,title,content) {
+  if(!modal.open) opener=document.activeElement;
+  modal.className=kind;
+  $('overline').textContent=overline;
+  $('title').textContent=title;
+  $('body').innerHTML=content;
+  $('feedback').textContent=readOnly?storageMessage:'';
+  if(!modal.open)modal.showModal();
+  modal.scrollTop=0;
+  $('title').focus({preventScroll:true});
+}
+$('close').onclick=()=>modal.close();
+modal.addEventListener('close',()=>{
+  if(opener?.isConnected && opener!==document.body)opener.focus({preventScroll:true});
+  else if(!panel.contains(document.activeElement))$('next').focus({preventScroll:true});
+});
+function shop(focusTool) {
+  show('shop','Lantern Line HQ','Tool shop',`
+    <div class="balance"><span>Wallet &nbsp; <b>${money(summary(state).wallet)}</b></span>
+      <button id="to-jobs">Clinic jobs ${icon('arrow')}</button></div>
+    <div class="shelf">${Object.entries(tools).map(([id,t])=>{
+      const owned=state.owned.includes(id), reason=shopReason(state,id);
+      const col=t.picture%3*50,row=Math.floor(t.picture/3)*50;
+      return `<article class="item ${owned?'bought':''}">
+        <span class="picture" aria-hidden="true" style="background-position:${col}% ${row}%"></span>
+        <div><div class="row"><span class="tag">${t.for}</span><strong>${money(t.price)}</strong></div>
+        <h3>${t.name}</h3><p>${t.use}</p></div>
+        <button id="buy-${id}" class="${reason?'':'primary'}" aria-disabled="${!!reason}"
+          aria-label="${t.name}, ${money(t.price)}, ${reason||'Buy'}">${owned?icon('tick'):''}${reason||'Buy · '+money(t.price)}</button></article>`;
+    }).join('')}</div>`);
+  $('to-jobs').onclick=()=>{modal.close();openBoard(1);};
+  for(const id of Object.keys(tools)) {
+    $('buy-'+id).onclick=()=>{
+      const reason=shopReason(state,id);
+      if(reason) {$('feedback').textContent=tools[id].name+' · '+reason;return;}
+      if(!commit(buy(state,id)))return;
+      render();
+      shop(id);
+      $('feedback').textContent=tools[id].name+' bought. '+money(summary(state).wallet)+' left.'+
+        (id==='tester'?' Job 1 is ready.':id==='wifi'?' Jobs 2 and 3 are ready.':'');
+    };
+  }
+  if(focusTool)$('buy-'+focusTool).focus();
+}
+function showSlip(s) {
+  const r=s.result;
+  const line=(name,n,explain='')=>`<div><dt>${name}<small>${explain}</small></dt><dd>${n>0?'+':''}${money(n)}</dd></div>`;
+  show('payslip','Harbour Street Clinic · Job '+s.id,'Payslip',`
+    <h3>${s.practice?'Practice run, no pay':getJob(s.id).title}</h3>
+    <p class="sub">${r.checksMet} of ${r.checksTotal} checks met. ${s.practice?'You’ve already been paid for this job.':''}</p>
+    <dl class="receipt">${s.practice?'':[
+      line('Base pay',s.base),
+      line('Parts used',-s.parts,r.cablesUsed+' cable'+(r.cablesUsed===1?'':'s')+' at $10 each'),
+      line('Clean work bonus',s.clean,'At most one failed test and no random changes.'+(s.clean?' You earned a star.':'')),
+      line('Evidence first bonus',s.evidence,'Inspect or test the fault before the repair.')
+    ].join('')}
+    <div class="total"><dt>Take-home pay</dt><dd>${money(s.total)}</dd></div></dl>
+    <div class="balance"><span>Wallet</span><b>${money(summary(state).wallet)}</b></div>
+    <div class="buttons"><button class="primary" id="reflect">Continue to debrief ${icon('arrow')}</button></div>`);
+  $('reflect').onclick=()=>debrief(s.id);
+}
+function debrief(id) {
+  const receipt=state.paid[id];
+  if(!receipt)return;
+  show('debrief','Harbour Street Clinic · Job '+id,'Client debrief',`
+    ${questions[id].map(([q],i)=>`<label class="question">${i+1}. ${q}<textarea id="answer-${i}" rows="2"></textarea></label>`).join('')}
+    <p class="handoff">Copy your answers into the Google Form your teacher posted. The Form is your record.</p>
+    <p class="sub" id="draft-status">Only saved in this browser. Leave out names and private details.</p>
+    <div class="buttons"><button id="copy">${icon('copy')} Copy</button>
+    <button class="primary" id="finish">Finish debrief ${icon('tick')}</button></div>`);
+  const fields=questions[id].map(([,starter],i)=>{
+    const field=$('answer-'+i);
+    field.placeholder=starter;
+    field.value=receipt.draft[i];
+    return field;
+  });
+  const responses=()=>fields.map(f=>f.value);
+  fields.forEach(field=>field.oninput=()=>{
+    if(commit(writeDebrief(state,id,responses()))) {
+      $('draft-status').textContent='Draft saved in this browser. Leave out names and private details.';
+      $('feedback').textContent='';
+    } else $('draft-status').textContent='Draft not saved. Copy your answers before leaving.';
+  });
+  $('copy').onclick=async()=>{
+    const text=questions[id].map(([question],i)=>question+'\n'+fields[i].value).join('\n\n');
+    try {
+      await navigator.clipboard.writeText(text);
+      $('feedback').textContent='Copied. Paste your answers into your teacher’s Google Form.';
+    } catch {
+      let field=$('manual-copy');
+      if(!field) {
+        field=document.createElement('textarea');
+        field.id='manual-copy';
+        field.setAttribute('aria-label','Select and copy your answers');
+        $('body').append(field);
+      }
+      field.value=text;
+      field.focus();
+      field.select();
+      $('feedback').textContent='Use Ctrl+C or Command+C to copy the selected text.';
+    }
+  };
+  $('finish').onclick=()=>{
+    const draft=responses();
+    if(!ready(draft)) {
+      $('feedback').textContent='Answer all three questions to finish. You can close this draft and return later.';
+      fields.find(f=>!f.value.trim()).focus();
+      return;
+    }
+    const oldRank=summary(state).rank;
+    if(!commit(writeDebrief(state,id,draft,true)))return;
+    render();
+    const stats=summary(state);
+    show('done','Job '+id+' · Client debrief',stats.rank>oldRank?'You earned Technician rank!':'Debrief complete',`
+      <p>${stats.done} of 3 clinic debriefs complete. ${stats.rank?'You can explore Residential street and School and library.':'Finish all three for Technician rank.'}</p>
+      <p class="handoff">Copy your answers into the Google Form your teacher posted. The Form is your record.</p>
+      <div class="buttons"><button id="review">Review answers</button><button class="primary" id="continue">City map ${icon('arrow')}</button></div>`);
+    $('review').onclick=()=>debrief(id);
+    $('continue').onclick=()=>{modal.close();openBoard(null);};
+  };
+}
+$('shop').insertAdjacentHTML('afterbegin',icon('case'));
+$('shop').onclick=()=>shop();
+$('reset').onclick=()=>{
+  show('reset','This browser only','Reset career?',`
+    <p>This will erase your city wallet, tools, payslips and debrief answers. Copy your answers first. Your separate clinic and 2D saves will stay in place.</p>
+    <div class="buttons"><button id="cancel">Keep career</button><button class="danger" id="erase">Reset career</button></div>`);
+  $('cancel').onclick=()=>modal.close();
+  $('erase').onclick=()=>{
+    try {
+      localStorage.removeItem(PENDING_KEY);
+      localStorage.removeItem(CITY_KEY);
+      location.replace('./index.html'+(params.get('dev')==='1'?'?dev=1':''));
+    } catch {stopSaving(storageMessage);}
+  };
+};
+
+render();
+if(returned?.slip)showSlip(returned.slip);
+if(params.get('dev')==='1') {
+  $('dev').hidden=false;
+  const updateMetrics=()=>{
+    const d=$('scene').dataset;
+    $('metrics').textContent=map?`Frame ${d.triangles} triangles / ${d.calls} calls · Peak ${d.peakTriangles} / ${d.peakCalls}`:'Illustrated fallback';
+  };
+  new MutationObserver(updateMetrics).observe($('scene'),{attributes:true});
+  updateMetrics();
+  $('simulate').onclick=()=>{
+    if(readOnly)return;
+    try {
+      reportJob({visitId:'visit.1',checksMet:6,checksTotal:6,cablesUsed:2,failedTests:1,
+        randomChanges:0,observedBeforeFix:true,completedAt:new Date().toISOString()});
+      location.assign(cityReturnUrl());
+    } catch {stopSaving(storageMessage);}
+  };
+}
