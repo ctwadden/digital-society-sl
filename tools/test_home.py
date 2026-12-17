@@ -1,6 +1,7 @@
 """Verify release behavior, canonical IDs and local assets, including JS-disabled delivery."""
 import copy
 import json
+import re
 from html.parser import HTMLParser
 from pathlib import Path
 from build_home import ROOT, build
@@ -63,5 +64,13 @@ try:
     build_games(bad); raise RuntimeError('Unknown game accepted')
 except AssertionError:
     pass
-print('PASS: games page, '+str(len(ids))+' game switches, home link only when a game is released.')
+# Released game pages are student pages: no teacher-only section, notes or controls inside them (Chad, 17 Dec 2026).
+TEACHER_BLOCK=re.compile(r'>\s*For teachers\b|class="[^"]*\bteacher\b[^"]*"|>\s*Teacher (notes?|guide|answers?|only)\b|data-act="unlock"', re.I)
+for g in json.loads((ROOT/'course-home/games.json').read_text())['games']:
+    target=ROOT/g['url']; folder=target if target.is_dir() else target.parent
+    for f in sorted(folder.rglob('*')):
+        if f.suffix not in ('.html','.js') or 'test' in f.name or 'node_modules' in f.parts: continue
+        hit=TEACHER_BLOCK.search(f.read_text(errors='ignore'))
+        assert not hit, f'Teacher-only content on a student game page: {f.relative_to(ROOT)}: {hit.group(0)!r}'
+print('PASS: games page, '+str(len(ids))+' game switches, home link only when a game is released, no teacher sections inside game pages.')
 print('PASS: 40 visibility states, invalid ID, anchors/assets, 16 canonical sprint IDs, no student-home teacher links.')

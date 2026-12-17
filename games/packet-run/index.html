@@ -120,8 +120,6 @@ h1{font-size:2.6rem;letter-spacing:.02em}
 .level .best{font-size:.85rem;color:#c7d4ee}
 .level.boss{border-color:#a44bff;background:linear-gradient(135deg,#2b1745,#16263f)}
 .stars{color:var(--accent);letter-spacing:2px}
-details.teacher{background:var(--bg2);border-radius:12px;padding:10px 14px;margin-top:14px}
-details.teacher summary{cursor:pointer;font-weight:700}
 .toggles{display:flex;gap:8px;flex-wrap:wrap}
 .toggle[aria-pressed="true"]{background:#2a6fdb;color:#fff;border-color:#2a6fdb}
 
@@ -1112,7 +1110,7 @@ const opts = {
   sound: true,
   calm: window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches,
   relaxed: false,
-  teacherUnlock: false
+  teacherUnlock: new URLSearchParams(location.search).has('unlock')
 };
 document.body.classList.toggle('calm', opts.calm);
 
@@ -1789,11 +1787,7 @@ function renderTitle() {
   </div>
   <h2 style="margin-top:20px">Pick a level</h2>
   <div class="levels">${levels}${boss}</div>
-  <p class="muted" style="color:#b9c6e0">Your best scores stay on this device only. Scores are for fun and practice, never a mark.</p>
-  <details class="teacher"><summary>For teachers</summary>
-    <p>Networks L4 “Follow the message” (route, device, protocol, policy) and L6 “Security” (threats, defences and their limits). All network facts come from the Sprint 4 Route Builder card block. New players see Packet School (a 3-minute animated explainer and 4 quick checks) before their first run; anyone can replay it. 15-minute use: 3 min Packet School together, 8 min play (Text, then Email), 4 min debrief pasted where you ask. Full notes are in the README.</p>
-    <button class="btn ghost small" data-act="unlock">Unlock all levels for this visit</button>
-  </details>`;
+  <p class="muted" style="color:#b9c6e0">Your best scores stay on this device only. Scores are for fun and practice, never a mark.</p>`;
   const f = app.querySelector('[data-autofocus]'); if (f) f.focus();
 }
 
@@ -2016,7 +2010,6 @@ document.addEventListener('click', e => {
     case 'sound': opts.sound = !opts.sound; S ? render() : renderTitle(); if (opts.sound) sfx.coin(); break;
     case 'calm': opts.calm = !opts.calm; document.body.classList.toggle('calm', opts.calm); S ? render() : renderTitle(); break;
     case 'relaxed': opts.relaxed = !opts.relaxed; renderTitle(); app.querySelector('[data-act="relaxed"]').focus(); break;
-    case 'unlock': opts.teacherUnlock = true; renderTitle(); break;
     case 'play': if (!Object.keys(loadBest()).length && !opts.schoolDone) openSchool(() => startRun(id, false)); else startRun(id, false); break;
     case 'boss': startRun(null, true); break;
     case 'quit': S = null; clearInterval(timer); renderTitle(); break;

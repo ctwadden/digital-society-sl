@@ -101,7 +101,7 @@ Route Builder guardrails, which still apply:
 2. **8 min.** Students play Text, then Email. Fast finishers replay for 3 stars or go on to Amazon order.
 3. **4 min.** Each student writes the debrief and pastes it where you ask, for example a Classroom question. Take two "defence and limit" sentences into a quick class discussion.
 
-Use **Unlock all levels for this visit** (under *For teachers* on the title screen) to demo a later level. It is not saved.
+To demo a later level, open the game with `?unlock` on the end of the address (…/games/packet-run/?unlock). It unlocks every level for that visit only and is not saved. There is no teacher section on the student page.
 
 ### January extension: Hacker vs Defender (two players, one device)
 
