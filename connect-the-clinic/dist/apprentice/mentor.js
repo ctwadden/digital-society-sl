@@ -57,7 +57,7 @@ function nextStep(view,level){
     'install.role.reception':['Theo needs a computer at the desk.','Click the empty desk spot and pick a computer from the van. Think: he sits there all day — does it need to move?','Choose the desktop: it has an Ethernet port and suits a fixed desk. Then plug a power cord into its power inlet.'],
     'install.infra.switch':['Everything needs somewhere to meet.','Install the switch in the equipment closet and give it power.','Click the closet shelf, choose a switch, then hold a power cord and plug its power inlet.'],
     'install.role.records':['Bookings live on the service host.','Put the service host on the closet rack and power it.','Click the rack spot, choose the server, and plug in its power cord.'],
-    'cable.desk':['The desk computer is on an island.','Run Ethernet from the desk computer to the switch.','Hold a patch cable, plug the desk computer’s RJ45 port, then any free switch port.'],
+    'cable.desk':['The desk computer is on an island.','Run Ethernet from the desk computer to the switch.','Press on the desk computer and drag to the switch. That runs a patch cable between them.'],
     'cable.host':['Bookings still can’t reach the desk.','The service host needs its own cable to the switch.','Patch cable: service host RJ45 → a free switch port.'],
     'test.desk':['Don’t tell Theo it works — show him.','Use the service tester from the desk computer.','Choose “Test from the desk computer” in the tester. Read the result and the route it records.'],
     'inspect.desk':['Before you change anything, look.','Inspect the desk computer and compare its settings with the network card on the closet door.','Use the inspection light on the desk computer. Read its address and mask, then the card.'],
@@ -170,13 +170,21 @@ const KIND_LINES={
   wearable:{ok:'Wearable. A small embedded computer built for one job. It can’t replace a workstation.',why:'It’s worn on the body and does one small job.'}};
 function trainingLine(view){
   const t=view.training,last=t?.last;
-  if(!last){
+  const line=trainingLineFor(view,t,last);
+  return line.text?line:trainingSummary(t);
+}
+// Mags always says something at the Training Centre: when the last action has no line of its own, she sums up the cards.
+function trainingSummary(t){
+  {
     const cards=t.stations.filter(s=>s.card&&(t.gate!==true||s.unlocks.length)),earned=cards.filter(s=>s.earned).length;
     if(t.gate?.startsWith?.('full')&&!earned)return {mood:'explaining',text:'Training Centre. Before you ride with me, you earn cards here: the Cable wall and Device locker open the first visit, the Network rack opens the second, and the Parts bench comes before your own van. Read the handbook page, do the practical, ask me anything. Nothing here costs you.'};
     if(!earned)return {mood:'explaining',text:'Training Centre. Before you ride with me, you earn two cards: the Cable wall and the Network rack. Read the handbook page, do the practical, and ask me anything. Nothing here costs you.'};
     if(earned<cards.length)return {mood:'pleased',text:`${earned} of ${cards.length} cards earned. Each one opens something at the depot.`};
     return {mood:'pleased',text:t.gate?.startsWith?.('full')?'Every card I need from you. You’re ready to ride along.':'Both cards. You’re ready to ride along. The other stations are extra practice.'};
   }
+}
+function trainingLineFor(view,t,last){
+  if(!last)return trainingSummary(t);
   if(last.kind==='predict')return {mood:last.code==='PREDICT_OK'?'pleased':'thinking',text:last.code==='PREDICT_OK'?PAIR_LINES[last.pairId]:PAIR_HINT[PAIR_ANSWER[last.pairId]]};
   if(last.kind==='why')return {mood:last.code==='WHY_OK'?'pleased':'thinking',text:WHY_LINES[last.reasonId]};
   if(last.kind==='part'){const l=PART_LINES[last.partId];return {mood:last.code==='PART_OK'?'pleased':'thinking',text:last.code==='PART_OK'?l.ok:l.bad};}

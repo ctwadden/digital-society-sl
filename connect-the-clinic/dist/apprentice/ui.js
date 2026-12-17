@@ -223,7 +223,7 @@ export function mountApprenticeUI(root,handlers){
     if(!(view.at==='site'||view.at==='training')||!view.visit||view.visit.finished)return '';
     const held=view.held;
     const cables=CABLES.map(c=>`<button type="button" class="ll-cable ${held===c.type?'is-held':''} c-${c.type}" data-act="hold" data-cable="${c.type}" aria-pressed="${held===c.type}" ${dis()}><i aria-hidden="true"></i><span>${c.label}<small>${c.hint}</small></span></button>`).join('');
-    const pending=view.pendingEnd?`One end in ${esc(roleLabel(byId(view.pendingEnd.deviceId)?.roleId)||'a device')}. Choose the other device’s port.`:held?`Holding: ${esc(CABLES.find(c=>c.type===held)?.label)}. Choose a device, then a socket.`:'Pick a cable, or use a tool.';
+    const pending=view.pendingEnd?`One end in ${esc(roleLabel(byId(view.pendingEnd.deviceId)?.roleId)||'a device')}. Choose the other device’s port.`:held?`Holding: ${esc(CABLES.find(c=>c.type===held)?.label)}. Drag from one device to another to plug it in.`:'To run a network cable, drag from one device to another. Or pick a cable first.';
     return `<div class="ll-bag-inner" role="toolbar" aria-label="Tool bag"><span class="ll-bag-title">Tool bag</span>${cables}<span class="ll-bag-sep" aria-hidden="true"></span>${btn('panel','<i class="t-test" aria-hidden="true"></i><span>Service tester</span>',`data-panel="tester" ${dis()}`,'ll-tool')}${held?btn('release','Put cable back',dis(),'ll-btn ll-quiet'):''}<p class="ll-bag-status">${pending}</p></div>`;
   }
 
@@ -651,6 +651,7 @@ export function mountApprenticeUI(root,handlers){
     set('hotspots',hotspots());set('bubbles',bubbles());set('bag',bag());set('mentor',mentor());set('panel',panelHtml());set('overlay',overlay());
     root.querySelector('.ll-game').classList.toggle('is-yard',view.at==='yard');
     root.querySelector('.ll-game').classList.toggle('is-training',view.at==='training');
+    root.querySelector('.ll-game').classList.toggle('is-holding',!!view.held&&view.at!=='yard');
     const line=mentorLine(view).text;if(line&&line!==lastLineKey){lastLineKey=line;R('live').textContent=`Mags: ${line}`;}
     if(focusKey){const again=[...root.querySelectorAll('[data-act],[name]')].find(el=>focusSignature(el)===focusKey);if(again&&document.activeElement!==again)again.focus({preventScroll:true});}
     const dialog=root.querySelector('[role=dialog],[role=alertdialog]');
@@ -668,7 +669,7 @@ export function mountApprenticeUI(root,handlers){
     if(a==='close-panel'){panel=null;selected=null;return render();}
     if(a==='modal')return openDialog(()=>{modal=d.modal;render();});
     if(a==='close-modal')return closeDialogs();
-    if(a==='select'){selected=d.device;return openPanel('device');}
+    if(a==='select'){if(view.held==='power'&&byId(d.device)){selected=d.device;return act({type:'PLUG',deviceId:d.device,socketId:`${d.device}.power`});}selected=d.device;return openPanel('device');}
     if(a==='slot'){selected=`slot:${d.role}`;return openPanel('device');}
     if(a==='training'){station=null;panel='overview';return act({type:'OPEN_TRAINING'});}
     if(a==='station'){station=d.station;return openPanel('station');}
@@ -768,6 +769,76 @@ export function mountApprenticeUI(root,handlers){
     if(g.dataset.deviceId&&byId(g.dataset.deviceId)){selected=g.dataset.deviceId;openPanel('device');return;}
     if(g.dataset.roleSlot&&view.roleOptions.some(o=>o.roleId===g.dataset.roleSlot)){selected=`slot:${g.dataset.roleSlot}`;openPanel('device');}
   });
+
+  // ---------- DRAG A CABLE ----------
+  // Run a cable the way you would in real life: press on one device, drag to another and let go.
+  // It uses the cable in your hand, or an Ethernet patch if your hand is empty. The engine still
+  // marks every plug, so a phone cord or HDMI dragged to a switch is the same mistake as before.
+  // The click route (choose a cable, a device, then a socket) stays for keyboards and screen readers.
+  let drag=null,swallowClick=false;
+  const canDrag=()=>(view.at==='site'||(view.at==='training'&&inDrill()))&&view.visit&&!view.visit.finished&&!readOnly()&&!busy;
+  const deviceAt=(x,y)=>{
+    for(const el of document.elementsFromPoint(x,y)){
+      const hot=el.closest?.('.ll-hot[data-act="select"]');if(hot&&root.contains(hot))return hot.dataset.device;
+      const g=el.closest?.('.ll-scene [data-device-id]');if(g&&root.contains(g)&&byId(g.dataset.deviceId))return g.dataset.deviceId;
+    }
+    return null;
+  };
+  const hotFor=id=>[...root.querySelectorAll('.ll-hot[data-act="select"]')].find(h=>h.dataset.device===id)||null;
+  function centreOf(id,wrap){const h=hotFor(id);if(!h)return null;const r=h.getBoundingClientRect(),w=wrap.getBoundingClientRect();return {x:r.left+r.width/2-w.left,y:r.top+r.height/2-w.top};}
+  function socketFor(d,cable){
+    const eth=d.ports.filter(p=>p.medium==='ethernet');
+    if(cable==='hdmi'||cable==='usb'){const s=deviceSockets(d).find(s=>s.kind===cable);if(s)return s.id;}
+    if(eth.length)return (eth.find(p=>!p.cableId)||eth[0]).id;
+    const radio=d.ports.find(p=>p.medium!=='ethernet');return radio?radio.id:`${d.id}.power`;
+  }
+  function drawDrag(){
+    const wrap=root.querySelector('.ll-scene-wrap');if(!wrap||!drag)return;
+    let svg=wrap.querySelector('.ll-drag-line');
+    if(!svg){svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('class','ll-drag-line');svg.setAttribute('aria-hidden','true');wrap.appendChild(svg);}
+    const a=centreOf(drag.from,wrap)||drag.start,b=drag.at,sag=Math.min(80,Math.hypot(b.x-a.x,b.y-a.y)*.25);
+    const cable=view.held||'ethernet';
+    svg.innerHTML=`<path class="c-${cable}" d="M${a.x},${a.y} Q${(a.x+b.x)/2},${(a.y+b.y)/2+sag} ${b.x},${b.y}"/><circle cx="${a.x}" cy="${a.y}" r="7"/><circle class="plug" cx="${b.x}" cy="${b.y}" r="9"/>`;
+    root.querySelectorAll('.ll-hot.is-drop').forEach(h=>h.classList.remove('is-drop'));
+    if(drag.over&&drag.over!==drag.from)hotFor(drag.over)?.classList.add('is-drop');
+  }
+  function endDrag(){drag=null;root.querySelector('.ll-drag-line')?.remove();root.querySelectorAll('.ll-hot.is-drop,.ll-hot.is-drag-from').forEach(h=>h.classList.remove('is-drop','is-drag-from'));root.querySelector('.ll-game')?.classList.remove('is-dragging');}
+  async function runCable(fromId,toId){
+    const from=byId(fromId),to=byId(toId);if(!from||!to)return;
+    if(view.held==='power'){status={tone:'error',text:'A power cord runs from the wall to one device. Click the device, then its power inlet.'};return render();}
+    if(!view.held||(view.pendingEnd&&view.pendingEnd.deviceId!==fromId)){const r=await act({type:'HOLD_CABLE',cableType:view.held||'ethernet'});if(!r?.accepted)return;}
+    const cable=view.held;
+    if(!(view.pendingEnd&&view.pendingEnd.deviceId===fromId)){
+      const r1=await act({type:'PLUG',deviceId:fromId,socketId:socketFor(from,cable)});
+      if(!r1?.accepted||r1.code!=='FIRST_END')return;
+    }
+    const target=byId(toId);if(!target)return;
+    const r2=await act({type:'PLUG',deviceId:toId,socketId:socketFor(target,cable)});
+    if(r2?.accepted&&r2.code==='CABLE_CONNECTED'){selected=null;if(panel==='device')panel=null;render();R('live').textContent=`Cable run from ${roleLabel(from.roleId)||'device'} to ${roleLabel(target.roleId)||'device'}.`;}
+  }
+  root.addEventListener('pointerdown',e=>{
+    if(e.button!==0||!canDrag())return;
+    const id=deviceAt(e.clientX,e.clientY);if(!id)return;
+    const wrap=root.querySelector('.ll-scene-wrap').getBoundingClientRect();
+    drag={from:id,x0:e.clientX,y0:e.clientY,start:{x:e.clientX-wrap.left,y:e.clientY-wrap.top},at:null,moved:false,over:null,pid:e.pointerId};
+  });
+  root.addEventListener('pointermove',e=>{
+    if(!drag||e.pointerId!==drag.pid)return;
+    if(!drag.moved){if(Math.hypot(e.clientX-drag.x0,e.clientY-drag.y0)<10)return;drag.moved=true;hotFor(drag.from)?.classList.add('is-drag-from');root.querySelector('.ll-game')?.classList.add('is-dragging');}
+    e.preventDefault();
+    const wrap=root.querySelector('.ll-scene-wrap').getBoundingClientRect();
+    drag.at={x:e.clientX-wrap.left,y:e.clientY-wrap.top};drag.over=deviceAt(e.clientX,e.clientY);drawDrag();
+  });
+  const finishDrag=e=>{
+    if(!drag||e.pointerId!==drag.pid)return;
+    const d=drag;endDrag();if(!d.moved)return;
+    swallowClick=true;setTimeout(()=>{swallowClick=false;},400);
+    const to=e.type==='pointerup'?deviceAt(e.clientX,e.clientY):null;
+    if(to&&to!==d.from)runCable(d.from,to);
+    else if(e.type==='pointerup'){status={tone:'error',text:to?'Both ends are on the same device. Drag to a different device.':'Let go on another device to plug the other end in.'};render();}
+  };
+  window.addEventListener('pointerup',finishDrag);window.addEventListener('pointercancel',finishDrag);
+  root.addEventListener('click',e=>{if(swallowClick){e.stopPropagation();e.preventDefault();swallowClick=false;}},true);
 
   const ready=loadArt().then(()=>{if(!closed)render();});
   render();

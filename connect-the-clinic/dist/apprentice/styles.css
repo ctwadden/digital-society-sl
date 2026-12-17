@@ -224,3 +224,26 @@
 .ll-m-verdict{font-weight:700;margin:6px 0;padding:4px 8px;border-radius:6px}
 .ll-m-verdict.ok{background:#e7f4f1;color:#17675f}
 .ll-m-verdict.bad{background:#fbe9e5;color:#8f2f20}
+
+/* Drag a cable from one device to another (17 Dec 2026) */
+.ll-drag-line{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:5;overflow:visible}
+.ll-drag-line path{fill:none;stroke:#2f7fc1;stroke-width:6;stroke-linecap:round;filter:drop-shadow(0 2px 2px #0005)}
+.ll-drag-line path.c-phone{stroke:#d8cfb8}.ll-drag-line path.c-hdmi{stroke:#1d1d1d}.ll-drag-line path.c-usb{stroke:#9aa6ad}
+.ll-drag-line circle{fill:#fff;stroke:#14353a;stroke-width:3}.ll-drag-line circle.plug{fill:#f2b705}
+.ll-game:not(.is-yard) .ll-hot[data-act="select"],.ll-scene [data-device-id]{touch-action:none}
+.ll-game:not(.is-yard) .ll-hot[data-act="select"]{cursor:grab}
+.ll-game.is-dragging,.ll-game.is-dragging *{cursor:grabbing!important;user-select:none}
+.ll-game.is-dragging .ll-hot[data-act="select"] span{opacity:1}
+.ll-hot.is-drop::before{background:#f2b705;box-shadow:0 0 0 4px #fff,0 0 0 7px #f2b705}
+.ll-hot.is-drag-from::before{box-shadow:0 0 0 4px #2f7fc1,0 2px 6px #0004}
+
+/* Labels you can read without hovering, and a tool bag that fits one row on a Chromebook (17 Dec 2026) */
+.ll-bag-inner{gap:6px}
+.ll-cable,.ll-tool{padding:6px 8px}
+.ll-game.is-training .ll-hot span,.ll-game.is-holding .ll-hot[data-act="select"] span{opacity:1}
+.ll-game.is-training .ll-hot span{font-size:.76rem;padding:3px 7px}
+/* Sam's bubble sits above Sam, the charge nurse's below, so the two never cover each other (17 Dec 2026) */
+.ll-bubble.who-reception{transform:translate(-50%,calc(-100% - 26px))}
+.ll-bubble.who-reception::after{left:50%;right:auto;top:auto;bottom:-8px;transform:translateX(-50%);border:8px solid transparent;border-top-color:#fffdf7;border-bottom:0}
+.ll-bubble.who-reception{transform:translate(-82%,calc(-100% - 26px))}
+.ll-bubble.who-reception::after{left:82%}
