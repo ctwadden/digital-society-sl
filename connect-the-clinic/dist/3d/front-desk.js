@@ -28,11 +28,11 @@ function showDevice(id){const d=view.devices.find(d=>d.id===id);if(!d)return;car
  if(view.inspections.some(i=>i.deviceId===id))body.append(el('p',`Address: ${d.address||'Not used'} · Mask: ${d.mask}. ${d.ports.filter(p=>p.medium==='ethernet').length} Ethernet ports.`));
  body.append(el('p','Link lights: off when unpowered; amber when the far end has no power; green when both ends have power. A green light is not a service test.'));
 }
-function connectionCard(id){cardDevice=null;const d=view.devices.find(d=>d.id===id);const body=openCard(`Connect ${d.label}`);body.append(el('p','Choose a socket on this device, then a socket on the other device. You can try any cable in the tool bag.'));
+function connectionCard(id){cardDevice=null;const d=view.devices.find(d=>d.id===id);const body=openCard(`Connect ${d.label}`);body.append(el('p','Pick the port at the other end. An Ethernet cable goes from this device to it. To try a different cable, pick it in the tool bag first.'));
  for(const p of d.ports.filter(p=>p.medium==='ethernet'))body.append(button(`Start at ${p.label}${p.cableId?' (used)':''}`,()=>{if(!view.held)send(hold('ethernet'));send(plug(id,p.id));connectionCard(id);}));
  if(!d.ports.some(p=>p.medium==='ethernet'))body.append(el('p','This device has no Ethernet port. You can change the device from its info card.'));
  if(view.pendingEnd)body.append(el('p','First end plugged in. Choose the other end below.'));
- for(const other of view.devices.filter(o=>o.id!==id)){body.append(el('h3',other.label));for(const p of other.ports.filter(p=>p.medium==='ethernet'))body.append(button(`${p.label}${p.cableId?' (used)':''}`,()=>{send(plug(other.id,p.id));if(!view.pendingEnd&&!view.held)closeCard();else connectionCard(id);}));}
+ for(const other of view.devices.filter(o=>o.id!==id)){body.append(el('h3',other.label));for(const p of other.ports.filter(p=>p.medium==='ethernet'))body.append(button(`${p.label}${p.cableId?' (used)':''}`,()=>{if(!view.pendingEnd){const own=d.ports.find(q=>q.medium==='ethernet'&&!q.cableId);if(own){if(!view.held)send(hold('ethernet'));send(plug(id,own.id));}}send(plug(other.id,p.id));if(!view.pendingEnd&&!view.held)closeCard();else connectionCard(id);}));}
 }
 function render(){const focus=document.activeElement?.dataset.focus;const devices=$('devices');devices.replaceChildren();$('visit-title').textContent=view.visit.title;$('goal').textContent=view.visit.goal;$('checks').replaceChildren(...view.checks.map(c=>{const li=el('li',c.label,c.met?'met':'');li.title=c.detail;return li;}));$('mags').textContent=mentorLine(view).text;$('theo').textContent=staffLines(view).filter(l=>l.person==='reception').map(l=>`${l.name}: “${l.text}”`).join(' ');$('appointments').hidden=view.staff.reception!=='working';$('complete').hidden=!view.canFinish;$('held').textContent=inspection?'Inspection light ready':view.pendingEnd?'One end in · choose the other':view.held?`${tools.find(t=>t[0]===view.held)?.[1]} in hand`:'Choose a tool or grab a port';
  for(const[type]of tools){const b=document.querySelector(`[data-tool="${type}"]`);b.setAttribute('aria-pressed',String(type==='inspect'?inspection:view.held===type));}room?.setReduced($('reduce').checked);room?.setTool(view.held);room?.update(view);
@@ -101,3 +101,8 @@ try{room=createRoom($('canvas-host'),{install,talk,
 if(room){$('looks').hidden=false;$('walk-hint').hidden=false;}
 closeups=createCloseups({getView:()=>view,send,batch,room:()=>room,host:$('room'),reduced:()=>$('reduce').checked});
 render();
+
+// Cover the empty canvas and unplaced labels until the first full render.
+{const host=document.getElementById('canvas-host'),cover=document.getElementById('room-loading');
+ const done=()=>{if(host?.dataset.firstRenderMs){cover.hidden=true;return true;}};
+ if(cover&&!done()&&globalThis.MutationObserver)new MutationObserver((_,o)=>{if(done())o.disconnect();}).observe(host,{attributes:true});}

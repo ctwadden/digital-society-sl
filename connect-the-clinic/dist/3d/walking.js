@@ -143,6 +143,14 @@ export function createWalk() {
         return true;
       }
     }
+    // Still boxed in (a doorway, a corner): Mags hops to the nearest free
+    // spot beside the player, so the player can never get stuck behind her.
+    let best=null;
+    for(const r of [.75,.95,1.2,1.5])for(let i=0;i<24;i++){
+      const a=i*Math.PI/12,q={x:next.x+r*Math.cos(a),z:next.z+r*Math.sin(a)};
+      if(walkable(q)&&distance(q,player)>=.65&&distance(q,next)>=.65&&(!best||distance(q,mags)<distance(best,mags)))best=q;
+    }
+    if(best){Object.assign(mags,best);tracked=null;return true;}
     return false;
   }
   function move(next){
