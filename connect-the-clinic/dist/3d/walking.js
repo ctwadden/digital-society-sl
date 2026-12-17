@@ -5,6 +5,7 @@ export const mentorStart = {x:-.42, z:2.51};
 export const reach = 1.22;
 const floor = [-4.69, 4.77, -3.17, 3.22];
 const blocks = [
+  [-5, .81, -3.6, -2.29],         // waiting seats, cooler and coat stand
   [-4.34, .34, -.49, 1.79],        // reception desk
   [-3.76, -2.35, -.88, .4],       // chair and Theo
   [.75, 1.45, -3.6, -1.28],       // back wall of the closet

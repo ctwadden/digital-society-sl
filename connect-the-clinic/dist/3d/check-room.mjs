@@ -64,7 +64,23 @@ assert.equal(deriveApprenticeship(state).lastResult.code,'PHONE_CORD_IN_RJ45');
 room.leaveCloseup();flush();
 console.log('PASS: real Three close-up port raycast routes telephone drop to the engine mistake.');
 
-function geometryBudget(){let triangles=0,calls=0;function walk(o){if(!o.visible)return;if(o.isMesh&&o.material.visible!==false){triangles+=(o.geometry.index?.count||o.geometry.attributes.position.count)/3;calls++;}for(const c of o.children)walk(c);}walk(scene);assert(triangles<60000,'procedural geometry triangle bound');assert(calls<150,'visible mesh submission bound');return {triangles,calls};}
+function geometryBudget(){
+ let triangles=0,calls=0;
+ scene.traverseVisible(o=>{
+   if(!o.material?.visible)return;
+   if(o.isSprite){triangles+=2;calls++;return;}
+   if(o.isLine){calls++;return;}
+   if(!o.isMesh)return;
+   triangles+=(o.geometry.index?.count||o.geometry.attributes.position.count)/3*(o.isInstancedMesh?o.count:1);
+   calls++;
+ });
+ assert(triangles<60000,'procedural geometry triangle bound');
+ assert(calls<150,'visible mesh submission bound');
+ return {triangles,calls};
+}
+assert(!walkable({x:-3.49,z:-2.98})&&!walkable({x:-1.57,z:-3.01})&&!walkable({x:.52,z:-2.98}),
+  'the chairs, cooler and coat stand are outside the walking route');
+assert(walkable({x:-3.49,z:-2.1}),'keep the aisle behind Theo open');
 room.update(deriveApprenticeship(state));flush();console.log('Geometry-only room bounds:',geometryBudget());
 const service=v.devices.find(d=>d.roleId==='role.records');
 function visible(predicate) {

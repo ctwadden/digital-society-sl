@@ -6,15 +6,15 @@ const V=(x,y,z)=>new T.Vector3(x,y,z);
 const ink='#13252b', edge='#849d9b', metal='#c5d3cb', dark='#263f46', gold='#ffd06b';
 const wire={ethernet:'#1199ad',power:'#1b282c',phone:'#e4d7b6',usb:'#507baa',hdmi:'#c26835'};
 
-export function createEquipment(root) {
-  const coating=new T.MeshStandardMaterial({vertexColors:true,roughness:.72,metalness:.08,toneMapped:false});
+export function createEquipment(root,art) {
+  const coating=new T.MeshStandardMaterial({vertexColors:true,roughness:.61,metalness:.12,envMapIntensity:.28,toneMapped:false});
   const glow=new T.MeshBasicMaterial({color:'#65ffd3',toneMapped:false});
   const pickOnly=new T.MeshBasicMaterial({visible:false});
   const hits=[],marks=[],sockets=[],plugs=new Map(),keys=[];
   let moving=null, press=null, frame=null, device=null, view=null, corner=false;
   const group=parent=>{const g=new T.Group();parent.add(g);return g;};
   function reset() {
-    root.traverse(o=>o.geometry?.dispose());
+    root.traverse(o=>{if(!o.isSprite)o.geometry?.dispose();});
     root.clear(); root.position.set(0,0,0); root.quaternion.identity(); root.scale.setScalar(1);
     hits.length=marks.length=sockets.length=keys.length=0;
     plugs.clear(); moving=press=frame=null;
@@ -180,6 +180,7 @@ export function createEquipment(root) {
               const color=p.link==='up'?'#72ff93':p.link==='down'?'#ffb14c':'#718083';
               box(ink,x+side*.055,y+.091,.058,.045,.024,.014);
               box(color,x+side*.055,y+.091,.07,.031,.015,.01);
+              if(p.link!=='off')art.halo(root,[x+side*.055,y+.091,.081],color,.081);
             }
           } else if(power) {
             for(const [dx,dy] of [[-.053,.012],[.053,.012],[0,-.022]])
@@ -241,6 +242,8 @@ export function createEquipment(root) {
         mark('key-'+i,0,.002,w,.1,testerKeys[i],'key',key,.058);
       }
     });
+    // The moulded plate sits below the recessed display, key caps and screws.
+    art.print(root,'tester',[0,.006,.085],[.684,.878],'#ed782a','paint');
     mark('brand',0,.411,.52,.064,'LANTERN  /  LINE','brand');
     mark('lcd',0,.094,.594,.47,'','screen',root,.133);
   }

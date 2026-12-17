@@ -1,3 +1,56 @@
+# Ticket 5 · Clinic art direction · 17 December 2026
+
+**Partial.** The art and rendering changes are in the local prototype. The original room was captured in Brave. The updated WebGL frame, browser performance and classroom review are still open. Baseline was `ffa6acd` on `clinic-module-3`. The engine, action IDs, shared apprenticeship files, vendor build and live entry are unchanged.
+
+## Art choice
+
+I chose [concept B](art/concept-b.webp) for its ink edges, warm faces and large blocks of teal and orange. Those details match the friendly shapes in the apprenticeship’s [mailroom](../apprentice/img/picture-it/net-switch.webp) and [filing desk](../apprentice/img/picture-it/devices-server.webp) illustrations. The honey floor in reception and the seafoam vinyl in the closet also help a player see where the cable needs to go. [Concept A](art/concept-a.webp) has appealing soft edges, but its continuous wood floor gives less help with that distinction. The playable room uses B’s harbour window, dark teal trim and bright work jacket alongside rounded furniture. Only installed equipment gets live lights or user cables.
+
+## What changed
+
+- `clinic.js` builds the cutaway, the window and six patches of sunlight, the waiting bench, cooler, coat stand, plants, desk items, light fittings, rack, cable tray, passive patch panel and labelled storage. Three chairs, the ceiling fixtures, patch sockets, tray ties, cartons, light patches and fixed contact shadows use instances. Rigid paint is batched. The static patch panel has no interactive ports or link lamps.
+- `finishes.js` builds the shared rounded shells, local texture cache, lamp halos, marine backdrop and warm 128 × 64 procedural environment filtered with PMREM on supported WebGL contexts. The scene uses sRGB output, ACES tone mapping, hemisphere fill, one window key and no shadow maps. The inspection light remains local to the close-up. Vertex colours darken the wall bases and floor under furniture. Missing maps keep solid finishes, a simple smile or a hidden optional badge.
+- `room.js`, `equipment.js` and `people.js` apply the surfaces. The three face prints follow curved head geometry. Walking, head orientation during movement, the carried plug, staff response and reduced motion use the existing joints and controller. A slightly more oblique starting angle shows the depth of the room. `walking.js` reserves the new furniture strip behind Theo.
+- [Art manifest](art/manifest.json) records exact built-in imagegen prompts, placement, alt text, dimensions, alpha and bytes. There are two concept studies and 20 runtime WebPs, including separate four- and eight-port prints. The chosen port count and active LEDs come from the existing view. The sign and printed numbers duplicate information in HTML. The screen, keyboard, simple fallback smile, stock labels, shadows, glow and environment are generated locally in code. No runtime image service or additional library is required.
+
+| Action | What the player should see | Alternative control |
+| --- | --- | --- |
+| Install a switch | The installed case shows its own four or eight numbered openings. Empty spots have no device print. | Devices & connections → Install |
+| Power the desk | The screen brightens. The waiting clock remains until the model reports working reception. | Power in the device panel |
+| Connect Ethernet | A powered local port with a connected, unpowered peer shows amber. With both ends powered it shows green. The tester is still required to confirm service. | Choose Ethernet and activate both sockets |
+| Inspect or test | Physical sockets and keys remain pickable. The LCD and route text follow the existing results. | Close-up → Keyboard controls, or T |
+| Walk past the waiting area | The back aisle stays open and both walkers avoid the furniture. | All equipment work can be completed from the panel |
+
+## Observed checks
+
+- **Pass** · Node v24.15.0 checked all 15 JS and MJS files with `node --check`, including vendored Three r149. `git diff --check` passed. `npm test` from this folder passed 334 of 334 with zero skips, cancellations or failures.
+- **Pass** · `node check-flow.mjs` completed the 19-action route, including the rejected phone cord, all six checks, working bookings and a stale result after power removal.
+- **Pass** · `node check-room.mjs` exercised real geometry and raycasts with a stub renderer. Both canvas sizes passed framing, opening clearances, port drops, tester controls, motion, pending cable, 147 destination pairs and panel completion. The check now counts instances and sprites and checks the new obstacles and aisle. It does not render WebGL.
+- **Pass** · Pillow decoded every WebP. All four transparent prints had alpha ranging from 0 to 255. No image exceeded 1024 pixels. The HTTP server returned identical bytes for all 23 images. Runtime images total **299,796 bytes**. The entire art directory, including concepts, manifest and baseline capture, is **615,527 bytes**.
+- **Pass within the fixture** · A separate in-memory Node run used the same Three scene with WebPs decoded by `dwebp` in a texture-loader fixture. It replaced the switch, powered it, reconnected both ends and passed the test. A second run simulated failed wood and Mags requests, observed two failed loads and zero outstanding requests, verified the fallback face and completed the visit. A temporary CPU projection of the meshes and map coordinates helped check placement. One focused adjustment moved the fixture clear of the sign, narrowed the bevel on long pieces, and batched the contact shadows and box labels. The projection was not used as a browser screenshot.
+
+| Powered and connected fixture | Triangles | Visible submissions |
+| --- | ---: | ---: |
+| Room with four ports | 39,730 | 105 |
+| Tester over four-port room | 42,838 | 111 |
+| Room with eight ports | 39,874 | 117 |
+| Tester over eight-port room | 42,982 | 123 |
+| Eight-port room with packet | 39,884 | 122 |
+
+These are counts from scene traversal after the adjustment. They exclude the renderer’s background pass and cannot establish GPU cost, frame rate or first-render time.
+
+## Browser evidence and handoff
+
+**Before only.** Opened the existing `dist/opening-shift.html` and the prototype via loopback HTTP in Brave on macOS. The existing check page completed the panel route with reduced motion at 1366 × 768 and reported DPR 2. Its settled baseline room measured 10,610 triangles and 101 calls on `#canvas-host`. [Before](art/before.webp) is the game canvas at 1024 × 546, without DOM overlays.
+
+**After not captured.** Headless Chrome exited with SIGABRT during macOS application registration. After baseline capture, native Brave and Safari returned `cgWindowNotFound` and Chrome timed out. The separate browser host was unavailable. Updated WebGL counters, the under-three-second first render, console, actual lighting, pointer feel and missing-asset behaviour in a browser remain unverified. No physical Chromebook, screen reader, touchscreen, 200% zoom or independent classroom test was run.
+
+**Lead integration.** Keep the two new modules and the runtime WebPs beside the existing prototype as laid out here. Serve the course root as in [README](README.md) and open [the browser check](check-browser.html). Run both sizes and confirm the completion card, zero missing textures, under 60,000 triangles, under 150 calls and first render under 3,000 ms on a mid-range laptop. The probe now waits for pending textures and reports navigation-to-first-render and first textured frame from `#canvas-host`. Capture the settled Room canvas at 1366 × 768 with the default camera for `art/after.webp` and add the capture to the manifest. Use [the playable entry](front-desk.html) for the walk, drag, tester and keyboard review. No deployment, storage migration or test registration is needed.
+
+Scope references included the studio glossary, Weekend Routine, connected-unit and privacy standards, IB Digital Society visual teaching and Operation 7 references, game handoff, worker contract and job 05. Used the shared connected-unit guidance, learning-simulation-interface, ds-3d-scene and imagegen. This is a game-art ticket. No lesson package, narration or new outcomes were produced. Package and link validators were not run. **ALIGNMENT PENDING**.
+
+---
+
 # Ticket 4 · Walking technician · 17 December 2026
 
 **Builder handoff for the lead.** Tested the local Visit 1 prototype on the `clinic-module-3` worktree at base `41cbfc7`. This section covers the walking build. Earlier reports below describe their own versions. No changes to the shared engine, vendor file, live entry, storage, curriculum mappings or publishing.

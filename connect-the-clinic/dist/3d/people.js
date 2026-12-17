@@ -1,11 +1,11 @@
-// Original Lantern Line figures. One draw per joint, including the shoes,
-// facial features, jacket trim and cross-body bag. +Z faces forward.
+// Original Lantern Line figures. Rigid geometry is merged per joint.
+// The curved face print and jacket badges follow those joints. +Z faces forward.
 const T=globalThis.THREE;
 const looks=[
   ['#ba724e','#292127','curls'],['#f0be91','#9b4626','crop'],['#814c35','#211b26','bun']
 ];
-export function createPeople(scene,{ball,box,cylinder,rounded,shadow,plug}) {
-  const fabric=new T.MeshStandardMaterial({vertexColors:true,roughness:.82});
+export function createPeople(scene,{ball,box,cylinder,rounded,shadow,art,plug}) {
+  const fabric=new T.MeshStandardMaterial({vertexColors:true,roughness:.86,envMapIntensity:.19});
   function joint(parent,x,y,z) {
     const g=new T.Group();g.position.set(x,y,z);parent.add(g);return g;
   }
@@ -16,7 +16,7 @@ export function createPeople(scene,{ball,box,cylinder,rounded,shadow,plug}) {
       o.updateMatrix();
       const g=o.geometry.index?o.geometry.toNonIndexed():o.geometry.clone();
       g.applyMatrix4(o.matrix);
-      const rgb=o.material.color.clone().convertSRGBToLinear();
+      const rgb=o.material.color;
       positions.push(...g.attributes.position.array);normals.push(...g.attributes.normal.array);
       for(let i=0;i<g.attributes.position.count;i++)colors.push(rgb.r,rgb.g,rgb.b);
       o.removeFromParent();g.dispose();
@@ -38,11 +38,13 @@ export function createPeople(scene,{ball,box,cylinder,rounded,shadow,plug}) {
       cylinder(leg,'#294553',[0,-.32,0],[.115,.64,.12]);
       rounded(leg,'#203435',[0,-.61,.075],[.235,.158,.34]);
       rounded(leg,'#15282c',[0,-.694,.077],[.246,.046,.36]);
+      for(const y of [-.584,-.543])box(leg,'#fcb760',[0,y,.226],[.129,.017,.033]);
       merge(leg);legs.push(leg);
       const arm=joint(body,.34*side,1.23,0);
       ball(arm,shirt,[0,-.185,0],[.117,.283,.129]);
       if(!seated)cylinder(arm,'#ff952d',[0,-.21,0],[.122,.085,.134]);
       ball(arm,skin,[0,-.45,.014],[.10,.124,.106]);
+      if(!seated)cylinder(arm,'#134645',[0,-.361,0],[.096,.092,.11]);
       merge(arm);arms.push(arm);
     }
     ball(body,shirt,[0,1.035,0],[.35,.418,.247]);
@@ -62,23 +64,44 @@ export function createPeople(scene,{ball,box,cylinder,rounded,shadow,plug}) {
         rounded(body,'#d48a43',[.24,.731,.125],[.15,.228,.183]);
       }
     }
-    merge(body);
-    ball(head,skin,[0,0,0],[.254,.287,.246]);
-    ball(head,hair,[0,.174,-.045],[.275,.165,.261]);
-    for(const side of [-1,1]){
-      ball(head,skin,[side*.242,-.014,0],[.05,.067,.053]);
-      ball(head,'#132930',[side*.093,.014,.228],[.026,.035,.019]);
-      box(head,'#622f2a',[side*.028,-.118,.221],[.063,.018,.022]).rotation.z=.27*side;
+    if(seated){
+      for(const sign of [-1,1])box(body,'#24645d',[sign*.073,1.225,.192],[.032,.338,.032]).rotation.z=.374*sign;
+      rounded(body,'#fff5d9',[0,1.009,.25],[.146,.125,.024]);
+    }else{
+      box(body,'#18423d',[0,1.087,.245],[.021,.425,.018]);
+      rounded(body,'#ffe9ab',[-.156,1.214,.194],[.138,.138,.048]);
     }
-    ball(head,skin,[0,-.046,.248],[.044,.04,.039]);
+    merge(body);
+    if(!seated)art.print(body,'lantern',[-.156,1.214,.221],[.132,.133],'#ffffff','decal');
+    // Project the print onto a curved patch just above the skin. It turns
+    // with the original head joint instead of billboarding to the camera.
+    head.rotation.x=-.255;
+    if(seated)head.rotation.y=-.53;
+    head.scale.setScalar(1.17);
+    ball(head,skin,[0,0,0],[.254,.287,.246]);
+    ball(head,hair,[0,.196,-.063],[.278,.177,.269]);
+    ball(head,hair,[0,.035,-.143],[.252,.233,.137]);
+    for(const side of [-1,1]){
+      ball(head,skin,[side*.249,-.018,0],[.05,.067,.053]);
+      ball(head,hair,[side*.229,.099,.015],[.048,.123,.072]);
+      if(name==='Mags')ball(head,'#ffc654',[side*.274,-.066,.024],[.027,.033,.025]);
+    }
+    ball(head,skin,[0,-.049,.246],[.031,.032,.025]);
     if(style==='curls'){
       for(let i=0;i<8;i++){
         const a=i*Math.PI/4;
         ball(head,hair,[.197*Math.cos(a),.197+.024*(i%2),.19*Math.sin(a)],[.115,.119,.104]);
       }
     }else if(style==='bun')ball(head,hair,[0,.307,-.196],[.157,.156,.147]);
-    else ball(head,hair,[-.08,.191,.137],[.19,.093,.112]).rotation.z=.31;
+    else {
+      ball(head,hair,[-.091,.211,.126],[.185,.089,.116]).rotation.z=.33;
+      ball(head,hair,[.114,.218,.133],[.145,.082,.103]).rotation.z=-.44;
+    }
     merge(head);
+    const id=seated?'theo':you?'technician':'mags';
+    const mask=new T.SphereGeometry(1,12,8,Math.PI/2-.909,1.818,1.008,1.415);
+    const face=art.print(head,id,[0,0,0],[],'#ffffff','decal',mask);
+    face.scale.set(.258,.292,.251);
     return {root,body,arms,legs,head,phase:0,base:body.position.y,yaw};
   }
   const theo=make('Theo',-3.05,-.15,1.35,['#d49a73','#3b302b','crop']);
@@ -97,7 +120,7 @@ export function createPeople(scene,{ball,box,cylinder,rounded,shadow,plug}) {
     const type=held;
     if(you){
       hold(null);
-      you.root.traverse(o=>{if(o.material===fabric)o.geometry.dispose();});
+      you.root.traverse(o=>{if(o.material===fabric||o.material?.isMeshStandardMaterial&&o.material.transparent)o.geometry.dispose();});
       you.root.removeFromParent();
     }
     you=make('You',0,0,-.48,looks[index]);hold(type);

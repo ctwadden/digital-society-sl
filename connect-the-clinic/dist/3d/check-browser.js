@@ -28,8 +28,11 @@ async function display(i) {
     frame.contentDocument.querySelectorAll('[data-focus^="closeup-"]')[d].click();
     if(i>2)click('[data-control="'+views[i]+'"]');
   }
+  const c=find('#canvas-host'),deadline=performance.now()+5000;
+  while(+c.dataset.artPending>0&&performance.now()<deadline)await paint();
   await paint();
-  const c=find('#canvas-host'),{triangles,drawCalls}=c.dataset;
+  const {triangles,drawCalls,artPending,artMissing}=c.dataset;
+  if(+artPending||+artMissing)throw Error('Art incomplete in '+views[i]+' · pending '+artPending+' · missing '+(artMissing||0));
   if(!triangles||!drawCalls)throw Error('No renderer counters for '+views[i]);
   if(+triangles>=60000||+drawCalls>=150)throw Error('Over budget in '+views[i]+': '+triangles+' / '+drawCalls);
   return views[i]+' '+triangles+' / '+drawCalls;
@@ -39,7 +42,9 @@ async function measure(){
     const rows=[];
     for(let i=0;i<views.length;i++)rows.push(await display(i));
     await display(6);
-    status.textContent=frame.width+' × 768 · triangles / calls · DPR '+devicePixelRatio+'\n'+rows.join('   ');
+    const {firstRenderMs,artReadyMs}=find('#canvas-host').dataset;
+    status.textContent=frame.width+' × 768 · triangles / calls · DPR '+devicePixelRatio+
+      ' · first render '+firstRenderMs+' ms · first fully textured frame '+artReadyMs+' ms\n'+rows.join('   ');
   }catch(error){status.textContent=error.message;}
 }
 async function start(){
