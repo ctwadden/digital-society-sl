@@ -19,6 +19,17 @@
       "learn_first": "Teaching cards before each station and before the hospital visit"
     },
     {
+      "id": "game-clinic-3d",
+      "category": "story",
+      "title": "Harbour Street Clinic 3D",
+      "description": "Walk through a 3D clinic as the network technician. Set up the front desk computer, switch and server, plug in the cables, and test the booking service with Mags at your side.",
+      "url": "connect-the-clinic/dist/3d/front-desk.html",
+      "topics": ["3.3 Computers", "3.4 Networks"],
+      "play": "On your own",
+      "time": "About 20 minutes",
+      "learn_first": "Opening Shift training cards"
+    },
+    {
       "id": "game-house-rules",
       "category": "quick",
       "title": "House Rules",
