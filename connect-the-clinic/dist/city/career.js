@@ -7,7 +7,7 @@ const answers = a => Array.isArray(a) && a.length === 3 && a.every(s => typeof s
 export const ready = a => answers(a) && a.every(s => s.trim().length > 0);
 
 function visitNumber(value) {
-  const match = /^(?:visit\.)?([123])$/.exec(String(value));
+  const match = /^(?:visit\.)?([1-6])$/.exec(String(value));
   return match ? Number(match[1]) : null;
 }
 function validResult(r) {
@@ -34,8 +34,10 @@ export function summary(state) {
   const slips = receipts.map(x => payslip(x.result));
   const wallet = 150 + slips.reduce((n,s) => n+s.total,0)
     - state.owned.reduce((n,id) => n+tools[id].price,0);
-  const done = [1,2,3].filter(id => ready(state.paid[id]?.submitted)).length;
-  const rank = done === 3 ? 1 : 0;
+  const submitted = id => ready(state.paid[id]?.submitted);
+  const done = [1,2,3,4,5,6].filter(submitted).length;
+  // Module 3 is not built yet. Senior Technician requires both live districts.
+  const rank = done === 6 ? 2 : [1,2,3].every(submitted) ? 1 : 0;
   return {wallet, done, rank, title:ranks[rank], stars:slips.filter(s => s.clean).length, day:1+slips.length};
 }
 
@@ -54,12 +56,14 @@ export function buy(state, id) {
   return {...state, owned:[...state.owned,id]};
 }
 export function canStart(state, job) {
-  return job.id <= 3 && state.owned.includes(job.tool);
+  return state.owned.includes(job.tool) &&
+    (job.id <= 3 || (job.id <= 6 && summary(state).rank >= 1));
 }
 
 export function settle(state, result) {
   const slip = payslip(result, !!state.paid[visitNumber(result?.visitId)]);
   if (!slip || slip.practice) return {state, slip};
+  if (slip.id >= 4 && !canStart(state,jobs.find(j=>j.id===slip.id))) return {state, slip:null};
   const receipt = {result, draft:['','',''], submitted:null};
   return {state:{...state, paid:{...state.paid,[slip.id]:receipt}}, slip};
 }
@@ -99,5 +103,5 @@ export function collectReturn(storage) {
   const next = settle(state,result);
   if (next.state !== state) saveCareer(storage,next.state);
   storage.removeItem(PENDING_KEY);
-  return {...next, message:next.slip ? '' : 'No payment. Return to the clinic and finish all the job checks.'};
+  return {...next, message:next.slip ? '' : 'No payment. Check the job’s rank, tools and test results.'};
 }

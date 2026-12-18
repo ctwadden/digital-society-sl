@@ -23,9 +23,14 @@ for(const job of jobs) {
   if(job.id<=3) {
     assert.equal(job.url,'../3d/front-desk.html?visit='+job.id+'&from=city');
     assert.equal(questions[job.id].length,3);
+  } else if(job.id<=6) {
+    assert.equal(job.url,'../street/index.html?job='+job.id+'&from=city');
+    assert.equal(job.tool,job.id===4?'tester':'wifi');
+    assert.equal(questions[job.id].length,3);
+    assert.ok(questions[job.id].every(pair=>pair.length===2 && pair.every(Boolean)));
   } else assert.equal(job.url,job.id===18?'../opening-shift.html':null);
 }
-console.log('PASS · 19 job cards, seven boards, four destinations and nine debrief prompts');
+console.log('PASS · 19 job cards, seven boards, seven destinations and 18 debrief prompts');
 
 assert.equal(summary(state).wallet,150);
 assert.equal(summary(state).day,1);
@@ -82,7 +87,7 @@ state=buy(state,'wifi');
 assert.equal(summary(state).wallet,160);
 assert.ok(canStart(state,jobs[1]) && canStart(state,jobs[2]));
 assert.equal(canStart(state,jobs[3]),false);
-console.log('PASS · analyser costs $250, Jobs 2 and 3 unlock, future jobs stay previews');
+console.log('PASS · analyser costs $250, Jobs 2 and 3 unlock, Residential street stays locked');
 
 assert.equal(writeDebrief(state,2,answer,true),state);
 state=writeDebrief(state,1,answer);
@@ -116,3 +121,33 @@ storage.setItem(CITY_KEY,'{"owned":[],"paid":{"1":{}}}');
 assert.throws(()=>loadCareer(storage));
 assert.equal(storage.getItem(CITY_KEY),'{"owned":[],"paid":{"1":{}}}');
 console.log('PASS · save/load, kit, exact answers and unfinished drafts round-trip, damaged save preserved');
+
+// A v1 ledger with only clinic receipts has exactly its original purchasing power.
+saveCareer(storage,state);
+state=loadCareer(storage);
+assert.equal(summary(state).wallet,150+360+420+580-100-250-175);
+const apprentice=structuredClone(state);
+apprentice.paid[2].submitted=null;
+const before=summary(state);
+for(const id of [4,5,6]) {
+  const job=jobs[id-1], r={...result,visitId:id,cablesUsed:id===5?0:1};
+  assert.equal(canStart(apprentice,job),false);
+  assert.equal(settle(apprentice,r).slip,null);
+  assert.equal(canStart({...state,owned:[]},job),false);
+  assert.equal(canStart(state,job),true);
+  assert.equal(payslip({...r,visitId:'visit.'+id}).base,[500,550,600][id-4]);
+  assert.equal(payslip({...r,checksMet:4}),null);
+  reportJob(r);
+  const collected=collectReturn(storage);
+  assert.equal(collected.slip.total,[570,630,670][id-4]);
+  assert.equal(summary(collected.state).rank,1);
+  assert.equal(settle(collected.state,r).slip.total,0);
+  state=writeDebrief(collected.state,id,answer,true);
+  assert.equal(summary(state).rank,id===6?2:1);
+  saveCareer(storage,state);
+}
+assert.deepEqual(summary(loadCareer(storage)),{wallet:before.wallet+1870,stars:5,day:7,done:6,rank:2,title:'Senior Technician'});
+assert.equal(canStart(state,jobs[6]),false);
+assert.equal(payslip({...result,visitId:7}),null);
+assert.deepEqual(loadCareer(storage).paid[6].submitted,answer);
+console.log('PASS · v1 wallet, tool and rank gates, residential pay +$1870, Day 7, five stars and six submitted debriefs for Senior Technician');

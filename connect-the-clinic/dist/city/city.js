@@ -114,9 +114,9 @@ if(!map) {
 }
 function renderHeader() {
   const {wallet,stars,title,day}=summary(state);
-  const rating=[0,1,2].map(i=>icon('star',i<stars)).join('');
+  const rating=[0,1,2,3,4,5].map(i=>icon('star',i<stars)).join('');
   $('stats').innerHTML=[
-    ['badge','Rank',title],['','Reputation',`<span class="stars" aria-label="${stars} out of 3 stars">${rating}</span>`],
+    ['badge','Rank',title],['','Reputation',`<span class="stars" aria-label="${stars} out of 6 stars">${rating}</span>`],
     ['wallet','Wallet',money(wallet)],['calendar','Workday','Day '+day]
   ].map(([name,label,value])=>`<div class="stat">${name?icon(name):''}<div><small>${label}</small><strong>${value}</strong></div></div>`).join('');
 }
@@ -132,7 +132,12 @@ function suggestion() {
     }
     return [getJob(id).problem,'View '+jobLabel(id),()=>openBoard(1,id)];
   }
-  return ['You’ve earned Technician rank. Revisit the clinic for free practice or explore the next districts.', 'View districts',()=>openBoard(null)];
+  for(const id of [4,5,6]) {
+    const paid=state.paid[id], job=getJob(id);
+    if(paid && !ready(paid.submitted))return ['Explain your results to '+job.client+'.', 'Debrief '+jobLabel(id),()=>debrief(id)];
+    if(!paid)return [job.problem,'View '+jobLabel(id),()=>openBoard(2,id)];
+  }
+  return ['You’ve earned Senior Technician rank. Revisit a job for practice.', 'View districts',()=>openBoard(null)];
 }
 function render() {
   const stats=summary(state);
@@ -155,15 +160,15 @@ function render() {
       <h2 tabindex="-1">City districts</h2><p class="sub">Choose a district to see its jobs.</p>
       <nav class="districts" aria-label="District job boards">${districts.map((d,id)=>{
         let hint=locks[id]?ranks[d.rank]:d.area;
-        if(id===1)hint='3 clinic jobs · '+Object.keys(state.paid).length+' complete';
+        if(id===1||id===2)hint='3 '+(id===1?'clinic':'residential')+' jobs · '+jobs.filter(j=>j.district===id && state.paid[j.id]).length+' complete';
         if(id===6)hint='Whole city · Capstone';
         return `<button class="district ${locks[id]?'locked':''}" data-id="${id}">
           <span class="emblem">${icon(d.icon)}</span><span><span class="name">${d.name}</span><small>${hint}</small></span>
           <span class="end">${icon(locks[id]?'lock':'right')}</span></button>`;
       }).join('')}</nav>
-      <div class="progress"><div class="progress-title"><b>${stats.done===3?'Technician earned':'Next rank · Technician'}</b><b>${stats.done} / 3</b></div>
-      <div class="track">${[1,2,3].map(i=>`<i class="${i<=stats.done?'done':''}"></i>`).join('')}</div>
-      ${stats.done===3?'All clinic debriefs complete.':'Finish all three clinic jobs and debriefs.'}</div>`;
+      <div class="progress"><div class="progress-title"><b>${stats.rank===2?'Senior Technician earned':'Next rank · '+ranks[stats.rank+1]}</b><b>${stats.done} / ${stats.rank?6:3}</b></div>
+      <div class="track">${(stats.rank?[1,2,3,4,5,6]:[1,2,3]).map(i=>`<i class="${i<=stats.done?'done':''}"></i>`).join('')}</div>
+      ${stats.rank===2?'All six debriefs complete.':stats.rank?'Finish all three residential jobs and debriefs.':'Finish all three clinic jobs and debriefs.'}</div>`;
     panel.querySelectorAll('.district').forEach(connectDistrict);
   } else {
     const d=districts[board];
@@ -207,7 +212,9 @@ function jobCard(j) {
     <h3 id="name-${j.id}">${j.title}</h3><b>${j.client}</b>
     <p>${j.problem}</p><div class="tags"><span>${icon('clock')} ≈ ${j.minutes} min</span><span>${icon('case')} ${tool.name}</span></div>
     <p class="sub">${j.terms}</p>`;
-  if(j.id<=3) {
+  if(j.district===2 && summary(state).rank<1) {
+    card.insertAdjacentHTML('beforeend','<p class="future">Reach Technician: finish the three clinic debriefs</p>');
+  } else if(j.id<=6) {
     if(paid) {
       const b=document.createElement('button');
       b.textContent=ready(paid.submitted)?'Review debrief':'Finish debrief';
@@ -314,12 +321,12 @@ function shop(focusTool) {
 function showSlip(s) {
   const r=s.result;
   const line=(name,n,explain='')=>`<div><dt>${name}<small>${explain}</small></dt><dd>${n>0?'+':''}${money(n)}</dd></div>`;
-  show('payslip','Harbour Street Clinic · Job '+s.id,'Payslip',`
+  show('payslip',getJob(s.id).client+' · Job '+s.id,'Payslip',`
     <h3>${s.practice?'Practice run, no pay':getJob(s.id).title}</h3>
     <p class="sub">${r.checksMet} of ${r.checksTotal} checks met. ${s.practice?'You’ve already been paid for this job.':''}</p>
     <dl class="receipt">${s.practice?'':[
       line('Base pay',s.base),
-      line('Parts used',-s.parts,r.cablesUsed+' cable'+(r.cablesUsed===1?'':'s')+' at $10 each'),
+      line('Parts used',-s.parts,r.cablesUsed+' × $10 per part'),
       line('Clean work bonus',s.clean,'At most one failed test and no random changes.'+(s.clean?' You earned a star.':'')),
       line('Evidence first bonus',s.evidence,'Inspect or test the fault before the repair.')
     ].join('')}
@@ -331,7 +338,7 @@ function showSlip(s) {
 function debrief(id) {
   const receipt=state.paid[id];
   if(!receipt)return;
-  show('debrief','Harbour Street Clinic · Job '+id,'Client debrief',`
+  show('debrief',getJob(id).client+' · Job '+id,'Client debrief',`
     ${questions[id].map(([q],i)=>`<label class="question">${i+1}. ${q}<textarea id="answer-${i}" rows="2"></textarea></label>`).join('')}
     <p class="handoff">Copy your answers into the Google Form your teacher posted. The Form is your record.</p>
     <p class="sub" id="draft-status">Only saved in this browser. Leave out names and private details.</p>
@@ -380,8 +387,8 @@ function debrief(id) {
     if(!commit(writeDebrief(state,id,draft,true)))return;
     render();
     const stats=summary(state);
-    show('done','Job '+id+' · Client debrief',stats.rank>oldRank?'You earned Technician rank!':'Debrief complete',`
-      <p>${stats.done} of 3 clinic debriefs complete. ${stats.rank?'You can explore Residential street and School and library.':'Finish all three for Technician rank.'}</p>
+    show('done','Job '+id+' · Client debrief',stats.rank>oldRank?'You earned '+stats.title+' rank!':'Debrief complete',`
+      <p>${stats.done} of ${stats.rank?6:3} debriefs complete. ${stats.rank===2?'Both districts complete.':stats.rank?'Finish Residential street for Senior Technician rank.':'Finish the clinic for Technician rank.'}</p>
       <p class="handoff">Copy your answers into the Google Form your teacher posted. The Form is your record.</p>
       <div class="buttons"><button id="review">Review answers</button><button class="primary" id="continue">City map ${icon('arrow')}</button></div>`);
     $('review').onclick=()=>debrief(id);

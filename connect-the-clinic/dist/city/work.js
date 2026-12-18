@@ -23,9 +23,10 @@ export const tools = {
 const clinic = 'Harbour Street Clinic';
 function job(id, district, title, client, problem, pay, terms, tool) {
   return {id, district, title, client, problem, pay, terms, tool, minutes:25,
-    url:id <= 3 ? '../3d/front-desk.html?visit='+id+'&from=city' : id === 18 ? '../opening-shift.html' : null};
+    url:id <= 3 ? '../3d/front-desk.html?visit='+id+'&from=city' :
+      id <= 6 ? '../street/index.html?job='+id+'&from=city' : id === 18 ? '../opening-shift.html' : null};
 }
-// Later offers are previews. Only clinic jobs can issue a city payslip.
+// Later offers are previews. Clinic and residential jobs issue city payslips.
 export const jobs = [
   job(1,1,'The front desk is dark',clinic,'Theo can’t open today’s bookings at reception.',300,'LAN, switch, Ethernet, client–server','tester'),
   job(2,1,'New computer, new rooms',clinic,'Theo’s new computer is offline and Ana needs Wi-Fi in both exam rooms.',400,'IP address, mask, access point, Wi-Fi','wifi'),
@@ -63,5 +64,20 @@ export const questions = {
     ['Why couldn’t Ana open the workspace even with her usual IP address? Trace the path from the tablet through the access point.', 'My first check showed… After the repair…'],
     ['How did your choice of access privileges affect Ana and Theo? Use one access test as evidence.', 'My test showed that… This matters to…'],
     ['Ms. Ruiz wants everyone to get in quickly. What would the clinic gain and risk by opening access to everyone?', 'I would tell Ms. Ruiz that… The trade-off is…']
+  ],
+  4:[
+    ['Trace a request from Nico’s console to the internet. What did the router and modem each do? Why did this ISP check the router’s MAC address?', 'On the home LAN, Nico’s console sent…'],
+    ['How did the same fault affect Mrs. Bell and Nico differently? Use both internet checks.', 'When the test stopped at… Mrs. Bell could not… while Nico…'],
+    ['The ISP registers one device per line. What might it gain, and what happens when the Bells replace their router?', 'Registration helps the ISP… but the Bells…']
+  ],
+  5:[
+    ['How do WPA encryption and guest isolation protect different parts of Rosa’s network? Use the capture and till tests.', 'On the Wi-Fi link… At the edge of the staff LAN…'],
+    ['Why does a fixed till address help Rosa after a restart? How does DHCP help a new customer?', 'The terminal looked for… while a customer’s phone…'],
+    ['Rosa wants easy Wi-Fi. What does the café gain and risk by adding a password and a separate guest network?', 'I would advise Rosa to… because… One cost for customers is…']
+  ],
+  6:[
+    ['Why could both computers print after a restart? Explain interoperability and the printer’s DHCP reservation by MAC address.', 'The shared protocol let… The reservation meant…'],
+    ['What happened to Jo’s files when Priya left with her laptop? How does the tablet’s Bluetooth PAN differ from the studio LAN?', 'When I tested the shared folder… The tablet connection…'],
+    ['Compare peer-to-peer and client–server for Priya and Jo. Which would you recommend, and what is the cost?', 'For this studio I recommend… My away test showed… The trade-off is…']
   ]
 };

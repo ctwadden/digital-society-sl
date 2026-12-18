@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en-CA">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Residential street · Lantern Line</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="street.css">
+  <script defer src="../3d/vendor/three.min.js"></script>
+  <script type="module" src="street.js"></script>
+</head>
+<body>
+  <header>
+    <a id="exit" href="../../../games/index.html">Games</a>
+    <div class="brand"><span class="kicker">Lantern Line · Residential street</span><h1 id="title"></h1></div>
+    <div class="actions">
+      <label><input id="motion" type="checkbox"> Reduce motion</label>
+      <button id="restart">Restart job</button>
+    </div>
+  </header>
+  <div id="warning" role="alert" hidden></div>
+  <main id="brief"></main>
+  <main id="game" hidden>
+    <section id="stage" aria-label="3D workplace">
+      <div id="scene" tabindex="0" aria-label="Walk with WASD or arrows. Use E or Space at a numbered stop. All stops are also in the site panel."></div>
+      <div class="location"><span id="place"></span><button id="reset">Reset view</button></div>
+      <div id="prompt"></div>
+      <div id="walk">Click to walk · WASD or arrows · E or Space to inspect</div>
+    </section>
+    <aside aria-label="Site controls">
+      <span class="kicker">On site</span>
+      <h2 id="goal" tabindex="-1"></h2>
+      <p id="tip"></p>
+      <div id="stops"></div>
+      <div class="tools">
+        <button id="bag"></button><button id="mags">Ask Mags</button>
+      </div>
+      <button id="tester" class="primary"></button>
+      <button id="finish" class="primary" hidden>Review completed job →</button>
+      <button id="review">Review field guide</button>
+      <small id="saved"></small>
+    </aside>
+  </main>
+  <div class="sr" id="live" role="status"></div>
+  <dialog id="dialog" aria-labelledby="heading">
+    <div class="row"><span class="kicker" id="category"></span><button id="close">Close ×</button></div>
+    <h2 id="heading" tabindex="-1"></h2>
+    <div id="body"></div><p id="feedback" role="status"></p>
+  </dialog>
+</body>
+</html>
