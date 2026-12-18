@@ -17,6 +17,22 @@ $('visit-heading').textContent=visitHeading;
 $('next-visit').hidden=leadMode;
 if(visitNumber===2)$('next-visit').textContent='Next: Visit 3';
 $('next-visit').onclick=()=>{globalThis.location.href='./front-desk.html?visit='+(visitNumber+1);};
+// City runs: finishing a visit pays the technician back in the city.
+const fromCity=params.get('from')==='city';
+const tally={cables:0,failed:0,changes:0,inspected:false};
+if(fromCity){
+  $('next-visit').hidden=true;
+  $('collect-pay').hidden=false;
+  $('collect-pay').onclick=async()=>{
+    const {reportJob,cityReturnUrl}=await import('../city/job-result.js');
+    const observed=visitNumber===3?!!view.fault?.observed:visitNumber===2||tally.inspected;
+    try{
+      reportJob({visitId:view.visit.id,checksMet:view.checks.filter(c=>c.met).length,checksTotal:view.checks.length,
+        cablesUsed:tally.cables,failedTests:tally.failed,randomChanges:tally.changes,observedBeforeFix:observed,completedAt:new Date().toISOString()});
+      globalThis.location.href=cityReturnUrl();
+    }catch{notice('Your pay could not be saved on this browser. Keep this tab open and try again.');}
+  };
+}
 if(wing){
   $('room').classList.add('visit-two');
   $('walk-title').textContent=leadMode?'VISIT 03 · YOU LEAD':'VISIT 02 · EXAM ROOMS';
@@ -45,7 +61,8 @@ const tools=[['ethernet','Ethernet'],['power','Power cord'],['hdmi','HDMI'],['us
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');$('reduce').checked=reduced.matches;reduced.addEventListener('change',e=>{$('reduce').checked=e.matches;room?.setReduced(e.matches);if(e.matches)room?.animateTest(null,true);});$('reduce').onchange=()=>{room?.setReduced($('reduce').checked);if($('reduce').checked)room?.animateTest(null,true);};
 function el(tag,text,cls){const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n;}
 function button(text,fn,key){const b=el('button',text);b.type='button';b.onclick=fn;if(key)b.dataset.focus=key;return b;}
-function notice(text){$('notice').textContent=text;}
+// The 3D game sends nothing anywhere: the Google Form is the student's record.
+function notice(text){if(/^Saved exactly as written for your teacher/.test(text))text='Note saved in this game. Copy it into your Google Form: the Form is what your teacher reads.';$('notice').textContent=text;}
 function byRole(role){return view.devices.find(d=>d.roleId===role);}
 function managerLine(){return staffLines(view).find(l=>l.person==='manager');}
 function managerCard(){
@@ -80,6 +97,14 @@ function inspectDrop(){
   inspection=false;send(inspect(ap.id));showDevice(ap.id);
 }
 function send(action,key){const held=view.held;const r=session.send(action);view=deriveApprenticeship(session.state);
+ if(r.accepted){
+  if(action.type==='HOLD_CABLE')tally.cables++;
+  if(action.type==='RELEASE_CABLE')tally.cables=Math.max(0,tally.cables-1);
+  if(action.type==='INSPECT_DEVICE')tally.inspected=true;
+  if(action.type==='RUN_TEST'&&view.latestTest&&!view.latestTest.pass)tally.failed++;
+  const t=action.action?.type;
+  if(t==='DISCONNECT_CABLE'||(visitNumber===3&&t==='SET_STATIC_ADDRESS'))tally.changes++;
+ }
  if(action.action?.type==='SET_STATIC_ADDRESS')settingsError=r.accepted?'':r.message;
  if(action.type==='RUN_TEST'||action.type==='RESTART_VISIT')settingsError='';
  notice(r.message);render();closeups?.render();if(action.type==='PLUG'){room?.plugFeedback(r,action.deviceId,action.socketId,held,key);closeups?.feedback(r);}return r;}
