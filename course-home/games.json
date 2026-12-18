@@ -19,10 +19,21 @@
       "learn_first": "Teaching cards before each station and before the hospital visit"
     },
     {
+      "id": "game-lantern-city",
+      "category": "story",
+      "title": "Lantern Line City",
+      "description": "Work as a network technician in Bellwater Harbour. Buy your tools, take jobs, fix networks in 3D, get paid and earn your next rank. Start with three jobs at Harbour Street Clinic.",
+      "url": "connect-the-clinic/dist/city/index.html",
+      "topics": ["3.3 Computers", "3.4 Networks"],
+      "play": "On your own",
+      "time": "About 25 minutes per job",
+      "learn_first": "Opening Shift training cards"
+    },
+    {
       "id": "game-clinic-3d",
       "category": "story",
       "title": "Harbour Street Clinic 3D",
-      "description": "Walk through a 3D clinic as the network technician. Set up the front desk computer, switch and server, plug in the cables, and test the booking service with Mags at your side.",
+      "description": "Play the three clinic visits in 3D without the city: set up the front desk, fix addresses and Wi-Fi, then lead a repair and decide who gets access.",
       "url": "connect-the-clinic/dist/3d/front-desk.html",
       "topics": ["3.3 Computers", "3.4 Networks"],
       "play": "On your own",

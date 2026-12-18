@@ -110,6 +110,11 @@
       "visible": true
     },
     {
+      "id": "game-lantern-city",
+      "title": "Lantern Line City",
+      "visible": true
+    },
+    {
       "id": "game-clinic-3d",
       "title": "Harbour Street Clinic 3D",
       "visible": true
