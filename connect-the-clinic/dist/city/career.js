@@ -1,5 +1,7 @@
 import {CITY_KEY, PENDING_KEY} from './job-result.js';
 import {jobs, tools, ranks} from './work.js';
+import {calls} from './calls.js';
+import {adviceBonus,validAdviceText,checklist} from './coaching.js';
 
 export const freshCareer = () => ({owned:[], paid:{}});
 const count = n => Number.isSafeInteger(n) && n >= 0;
@@ -28,6 +30,41 @@ export function payslip(result, practice = false) {
   return {id, practice, base, parts, clean, evidence, total:practice ? 0 : base-parts+clean+evidence, result};
 }
 
+// Job returns keep their original contract. Only a paid receipt can add advice.
+export function paidSlip(receipt) {
+  const slip=payslip(receipt.result);
+  const bonus=receipt.advice?.bonus ?? 0;
+  return {...slip,bonus,total:slip.total+bonus};
+}
+
+const optionExists=(id,option)=>typeof option==='string' && Object.hasOwn(calls[id].options,option);
+function validCall(id,r) {
+  const {advice,adviceDraft,clearExplainer}=r;
+  if(advice!==undefined && (!optionExists(id,advice?.option) || !validAdviceText(advice.text) ||
+      advice.bonus!==adviceBonus(id,advice.text)))return false;
+  if(adviceDraft!==undefined && (advice || typeof adviceDraft?.text!=='string' ||
+      !(adviceDraft.option==='' || optionExists(id,adviceDraft.option))))return false;
+  return clearExplainer===undefined || (clearExplainer===true && !!advice && ready(r.submitted));
+}
+
+export function writeAdvice(state,id,option,text,finish=false) {
+  const receipt=state.paid[id];
+  if(!receipt || receipt.advice || typeof text!=='string' ||
+    (!(option==='' && !finish) && !optionExists(id,option)))return state;
+  const updated={...receipt};
+  if(finish){
+    if(!validAdviceText(text))return state;
+    updated.advice={option,text,bonus:adviceBonus(id,text)};
+    delete updated.adviceDraft;
+  } else updated.adviceDraft={option,text};
+  return {...state,paid:{...state.paid,[id]:updated}};
+}
+
+export function waitingCalls(state) {
+  return jobs.filter(j=>calls[j.id] && state.paid[j.id] && !state.paid[j.id].advice)
+    .sort((a,b)=>new Date(state.paid[b.id].result.completedAt)-new Date(state.paid[a.id].result.completedAt));
+}
+
 // A cable count includes power leads in the clinic and all purchased parts
 // on the street. Only a connected NAS (five required studio checks) is needed.
 export function rating(receipt) {
@@ -49,14 +86,15 @@ export function rating(receipt) {
 // Money, time, stars and rank all come from the same first-completion receipts.
 export function summary(state) {
   const receipts = Object.values(state.paid);
-  const slips = receipts.map(x => payslip(x.result));
+  const slips = receipts.map(paidSlip);
   const wallet = 150 + slips.reduce((n,s) => n+s.total,0)
     - state.owned.reduce((n,id) => n+tools[id].price,0);
   const submitted = id => ready(state.paid[id]?.submitted);
   const done = [1,2,3,4,5,6].filter(submitted).length;
   // Module 3 is not built yet. Senior Technician requires both live districts.
   const rank = done === 6 ? 2 : [1,2,3].every(submitted) ? 1 : 0;
-  return {wallet, done, rank, title:ranks[rank], stars:receipts.reduce((n,r)=>n+rating(r).stars,0), day:1+slips.length};
+  const stars=receipts.reduce((n,r)=>n+rating(r).stars+(r.clearExplainer?1:0),0);
+  return {wallet, done, rank, title:ranks[rank], stars, day:1+slips.length};
 }
 
 export function shopReason(state, id) {
@@ -114,6 +152,10 @@ export function writeDebrief(state, id, draft, finish=false, comparison) {
   const receipt = state.paid[id];
   if (!receipt || !answers(draft) || (finish && !ready(draft))) return state;
   const updated = {...receipt, draft:[...draft], submitted:finish ? [...draft] : receipt.submitted};
+  // A badge stays earned through later edits. Re-finishing cannot stack stars.
+  if(finish && draft.every((text,i)=>checklist(id,receipt,i,text).items.every(item=>item.met))){
+    updated.clearExplainer=true;
+  }
   if(id<=3 && finish && ['matched','different'].includes(comparison))updated.comparison=comparison;
   return {...state, paid:{...state.paid,[id]:updated}};
 }
@@ -128,7 +170,7 @@ export function loadCareer(storage) {
       !Object.entries(state.paid).every(([id,r]) => {
         const slip = payslip(r?.result);
         return slip && String(slip.id) === id && answers(r.draft) &&
-          (r.submitted === null || ready(r.submitted));
+          (r.submitted === null || ready(r.submitted)) && validCall(id,r);
       })) throw new Error('Unreadable career');
   return state;
 }

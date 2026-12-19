@@ -7,7 +7,9 @@ import {readLook,rememberLook} from './look.js';
 import {reviewedPrediction} from '../street/rules.js';
 import {districts, ranks, jobs, tools, questions} from './work.js';
 import {freshCareer, loadCareer, saveCareer, collectReturn, summary, shopReason, buy,
-  canStart, nextJob, rating, ready, writeDebrief, payslip} from './career.js';
+  canStart, nextJob, rating, ready, writeDebrief, paidSlip, writeAdvice, waitingCalls} from './career.js';
+import {calls,chosen} from './calls.js';
+import {checklist,copyText,validAdviceText} from './coaching.js';
 import {reportJob, cityReturnUrl, CITY_KEY, PENDING_KEY} from './job-result.js';
 import {createHarbour} from './harbour.js';
 
@@ -17,6 +19,7 @@ const small = matchMedia('(max-width: 825px)');
 const params = new URLSearchParams(location.search);
 const modal = $('modal'), panel = $('panel');
 const paths = {
+  people:'M15 20v-2a6 6 0 0 0-12 0v2m6-10a4 4 0 1 0 0-8 4 4 0 0 0 0 8m7-7a4 4 0 0 1 0 7.5m2 2q4 1 4 7',
   phone:'M7 2h10q2 0 2 2v16q0 2-2 2H7q-2 0-2-2V4q0-2 2-2ZM10 5h4m-3 14h2',
   garage:'M2 20V8l10-5 10 5v12H2ZM6 20V10h12v10M6 14h12M6 17h12',
   clinic:'M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2ZM7 10h3V7h4v3h3v4h-3v3h-4v-3H7z',
@@ -138,12 +141,16 @@ function updatePhone(){
 }
 function renderHeader() {
   const {wallet,stars:total,title,day}=summary(state);
-  const n=day-1,average=n?(total/n).toFixed(1):'–';
+  const extra=Object.values(state.paid).filter(r=>r.clearExplainer).length;
+  const n=day-1,average=n?((total-extra)/n).toFixed(1):'–';
   $('stats').innerHTML=[
-    ['badge','Rank',title],['star','Reputation',average+' / 5'],
+    ['badge','Rank',title],['star','Reputation',average+' / 5'+(extra?' + '+extra+'★':'')],
     ['wallet','Wallet',`<span id="wallet">${money(wallet)}</span>`],['calendar','Workday','Day '+day]
   ].map(([name,label,value])=>`<div class="stat">${icon(name,name==='star')}<div><small>${label}</small><strong>${value}</strong></div></div>`).join('');
   const [tip,action,district]=suggestion(state);
+  const pending=waitingCalls(state)[0];
+  $('waiting-call').hidden=!pending;
+  $('waiting-call').onclick=pending?()=>clientCall(pending.id):null;
   $('tip').textContent=tip;
   $('next').innerHTML=`<span><small>Next job</small>${action}</span>${icon('arrow')}`;
   $('next').onclick=startNext;
@@ -162,9 +169,12 @@ function render() {
     pin.classList.toggle('target',id===marker);
     const fixed=jobs.filter(j=>j.district===id && state.paid[j.id]);
     const latest=fixed.sort((a,b)=>new Date(state.paid[b.id].result.completedAt)-new Date(state.paid[a.id].result.completedAt))[0];
+    const advised=fixed.find(j=>state.paid[j.id].advice);
+    const effect=advised && chosen(advised.id,state.paid[advised.id]).sign;
     const sign=latest?'Fixed by you · '+'★'.repeat(rating(state.paid[latest.id]).stars):'';
     if(sign)pin.insertAdjacentHTML('beforeend','<small class="sign">'+sign+'</small>');
-    pin.setAttribute('aria-label',(id===marker?'Next stop · ':'')+(sign?sign+' · ':'')+d.name+' · '+d.area+(locks[id]?', locked until '+ranks[d.rank]:'')+' · Open board');
+    if(effect)pin.insertAdjacentHTML('beforeend','<small class="effect">'+effect+'</small>');
+    pin.setAttribute('aria-label',(id===marker?'Next stop · ':'')+(sign?sign+' · ':'')+d.name+' · '+d.area+(effect?' · '+effect:'')+(locks[id]?', locked until '+ranks[d.rank]:'')+' · Open board');
     pin.title=d.name+' · '+d.area;
   });
   map?.update(locks,state.owned.includes('paint'));
@@ -232,6 +242,10 @@ function jobCard(j) {
   } else if(j.id<=6) {
     if(paid) {
       card.insertAdjacentHTML('beforeend','<div class="fixed">Fixed by you · '+stars(rating(paid).stars)+'</div>');
+      const call=document.createElement('button');
+      call.textContent=paid.advice?chosen(j.id,paid).sign+' · View outcome':'Client call waiting';
+      call.onclick=()=>clientCall(j.id);
+      card.append(call);
       const b=document.createElement('button');
       b.textContent=ready(paid.submitted)?'Review debrief':'Finish debrief';
       b.onclick=()=>debrief(j.id);
@@ -246,7 +260,7 @@ function jobCard(j) {
       const slip=document.createElement('button');
       slip.className='link';
       slip.textContent='View payslip';
-      slip.onclick=()=>showSlip(payslip(paid.result));
+      slip.onclick=()=>showSlip(paidSlip(paid));
       card.append(slip);
     }
   } else {
@@ -306,7 +320,8 @@ function show(kind,overline,title,content) {
 $('close').onclick=()=>modal.close();
 modal.addEventListener('close',()=>{
   finishPay?.();finishPay=null;
-  if(opener?.isConnected && opener!==document.body)opener.focus({preventScroll:true});
+  // The last waiting-call button stays connected but becomes hidden after payment.
+  if(opener?.isConnected && !opener.hidden && opener!==document.body)opener.focus({preventScroll:true});
   else if(!panel.contains(document.activeElement))$('next').focus({preventScroll:true});
 });
 function shop(focusTool) {
@@ -343,6 +358,7 @@ function shop(focusTool) {
 }
 function showSlip(s,animate=false) {
   const r=s.result;
+  const waiting=!s.practice && !state.paid[s.id].advice;
   const line=(name,n,explain='')=>`<div><dt>${name}<small>${explain}</small></dt><dd data-amount="${n}">${n>0?'+':''}${money(n)}</dd></div>`;
   show('payslip',getJob(s.id).client+' · Job '+s.id,'Payslip',`
     <h3>${s.practice?'Practice run, no pay':getJob(s.id).title}</h3>
@@ -351,42 +367,132 @@ function showSlip(s,animate=false) {
       line('Base pay',s.base),
       line('Parts used',-s.parts,r.cablesUsed+' × $10 per part'),
       line('Clean work bonus',s.clean,'At most one failed test and no random changes.'),
-      line('Evidence first bonus',s.evidence,'Inspect or test the fault before the repair.')
+      line('Evidence first bonus',s.evidence,'Inspect or test the fault before the repair.'),
+      line('Advice bonus',s.bonus??0,waiting?'Optional call waiting · up to $40.':'Paid once for your reasons, whatever you chose.')
     ].join('')}
     <div class="total"><dt>Take-home pay</dt><dd data-amount="${s.total}">${money(s.total)}</dd></div></dl>
     <div class="balance"><span>Wallet</span><b id="balance">${money(summary(state).wallet)}</b></div>
     ${s.practice?'':reviewCard(getJob(s.id),state.paid[s.id])}
-    <div class="buttons"><button class="primary" id="reflect">Continue to debrief ${icon('arrow')}</button></div>`);
+    <div class="buttons">
+      ${waiting?`<button class="primary" id="answer-call">${icon('phone')} Answer ${calls[s.id].caller}</button>`:''}
+      <button class="${waiting?'link':'primary'}" id="reflect">${waiting?'Debrief without calling':'Continue to debrief'} ${icon('arrow')}</button></div>`);
   if(animate)finishPay=animatePay(modal,s,summary(state).wallet,money,reduced);
+  if(waiting)$('answer-call').onclick=()=>clientCall(s.id);
   $('reflect').onclick=()=>{
     // A fresh return may reach the end of the animation before audio is unlocked.
     if(animate && !s.practice)sound('coin');
     debrief(s.id);
   };
 }
+function clientCall(id) {
+  const receipt=state.paid[id],call=calls[id];
+  if(receipt.advice)return consequence(id);
+  show('phone advice','Work phone · Job '+id,call.caller,`
+    <div class="call-brief"><h3>${call.question}</h3><p>${call.context}</p></div>
+    <fieldset id="options"><legend>What would you recommend?</legend>
+      ${Object.entries(call.options).map(([key,choice])=>`<label><input type="radio" name="choice" value="${key}">
+        <span><b>${key}.</b> ${choice.label}</span></label>`).join('')}
+    </fieldset>
+    <label class="reason" for="reason">Explain your advice in one to three sentences.</label>
+    <textarea id="reason" rows="3" aria-describedby="bonus-help call-save"
+      placeholder="I’d recommend this because… It helps… but…"></textarea>
+    <p class="handoff" id="bonus-help"><b>Advice bonus · up to $40</b><br>Earn $10 each for naming who’s affected, a cost or risk, a benefit and a reason linking them. Any choice can earn the full bonus.</p>
+    <p class="sub" id="call-save">Local draft only. Leave out private details. Your final choice is saved once.</p>
+    <div class="buttons"><button class="link" id="later">Debrief first</button>
+      <button class="primary" id="advise">Give advice ${icon('arrow')}</button></div>`);
+  const options=[...$('options').querySelectorAll('input')],reason=$('reason');
+  const selection=()=>options.find(input=>input.checked)?.value||'';
+  for(const input of options)input.checked=input.value===receipt.adviceDraft?.option;
+  reason.value=receipt.adviceDraft?.text??'';
+  function saveDraft(){
+    const savedDraft=commit(writeAdvice(state,id,selection(),reason.value));
+    $('call-save').textContent=savedDraft?'Draft saved in this browser. Your final choice is saved once.':'Draft not saved. Copy your advice before leaving.';
+    if(savedDraft)$('feedback').textContent='';
+  }
+  options.forEach(input=>input.onchange=saveDraft);
+  reason.oninput=saveDraft;
+  $('later').onclick=()=>debrief(id);
+  $('advise').onclick=()=>{
+    if(!selection()){
+      $('feedback').textContent='Choose an option before giving advice.';
+      options[0].focus();
+      return;
+    }
+    if(!validAdviceText(reason.value)){
+      $('feedback').textContent='Explain your choice in one to three sentences.';
+      reason.focus();
+      return;
+    }
+    if(!commit(writeAdvice(state,id,selection(),reason.value,true)))return;
+    render();
+    consequence(id);
+  };
+}
+
+function consequence(id){
+  const receipt=state.paid[id],choice=chosen(id,receipt),call=calls[id];
+  const slip=paidSlip(receipt);
+  show('outcome','Work phone · '+call.caller+' · Job '+id,'Two weeks later…',`
+    <p class="decision"><b>Your advice · ${receipt.advice.option}.</b> ${choice.label}</p>
+    <details class="why"><summary>Your reasons</summary><p class="words" id="your-words"></p></details>
+    <p class="story">${choice.story}</p>
+    <ul class="impacts" aria-label="Who felt the change">${choice.impacts.map(([symbol,who,effect])=>`
+      <li>${icon(symbol)}<b>${who}</b><span>${effect}</span></li>`).join('')}</ul>
+    <p class="alternative"><b>Another option would have</b> ${choice.alternative}</p>
+    <p class="reaction"><b>${call.caller}</b> “${choice.reaction}”</p>
+    <div class="row settlement"><span>Advice bonus <b>+${money(slip.bonus)}</b></span>
+      <span>Take-home pay <b>${money(slip.total)}</b></span><button id="updated-slip" class="link">View payslip</button></div>
+    <div class="buttons"><button class="primary" id="reflect">Continue to debrief ${icon('arrow')}</button></div>`);
+  $('your-words').textContent=receipt.advice.text;
+  $('updated-slip').onclick=()=>showSlip(slip);
+  $('reflect').onclick=()=>debrief(id);
+}
+
 function debrief(id) {
   const receipt=state.paid[id];
   if(!receipt)return;
   show('debrief',getJob(id).client+' · Job '+id,'Client debrief',`
     ${id<=3 && !receipt.comparison?`<label class="compare">Think back to your prediction. Did the test match it?
       <select id="comparison"><option value="">Choose if you made a prediction</option><option value="matched">Yes, it matched</option><option value="different">No, the result surprised me</option></select></label>`:''}
-    ${questions[id].map(([q],i)=>`<label class="question">${i+1}. ${q}<textarea id="answer-${i}" rows="2"></textarea></label>`).join('')}
-    <p class="handoff">Copy your answers into the Google Form your teacher posted. The Form is your record.</p>
+    ${questions[id].map(([q],i)=>`<section class="question">
+      <label for="answer-${i}">${q}</label>
+      ${i===2?`<p class="starter" id="advice-starter">${receipt.advice?
+        'I recommended '+receipt.advice.option+' “'+chosen(id,receipt).label+'” because… Looking back, I…':
+        '<button class="link" id="take-call">Client call waiting</button> · Optional for this debrief.'}</p>`:''}
+      <textarea id="answer-${i}" rows="2" aria-describedby="${i===2?'advice-starter ':''}hints-${i}"></textarea>
+      <div id="hints-${i}" class="hints" aria-live="polite" aria-atomic="true"></div></section>`).join('')}
     <p class="sub" id="draft-status">Only saved in this browser. Leave out names and private details.</p>
+    <p class="sub">Use the hints as you write. You can finish with hints still open. Copy into your teacher’s Google Form for review.</p>
     <div class="buttons"><button id="copy">${icon('copy')} Copy</button>
     <button class="primary" id="finish">Finish debrief ${icon('tick')}</button></div>`);
+  if($('take-call'))$('take-call').onclick=()=>clientCall(id);
+  function updateHints(i,field){
+    if(!field.isConnected)return;
+    const {items,expand}=checklist(id,receipt,i,field.value);
+    const hints=$('hints-'+i);
+    const content=(expand?'<p>Write a fuller sentence with an action to get feedback.</p>':'')+
+      '<ul>'+items.map(item=>`<li class="${item.met?'met':'nudge'}"><span aria-hidden="true">${item.met?'✓':'○'}</span>${item.label}</li>`).join('')+'</ul>';
+    if(hints.innerHTML!==content)hints.innerHTML=content;
+  }
   const fields=questions[id].map(([,starter],i)=>{
     const field=$('answer-'+i);
     field.placeholder=starter;
     field.value=receipt.draft[i];
+    updateHints(i,field);
     return field;
   });
   const responses=()=>fields.map(f=>f.value);
-  fields.forEach(field=>field.oninput=()=>{
-    if(commit(writeDebrief(state,id,responses()))) {
-      $('draft-status').textContent='Draft saved in this browser. Leave out names and private details.';
-      $('feedback').textContent='';
-    } else $('draft-status').textContent='Draft not saved. Copy your answers before leaving.';
+  fields.forEach((field,i)=>{
+    let timer;
+    field.oninput=()=>{
+      clearTimeout(timer);
+      timer=setTimeout(()=>updateHints(i,field),300);
+      $('manual-copy')?.remove();
+      if(commit(writeDebrief(state,id,responses()))) {
+        $('draft-status').textContent='Draft saved in this browser. Leave out names and private details.';
+        $('feedback').textContent='';
+      } else $('draft-status').textContent='Draft not saved. Copy your answers before leaving.';
+    };
   });
   $('copy').onclick=()=>copyAnswers(id,responses());
   $('finish').onclick=()=>{
@@ -417,24 +523,33 @@ function debrief(id) {
   };
 }
 async function copyAnswers(id,answers){
-    const text=questions[id].map(([question],i)=>question+'\n'+answers[i]).join('\n\n');
+    const text=copyText(id,state.paid[id],answers);
+    let field=$('manual-copy');
+    if(!field){
+      field=document.createElement('textarea');
+      field.id='manual-copy';
+      field.readOnly=true;
+      field.rows=12;
+      field.setAttribute('aria-label','Debrief and client advice for your Google Form');
+      $('body').append(field);
+    }
+    field.value=text;
+    field.focus();
+    field.select();
+    field.scrollTop=0;
+    field.scrollIntoView({block:'nearest'});
     try {
       await navigator.clipboard.writeText(text);
-      $('feedback').textContent='Copied. Paste your answers into your teacher’s Google Form.';
+      if(field.isConnected)$('feedback').textContent='Copied. Paste your answers into your teacher’s Google Form.';
     } catch {
-      let field=$('manual-copy');
-      if(!field) {
-        field=document.createElement('textarea');
-        field.id='manual-copy';
-        field.setAttribute('aria-label','Select and copy your answers');
-        $('body').append(field);
-      }
-      field.value=text;
-      field.focus();
-      field.select();
-      $('feedback').textContent='Use Ctrl+C or Command+C to copy the selected text.';
+      if(field.isConnected)$('feedback').textContent='Use Ctrl+C or Command+C to copy the selected text.';
     }
 }
+
+$('body').addEventListener('click',event=>{
+  const button=event.target.closest('[data-call]');
+  if(button)clientCall(Number(button.dataset.call));
+});
 
 $('career').insertAdjacentHTML('afterbegin',icon('badge'));
 $('career').onclick=()=>{

@@ -1,5 +1,12 @@
 import {summary,rating} from './career.js';
 import {jobs} from './work.js';
+import {calls,chosen} from './calls.js';
+
+export function clientReply(id,receipt){
+  const call=calls[id],choice=chosen(id,receipt);
+  return {id:(choice?'reply-':'call-')+id,job:id,sender:call.caller,
+    kind:choice?'Follow-up':'Client call',text:choice?.reaction ?? call.question};
+}
 
 // Message identities stay stable when an offer turns into a paid call.
 const clients={
@@ -46,6 +53,10 @@ export function messages(state){
   const current=rank?2:1;
   function addReceipt(j){
     const [,,sender,text]=clients[j.id];
+    const receipt=state.paid[j.id];
+    if(receipt.clearExplainer)out.push({id:'explainer-'+j.id,job:j.id,sender:'Mags',kind:'Mentor',
+      text:'Clear explainer! You traced a test, named who felt it and weighed your advice. That’s a reputation star.'});
+    out.push(clientReply(j.id,receipt));
     out.push(review(j,state.paid[j.id]),{id:'thanks-'+j.id,job:j.id,sender,kind:'Thanks',text});
   }
   paid.filter(j=>j.district===current).forEach(addReceipt);

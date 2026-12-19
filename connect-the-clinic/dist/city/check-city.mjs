@@ -2,9 +2,12 @@ import assert from 'node:assert/strict';
 import {jobs,tools,ranks,districts,questions} from './work.js';
 import {CITY_KEY,PENDING_KEY,reportJob,cityReturnUrl} from './job-result.js';
 import {messages} from './messages.js';
+import {calls,chosen} from './calls.js';
+import {adviceBonus,checklist,copyText,validAdviceText} from './coaching.js';
+import {careerPage,inbox,boardReviews} from './dispatch.js';
 import {frameMeter} from './graphics.js';
 import {freshCareer,rating,nextJob,goals,summary,settle,payslip,buy,canStart,shopReason,writeDebrief,
-  saveCareer,loadCareer,collectReturn} from './career.js';
+  saveCareer,loadCareer,collectReturn,paidSlip,writeAdvice,waitingCalls} from './career.js';
 
 const memory=new Map();
 const storage={
@@ -199,3 +202,98 @@ const stable=frameMeter(0,true,(_l,_a,n)=>assert.equal(n,0));
 const pretty=frameMeter(0,false,(_l,_a,n)=>assert.equal(n,0));
 for(let i=0;i<=50;i++){stable.tick(20*i);pretty.tick(40*i);}
 console.log('PASS · slow windows step down independently, idle gaps excluded, smooth Auto and manual Pretty stay put');
+
+// Ticket 11. The six-job save above predates calls, including an unfinished edit.
+const legacy=loadCareer(storage);
+assert.equal(waitingCalls(legacy).length,6);
+assert.match(careerPage(legacy,String),/Client call waiting/);
+assert.match(inbox(legacy),/data-call="1"/);
+assert.equal(summary(legacy).rank,2);
+const why='  Keep the cash because the clinic saves money now,\nbut patients risk delays.  ';
+for(const [text,expected] of [['',0],['Theo',10],['risk',10],['saves',10],['because',10],
+  ['so but however although which means',10],['risks cost money',10],['patients lose time',20],
+  ['Theo saves time but',30],[why,40]])assert.equal(adviceBonus(1,text),expected,text);
+assert.equal(validAdviceText('Ms. Ruiz saves money. A delay costs time. Is it worth it?'),true);
+assert.equal(validAdviceText('One. Two. Three. Four.'),false);
+for(const [key,text] of [['D',why],['__proto__',why],['B','  '],['B',null]])assert.equal(writeAdvice(legacy,1,key,text,true),legacy);
+const unpaid=freshCareer();
+assert.equal(writeAdvice(unpaid,1,'A',why,true),unpaid);
+const pending=writeAdvice(legacy,1,'B',why);
+saveCareer(storage,pending);
+assert.deepEqual(loadCareer(storage).paid[1].adviceDraft,{option:'B',text:why});
+assert.deepEqual(summary(pending),summary(legacy));
+assert.deepEqual(pending.paid[1].submitted,legacy.paid[1].submitted);
+const advised=writeAdvice(loadCareer(storage),1,'B',why,true);
+assert.deepEqual(advised.paid[1].advice,{option:'B',text:why,bonus:40});
+assert.ok(!('adviceDraft' in advised.paid[1]));
+assert.equal(waitingCalls(advised).length,5);
+assert.deepEqual(advised.paid[1].draft,legacy.paid[1].draft);
+assert.equal(paidSlip(advised.paid[1]).total,400);
+assert.deepEqual(summary(advised),{...summary(legacy),wallet:summary(legacy).wallet+40});
+saveCareer(storage,advised);
+assert.deepEqual(loadCareer(storage),advised);
+assert.equal(writeAdvice(advised,1,'A','a different reply',true),advised);
+assert.equal(settle(advised,result).slip.total,0);
+assert.equal(settle(advised,result).state,advised);
+for(const bonus of [-10,25,50,0]){
+  const damaged=structuredClone(advised);
+  damaged.paid[1].advice.bonus=bonus;
+  const raw=JSON.stringify(damaged);
+  storage.setItem(CITY_KEY,raw);
+  assert.throws(()=>loadCareer(storage),/Unreadable/);
+  assert.equal(storage.getItem(CITY_KEY),raw);
+}
+console.log('PASS · old v1 call, exact draft, four independent $10 cues, once-only payment, damaged bonuses refused');
+
+const allMet=(id,r,i,text)=>checklist(id,r,i,text).items.every(item=>item.met);
+for(const id of [1,2,3,4,5,6]){
+  assert.deepEqual(Object.keys(calls[id].options),['A','B','C']);
+  for(const key of ['A','B','C']){
+    const next=writeAdvice(legacy,id,key,why,true),r=next.paid[id],choice=chosen(id,r);
+    assert.equal(r.advice.bonus,40);
+    assert.equal(summary(next).wallet,summary(legacy).wallet+40);
+    assert.ok(choice.impacts.length>=3 && choice.impacts.length<=4);
+    assert.ok(choice.impacts.every(row=>row.length===3 && row.every(Boolean)));
+    assert.ok(choice.story && choice.alternative && choice.sign && choice.reaction);
+    assert.ok(inbox(next).includes(choice.reaction));
+    assert.ok(boardReviews(next,jobs[id-1].district).includes(choice.reaction));
+    assert.ok(allMet(id,r,2,'I recommended '+key+' “'+choice.label+'” because this saves time but it risks a delay later.'));
+    const copied=copyText(id,r,answer);
+    for(const part of [...answer,why,choice.label,choice.story,choice.alternative,choice.reaction])assert.ok(copied.includes(part));
+  }
+}
+console.log('PASS · all 18 options pay equally for the same advice, distinct stories, reactions, impact strips and Copy');
+
+const strong=[
+  'My test showed the desk computer sent a request through the switch to the server, then bookings opened.',
+  'Theo could open bookings again, so patients spent less time waiting for appointments at reception.',
+  'I recommended saving the money because the clinic keeps cash now, but another outage risks long delays.'
+];
+const weak=['The switch test passed.','Theo and patients.','Save money but risk.'];
+const receipt=advised.paid[1];
+for(let i=0;i<3;i++){
+  assert.ok(allMet(1,receipt,i,strong[i]));
+  assert.ok(checklist(1,receipt,i,weak[i]).items.every(x=>!x.met));
+  const part=[...strong];part[i]=weak[i];
+  assert.ok(!writeDebrief(advised,1,part,true).paid[1].clearExplainer);
+}
+const list=(i,text)=>checklist(1,receipt,i,text).items.map(x=>x.met);
+assert.deepEqual(list(0,'The switch server LAN test via the computer with a cable in the clinic.'),[false,false,false]);
+assert.deepEqual(list(0,'My test showed the router sent a request to the modem before the data arrived.'),[false,true,true]);
+assert.deepEqual(list(0,'The switch and the server are in the same room at the clinic reception desk.'),[true,false,false]);
+assert.deepEqual(list(1,'Theo can check the schedule again and Theo can get back to work.'),[true,true,false]);
+assert.deepEqual(list(2,'I chose option A because it saves money but risks losing a morning of work.'),[true,true,true,false]);
+assert.deepEqual(list(2,'I chose option B for the clinic and this is what I would do today.'),[false,false,false,true]);
+assert.ok(!writeDebrief(legacy,1,strong,true).paid[1].clearExplainer);
+assert.ok(!writeDebrief(advised,1,strong).paid[1].clearExplainer);
+const finished=writeDebrief(advised,1,strong,true);
+assert.equal(finished.paid[1].clearExplainer,true);
+assert.deepEqual(summary(finished),{...summary(advised),stars:summary(advised).stars+1});
+assert.equal(rating(receipt).stars,rating(finished.paid[1]).stars);
+assert.equal(messages(finished).filter(m=>m.id==='explainer-1'&&m.sender==='Mags').length,1);
+saveCareer(storage,finished);
+assert.deepEqual(summary(writeDebrief(loadCareer(storage),1,strong,true)),summary(finished));
+assert.deepEqual(summary(writeDebrief(finished,1,weak,true)),summary(finished));
+assert.ok(!copyText(1,legacy.paid[1],answer).includes('Client advice'));
+assert.ok(copyText(1,finished.paid[1],strong).includes('B. Save the money\n'+why));
+console.log('PASS · job terms, prose gate, distinct people, selected advice, ten hints, finish-only badge and one extra star');
