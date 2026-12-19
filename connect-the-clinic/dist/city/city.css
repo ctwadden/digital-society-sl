@@ -282,6 +282,30 @@ summary {cursor:pointer;color:var(--green);font-weight:700}
 .archive {border-bottom:1px solid var(--line);padding:13px 0}
 .archive summary {font-size:15px}
 .archive p {font-size:14px;margin:9px 0}
+.send-actions,.form-actions {display:flex;align-items:center;flex-wrap:wrap;gap:10px 16px}
+.send-actions {margin-top:12px}
+.send-actions .link {padding:7px 4px;font-size:14px}
+.archive .send-actions {margin-top:7px;font-size:14px}
+.archive .send-actions button {padding-block:6px}
+.archive .send-actions .earned {margin-right:auto}
+#teacher-form {width:min(940px,96vw);height:94dvh;scroll-padding-top:80px}
+#teacher-form[open] {display:flex;flex-direction:column}
+#teacher-form .modal-head {padding-block:13px}
+#form-close {font-size:14px;padding:7px 13px}
+.form-guide {padding:12px 24px}
+.form-guide .sub {margin-top:4px}
+#form-trim {margin-top:6px;color:var(--rust);font-weight:650}
+#form-slot {flex:1 0 240px;display:flex;background:#edf2e5;border-block:1px solid var(--line)}
+#form-slot iframe {display:block;flex:1;width:100%;min-width:0;border:0}
+#form-slot iframe:focus-visible {outline-offset:-3px}
+.form-actions {padding:13px 24px;justify-content:space-between}
+#form-tab {font-size:14px;font-weight:700;color:var(--green);text-underline-offset:3px}
+#form-status:not(:empty) {background:var(--deep);color:white;padding:10px 24px;font-size:14px}
+@media(max-width:700px){
+  #teacher-form .modal-head,.form-guide,.form-actions {padding:10px 16px}
+  .form-guide {font-size:14px}
+  #form-title {font-size:23px}
+}
 .words {white-space:pre-wrap;overflow-wrap:anywhere}
 .career ol {padding-left:22px}
 .career li {margin-block:6px}

@@ -4,10 +4,13 @@ import {CITY_KEY,PENDING_KEY,reportJob,cityReturnUrl} from './job-result.js';
 import {messages} from './messages.js';
 import {calls,chosen} from './calls.js';
 import {adviceBonus,checklist,copyText,validAdviceText} from './coaching.js';
-import {careerPage,inbox,boardReviews} from './dispatch.js';
+import {careerPage,inbox,boardReviews,suggestion} from './dispatch.js';
+import {formFields,formUrl} from './form.js';
+import {act,fresh,saveKey,tally,encode,routerMAC,printerMAC} from '../street/rules.js';
+import {visits} from '../street/jobs.js';
 import {frameMeter} from './graphics.js';
 import {freshCareer,rating,nextJob,goals,summary,settle,payslip,buy,canStart,shopReason,writeDebrief,
-  saveCareer,loadCareer,collectReturn,paidSlip,writeAdvice,waitingCalls} from './career.js';
+  saveCareer,loadCareer,collectReturn,paidSlip,writeAdvice,waitingCalls,confirmSent} from './career.js';
 
 const memory=new Map();
 const storage={
@@ -19,6 +22,7 @@ Object.defineProperty(globalThis,'localStorage',{value:storage,configurable:true
 const result={visitId:'visit.1',checksMet:6,checksTotal:6,cablesUsed:2,
   failedTests:1,randomChanges:0,observedBeforeFix:true,completedAt:'2026-12-17T12:00:00Z'};
 const answer=['  Test line one.  ','Two\nlines <draft> & “quotes”','One trade-off.'];
+const confirmed=s=>Object.keys(s.paid).reduce(confirmSent,s);
 let state=freshCareer();
 assert.deepEqual(jobs.map(j=>j.id),Array.from({length:19},(_,i)=>i+1));
 assert.equal(districts.length,7);
@@ -105,7 +109,12 @@ console.log('PASS · analyser costs $250, Jobs 2 and 3 unlock, Residential stree
 assert.equal(writeDebrief(state,2,answer,true),state);
 state=writeDebrief(state,1,answer);
 assert.equal(summary(state).done,0);
+assert.equal(confirmSent(state,1),state);
+assert.equal(confirmSent(state,2),state);
 state=writeDebrief(state,1,answer,true);
+assert.deepEqual(nextJob(state),{action:'send',job:jobs[0]});
+assert.equal(suggestion(state)[1],'Send Job 1 to your teacher');
+assert.equal(nextJob(confirmSent(state,1)).job.id,2);
 const visit2=settle(state,{...result,visitId:'2',checksMet:8,checksTotal:8,failedTests:2,cablesUsed:1});
 assert.equal(visit2.slip.total,420);
 state=writeDebrief(visit2.state,2,answer,true);
@@ -114,8 +123,9 @@ assert.equal(visit3.slip.total,580);
 state=visit3.state;
 assert.equal(summary(state).rank,0);
 assert.equal(summary(state).stars,9);
-assert.equal(nextJob(state).action,'debrief');
-assert.equal(nextJob(state).job.id,3);
+assert.equal(nextJob(state).action,'send');
+assert.equal(nextJob(confirmSent(state,1)).job.id,2);
+assert.deepEqual(nextJob(confirmed(state)),{action:'debrief',job:jobs[2]});
 assert.equal(summary(state).day,4);
 assert.equal(writeDebrief(state,3,['a',' ','c'],true),state);
 state=writeDebrief(state,3,answer,true);
@@ -144,11 +154,11 @@ assert.equal(summary(state).wallet,150+360+420+580-100-250-175);
 const apprentice=structuredClone(state);
 apprentice.paid[2].submitted=null;
 const before=summary(state);
-assert.equal(nextJob(state).job.id,4);
+assert.equal(nextJob(confirmed(state)).job.id,4);
 assert.deepEqual(offers(state),[4,5,6]);
 assert.equal(messages(state)[0].id,'mags-1');
-assert.equal(nextJob({...state,owned:['wifi']}).job.id,5);
-assert.equal(nextJob({...state,owned:[]}).job.tool,'tester');
+assert.equal(nextJob({...confirmed(state),owned:['wifi']}).job.id,5);
+assert.equal(nextJob({...confirmed(state),owned:[]}).job.tool,'tester');
 assert.equal(rating(state.paid[1]).stars,4);
 assert.equal(rating(writeDebrief(state,1,answer,true,'different').paid[1]).stars,5);
 assert.equal(rating({result:{...result,checksMet:3}}),null);
@@ -183,7 +193,7 @@ assert.equal(payslip({...result,visitId:7}),null);
 assert.deepEqual(loadCareer(storage).paid[6].submitted,answer);
 console.log('PASS · v1 wallet, tool and rank gates, residential pay +$1870, Day 7, 19 stars and six submitted debriefs for Senior Technician');
 
-assert.equal(nextJob(state).action,'practice');
+assert.equal(nextJob(confirmed(state)).action,'practice');
 assert.equal(goals(state).length,3);
 assert.deepEqual(offers(state),[]);
 assert.equal(messages(state)[0].id,'mags-2');
@@ -297,3 +307,101 @@ assert.deepEqual(summary(writeDebrief(finished,1,weak,true)),summary(finished));
 assert.ok(!copyText(1,legacy.paid[1],answer).includes('Client advice'));
 assert.ok(copyText(1,finished.paid[1],strong).includes('B. Save the money\n'+why));
 console.log('PASS · job terms, prose gate, distinct people, selected advice, ten hints, finish-only badge and one extra star');
+
+// Ticket 12. Exercise the public responder link with synthetic, exact text.
+const special='  & # + é ’\nLine two <b> 📡  ';
+const sample={...receipt,submitted:[special,answer[1],answer[2]],name:'PRIVATE-NAME',draft:['PRIVATE-DRAFT','','']};
+const choice=calls[1].options.B;
+const expected={
+  'entry.846090048':'Job 1 · The front desk is dark · Harbour Street Clinic',
+  'entry.359153139':special,'entry.1512357670':answer[1],'entry.219155851':answer[2],
+  'entry.2105797109':'Save the money','entry.824693187':why,
+  'entry.1722862336':choice.story+'\nPatients — 12 rescheduled · trust ↓\nTheo — A morning of calls\nClinic — About −$900 in missed bookings',
+  'entry.662790247':'Not recorded in the clinic'
+};
+assert.deepEqual(formFields(sample,jobs[0]),expected);
+const url=formUrl(sample,jobs[0]);
+assert.ok(url.startsWith('https://docs.google.com/forms/d/e/1FAIpQLScmedXYcspQt4dv7wKFS5Euuny9Y-5mXeBFBkV7bJKzXdD64A/viewform?usp=pp_url&entry.'));
+assert.ok(url.includes('%26%20%23%20%2B%20%C3%A9%20%E2%80%99%0A'));
+assert.ok(!url.includes('PRIVATE-'));
+assert.deepEqual([...new URL(url).searchParams],[['usp','pp_url'],...Object.entries(expected)]);
+assert.equal(formUrl(sample,jobs[0],{embedded:true}),url+'&embedded=true');
+const blank=formFields({submitted:[' ','',null],adviceDraft:{text:'draft only'}},jobs[3]);
+assert.deepEqual(Object.values(blank).slice(1),[
+  ...Array(3).fill('Not answered in the game'),...Array(3).fill('No client call taken'),'Not answered in the game'
+]);
+assert.equal(formFields(legacy.paid[1],jobs[0])['entry.359153139'],answer[0]);
+console.log('PASS · eight required Form entries, exact Unicode, newlines, option label, impact strip, missing values and draft exclusion');
+
+const huge='📡é& #+’'.repeat(4000);
+const long={...sample,submitted:[huge,huge,huge],advice:{...sample.advice,text:huge}};
+const capped=formUrl(long,jobs[0],{embedded:true});
+assert.ok(capped.length<=7500);
+assert.equal(capped,formUrl(long,jobs[0])+'&embedded=true');
+const params=new URL(capped).searchParams;
+for(const [key,value] of Object.entries(formFields(long,jobs[0]))){
+  const got=params.get(key);
+  if(value!==huge)assert.equal(got,value);
+  else {
+    assert.ok(got.endsWith('…(trimmed)') && got.length>100);
+    assert.ok(huge.startsWith(got.slice(0,-'…(trimmed)'.length)));
+  }
+}
+assert.equal(long.submitted[0],huge);
+console.log('PASS · '+capped.length+' characters embedded, four marked cuts, full short fields and untouched local answers');
+
+function streetReturn(id,steps){
+  const actions=[['review'],['predict','Yes'],['test'],...steps,['test'],['compare',result.completedAt]];
+  const run=actions.reduce((s,step)=>act(s,...step),fresh(id));
+  storage.setItem(saveKey(id),encode(run));
+  return {result:{...tally(run),completedAt:result.completedAt},submitted:answer};
+}
+const home=streetReturn(4,[['port','WAN'],['sticker'],['register',routerMAC]]);
+const predicted=r=>formFields(r,jobs[r.result.visitId-1])['entry.662790247'];
+assert.equal(predicted(home),visits[4].question+'\nI predicted “Yes”.\n'+visits[4].outcome);
+assert.equal(predicted({...home,result:{...home.result,completedAt:'2026-12-18T12:00:00Z'}}),'Not answered in the game');
+storage.setItem(saveKey(4)+'.practice',storage.getItem(saveKey(4)));
+storage.setItem(saveKey(4),'{');
+assert.equal(predicted(home),'Not answered in the game');
+const setup=[['reserve',printerMAC],['pair','Priya'],['protocol','standard']];
+const note=['note','PRIVATE-NOTE stays in the street'];
+const p2p=streetReturn(6,[...setup,['sharing','p2p'],note]);
+assert.match(predicted(p2p),/folder left with Priya/);
+const nas=streetReturn(6,[...setup,['buy','nas'],['sharing','server'],note]);
+assert.match(predicted(nas),/NAS stayed on the LAN/);
+assert.ok(!formUrl(nas,jobs[5]).includes('PRIVATE-NOTE'));
+console.log('PASS · matched street prediction and outcome, both studio away results, stale, corrupt and practice-only fallbacks');
+
+assert.ok(Object.values(legacy.paid).every(r=>!Object.hasOwn(r,'sentToForm')));
+assert.deepEqual(nextJob(legacy),{action:'send',job:jobs[0]});
+const sent=confirmSent(finished,1);
+assert.equal(new Date(sent.paid[1].sentToForm).toISOString(),sent.paid[1].sentToForm);
+assert.deepEqual(summary(sent),summary(finished));
+assert.equal(nextJob(sent).job.id,2);
+assert.equal(goals(sent)[0],'Send Job 2 to your teacher.');
+assert.equal(nextJob(confirmed(sent)).action,'practice');
+assert.equal(goals(confirmed(sent)).length,3);
+assert.match(inbox(sent),/Sent to teacher ✓/);
+const archive=careerPage(sent,String);
+for(const id of [1,2,3,4,5,6]){
+  assert.ok(archive.includes('data-send="'+id+'"') && archive.includes('data-copy="'+id+'"'));
+}
+assert.match(archive,/Send again/);
+saveCareer(storage,sent);
+assert.deepEqual(loadCareer(storage),sent);
+assert.equal(writeDebrief(sent,1,weak).paid[1].sentToForm,sent.paid[1].sentToForm);
+assert.equal(writeDebrief(sent,1,strong,true).paid[1].sentToForm,sent.paid[1].sentToForm);
+assert.equal(writeDebrief(sent,1,weak,true).paid[1].sentToForm,undefined);
+assert.equal(writeAdvice(confirmSent(legacy,1),1,'B',why,true).paid[1].sentToForm,undefined);
+const prior=structuredClone(sent);
+prior.paid[1].sentToForm='2000-01-01T00:00:00.000Z';
+assert.notEqual(confirmSent(prior,1).paid[1].sentToForm,prior.paid[1].sentToForm);
+for(const bad of [true,null,0,'yesterday','2026-02-30T00:00:00.000Z']){
+  const damaged=structuredClone(sent);
+  damaged.paid[1].sentToForm=bad;
+  const raw=JSON.stringify(damaged);
+  storage.setItem(CITY_KEY,raw);
+  assert.throws(()=>loadCareer(storage),/Unreadable/);
+  assert.equal(storage.getItem(CITY_KEY),raw);
+}
+console.log('PASS · old saves, confirmation round-trip, resend, changed answers, late advice, nudge priority, archive, phone and unchanged rewards');

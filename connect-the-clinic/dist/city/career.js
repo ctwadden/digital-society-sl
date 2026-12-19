@@ -56,6 +56,7 @@ export function writeAdvice(state,id,option,text,finish=false) {
     if(!validAdviceText(text))return state;
     updated.advice={option,text,bonus:adviceBonus(id,text)};
     delete updated.adviceDraft;
+    delete updated.sentToForm; // The earlier response did not include this call.
   } else updated.adviceDraft={option,text};
   return {...state,paid:{...state.paid,[id]:updated}};
 }
@@ -116,8 +117,12 @@ export function canStart(state, job) {
     (job.id <= 3 || (job.id <= 6 && summary(state).rank >= 1));
 }
 
+const needsSend=r=>ready(r?.submitted) && !r.sentToForm;
+export const sendLabel=job=>'Send Job '+job.id+' to your teacher';
 export function nextJob(state){
   const live=jobs.filter(j=>j.id<=6);
+  const send=live.find(j=>needsSend(state.paid[j.id]));
+  if(send)return {action:'send',job:send};
   const start=live.find(j=>!state.paid[j.id] && canStart(state,j));
   if(start)return {action:'start',job:start};
   const due=live.find(j=>state.paid[j.id] && !ready(state.paid[j.id].submitted));
@@ -128,6 +133,9 @@ export function nextJob(state){
 export function goals(state){
   const goals=[],needed=new Set();
   for(const j of jobs.slice(0,6)){
+    if(needsSend(state.paid[j.id]))goals.push(sendLabel(j)+'.');
+  }
+  for(const j of jobs.slice(0,6)){
     const paid=state.paid[j.id];
     if(ready(paid?.submitted))continue;
     if(!paid && !state.owned.includes(j.tool) && !needed.has(j.tool)){
@@ -136,8 +144,8 @@ export function goals(state){
     }
     goals.push((paid?'Finish the debrief for ':'Complete and debrief ')+'Job '+j.id+' · '+j.title+'.');
   }
-  return [...goals,'Copy your finished debriefs into your teacher’s Google Form.',
-    'Practise a different sharing plan at the studio.','Compare the two away tests with a partner.'].slice(0,3);
+  return [...goals,'Practise a different sharing plan at the studio.',
+    'Compare the two away tests with a partner.','Review your client calls on the work phone.'].slice(0,3);
 }
 
 export function settle(state, result, reviewed=false) {
@@ -152,12 +160,26 @@ export function writeDebrief(state, id, draft, finish=false, comparison) {
   const receipt = state.paid[id];
   if (!receipt || !answers(draft) || (finish && !ready(draft))) return state;
   const updated = {...receipt, draft:[...draft], submitted:finish ? [...draft] : receipt.submitted};
+  if(finish && draft.some((text,i)=>text!==receipt.submitted?.[i]))delete updated.sentToForm;
   // A badge stays earned through later edits. Re-finishing cannot stack stars.
   if(finish && draft.every((text,i)=>checklist(id,receipt,i,text).items.every(item=>item.met))){
     updated.clearExplainer=true;
   }
   if(id<=3 && finish && ['matched','different'].includes(comparison))updated.comparison=comparison;
   return {...state, paid:{...state.paid,[id]:updated}};
+}
+
+// A learner's confirmation about the finished version, never a Google acknowledgement.
+export function confirmSent(state,id){
+  const receipt=state.paid[id];
+  if(!ready(receipt?.submitted))return state;
+  const updated={...receipt,sentToForm:new Date().toISOString()};
+  return {...state,paid:{...state.paid,[id]:updated}};
+}
+function validConfirmation(r){
+  const stamp=r.sentToForm;
+  return stamp===undefined || (ready(r.submitted) && typeof stamp==='string' &&
+    Number.isFinite(Date.parse(stamp)) && new Date(stamp).toISOString()===stamp);
 }
 
 export function loadCareer(storage) {
@@ -170,7 +192,7 @@ export function loadCareer(storage) {
       !Object.entries(state.paid).every(([id,r]) => {
         const slip = payslip(r?.result);
         return slip && String(slip.id) === id && answers(r.draft) &&
-          (r.submitted === null || ready(r.submitted)) && validCall(id,r);
+          (r.submitted === null || ready(r.submitted)) && validCall(id,r) && validConfirmation(r);
       })) throw new Error('Unreadable career');
   return state;
 }

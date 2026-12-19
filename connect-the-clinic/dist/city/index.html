@@ -68,6 +68,23 @@
   <div id="body"></div>
   <div id="feedback" role="status"></div>
 </dialog>
+<dialog id="teacher-form" aria-labelledby="form-title" aria-describedby="form-instructions">
+  <div class="modal-head">
+    <div><span class="eyebrow" id="form-job"></span><h2 id="form-title">Send to my teacher</h2></div>
+    <button id="form-close" autofocus>Close</button>
+  </div>
+  <div class="form-guide">
+    <p id="form-instructions">Check your answers. Tick <b>Record my email</b>, then press <b>Submit</b> at the bottom. When Google says your response was recorded, press <b>I've sent it</b>.</p>
+    <p class="sub">Each submission creates a new response. Your teacher sees the latest one.</p>
+    <p id="form-trim" hidden>Some long answers were trimmed. Check the marked fields before submitting. Your full answers are still in the game.</p>
+  </div>
+  <div id="form-slot"></div>
+  <div class="form-actions">
+    <a id="form-tab" target="_blank" rel="noopener" referrerpolicy="no-referrer">Form not loading? Open it in a new tab</a>
+    <button id="form-confirm" class="primary">I've sent it</button>
+  </div>
+  <p id="form-status" role="status"></p>
+</dialog>
 <noscript>Turn on JavaScript to visit the city.</noscript>
 <script src="../3d/vendor/three.min.js"></script>
 <script type="module" src="./city.js"></script>

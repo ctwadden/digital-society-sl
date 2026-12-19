@@ -1,4 +1,5 @@
-import {suggestion,stars,reviewCard,boardReviews,inbox,careerPage} from './dispatch.js';
+import {suggestion,stars,reviewCard,boardReviews,inbox,careerPage,formNotice,sendActions,goalList} from './dispatch.js';
+import {formUrl} from './form.js';
 import {messages} from './messages.js';
 import {animatePay} from './payday.js';
 import {bindSound,sound} from './sfx.js';
@@ -7,7 +8,7 @@ import {readLook,rememberLook} from './look.js';
 import {reviewedPrediction} from '../street/rules.js';
 import {districts, ranks, jobs, tools, questions} from './work.js';
 import {freshCareer, loadCareer, saveCareer, collectReturn, summary, shopReason, buy,
-  canStart, nextJob, rating, ready, writeDebrief, paidSlip, writeAdvice, waitingCalls} from './career.js';
+  canStart, nextJob, rating, ready, writeDebrief, paidSlip, writeAdvice, waitingCalls, confirmSent} from './career.js';
 import {calls,chosen} from './calls.js';
 import {checklist,copyText,validAdviceText} from './coaching.js';
 import {reportJob, cityReturnUrl, CITY_KEY, PENDING_KEY} from './job-result.js';
@@ -17,7 +18,7 @@ const $ = id => document.getElementById(id);
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 const small = matchMedia('(max-width: 825px)');
 const params = new URLSearchParams(location.search);
-const modal = $('modal'), panel = $('panel');
+const modal = $('modal'), panel = $('panel'), teacherForm = $('teacher-form');
 const paths = {
   people:'M15 20v-2a6 6 0 0 0-12 0v2m6-10a4 4 0 1 0 0-8 4 4 0 0 0 0 8m7-7a4 4 0 0 1 0 7.5m2 2q4 1 4 7',
   phone:'M7 2h10q2 0 2 2v16q0 2-2 2H7q-2 0-2-2V4q0-2 2-2ZM10 5h4m-3 14h2',
@@ -63,6 +64,7 @@ function stopSaving(message) {
   $('stored').textContent='Saving paused';
   warn(message);
   if(modal.open) $('feedback').textContent=message;
+  if(teacherForm.open)$('form-status').textContent=message;
 }
 function commit(next) {
   if(readOnly)return false;
@@ -127,6 +129,7 @@ if(!map) {
 function startNext(){
   const {action,job}=nextJob(state);
   if(action==='start')depart(job);
+  else if(action==='send')openForm(job.id);
   else if(action==='shop')shop(job.tool);
   else if(action==='debrief')debrief(job.id);
   else openBoard(1);
@@ -242,6 +245,7 @@ function jobCard(j) {
   } else if(j.id<=6) {
     if(paid) {
       card.insertAdjacentHTML('beforeend','<div class="fixed">Fixed by you · '+stars(rating(paid).stars)+'</div>');
+      if(paid.sentToForm)card.insertAdjacentHTML('beforeend','<p class="earned">Sent to teacher ✓</p>');
       const call=document.createElement('button');
       call.textContent=paid.advice?chosen(j.id,paid).sign+' · View outcome':'Client call waiting';
       call.onclick=()=>clientCall(j.id);
@@ -462,7 +466,7 @@ function debrief(id) {
       <textarea id="answer-${i}" rows="2" aria-describedby="${i===2?'advice-starter ':''}hints-${i}"></textarea>
       <div id="hints-${i}" class="hints" aria-live="polite" aria-atomic="true"></div></section>`).join('')}
     <p class="sub" id="draft-status">Only saved in this browser. Leave out names and private details.</p>
-    <p class="sub">Use the hints as you write. You can finish with hints still open. Copy into your teacher’s Google Form for review.</p>
+    <p class="sub">Use the hints as you write. You can finish with hints still open.</p>
     <div class="buttons"><button id="copy">${icon('copy')} Copy</button>
     <button class="primary" id="finish">Finish debrief ${icon('tick')}</button></div>`);
   if($('take-call'))$('take-call').onclick=()=>clientCall(id);
@@ -516,8 +520,9 @@ function debrief(id) {
       <p class="unlock">${stats.rank===1?'Residential street is open. Three new offers are waiting on your phone.':'Downtown and Business park previews are open. Next, try a different studio sharing plan.'}</p>`:''}
       ${reviewCard(getJob(id),state.paid[id])}
       <p>${stats.done} of ${stats.rank?6:3} debriefs complete. ${stats.rank===2?'Both districts complete.':stats.rank?'Finish Residential street for Senior Technician rank.':'Finish the clinic for Technician rank.'}</p>
-      <p class="handoff">Copy your answers into the Google Form your teacher posted. The Form is your record.</p>
-      <div class="buttons"><button id="review">Review answers</button><button class="primary" id="continue">City map ${icon('arrow')}</button></div>`);
+      <p class="handoff">${formNotice}</p>
+      ${sendActions(id,state.paid[id])}
+      <div class="buttons"><button class="link" id="review">Review answers</button><button id="continue">City map ${icon('arrow')}</button></div>`);
     $('review').onclick=()=>debrief(id);
     $('continue').onclick=()=>{modal.close();openBoard(null);};
   };
@@ -530,7 +535,7 @@ async function copyAnswers(id,answers){
       field.id='manual-copy';
       field.readOnly=true;
       field.rows=12;
-      field.setAttribute('aria-label','Debrief and client advice for your Google Form');
+      field.setAttribute('aria-label','Debrief and client advice');
       $('body').append(field);
     }
     field.value=text;
@@ -540,15 +545,58 @@ async function copyAnswers(id,answers){
     field.scrollIntoView({block:'nearest'});
     try {
       await navigator.clipboard.writeText(text);
-      if(field.isConnected)$('feedback').textContent='Copied. Paste your answers into your teacher’s Google Form.';
+      if(field.isConnected)$('feedback').textContent='Copied to your clipboard.';
     } catch {
       if(field.isConnected)$('feedback').textContent='Use Ctrl+C or Command+C to copy the selected text.';
     }
 }
 
+// Keep the original dialog underneath so closing the Form restores the same
+// draft, archive scroll position and keyboard trigger. Only Send loads Google.
+function openForm(id){
+  const receipt=state.paid[id],job=getJob(id);
+  if(!ready(receipt?.submitted) || teacherForm.open)return;
+  $('form-job').textContent='Job '+id+' · '+job.title;
+  $('form-status').textContent=readOnly?storageMessage:'';
+  const frame=document.createElement('iframe');
+  frame.title='Google Form · Job '+id+' · '+job.title;
+  frame.referrerPolicy='no-referrer';
+  frame.src=formUrl(receipt,job,{embedded:true});
+  $('form-tab').href=formUrl(receipt,job);
+  $('form-trim').hidden=!frame.src.includes(encodeURIComponent('…(trimmed)'));
+  $('form-slot').replaceChildren(frame);
+  $('form-confirm').onclick=()=>{
+    if(!commit(confirmSent(state,id))){
+      $('form-status').textContent='Couldn’t save your confirmation here. Check your browser storage and reload.';
+      return;
+    }
+    render();
+    if(modal.open){
+      const send=modal.querySelector('[data-send="'+id+'"]');
+      send.textContent='Send again';
+      send.classList.remove('primary');
+      modal.querySelector('[data-sent="'+id+'"]').hidden=false;
+      if($('goals'))$('goals').innerHTML=goalList(state);
+      $('feedback').textContent='You marked Job '+id+' as sent.';
+    }else $('alert').textContent='You marked Job '+id+' as sent.';
+    teacherForm.close();
+  };
+  teacherForm.showModal();
+}
+$('form-close').onclick=()=>teacherForm.close();
+teacherForm.addEventListener('close',()=>{
+  $('form-slot').replaceChildren();
+  $('form-tab').removeAttribute('href');
+  $('form-confirm').onclick=null;
+});
+
 $('body').addEventListener('click',event=>{
-  const button=event.target.closest('[data-call]');
-  if(button)clientCall(Number(button.dataset.call));
+  const button=event.target.closest('button');
+  if(!button)return;
+  const {call,copy,send}=button.dataset;
+  if(call)clientCall(Number(call));
+  if(copy)copyAnswers(Number(copy),state.paid[copy].submitted);
+  if(send)openForm(Number(send));
 });
 
 $('career').insertAdjacentHTML('afterbegin',icon('badge'));
@@ -557,10 +605,6 @@ $('career').onclick=()=>{
   for(const el of $('body').querySelectorAll('[data-answer]')){
     const [id,i]=el.dataset.answer.split('-');
     el.textContent=state.paid[id].submitted[i];
-  }
-  for(const el of $('body').querySelectorAll('[data-copy]')){
-    const id=Number(el.dataset.copy);
-    el.onclick=()=>copyAnswers(id,state.paid[id].submitted);
   }
 };
 $('settings').onclick=()=>{
