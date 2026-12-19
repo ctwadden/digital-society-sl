@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'unsafe-inline'; frame-src https://docs.google.com">
 <title>Fast Lane · IB DS 3.4 Networks</title>
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="../../shared/kit/tokens.css">
@@ -62,6 +63,7 @@
   h1, h2, h3 { text-wrap: balance; letter-spacing: -.02em; line-height: 1.16 }
   h1 { font-size: var(--jk-h1); margin: 5px 0 7px }
   h2 { font-size: var(--jk-h2); margin: 20px 0 10px; padding-top: 16px; border-top: 1px solid var(--jk-line) }
+  .jk-send-title { padding-top: 0; border: 0 }
   h3 { font-size: var(--jk-h3); margin: 14px 0 4px }
   .q { margin: 0 0 var(--jk-s3); text-wrap: pretty }
   .note { font-size: var(--jk-small); color: var(--jk-muted) }
@@ -338,16 +340,20 @@
         <textarea id="copyText" readonly></textarea>
       </div>
       <p class="note">Nothing is sent anywhere. Save downloads a copy for you. To hand in, paste your paragraph into the Google Doc your teacher posted in Classroom.</p>
+      <section id="teacher-send"></section>
       <p class="next"><button class="alt jk-btn jk-soft" data-go="argue">← Argue</button></p>
     </section>
   </article>
 </div>
 
+<script src="../../shared/kit/send.js"></script>
 <script src="vendor/three.min.js"></script>
 <script src="../../shared/kit/kit3d.js"></script>
 <script>
 (function(){
 'use strict';
+/* SEND CONFIG: paste the Form's pre-filled link codes here (see FORM_SPEC.md) */
+const SEND_FORM = { url: '', entries: {} };
 var $ = function(id){ return document.getElementById(id); };
 
 /* MODEL START */
@@ -1029,6 +1035,7 @@ function showTab(name){
   TABS.forEach(function(t){ $('tab-'+t).hidden = t !== name; $('t-'+t).setAttribute('aria-selected', t === name); });
   document.querySelector('.right').scrollIntoView({block:'start'});
   if (name === 'argue') renderConcepts();
+  if (name === 'write') handIn.refresh();
 }
 TABS.forEach(function(t){ $('t-'+t).onclick = function(){ showTab(t); }; });
 document.querySelectorAll('[data-go]').forEach(function(b){ b.onclick = function(){ showTab(b.getAttribute('data-go')); }; });
@@ -1158,6 +1165,37 @@ $('save').onclick = function(){
 
 /* ================= Start ================= */
 setMotion(motionOn); resetModel(); setLanes('neutral', 100); setMeters(null, false); setQueues(null); renderStake(); renderConcepts(); setButtons(); resize();
+const selected = name => document.querySelector('input[name="'+name+'"]:checked')?.closest('label').textContent.trim();
+const handIn = JKSend.mount($('teacher-send'), {
+  lab: 'Fast Lane', form: SEND_FORM,
+  fields: [
+    {key:'lab', label:'Lab', value:() => 'Fast Lane'},
+    {key:'prediction', label:'School site prediction', value:() => selected('p')},
+    {key:'runs', label:'Peak-time runs', value:() => S.runs.map(r =>
+      RULES[r.rule].name+' at '+r.cap+' Mbps — '+SERVICES.map(s => s.name+' '+r.pct[s.id]+'%').join(', ')
+    ).join('\n')},
+    {key:'condition', label:'Who loses at 130 Mbps?', value:() => selected('condition')},
+    {key:'forecast', label:'NewTube prediction after five years', value:() => selected('p2')},
+    {key:'years', label:'Five-year results', value:() => S.years &&
+      RULES[S.years.rule].name+' at '+S.years.cap+' Mbps\n'+S.years.rows.map(r =>
+        'Year '+r.y+' — NewTube '+r.d.startup.toFixed(1)+' Mbps, StreamCo '+r.d.stream.toFixed(1)+' Mbps, school '+pct(r.res.school.pct)+'%'
+      ).join('\n')},
+    {key:'missions', label:'Regulator missions', value:() => S.missions.map((m,i) =>
+      (i+1)+'. '+describeRule(m.rule)+' — '+m.met+'/4 goals ('+['service','income','competition','tax'].map((g,j) =>
+        g+' '+(m.goals[j]?'✓':'✗')).join(', ')+'), worst service '+m.worst+'%, viewers kept '+m.kept+'%'
+    ).join('\n')},
+    {key:'stakeholder', label:'Stakeholder', value:() => STAKES.find(s => s.id===S.stake)?.name},
+    {key:'paragraph', label:'My paragraph', value:assembledParagraph},
+    {key:'selfCheck', label:'Paragraph self-check', value:() => Array.from(document.querySelectorAll('#selfcheck input:checked'), x => x.parentNode.textContent.trim()).join('\n')},
+    {key:'checks', label:'Check yourself', value:() => CHECKS.map((_,i) => {
+      const answer = selected('c'+i);
+      return answer && (i+1)+'. '+answer;
+    }).filter(Boolean).join('\n')}
+  ]
+});
+$('tab-write').addEventListener('input', handIn.refresh);
+$('insert').addEventListener('click', handIn.refresh);
+$('run').addEventListener('click', handIn.refresh);
 window.__sim = {S:function(){ return S; }, allocate:allocate, scoreMission:scoreMission, run:run, renderer:renderer, packets:packets, queueMesh:queueMesh, scene:scene, camera:camera, renderNow:function(){ applyCamera(); renderer.shadowMap.needsUpdate = true; renderer.render(scene, camera); placeLabels(); }};
 })();
 </script>

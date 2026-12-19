@@ -15,7 +15,8 @@ const truth={
  '001':[true,false,false,false,true], '101':[true,false,false,false,true],
  '011':[true,false,false,false,true], '111':[true,false,false,false,true]
 };
-for(const [bits,expected] of Object.entries(truth))for(let i=0;i<STOPS.length;i++)test(`route ${bits}: ${STOPS[i]} ${expected[i]?'reads':'locked'} + metadata`,()=>{
+for(const [bits,expected] of Object.entries(truth))for(let i=0;i<STOPS.length;i++)/* 19 Dec 2026 (Chad): writing in the lab is allowed for the Send to my teacher card; the only web link is the class Google Form, opened only when the student presses Send. The lab still saves nothing and requests nothing on load. */
+test(`route ${bits}: ${STOPS[i]} ${expected[i]?'reads':'locked'} + metadata`,()=>{
  const r=observe({wpa:bits[0]==='1',https:bits[1]==='1',endToEnd:bits[2]==='1'},STOPS[i]);
  assert.equal(r.readable,expected[i]);assert.equal(r.content,expected[i]?MESSAGE:'Locked box');
  assert.equal(r.metadata,'Something was sent at 16:00 to the chat app.');
@@ -87,4 +88,4 @@ test('all missions gate Internet',()=>{const p=newProgress();p.shown.fill(true);
 test('guided demo and both challenges gate Remember',()=>{const p=newProgress();p.shown.fill(true);p.myths.fill(true);p.missions.forEach(s=>{s.tries=2;s.won=true;s.check.correct=true;});assert(!partAllowed(4,p));p.routeDemo=true;p.challenges[0]=true;assert(!partAllowed(4,p));p.challenges[1]=true;assert(partAllowed(4,p));assert(!partAllowed(5,p));});
 test('public key never unlocks; matching private key does',()=>{assert(!canUnlock('jordan','jordan','public'));assert(canUnlock('jordan','jordan','private'));assert(!canUnlock('jordan','riley','private'));});
 test('resolving does not mutate packing',()=>{const p=packed({lock:'padlock'}),before=JSON.stringify(p);resolvePacking(p,3);assert.equal(JSON.stringify(p),before);});
-test('lab saves nothing, contains no predictions or observer dropdown, and is offline',()=>{assert.doesNotMatch(html,/textarea|localStorage|sessionStorage|indexedDB|fetch\(|XMLHttpRequest|sendBeacon|https?:\/\//i);assert.doesNotMatch(html,/predict|Observer at|<select/i);assert.match(html,/connect-src 'none'/);assert.match(html,/Google Form \(Page 5\)/);assert.match(html,/Go back to the Form, Page 3/);assert.match(html,/prefers-reduced-motion/);new vm.Script(html.split('<script>')[1].split('</script>')[0]);});
+test('lab saves nothing, contains no predictions or observer dropdown, and is offline',()=>{assert.doesNotMatch(html.replace(/https:\/\/docs\.google\.com\b/g,''),/localStorage|sessionStorage|indexedDB|fetch\(|XMLHttpRequest|sendBeacon|https?:\/\//i);assert.match(html,/JKSend\.mount/);assert.doesNotMatch(html,/predict|Observer at|<select/i);assert.match(html,/connect-src 'none'/);assert.match(html,/Google Form \(Page 5\)/);assert.match(html,/Google Form when you press Send to my teacher \(Page 3\)/);assert.match(html,/prefers-reduced-motion/);new vm.Script(html.split('<script>')[1].split('</script>')[0]);});

@@ -1,11 +1,16 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src data: blob:; connect-src 'none'; font-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src data: blob:; connect-src 'none'; frame-src https://docs.google.com; font-src 'none'; base-uri 'none'; form-action 'none'">
 <link rel="icon" href="data:,"><title>What is the attack after? · Harbour Sports Club</title>
 <link rel="stylesheet" href="../../shared/kit/tokens.css">
 <link rel="stylesheet" href="../../shared/kit/components.css">
 <link rel="stylesheet" href="harbour.css">
 <link rel="stylesheet" href="routes.css">
+<style>
+textarea.jk-strip { display:block; width:100%; margin-block:10px; resize:vertical; border:1px solid var(--jk-muted); color:inherit; font:inherit }
+textarea.jk-strip:focus-visible { outline:3px solid var(--jk-focus); outline-offset:3px }
+.jk-send { margin-block:20px; overflow-wrap:anywhere }
+</style>
 </head><body class="jk-page">
 <header class="jk-topbar"><b><svg aria-hidden="true" class="crest" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M3 3v16m0-15 18 5-18 5M2 21c2-2 4 2 6 0s4 2 6 0 4 2 8 0"/></svg>Harbour Sports Club · made-up story</b><span class="jk-trail">IBDS · Networks · 20 minutes</span>
 <nav class="row" aria-label="Page tabs"><button id="labTab" class="jk-btn jk-badge lab with-label" aria-pressed="true"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M8 3h8m-6 0v7L4 20q0 1 2 1h12q2 0 2-1l-6-10V3M8 14h8"/></svg>Lab</button><button class="jk-btn" id="moreTab" aria-pressed="false">Go further</button></nav></header>
@@ -25,16 +30,23 @@
 <section class="jk-panel"><h2>3 · Which is which?</h2><p>Watch the lanes next to each other. Then answer each question.</p><div id="comparisons"></div></section>
 <section class="jk-panel"><h2>4 · Sort every word</h2><p>Place the remaining words. A right answer reveals its meaning.</p><div id="practiceSort"></div></section>
 <section class="jk-panel"><h2>5 · After sort</h2><p>Try the same six cards again, without hints.</p><div id="afterSort"></div><button class="jk-btn jk-primary" id="finishAfter">Check my change</button><p id="scores" role="status"></p></section>
-<section class="jk-panel"><h2>6 · Say it in your own words</h2><p>Pick one attack. What did it go after, what did it need, and what is one thing it can’t do?</p><div id="terms" class="row"></div><p>Write this in your Google Form (Page 3).</p></section>
+<section class="jk-panel"><h2>6 · Say it in your own words</h2><p id="ownWordsPrompt">Pick one attack. What did it go after, what did it need, and what is one thing it can’t do?</p><div id="terms" class="row"></div><p>Write it here. It goes into your Google Form when you press Send to my teacher (Page 3).</p><textarea class="jk-strip" id="ownWords" aria-labelledby="ownWordsPrompt" rows="4" autocomplete="off"></textarea></section>
 <details class="jk-card"><summary>Key words · source definitions</summary><dl id="keywords"></dl><p class="muted">Sources: Hodder, Networks pp.120–123; class Security slides; Understanding Network Protocols and Data Flow. Wording shortened for this lab.</p></details>
-<p><b>Next: put a defence on each target, and sort the defences into the five Layers of Security.</b></p></div>
-<div id="more" hidden><h1>Go further · aiming for a 7</h1><p>Use the textbook accounts below. Explain the targets, the way in, and what each account cannot prove.</p><div id="cases"></div></div>
+<p><b>Next: put a defence on each target, and sort the defences into the five Layers of Security.</b></p>
+<section data-hand-in></section></div>
+<div id="more" hidden><h1>Go further · aiming for a 7</h1><p>Use the textbook accounts below. Explain the targets, the way in, and what each account cannot prove.</p><div id="cases"></div>
+<section data-hand-in></section></div>
 <section class="return jk-ican"><h2>Finished? Go back to your Google Form</h2><p>Switch to your Form tab and press <b>Next</b>. Page 3 asks for the same six-card sort again and your own words. Then close this lab before the Page 4 check.</p></section>
-<details class="jk-card"><summary>Text version and keyboard controls</summary><p>Tab reaches every control. Select a card with Enter, then select a target. Next step works with motion off. In the scene, left/right rotates; up/down zooms; 0 resets.</p><p>This lab saves nothing. Do Page 1 of your Google Form first. Write your own words in your Google Form (Page 3), and Go further answers on Page 5. Finished? Go back to your Google Form tab and press Next.</p><div id="textVersion"></div></details></main>
+<details class="jk-card"><summary>Text version and keyboard controls</summary><p>Tab reaches every control. Select a card with Enter, then select a target. Next step works with motion off. In the scene, left/right rotates; up/down zooms; 0 resets.</p><p>This lab saves nothing. Do Page 1 of your Google Form first. Write your own words in the boxes here, then press Send to my teacher: they go into your Google Form (Page 3, and Go further answers on Page 5). Finished? Go back to your Google Form tab and press Next.</p><div id="textVersion"></div></details></main>
 <script src="vendor/three.min.js"></script>
 <script src="../../shared/kit/kit3d.js"></script>
 <script src="harbour.js"></script>
+<script src="../../shared/kit/send.js"></script>
 <script>
+
+/* SEND CONFIG: paste the Form's pre-filled link codes here (see FORM_SPEC.md) */
+const SEND_FORM = { url: '', entries: {} };
+
 /* MODEL START */
 var TARGETS={person:'The person',password:'The password',data:'The data on its trip',computer:'The computer',service:'The service'};
 var SORT_CARDS={
@@ -92,7 +104,7 @@ function answerCompare(id,a){var c=COMPARES.find(c=>c.id===id);if(compareSteps[i
 COMPARES.forEach(c=>{$('play-'+c.id).onclick=()=>startCompare(c.id);$('next-'+c.id).onclick=()=>advanceCompare(c.id);});$('comparisons').querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>answerCompare(b.dataset.c,+b.dataset.a));
 $('terms').textContent=BEFORE_AFTER.map(id=>SORT_CARDS[id].name).join(' · ');
 $('keywords').innerHTML=Object.values(SORT_CARDS).map(c=>'<dt>'+c.name+'</dt><dd>'+c.definition+'</dd>').join('');
-$('cases').innerHTML=CASES.map((c,i)=>'<section class="jk-panel"><h2>'+c[0]+'</h2><p>'+c[1]+'</p><p><b>Caution:</b> '+c[2]+'</p>'+(i===2?'<h3>Real attacks chain targets</h3><p>It started with the person: a CV email using social engineering. It moved to the computer through a virus, then went computer to computer. “Aimed to steal US$1 billion” describes the aim, not proof of what was lost.</p>':'')+'<p><b>Explain the targets:</b> '+c[3]+'</p><p>Write this in your Google Form (Page 5).</p></section>').join('');
+$('cases').innerHTML=CASES.map((c,i)=>'<section class="jk-panel"><h2>'+c[0]+'</h2><p>'+c[1]+'</p><p><b>Caution:</b> '+c[2]+'</p>'+(i===2?'<h3>Real attacks chain targets</h3><p>It started with the person: a CV email using social engineering. It moved to the computer through a virus, then went computer to computer. “Aimed to steal US$1 billion” describes the aim, not proof of what was lost.</p>':'')+'<p id="case'+i+'Prompt"><b>Explain the targets:</b> '+c[3]+'</p><p>Write it here. It goes into your Google Form when you press Send to my teacher (Page 5).</p><textarea class="jk-strip" id="case'+i+'" aria-labelledby="case'+i+'Prompt" rows="4" autocomplete="off"></textarea></section>').join('');
 function tab(more){$('lab').hidden=more;$('more').hidden=!more;$('labTab').setAttribute('aria-pressed',!more);$('moreTab').setAttribute('aria-pressed',more);} $('labTab').onclick=()=>tab(false);$('moreTab').onclick=()=>tab(true);
 $('textVersion').innerHTML=Object.values(RUNS).map(r=>'<h3>'+r.name+'</h3><ol>'+r.steps.map(s=>'<li>'+esc(s)+'</li>').join('')+'</ol><p>It went after: '+TARGETS[r.target]+'. It needed: '+r.needs+'.</p>'+(r.not?'<p>'+r.not+'</p>':'')+(r.httpsSteps?'<p>HTTPS: '+r.httpsSteps.join(' ')+'</p>':'')).join('')+COMPARES.map(c=>'<h3>'+c.title+'</h3>'+c.lanes.map(l=>'<p>'+l.name+': '+l.steps.join(' ')+'</p>').join('')+(c.note?'<p>'+c.note+'</p>':'')).join('');
 function visualStep(id,i,https) {
@@ -163,6 +175,39 @@ function visualStep(id,i,https) {
   moveOne(mover,from,to);
 }
 $('resetView').onclick=()=>{az=.13;zoom=1;renderNow();};$('cv').onkeydown=e=>{if(e.key==='ArrowLeft')az-=.04;else if(e.key==='ArrowRight')az+=.04;else if(e.key==='ArrowUp')zoom=Math.min(1.2,zoom*1.05);else if(e.key==='ArrowDown')zoom=Math.max(.8,zoom/1.05);else if(e.key==='0'){az=.13;zoom=1;}else return;e.preventDefault();renderNow();};
+
+/* Hand-in for both tabs. Read the current visit only. */
+function placements(answers) {
+  return Object.entries(answers).map(([id,choice]) =>
+    SORT_CARDS[id].name + ' → ' + TARGETS[choice]).join('\n');
+}
+const sendFields = [
+  { key: 'lab', label: "Lab", value: () => "What is the attack after?" },
+  { key: 'before', label: "Before sort", value: () => placements(S.before) },
+  { key: 'runs', label: "What did it go after?", value: () => Object.entries(S.runAnswers).map(([id,r]) =>
+    RUNS[id].name + ' — ' + r.attempts.map(t => TARGETS[t]).join(' → ') + (r.https ? ' (HTTPS replay)' : '')).join('\n') },
+  { key: 'comparisons', label: "Which is which?", value: () => COMPARES.filter(c => S.compareAnswers[c.id]).map(c =>
+    c.title + ' — ' + S.compareAnswers[c.id].map(i => c.options[i]).join(' → ')).join('\n') },
+  { key: 'practice', label: "Sort every word", value: () => placements(S.sort) },
+  { key: 'after', label: "After sort", value: () => placements(S.after) },
+  { key: 'change', label: "Check my change", value: () => S.afterLocked ? $('scores').textContent : '' },
+  { key: 'ownWords', label: "Pick one attack. What did it go after, what did it need, and what is one thing it can’t do?", value: () => $('ownWords').value },
+  { key: 'case0', label: "Google/Facebook phishing · Explain the targets", value: () => $('case0').value },
+  { key: 'case1', label: "Log4J · Explain the targets", value: () => $('case1').value },
+  { key: 'case2', label: "Bangladesh Bank · Explain the targets", value: () => $('case2').value },
+  { key: 'case3', label: "WannaCry ransomware · Explain the targets", value: () => $('case3').value },
+  { key: 'case4', label: "AWS DDoS · Explain the targets", value: () => $('case4').value },
+  { key: 'case5', label: "Meris botnet · Explain the targets", value: () => $('case5').value }
+];
+const sendCards = Array.from(document.querySelectorAll('[data-hand-in]'), host =>
+  JKSend.mount(host, { lab: sendFields[0].value(), form: SEND_FORM, fields: sendFields }));
+function refreshAnswers() { sendCards.forEach(card => card.refresh()); }
+for (const event of ['click', 'input', 'drop']) {
+  document.addEventListener(event, e => {
+    if (!e.target.closest('.jk-send, .jk-send-dialog')) refreshAnswers();
+  });
+}
+
 window.__sim={groups:()=>groups,S,TARGETS,RUNS,COMPARES,SORT_CARDS,BEFORE_AFTER,setMotion,renderNow,startRun,advance,answerTarget,startCompare,advanceCompare,answerCompare,sniff,bruteForce,getStageLabels:()=>({base:labels.length,extra:tags.length,text:labels.concat(tags).map(l=>l.el.textContent)}),getRenderCount:()=>drawCount,getStep:()=>step,getCompareSteps:()=>({...compareSteps})};
 window.addEventListener('resize',renderNow);init('3D unavailable. The narration, questions and text version still work.');setMotion(motionOn);
 </script></body></html>

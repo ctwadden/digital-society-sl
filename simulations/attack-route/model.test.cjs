@@ -1,6 +1,7 @@
 const test=require('node:test'), assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm'),path=require('node:path');
 const html=fs.readFileSync(path.join(__dirname,'index.html'),'utf8');
 const m=vm.createContext({});vm.runInContext(html.split('/* MODEL START */')[1].split('/* MODEL END */')[0],m);
+/* 19 Dec 2026 (Chad): writing in the lab is allowed for the Send to my teacher card; the only web link is the class Google Form, opened only when the student presses Send. The lab still saves nothing and requests nothing on load. */
 test('five targets each have exactly one three-step run',()=>{assert.equal(Object.keys(m.TARGETS).length,5);assert.equal(Object.keys(m.RUNS).length,5);for(const id of Object.keys(m.TARGETS)){const runs=Object.values(m.RUNS).filter(r=>r.target===id);assert.equal(runs.length,1);assert.equal(runs[0].steps.length,3);assert.ok(runs[0].needs);}});
 test('every sort card has exactly one valid target and a definition',()=>{assert.equal(Object.keys(m.SORT_CARDS).length,23);for(const c of Object.values(m.SORT_CARDS)){assert.equal(typeof c.target,'string');assert.ok(m.TARGETS[c.target]);assert.ok(c.definition.trim().length>15);}});
 test('worm spreads without clicking; virus and Trojan need action',()=>{assert.equal(m.SORT_CARDS.worm.needsClick,false);assert.equal(m.SORT_CARDS.virus.needsClick,true);assert.equal(m.SORT_CARDS.trojan.needsClick,true);assert.equal(m.RUNS.virus.needsClick,true);});
@@ -9,7 +10,7 @@ test('brute force on long password returns years',()=>assert.equal(m.bruteForce(
 test('DDoS blocks service without marking data stolen',()=>{assert.equal(m.RUNS.ddos.dataStolen,false);assert.match(m.RUNS.ddos.steps[2],/untouched/);});
 test('before and after share six cards, all from sort model',()=>{assert.equal(m.BEFORE_AFTER.length,6);assert.equal(new Set(m.BEFORE_AFTER).size,6);for(const id of m.BEFORE_AFTER)assert.ok(m.SORT_CARDS[id]);});
 test('three comparisons with valid answers and complete lanes',()=>{assert.equal(m.COMPARES.length,3);for(const c of m.COMPARES){assert.ok(c.options[c.answer]);for(const l of c.lanes)assert.equal(l.steps.length,3);}});
-test('all inline scripts parse, no external URLs or excluded terms',()=>{for(const s of html.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/g))new Function(s[1]);assert.doesNotMatch(html,/https?:\/\//i);assert.doesNotMatch(html,new RegExp(['evil twin','DNS hijack','man-in-the-middle'].join('|'),'i'));assert.match(html,/connect-src 'none'/);assert.match(html,/src="vendor\/three.min.js"/);});
+test('all inline scripts parse, no external URLs or excluded terms',()=>{for(const s of html.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/g))new Function(s[1]);assert.doesNotMatch(html.replace(/https:\/\/docs\.google\.com\b/g,''),/https?:\/\//i);assert.doesNotMatch(html,new RegExp(['evil twin','DNS hijack','man-in-the-middle'].join('|'),'i'));assert.match(html,/connect-src 'none'/);assert.match(html,/src="vendor\/three.min.js"/);});
 let chromium;
 try{({chromium}=require('playwright'));}catch{try{({chromium}=require('/private/tmp/attack-route-check/node_modules/playwright'));}catch{}}
 test('headless: all runs, HTTPS, all comparisons, busy limit, sorts and render on demand',{skip:!(chromium&&fs.existsSync(chromium.executablePath()))?'Playwright browser not installed (lead checked in the browser pane instead)':false},async()=>{
@@ -45,4 +46,4 @@ test('headless: all runs, HTTPS, all comparisons, busy limit, sorts and render o
  }finally{await browser.close();}
 });
 
-test('practice only: writing and saving stay in the Form',()=>{assert.doesNotMatch(html,/textarea|EduMediaEvidence|Save JSON|id="(?:copy|save)"/i);assert.match(html,/Finished\? Go back to your Google Form tab and press Next\./);assert.match(html,/Google Form \(Page 3\)/);assert.match(html,/Google Form \(Page 5\)/);});
+test('practice only: writing and saving stay in the Form',()=>{assert.doesNotMatch(html,/EduMediaEvidence|Save JSON|id="(?:copy|save)"|localStorage|sessionStorage/i);assert.match(html,/JKSend\.mount/);assert.match(html,/Finished\? Go back to your Google Form tab and press Next\./);assert.match(html,/Google Form when you press Send to my teacher \(Page 3\)/);assert.match(html,/Google Form when you press Send to my teacher \(Page 5\)/);});

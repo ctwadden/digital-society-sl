@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'none'; font-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'none'; frame-src https://docs.google.com; font-src 'none'; base-uri 'none'; form-action 'none'">
 <link rel="icon" href="data:,">
 <title>Who's at the door? · MFA lab · IB DS 3.4 Networks</title>
 <link rel="stylesheet" href="../../shared/kit/tokens.css">
@@ -161,6 +161,11 @@
     .choices .jk-choice { flex-basis: 100% }
   }
 </style>
+<style>
+textarea.jk-strip { display:block; width:100%; margin-block:10px; resize:vertical; border:1px solid var(--jk-muted); color:inherit; font:inherit }
+textarea.jk-strip:focus-visible { outline:3px solid var(--jk-focus); outline-offset:3px }
+.jk-send { margin-block:20px; overflow-wrap:anywhere }
+</style>
 </head>
 <body class="jk-page">
 <div class="top jk-topbar"><b>IB Digital Society</b><span class="jk-trail">3.4 Networks › Security › Multi-factor authentication</span><span class="jk-badge lab with-label"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3h8m-6 0v7L4 20q0 1 2 1h12q2 0 2-1l-6-10V3M8 14h8"/></svg>Lab</span></div>
@@ -242,9 +247,9 @@
       </section>
 
       <h2>Say it in your own words</h2>
-      <p>Was your prediction right? Why was the attacker stopped by the phone code but not by the pet's-name question?</p>
+      <p id="ownWordsPrompt">Was your prediction right? Why was the attacker stopped by the phone code but not by the pet's-name question?</p>
       <div class="terms" id="termBtns"></div>
-      <p>Write this in your Google Form (Page 3).</p>
+      <p>Write it here. It goes into your Google Form when you press Send to my teacher (Page 3).</p><textarea class="jk-strip" id="ownWords" aria-labelledby="ownWordsPrompt" rows="4" autocomplete="off"></textarea>
 
       <h2>Key words</h2>
       <dl class="def">
@@ -261,6 +266,7 @@
       <div class="sort" id="sort"></div>
       <div id="checks"></div>
 
+      <section data-hand-in></section>
       <p>Done with the missions? Use the box below to go back to your Google Form. The Page 4 check uses a new story, so you'll need what you understood, not what you clicked. Want more? Try <b>Go further</b> first.</p>
       <div class="next"><button class="main jk-btn jk-primary" data-go="more">Go further →</button></div>
     </section>
@@ -275,8 +281,8 @@
         <p>Once inside, the attacker found other accounts with <b>higher permissions</b> and used them to reach internal tools, including Slack and Google Workspace.</p>
         <p class="note">Sources: Uber, <i>Security update</i> (newsroom, 19 Sept 2022), uber.com/newsroom/security-update · Dark Reading, “Uber: Lapsus$ targeted external contractor with MFA bombing attack” (Sept 2022). Reports said Uber had not switched on number matching; treat that as reported, not confirmed by Uber.</p>
       </div>
-      <p><b>Match it to the lab.</b> Which of your runs is closest to the Uber attack? Would number matching have stopped it? Careful: the attacker was also messaging the contractor, and number matching doesn't stop someone who talks you into typing the number.</p>
-      <p>Write this in your Google Form (Page 5, G1).</p>
+      <p id="uberPrompt"><b>Match it to the lab.</b> Which of your runs is closest to the Uber attack? Would number matching have stopped it? Careful: the attacker was also messaging the contractor, and number matching doesn't stop someone who talks you into typing the number.</p>
+      <p>Write it here. It goes into your Google Form when you press Send to my teacher (Page 5, G1).</p><textarea class="jk-strip" id="uber" aria-labelledby="uberPrompt" rows="4" autocomplete="off"></textarea>
 
       <h2>Who is affected?</h2>
       <div class="stake" id="stakeBtns" role="group" aria-label="Stakeholders"></div>
@@ -285,10 +291,11 @@
       <h2>Build a paragraph</h2>
       <p class="note">Plan one or two sentences for each prompt.</p>
       <ol><li>Claim: how far does MFA protect an account?</li><li>Evidence from the lab (name a run and what happened)</li><li>Evidence from the Uber case</li><li>Counterclaim: what MFA does not stop, or what it costs</li><li>Judgement: to what extent, and under what condition?</li></ol>
-      <p>Write the paragraph in your Google Form (Page 5, G2), answering the exam-style question below.</p>
+      <p>Write it here. It goes into your Google Form when you press Send to my teacher (Page 5, G2).</p>
 
       <h2>Exam-style question</h2>
-      <p><b>To what extent is multi-factor authentication enough to protect an organization from attacks like the one on Uber in 2022?</b> [8 marks]</p>
+      <p><b id="paragraphPrompt">To what extent is multi-factor authentication enough to protect an organization from attacks like the one on Uber in 2022?</b> [8 marks]</p>
+      <textarea class="jk-strip" id="paragraph" aria-labelledby="paragraphPrompt" rows="8" autocomplete="off"></textarea>
       <div class="checklist" aria-label="Self-check">
         <label><input type="checkbox"> I explained how MFA works using “factor” and the kinds of factor.</label>
         <label><input type="checkbox"> I used evidence from my own lab runs.</label>
@@ -300,8 +307,8 @@
       <p class="note">This self-check is a guide, not the official IB markband.</p>
 
       <h2>What does this model leave out?</h2>
-      <p>Name two ways a real portal or a real attacker is different from this model.</p>
-      <p>Write this in your Google Form (Page 5, G3).</p>
+      <p id="limitsPrompt">Name two ways a real portal or a real attacker is different from this model.</p>
+      <p>Write it here. It goes into your Google Form when you press Send to my teacher (Page 5, G3).</p><textarea class="jk-strip" id="limits" aria-labelledby="limitsPrompt" rows="4" autocomplete="off"></textarea>
       <details><summary>Compare with some ideas (after you write)</summary>
         <ul>
           <li>Codes sent by text message can be stolen if an attacker tricks the phone company into moving your number to their SIM card (SIM swapping). App pop-ups and security keys avoid that.</li>
@@ -312,12 +319,13 @@
         </ul>
       </details>
 
+      <section data-hand-in></section>
       <div class="next"><button class="alt jk-btn jk-soft" data-go="lab">← Lab</button></div>
     </section>
 
     <section class="return jk-ican"><h2>Finished? Go back to your Google Form</h2><p>Switch to your Form tab and press <b>Next</b>. Page 3 asks for your own words: why the phone code stopped the attacker. Then close this lab before the Page 4 check.</p></section>
 <h2>Text version</h2>
-    <details><summary>Everything the 3D model shows, as text</summary><p>This lab saves nothing. Write your own words in your Google Form (Page 3), and Go further answers on Page 5. Finished? Go back to your Google Form tab and press Next.</p>
+    <details><summary>Everything the 3D model shows, as text</summary><p>This lab saves nothing. Write your own words in the boxes here, then press Send to my teacher: they go into your Google Form (Page 3, and Go further answers on Page 5). Finished? Go back to your Google Form tab and press Next.</p>
       <ul>
         <li>The scene: an attacker's laptop (left) → check 1, which needs a password (something you know) → check 2, which needs a second proof (shown only when switched on) → inside the portal, Riley's files and a teacher-only gradebook. Riley's phone is at the front. The strip “The attacker has:” lists which proof the attacker carries.</li>
         <li>Mission 1, the stolen password: the attacker carries Riley's password (KNOW). There is no check 2, so the attacker gets in. Riley's files open; the gradebook stays locked because Riley's account isn't allowed to open it (authorization).</li>
@@ -332,10 +340,15 @@
 
 <script src="vendor/three.min.js"></script>
 <script src="../../shared/kit/kit3d.js"></script>
+<script src="../../shared/kit/send.js"></script>
 <script>
 (function(){
 'use strict';
 var $ = function(id){ return document.getElementById(id); };
+
+
+/* SEND CONFIG: paste the Form's pre-filled link codes here (see FORM_SPEC.md) */
+const SEND_FORM = { url: '', entries: {} };
 
 /* MODEL START */
 // Everything here is made up for teaching: Riley, the portal and the attacks.
@@ -1086,6 +1099,30 @@ $('reset').onclick = function(){
 
 /* ================= Start ================= */
 setMotion(motionOn); resetModel(); resetScene(); setGate2('none'); renderControls(); renderMissions(); renderNotebook(); setButtons(); resize();
+
+/* Hand-in for both tabs. Read the current visit only. */
+const sendFields = [
+  { key: 'lab', label: "Lab", value: () => "Who's at the door?" },
+  { key: 'prediction', label: "My prediction", value: () => document.querySelector("#predict input:checked")?.parentElement.textContent },
+  { key: 'runs', label: "My notebook", value: () => S.notebook.map(r => 'Mission ' + r.mission + ' · ' + r.set + ' — ' + r.happened).join('\n') },
+  { key: 'ownWords', label: "Was your prediction right? Why was the attacker stopped by the phone code but not by the pet's-name question?", value: () => $('ownWords').value },
+  { key: 'proofs', label: "Sort these proofs", value: () => Object.entries(S.sort).map(([i,k]) => SORT[i][0] + ' → ' + k).join('\n') },
+  { key: 'checks', label: "Check yourself", value: () => Object.entries(S.checks).map(([i,j]) => (+i+1) + '. ' + CHECKS[i].o[j]).join('\n') },
+  { key: 'uber', label: "G1 · Which of your runs is closest to the Uber attack? Would number matching have stopped it?", value: () => $('uber').value },
+  { key: 'stakeholder', label: "Who is affected?", value: () => STAKE.find(group => group.id === S.stake)?.name },
+  { key: 'paragraph', label: "G2 · To what extent is multi-factor authentication enough to protect an organization from attacks like the one on Uber in 2022?", value: () => $('paragraph').value },
+  { key: 'selfCheck', label: "My paragraph self-check", value: () => Array.from(document.querySelectorAll('.checklist input:checked'), box => box.parentElement.textContent.trim()).join('\n') },
+  { key: 'limits', label: "G3 · Name two ways a real portal or a real attacker is different from this model.", value: () => $('limits').value }
+];
+const sendCards = Array.from(document.querySelectorAll('[data-hand-in]'), host =>
+  JKSend.mount(host, { lab: sendFields[0].value(), form: SEND_FORM, fields: sendFields }));
+function refreshAnswers() { sendCards.forEach(card => card.refresh()); }
+for (const event of ['click', 'input', 'drop']) {
+  document.addEventListener(event, e => {
+    if (!e.target.closest('.jk-send, .jk-send-dialog')) refreshAnswers();
+  });
+}
+
 window.__sim = {S:function(){ return S; }, attempt:attempt, run:run, setMotion:setMotion, renderer:renderer, scene:scene, camera:camera, renderNow:function(){ applyCamera(); renderer.shadowMap.needsUpdate = true; renderer.render(scene, camera); placeLabels(); }};
 })();
 </script>

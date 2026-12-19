@@ -712,6 +712,8 @@ dialog::backdrop { background: color-mix(in srgb, var(--jk-deep) 66%, transparen
 #recovery-content > div > .button { margin-top: .65rem; }
 .confirm-action { margin-top: .9rem; padding-top: .9rem; border-top: 1px solid var(--jk-line); }
 .submission-steps { display: grid; gap: .95rem; }
+#teacher-send { margin-block: 1rem; overflow-wrap: anywhere; }
+#teacher-send .jk-send-list span { max-height: 14rem; overflow: auto; font: 13px/1.5 var(--jk-mono); }
 .submission-steps li > p { margin-top: .35rem; }
 .submission-steps textarea { display: block; margin-block: .5rem; font-size: .88rem; }
 .submission-steps a { display: inline-block; margin-top: .42rem; color: var(--jk-teal-dark); font-weight: 760; }

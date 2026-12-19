@@ -2,7 +2,7 @@
 <html lang="en" class="jk-page">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src data:; connect-src 'none'; frame-src https://docs.google.com; base-uri 'none'; form-action 'none'">
 <link rel="icon" href="data:,"><title>Who can read it? · IB Digital Society</title>
 <link rel="stylesheet" href="../../shared/kit/tokens.css">
 <link rel="stylesheet" href="../../shared/kit/components.css">
@@ -208,6 +208,11 @@ body.motion-off * { animation:none !important; transition:none !important }
 @media(prefers-reduced-motion:reduce) { * { animation:none !important; transition:none !important } }
 
 </style>
+<style>
+textarea.jk-strip { display:block; width:100%; margin-block:10px; resize:vertical; border:1px solid var(--jk-muted); color:inherit; font:inherit }
+textarea.jk-strip:focus-visible { outline:3px solid var(--jk-focus); outline-offset:3px }
+.jk-send { margin-block:20px; overflow-wrap:anywhere }
+</style>
 </head>
 <body>
 <header class="jk-topbar"><b>IB DIGITAL SOCIETY <span class="jk-trail"> / 3.4 Networks</span></b><span class="jk-badge lab" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3h8m-6 0v7L4 20q0 1 2 1h12q2 0 2-1l-6-10V3M8 14h8"/></svg></span><button id="motion" class="jk-btn jk-soft" aria-pressed="false">Motion: off</button></header>
@@ -271,7 +276,12 @@ body.motion-off * { animation:none !important; transition:none !important }
   <circle cy="3" r="6" fill="var(--jk-watch)"/>
 </g>
 <symbol id="lock" viewBox="0 0 64 64"><path d="M17 28V18a15 15 0 0 1 30 0v10" fill="none" stroke="currentColor" stroke-width="5"/><rect x="9" y="27" width="46" height="32" rx="5" fill="none" stroke="currentColor" stroke-width="4"/><circle cx="32" cy="41" r="4" fill="currentColor"/><path d="M32 43v7" stroke="currentColor" stroke-width="4"/></symbol><symbol id="open" viewBox="0 0 64 64"><path d="M18 28V17a14 14 0 0 1 28 0" fill="none" stroke="currentColor" stroke-width="5"/><rect x="9" y="27" width="46" height="32" rx="5" fill="none" stroke="currentColor" stroke-width="4"/></symbol><symbol id="key" viewBox="0 0 64 64"><circle cx="19" cy="20" r="12" fill="none" stroke="currentColor" stroke-width="5"/><path d="M28 29l26 26m-9-9 7-7m-15-1 7-7" fill="none" stroke="currentColor" stroke-width="6"/></symbol></defs></svg>
+<script src="../../shared/kit/send.js"></script>
 <script>
+
+/* SEND CONFIG: paste the Form's pre-filled link codes here (see FORM_SPEC.md) */
+const SEND_FORM = { url: '', entries: {} };
+
 /* MODEL START */
 const MESSAGE='MEET AT FOUR';
 const STOPS=['riley','cafe','provider','server','jordan'];
@@ -495,6 +505,24 @@ function mailArtwork(n,s){
 }
 const labels=['Show','Myths','Pack','Internet','Remember'];
 const progress=newProgress();
+// Keep the choices made at Send, even if the student later resets the bench.
+const packingRuns = [], missionAnswers = [], routeRuns = [];
+const writing = { padlock: '', backDoor: '' };
+function recordPacking(p, result) {
+  const placed = ITEMS.filter(item => p[item] !== 'desk' && !(item === 'padlock' && p.lock === 'padlock'))
+    .map(item => itemLabels[item] + ' ' + slotLabels[p[item]]);
+  placed.push(p.lock === 'none' ? 'no lock' : 'locked with ' + itemLabels[p.lock]);
+  packingRuns.push('Mission ' + mission + ' · ' + placed.join(', ') + ' — ' + result.why);
+}
+const sendFields = [
+  { key: 'lab', label: "Lab", value: () => "Who can read it?" },
+  { key: 'missions', label: "My packing runs", value: () => packingRuns.join('\n') },
+  { key: 'checks', label: "My mission checks", value: () => missionAnswers.join('\n') },
+  { key: 'routes', label: "My internet routes", value: () => routeRuns.join('\n') },
+  { key: 'padlock', label: "Explain what changed when you used the padlock.", value: () => writing.padlock },
+  { key: 'backDoor', label: "Should governments be able to force a “back door”?", value: () => writing.backDoor }
+];
+
 const packSessions=progress.missions.map(()=>({packing:newPacking(),result:null,frames:[],answer:null,feedback:''}));
 let stage=0,mission=1,selected=null,activeCard=-1,busy=false;
 let motion=!matchMedia('(prefers-reduced-motion: reduce)').matches,finishFrame=null;
@@ -614,10 +642,10 @@ function renderPack(){
  document.querySelectorAll('[data-slot]').forEach(b=>{b.onclick=()=>place(selected,b.dataset.slot);b.ondragover=e=>{e.preventDefault();b.classList.add('drag-over');};b.ondragleave=()=>b.classList.remove('drag-over');b.ondrop=e=>{e.preventDefault();const item=e.dataTransfer.getData('text/plain');if(ITEMS.includes(item))place(item,b.dataset.slot);};});
  $('#clearLock').onclick=()=>{session.packing=removeLock(p);session.result=null;session.frames=[];render();$('#clearLock').focus();};
  $('#resetBench').onclick=()=>{session.packing=newPacking();session.result=null;session.frames=[];selected=null;render();$('#resetBench').focus();};
- $('#send').onclick=async()=>{const result=resolvePacking(session.packing,mission);await playFrames(packingFrames(session.packing,result),session.packing.lock==='gold'?1:2);session.frames=[...artState.frames];session.result=result;s.tries++;s.won=s.won||result.win;render();$('#animationStatus').focus();};
+ $('#send').onclick=async()=>{const result=resolvePacking(session.packing,mission);await playFrames(packingFrames(session.packing,result),session.packing.lock==='gold'?1:2);session.frames=[...artState.frames];session.result=result;recordPacking(p,result);s.tries++;s.won=s.won||result.win;render();$('#animationStatus').focus();};
  $('#nextMission')?.addEventListener('click',()=>{mission++;selected=null;render();$('#title').focus();});
  document.querySelectorAll('[data-mission]').forEach(b=>b.onclick=()=>{mission=Number(b.dataset.mission);selected=null;render();});
- $('#answerCheck')?.addEventListener('click',()=>{const answer=$('input[name="mission-check"]:checked');if(!answer){session.feedback='Choose one answer first.';$('.check-feedback').textContent=session.feedback;return;}session.answer=Number(answer.value);const c=checks[mission-1];s.check=answerCheck(s.check,session.answer,c.correct);session.feedback=s.check.correct?'Right. '+c.options[c.correct]:checkUnlocked(s.check)?'Answer: '+c.options[c.correct]:'Try once more. Look at what travelled and who had the key.';render();$('.check-feedback').setAttribute('tabindex','-1');$('.check-feedback').focus();});
+ $('#answerCheck')?.addEventListener('click',()=>{const answer=$('input[name="mission-check"]:checked');if(!answer){session.feedback='Choose one answer first.';$('.check-feedback').textContent=session.feedback;return;}session.answer=Number(answer.value);const c=checks[mission-1];missionAnswers.push('Mission ' + mission + ' · ' + c.options[session.answer]);s.check=answerCheck(s.check,session.answer,c.correct);session.feedback=s.check.correct?'Right. '+c.options[c.correct]:checkUnlocked(s.check)?'Answer: '+c.options[c.correct]:'Try once more. Look at what travelled and who had the key.';render();$('.check-feedback').setAttribute('tabindex','-1');$('.check-feedback').focus();});
  decorateArt();
 }
 const routeCaptions=['No locks: everyone reads it.','WPA locks only the café Wi-Fi stretch. The provider and app still read it.','HTTPS locks the trip to the app server. The server opens it and reads the message.','End-to-end keeps the message locked until Jordan. Every Snoop still sees metadata.'];
@@ -631,10 +659,16 @@ function renderInternet(){
  renderRouteScene();
  $('#playRoute').onclick=async()=>{busy=true;syncGates();$('#playRoute').disabled=true;document.querySelectorAll('[data-lock],#testRoute').forEach(b=>b.disabled=true);for(let i=0;i<4;i++){routeIndex=i;routeSettings={wpa:i>=1,https:i>=2,endToEnd:i>=3};renderRouteScene();$('#routeCaption').textContent=routeCaptions[i];await waitMotion(2000);}progress.routeDemo=true;routeIndex=3;busy=false;routeFeedback='Your turn: choose locks, then run the route.';render();$('#testRoute').focus();};
  document.querySelectorAll('[data-lock]').forEach(b=>b.onchange=()=>{routeSettings[b.dataset.lock]=b.checked;renderRouteScene();$('#routeFeedback').textContent='Settings changed. Run the route to check them.';$('#content details p').textContent=STOPS.map(stop=>{const r=observe(routeSettings,stop);return `${stop}: ${r.readable?MESSAGE:'locked box'}; sent 16:00 to chat app.`;}).join(' ');$('#content details p+p').textContent=routeCoverage();});
- $('#testRoute')?.addEventListener('click',()=>{const pass=routeChallenge(routeSettings,challenge);routeFeedback=(pass?'That works. ':'Try again. ')+routeCoverage();if(pass){progress.challenges[challenge]=true;if(challenge===0){routeSettings={};routeFeedback+=' Now keep even the app out.';}else routeFeedback+=' Both challenges complete.';}render();$('#routeFeedback').setAttribute('tabindex','-1');$('#routeFeedback').focus();});
+ $('#testRoute')?.addEventListener('click',()=>{const pass=routeChallenge(routeSettings,challenge);routeFeedback=(pass?'That works. ':'Try again. ')+routeCoverage();routeRuns.push('Challenge ' + (challenge+1) + ' · ' + routeFeedback);if(pass){progress.challenges[challenge]=true;if(challenge===0){routeSettings={};routeFeedback+=' Now keep even the app out.';}else routeFeedback+=' Both challenges complete.';}render();$('#routeFeedback').setAttribute('tabindex','-1');$('#routeFeedback').focus();});
 }
 function renderRemember(){
- $('#content').innerHTML=`<section class="remember-card">${miniSnoop()}<p class="rule">Public locks. Private unlocks. The private key never travels.<br>HTTPS: the server can read. End-to-end: only Riley and Jordan can.</p></section><p><b>Go back to the Form, Page 3.</b> Explain what changed when you used the padlock.</p><details><summary>Back-door question · Google Form (Page 5)</summary><p>End-to-end encryption protects privacy. It also makes it harder for police to track crime.</p><p class="jk-question">Should governments be able to force a “back door”?</p><p><b>back door:</b> An extra key or way in, held by someone other than the sender and receiver. Anyone who gets that key can read the messages.</p><p>In 4–6 sentences, explain how the keys work, consider both sides, and give a judgement with a condition.</p><p><b>Write this in your Google Form (Page 5).</b></p><p class="note">Dilemma adapted from Hodder, Digital Society, p.277.</p></details><details><summary>Before the quiz · keep these ideas apart</summary><p>A password proves who you are and lets you in. Encryption changes the data itself, so a thief who gets the data still can’t read it.</p><p>Encryption can be reversed with the right key. A hash can’t be reversed at all.</p><dl><dt>hash</dt><dd>${terms.hash}</dd></dl></details>`;
+ $('#content').innerHTML=`<section class="remember-card">${miniSnoop()}<p class="rule">Public locks. Private unlocks. The private key never travels.<br>HTTPS: the server can read. End-to-end: only Riley and Jordan can.</p></section><p id="padlockPrompt">Explain what changed when you used the padlock.</p><p>Write it here. It goes into your Google Form when you press Send to my teacher (Page 3).</p><textarea class="jk-strip" id="padlock" aria-labelledby="padlockPrompt" rows="4" autocomplete="off"></textarea><details><summary>Back-door question · Google Form (Page 5)</summary><p>End-to-end encryption protects privacy. It also makes it harder for police to track crime.</p><p class="jk-question" id="backDoorPrompt">Should governments be able to force a “back door”?</p><p><b>back door:</b> An extra key or way in, held by someone other than the sender and receiver. Anyone who gets that key can read the messages.</p><p>In 4–6 sentences, explain how the keys work, consider both sides, and give a judgement with a condition.</p><p><b>Write it here. It goes into your Google Form when you press Send to my teacher (Page 5).</b></p><textarea class="jk-strip" id="backDoor" aria-labelledby="backDoorPrompt" rows="6" autocomplete="off"></textarea><p class="note">Dilemma adapted from Hodder, Digital Society, p.277.</p></details><details><summary>Before the quiz · keep these ideas apart</summary><p>A password proves who you are and lets you in. Encryption changes the data itself, so a thief who gets the data still can’t read it.</p><p>Encryption can be reversed with the right key. A hash can’t be reversed at all.</p><dl><dt>hash</dt><dd>${terms.hash}</dd></dl></details><section data-hand-in></section>`;
+ const card = JKSend.mount($('[data-hand-in]'), { lab: sendFields[0].value(), form: SEND_FORM, fields: sendFields });
+ for (const key of Object.keys(writing)) {
+   const box = $('#'+key);
+   box.value = writing[key];
+   box.oninput = () => { writing[key] = box.value; card.refresh(); };
+ }
 }
 function syncGates(){
  $('#next').disabled=busy||!partComplete(stage,progress);$('#back').disabled=busy||stage===0;

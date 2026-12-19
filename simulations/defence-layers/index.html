@@ -1,11 +1,16 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src data: blob:; connect-src 'none'; font-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src data: blob:; connect-src 'none'; frame-src https://docs.google.com; font-src 'none'; base-uri 'none'; form-action 'none'">
 <link rel="icon" href="data:,"><title>Which layer stops it? · Harbour Sports Club</title>
 <link rel="stylesheet" href="../../shared/kit/tokens.css">
 <link rel="stylesheet" href="../../shared/kit/components.css">
 <link rel="stylesheet" href="../attack-route/harbour.css">
 <link rel="stylesheet" href="layers.css">
+<style>
+textarea.jk-strip { display:block; width:100%; margin-block:10px; resize:vertical; border:1px solid var(--jk-muted); color:inherit; font:inherit }
+textarea.jk-strip:focus-visible { outline:3px solid var(--jk-focus); outline-offset:3px }
+.jk-send { margin-block:20px; overflow-wrap:anywhere }
+</style>
 </head><body class="jk-page">
 <header class="jk-topbar"><b><svg aria-hidden="true" class="crest" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M3 3v16m0-15 18 5-18 5M2 21c2-2 4 2 6 0s4 2 6 0 4 2 8 0"/></svg>Harbour Sports Club · made-up story</b><span class="jk-trail">IBDS · Networks · 20–25 minutes</span>
 <nav class="row" aria-label="Page tabs"><button id="labTab" class="jk-btn jk-badge lab with-label" aria-pressed="true"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M8 3h8m-6 0v7L4 20q0 1 2 1h12q2 0 2-1l-6-10V3M8 14h8"/></svg>Lab</button><button class="jk-btn" id="moreTab" aria-pressed="false">Go further</button></nav></header>
@@ -21,20 +26,27 @@
 <div id="narration" class="narration jk-ican" aria-live="polite">Pick a target to defend.</div><div id="question" hidden><b class="jk-question">Which defence fits?</b><div id="defenceAnswers" class="row"></div><p id="defenceFeedback" class="feedback jk-fb" role="status"></p></div><div id="conclusion" hidden><p id="layerLine"></p><p id="limitLine"></p></div><p id="sceneNote" class="muted"></p></div>
 </section>
 </div>
-<section class="jk-panel"><h2>3 · One layer is never enough</h2><p>A brand-new ransomware hides in a believable invoice email. Sam opens it on the office computer. It needs an old Windows flaw.</p><p>Predict the result. Switch walls on or off, then send the same attack again.</p><div id="firewallToggle"></div><div id="depthTrack" class="depthTrack"><span id="depthToken" class="depthToken">Invoice →</span></div><button class="jk-btn jk-primary" id="sendAttack">Send the attack</button><p id="depthResult" role="status"></p><div id="depthQuestions" hidden></div><p><b>Every wall has a gap. Stack layers so one catches what another misses.</b></p></section>
+<section class="jk-panel"><h2>3 · One layer is never enough</h2><p>A brand-new ransomware hides in a believable invoice email. Sam opens it on the office computer. It needs an old Windows flaw.</p><p><span id="predictionPrompt">Predict the result.</span> Switch walls on or off, then send the same attack again.</p><textarea class="jk-strip" id="prediction" aria-labelledby="predictionPrompt" rows="2" autocomplete="off"></textarea><div id="firewallToggle"></div><div id="depthTrack" class="depthTrack"><span id="depthToken" class="depthToken">Invoice →</span></div><button class="jk-btn jk-primary" id="sendAttack">Send the attack</button><p id="depthResult" role="status"></p><div id="depthQuestions" hidden></div><p><b>Every wall has a gap. Stack layers so one catches what another misses.</b></p></section>
 <section class="jk-panel"><h2>4 · Sort every defence</h2><p>Place every other card from class slide 30. A right answer reveals its meaning.</p><div id="practiceSort"></div><p id="sortCount" class="muted" role="status"></p></section>
 <section class="jk-panel"><h2>5 · After sort</h2><p>Try the same six cards again, without hints.</p><div id="afterSort"></div><button class="jk-btn jk-primary" id="finishAfter">Check my change</button><p id="scores" role="status"></p></section>
-<section class="jk-panel"><h2>6 · Say it in your own words</h2><p>Pick one defence. Which target does it protect, which layer is it in, and what is one thing it can't stop?</p><div id="terms" class="row"></div><p>Write this in your Google Form (Page 3).</p></section>
-<details class="jk-card"><summary>Key words · source definitions</summary><dl id="keywords"></dl><p class="muted">Class Security slides (slide 30, Layers of Security); Hodder, Networks pp.118–123. Wording shortened for this lab.</p></details><p><b>Next: an unseen attack in class. Name its target, then the layer that would stop it first.</b></p></div>
+<section class="jk-panel"><h2>6 · Say it in your own words</h2><p id="ownWordsPrompt">Pick one defence. Which target does it protect, which layer is it in, and what is one thing it can't stop?</p><div id="terms" class="row"></div><p>Write it here. It goes into your Google Form when you press Send to my teacher (Page 3).</p><textarea class="jk-strip" id="ownWords" aria-labelledby="ownWordsPrompt" rows="4" autocomplete="off"></textarea></section>
+<details class="jk-card"><summary>Key words · source definitions</summary><dl id="keywords"></dl><p class="muted">Class Security slides (slide 30, Layers of Security); Hodder, Networks pp.118–123. Wording shortened for this lab.</p></details><p><b>Next: an unseen attack in class. Name its target, then the layer that would stop it first.</b></p>
+<section data-hand-in></section></div>
 <div id="more" hidden><h1>Go further · aiming for a 7</h1><p>Use these short textbook accounts. Explain a defence and its limit.</p>
-<section class="jk-panel"><h2>Bangladesh Bank · p.122 · layers against a chain</h2><p>The textbook describes a fake intern CV sent to a person. A virus in its attachment reached a computer. Attackers moved computer to computer, then disabled the printer used as a paper backup.</p><p><b>Caution:</b> “Aimed to steal US$1 billion” describes the aim, not what was lost.</p><p>For two of those steps, name one defence and its layer that could have stopped it. Which one would you put first, and why?</p><p>Write this in your Google Form (Page 5, G1).</p></section>
-<section class="jk-panel"><h2>WannaCry · p.122 · one layer wasn't enough</h2><p>A Windows patch existed, but many organizations hadn't installed it. The textbook reports 230,000 affected computers, one-third of British hospitals affected and estimated worldwide losses of US$4 billion.</p><p><b>Caution:</b> These are the textbook's figures and estimates, not counts verified by this lab.</p><p>Name one other layer that could have reduced the harm, and say what it could not have stopped. Add one caution about the textbook's figures.</p><p>Write this in your Google Form (Page 5, G2).</p></section>
-<section class="jk-panel"><h2>Google/Facebook invoices · p.121 · User layer</h2><p>The textbook describes payments to a fake supplier: discuss how policies &amp; procedures to check a new supplier before paying could help.</p></section></div>
+<section class="jk-panel"><h2>Bangladesh Bank · p.122 · layers against a chain</h2><p>The textbook describes a fake intern CV sent to a person. A virus in its attachment reached a computer. Attackers moved computer to computer, then disabled the printer used as a paper backup.</p><p><b>Caution:</b> “Aimed to steal US$1 billion” describes the aim, not what was lost.</p><p id="bankPrompt">For two of those steps, name one defence and its layer that could have stopped it. Which one would you put first, and why?</p><p>Write it here. It goes into your Google Form when you press Send to my teacher (Page 5, G1).</p><textarea class="jk-strip" id="bank" aria-labelledby="bankPrompt" rows="4" autocomplete="off"></textarea></section>
+<section class="jk-panel"><h2>WannaCry · p.122 · one layer wasn't enough</h2><p>A Windows patch existed, but many organizations hadn't installed it. The textbook reports 230,000 affected computers, one-third of British hospitals affected and estimated worldwide losses of US$4 billion.</p><p><b>Caution:</b> These are the textbook's figures and estimates, not counts verified by this lab.</p><p id="wannaPrompt">Name one other layer that could have reduced the harm, and say what it could not have stopped. Add one caution about the textbook's figures.</p><p>Write it here. It goes into your Google Form when you press Send to my teacher (Page 5, G2).</p><textarea class="jk-strip" id="wanna" aria-labelledby="wannaPrompt" rows="4" autocomplete="off"></textarea></section>
+<section class="jk-panel"><h2>Google/Facebook invoices · p.121 · User layer</h2><p>The textbook describes payments to a fake supplier: discuss how policies &amp; procedures to check a new supplier before paying could help.</p></section>
+<section data-hand-in></section></div>
 <section class="return jk-ican"><h2>Finished? Go back to your Google Form</h2><p>Switch to your Form tab and press <b>Next</b>. Page 3 asks for the same six-card sort again and your own words. Then close this lab before the Page 4 check.</p></section>
-<details class="jk-card"><summary>Text version and keyboard controls</summary><p>Tab reaches every control. Choose a card with Enter, then choose a layer. Next step works with motion off. In the scene, left/right rotates; up/down zooms; 0 resets. Reset view changes only the camera.</p><p>This lab saves nothing. Write this in your Google Form (Page 3). Go further uses Page 5.</p><div id="textVersion"></div></details></main><script src="vendor/three.min.js"></script>
+<details class="jk-card"><summary>Text version and keyboard controls</summary><p>Tab reaches every control. Choose a card with Enter, then choose a layer. Next step works with motion off. In the scene, left/right rotates; up/down zooms; 0 resets. Reset view changes only the camera.</p><p>This lab saves nothing. Write in the boxes here, then press Send to my teacher: they go into your Google Form (Page 3; Go further uses Page 5).</p><div id="textVersion"></div></details></main><script src="vendor/three.min.js"></script>
 <script src="../../shared/kit/kit3d.js"></script>
 <script src="../attack-route/harbour.js"></script>
+<script src="../../shared/kit/send.js"></script>
 <script>
+
+/* SEND CONFIG: paste the Form's pre-filled link codes here (see FORM_SPEC.md) */
+const SEND_FORM = { url: '', entries: {} };
+
 /* MODEL START */
 var LAYERS={
 physical:{name:'Physical',colour:'#d6d8da',meaning:'the building and the machines you can touch'},
@@ -124,7 +136,17 @@ $('depthQuestions').innerHTML=depthQs.map((q,i)=>'<div><h3>'+q.text+'</h3><div c
 function answerDepth(q,a){if(S.depthRuns<2||!depthQs[q]||!depthQs[q].options[a])return false;var ok=a===depthQs[q].answer;S.depthAnswers[q]=ok;$('depthFeedback-'+q).textContent=ok?'✓ Correct.':depthQs[q].hint;return ok;}
 $('depthQuestions').querySelectorAll('button').forEach(b=>b.onclick=()=>answerDepth(+b.dataset.q,+b.dataset.a));
 function sendAttack(){cancelAnimation();S.depthRuns++;var on=Object.keys(S.walls).filter(id=>S.walls[id]),r=defenceInDepth(on),reached=true;document.querySelectorAll('.wall').forEach(w=>w.classList.remove('hit'));WALLS.slice(0,4).forEach(w=>{var el=$('wall-'+w.id);el.querySelector('.wallResult').textContent=!reached?'Not reached.':!S.walls[w.id]?'Off: passes through.':w.result+' Gap: '+w.gap;if(reached&&w.id===r.stoppedAt){el.classList.add('hit');reached=false;}});$('firewallToggle').querySelector('.wallResult').textContent=S.walls.firewall?WALLS[4].gap:'Firewall off.';var msg=r.outcome==='stopped'?'Stopped at Patch management (Platform).':r.outcome==='restored'?'Files locked, then restored from backup (Software).':'Files locked. No backup: the club pays or loses its files.';$('depthResult').textContent=msg;$('depthQuestions').hidden=S.depthRuns<2;var end=r.stoppedAt?62:88,t=$('depthToken');t.style.left=end+'%';if(motionOn&&t.animate)t.animate([{left:'0%'},{left:end+'%'}],{duration:1500,easing:'linear'});return r;}
-$('sendAttack').onclick=sendAttack;
+const wallRuns = [], wallChoices = [];
+$('sendAttack').onclick=()=>{
+  sendAttack();
+  const walls = WALLS.filter(w => S.walls[w.id]).map(w => w.name).join(', ') || 'None';
+  const prediction = $('prediction').value.trim();
+  wallRuns.push((prediction ? prediction + ' — ' : '') + walls + ' → ' + $('depthResult').textContent);
+};
+$('depthQuestions').addEventListener('click', e => {
+  const button = e.target.closest('[data-q]');
+  if (button) wallChoices.push(depthQs[button.dataset.q].text + ' ' + button.textContent);
+});
 $('terms').innerHTML=BEFORE_AFTER.map(id=>'<button class="jk-choice" aria-pressed="false">'+esc(LAYER_CARDS[id].name)+'</button>').join('');$('terms').querySelectorAll('button').forEach(b=>b.onclick=()=>{$('terms').querySelectorAll('button').forEach(c=>c.setAttribute('aria-pressed',c===b));});
 $('keywords').innerHTML=Object.values(LAYERS).map(l=>'<dt>'+l.name+'</dt><dd>'+esc(l.meaning)+'</dd>').join('')+Object.values(LAYER_CARDS).map(c=>'<dt>'+esc(c.name)+' · '+LAYERS[c.layer].name+'</dt><dd>'+esc(c.definition)+'</dd>').join('');
 $('textVersion').innerHTML=Object.values(DEFENCE_RUNS).map(r=>'<h3>'+TARGETS[r.target]+'</h3><ol><li>'+esc(r.attack)+'</li><li>'+esc(r.options[r.answer])+': '+esc(r.stops)+'</li><li>'+esc(r.limit)+'</li></ol><p>Layer: '+LAYERS[r.layer].name+'</p>').join('')+'<h3>One layer is never enough</h3>'+WALLS.map(w=>'<p>'+esc(w.name)+' ('+LAYERS[w.layer].name+'): '+esc(w.result)+' Gap: '+esc(w.gap)+'</p>').join('')+'<p>If patches are off, files are locked. With backup on, files are restored within a day. With no backup, the club pays or loses its files.</p>';
@@ -186,6 +208,38 @@ function visualStep(id,i) {
   moveOne(mover,from,to);
 }
 $('resetView').onclick=()=>{az=.13;zoom=1;renderNow();};$('cv').onkeydown=e=>{if(e.key==='ArrowLeft')az-=.04;else if(e.key==='ArrowRight')az+=.04;else if(e.key==='ArrowUp')zoom=Math.min(1.2,zoom*1.05);else if(e.key==='ArrowDown')zoom=Math.max(.8,zoom/1.05);else if(e.key==='0'){az=.13;zoom=1;}else return;e.preventDefault();renderNow();};
+
+/* Hand-in for both tabs. Read the current visit only. */
+function placements(answers) {
+  return Object.entries(answers).map(([id,choice]) =>
+    LAYER_CARDS[id].name + ' → ' + LAYERS[choice].name).join('\n');
+}
+const sendFields = [
+  { key: 'lab', label: "Lab", value: () => "Which layer stops it?" },
+  { key: 'before', label: "Before sort", value: () => placements(S.before) },
+  { key: 'runs', label: "Which defence fits?", value: () => Object.entries(S.runAnswers).map(([id,r]) =>
+    TARGETS[id] + ' — ' + r.attempts.map(i => DEFENCE_RUNS[id].options[i]).join(' → ') +
+    (r.complete ? ' (' + LAYERS[DEFENCE_RUNS[id].layer].name + ')' : '')).join('\n') },
+  { key: 'prediction', label: "Predict the result.", value: () => $('prediction').value },
+  { key: 'walls', label: "One layer is never enough", value: () => wallRuns.join('\n') },
+  { key: 'depth', label: "Wall questions", value: () => wallChoices.join('\n') },
+  { key: 'practice', label: "Sort every defence", value: () => placements(S.sort) },
+  { key: 'after', label: "After sort", value: () => placements(S.after) },
+  { key: 'change', label: "Check my change", value: () => S.afterLocked ? $('scores').textContent : '' },
+  { key: 'term', label: "My chosen defence", value: () => document.querySelector('#terms [aria-pressed="true"]')?.textContent },
+  { key: 'ownWords', label: "Pick one defence. Which target does it protect, which layer is it in, and what is one thing it can't stop?", value: () => $('ownWords').value },
+  { key: 'bank', label: "G1 · Bangladesh Bank · layers against a chain", value: () => $('bank').value },
+  { key: 'wanna', label: "G2 · WannaCry · one layer wasn’t enough", value: () => $('wanna').value }
+];
+const sendCards = Array.from(document.querySelectorAll('[data-hand-in]'), host =>
+  JKSend.mount(host, { lab: sendFields[0].value(), form: SEND_FORM, fields: sendFields }));
+function refreshAnswers() { sendCards.forEach(card => card.refresh()); }
+for (const event of ['click', 'input', 'drop']) {
+  document.addEventListener(event, e => {
+    if (!e.target.closest('.jk-send, .jk-send-dialog')) refreshAnswers();
+  });
+}
+
 window.__sim={S,setMotion,renderNow,startRun,advance,answerDefence,sendAttack,setWall,answerDepth,getStageLabels:()=>({base:labels.length,extra:tags.length,text:labels.concat(tags).map(l=>l.el.textContent)}),getRenderCount:()=>drawCount,LAYERS,TARGETS,DEFENCE_RUNS,LAYER_CARDS,BEFORE_AFTER,WALLS,defenceInDepth,getStep:()=>step};
 window.addEventListener('resize',renderNow);init('3D unavailable. The narration, questions and text version still work.');setMotion(motionOn);
 </script></body></html>

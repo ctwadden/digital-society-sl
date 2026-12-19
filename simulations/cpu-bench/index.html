@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'unsafe-inline'; frame-src https://docs.google.com">
 <title>CPU Bench: Which Upgrade Helps?</title>
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="../../shared/kit/tokens.css">
@@ -135,6 +136,9 @@ details p,.after-demo p{margin:9px 0}
 #scene:empty{display:none}
 #scene canvas{cursor:default;touch-action:auto}
 .after-demo{margin:24px 0}
+.bench-answer{display:block;margin:12px 0 0;font-weight:650}
+.bench-answer textarea{display:block;width:100%;margin-top:5px;padding:10px;border:1px solid var(--jk-muted);border-radius:var(--jk-r-sm);background:var(--jk-paper);color:var(--jk-ink);font:400 16px/1.5 var(--jk-sans);resize:vertical}
+#teacher-send{margin-bottom:24px;overflow-wrap:anywhere}
 .resources{display:flex;flex-wrap:wrap;gap:10px 22px;border-top:1px solid var(--jk-line);padding:16px 0 30px;font-size:14px}
 
 @media(max-width:1000px){
@@ -260,7 +264,9 @@ details p,.after-demo p{margin:9px 0}
 <button type="button" class="jk-btn" data-lesson="2" aria-pressed="false">4 · Clock speed</button>
 <button type="button" class="jk-btn" data-lesson="3" aria-pressed="false">5 · Cache</button></div>
 <div class="lesson-body"><div class="lesson-narration"><h3 id="concept"></h3><p id="concept-copy"></p><div id="micro-choices" class="micro-choices"><label>Core 1 starting pixel<select id="pixel-source"><option value="40">40 (dark gray)</option><option value="72">72 (medium gray)</option></select></label><label>Core 2 input<select id="second-feed"><option value="independent">Another pixel (96)</option><option value="dependent">Core 1’s result</option></select></label></div><button type="button" id="try-example" class="primary jk-btn jk-primary"></button><p id="example-result" role="status" aria-atomic="true"></p></div><div class="concept-board" id="concept-board" aria-label="Worked example diagram"></div></div></section>
-<section class="predict jk-ican" aria-labelledby="predict-title"><div><strong id="predict-title">Predict before you run it</strong><p>For 12 independent jobs, which finishes first: CPU A (4 cores at 2.3 GHz) or CPU B (6 cores at 3.4 GHz)? Could that result tell you which upgrade helped? Write your prediction and reasoning in your own Classroom Doc.</p></div><label class="confirm jk-choice"><input id="prediction" type="checkbox" autocomplete="off">I’ve written my prediction in my Google Doc.</label></section>
+<section class="predict jk-ican" aria-labelledby="predict-title"><div><strong id="predict-title">Predict before you run it</strong><p>For 12 independent jobs, which finishes first: CPU A (4 cores at 2.3 GHz) or CPU B (6 cores at 3.4 GHz)? Could that result tell you which upgrade helped? Write your prediction and reasoning in your own Classroom Doc.</p>
+<label class="bench-answer">My prediction and reasoning<textarea id="bench-prediction" rows="3"></textarea></label>
+</div><label class="confirm jk-choice"><input id="prediction" type="checkbox" autocomplete="off">I’ve written my prediction in my Google Doc.</label></section>
 <section class="bench jk-card" aria-labelledby="bench-title"><div class="run-head"><h2 id="bench-title">Processor bench</h2><span class="run-key jk-chip" id="run-key">Run A</span></div>
 <div class="preset-line" role="group" aria-label="Load required runs"><span>Load a run</span><button class="preset jk-btn jk-soft" data-run="A">Run A</button><button class="preset jk-btn jk-soft" data-run="B">Run B</button><button class="preset jk-btn jk-soft" data-run="C">Run C</button></div><div class="controls"><label>Compare<select id="comparison"><option value="core">Cores only</option><option value="clock">Clock only</option><option value="both">Both specs change</option></select></label><label>Workload<select id="work"><option value="parallel">12 independent jobs</option><option value="serial">12 steps in order</option></select></label><div class="actions"><button id="step" class="primary jk-btn jk-primary" disabled>Next step</button><button class="jk-btn jk-gold" id="finish" disabled>Show finish</button><button class="jk-btn jk-soft" id="reset">Reset</button></div></div>
 <div class="deck"><div class="boards" id="boards"></div><div class="deck-status"><span class="tick" id="tick" aria-hidden="true">TICK 00</span><p id="status" role="status" aria-atomic="true">Write your prediction to start.</p></div></div>
@@ -269,15 +275,37 @@ details p,.after-demo p{margin:9px 0}
 <p>For each run, press <b>Next step</b> once, inspect the cores, then press <b>Show finish</b>. In your individual Google Doc, enter each CPU’s finish tick and the winner or tie.</p>
 <p>Return to your Doc to explain the workloads, read the article, and recommend hardware for a specific job. Name a real test you would run before buying. When your answers are saved, use <b>Turn in</b> in Classroom.</p>
 <p><a target="_blank" rel="noopener" href="https://docs.google.com/document/d/1d9wdXoxn9UtbAT43YGoXc1yIougiDrFNDaS5E1sLshQ/edit">Classroom assignment template ↗</a> · Open your personal copy from <b>Your work</b> to write.</p></section>
+<section class="jk-panel after-demo">
+  <label class="bench-answer">My hardware choice for a specific job<textarea id="bench-choice" rows="2"></textarea></label>
+  <label class="bench-answer">My explanation of the workloads and my choice<textarea id="bench-explanation" rows="4"></textarea></label>
+  <label class="bench-answer">Name a real test you would run before buying.<textarea id="bench-test" rows="2"></textarea></label>
+</section>
+<section id="teacher-send"></section>
 <footer class="resources"><a href="https://drive.google.com/file/d/17ZJTcXjh7DM2SENjus8LWKNi-3zw5WaL/view" target="_blank" rel="noopener">Computing devices, pp. 96–97</a><a href="https://www.intel.com/content/www/us/en/gaming/resources/cpu-clock-speed.html" target="_blank" rel="noopener">Intel’s guide to clock speed</a></footer>
 <noscript>Enable JavaScript to step through the bench. Open the Classroom assignment in Google Docs to record your work.</noscript>
 </main>
+<script src="../../shared/kit/send.js"></script>
 <script>
 'use strict';
+/* SEND CONFIG: paste the Form's pre-filled link codes here (see FORM_SPEC.md) */
+const SEND_FORM = { url: '', entries: {} };
 const JOBS=12, COST=34;
 const sets={both:[[4,23],[6,34]],core:[[4,23],[6,23]],clock:[[4,23],[4,34]]};
 const presets={A:['core','parallel'],B:['core','serial'],C:['clock','serial']};
 const el=id=>document.getElementById(id);
+const completedRuns=new Map();
+const handIn=JKSend.mount(el('teacher-send'),{
+  lab:'CPU Bench: Which Upgrade Helps?',form:SEND_FORM,
+  fields:[
+    {key:'lab',label:'Lab',value:()=>'CPU Bench: Which Upgrade Helps?'},
+    {key:'prediction',label:'My prediction and reasoning',value:()=>el('bench-prediction').value},
+    {key:'runs',label:'Completed runs',value:()=>[...completedRuns.values()].join('\n')},
+    {key:'choice',label:'My hardware choice for a specific job',value:()=>el('bench-choice').value},
+    {key:'explanation',label:'My explanation of the workloads and my choice',value:()=>el('bench-explanation').value},
+    {key:'test',label:'Name a real test you would run before buying.',value:()=>el('bench-test').value}
+  ]
+});
+document.querySelectorAll('.bench-answer textarea').forEach(box=>box.addEventListener('input',handIn.refresh));
 let tick=0;
 function simulate(n,rate,work,t){
   const lanes=work==='serial'?1:n;
@@ -333,6 +361,12 @@ function update(){
   else if(!tick)instruction='Press Next step once to inspect the cores.';
   else if(tick===max)instruction='Both CPUs finished. Record each finish tick and the winner or tie in your Doc.';
   el('status').textContent='Model tick '+tick+'. '+instruction;
+  if(tick===max){
+    const result=ends[0]===ends[1]?'Tie':ends[0]<ends[1]?'CPU A wins':'CPU B wins';
+    const setup=[el('run-key').textContent,el('comparison').selectedOptions[0].text,el('work').selectedOptions[0].text];
+    completedRuns.set(comparison+'-'+work,setup.join(' · ')+' — CPU A tick '+ends[0]+', CPU B tick '+ends[1]+', '+result);
+    handIn.refresh();
+  }
   if(el('dieview').open){
     if(window.CPUBenchScene)window.CPUBenchScene.draw(el('scene'),layouts.map(lanes=>lanes.map(state)));
     else el('scene').textContent='3D view unavailable. Use the labelled core diagrams above.';

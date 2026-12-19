@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; media-src 'self'; font-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; frame-src https://docs.google.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; media-src 'self'; font-src 'none'; base-uri 'none'; form-action 'none'">
 <link rel="icon" href="data:,">
 <title>Device to Internet · IB Digital Society</title>
 <link rel="stylesheet" href="../../shared/kit/tokens.css">
@@ -101,7 +101,7 @@
  <div class="print-only" id="print-answers"><h2>Check explanations</h2></div>
  <div class="row no-print"><button class="main jk-btn jk-primary" id="print">Print or save this list</button><a href="../../sprints/computers-networks-education/#ibds-26-s04-d08">Back to the lesson</a><a href="../../games/">All games</a></div>
 </section>
-<section id="s8" class="stage-content" hidden><div class="kicker jk-kicker">Stage 8 of 8</div><h1 tabindex="-1">Write it like a 7</h1><div id="writing-content"></div></section>
+<section id="s8" class="stage-content" hidden><div class="kicker jk-kicker">Stage 8 of 8</div><h1 tabindex="-1">Write it like a 7</h1><div id="writing-content"></div><section id="teacher-send" class="no-print"></section></section>
 <div class="next no-print"><button class="alt jk-btn jk-soft" id="previous">Previous</button><button class="main jk-btn jk-gold" id="next">Next suggested stage →</button></div>
 </article>
 <section class="left" aria-label="Picture and event log">
@@ -111,8 +111,11 @@
 </section>
 
 </main>
+<script src="../../shared/kit/send.js"></script>
 <script>
 'use strict';
+/* SEND CONFIG: paste the Form's pre-filled link codes here (see FORM_SPEC.md) */
+const SEND_FORM = { url: '', entries: {} };
 // All addresses and people are fictional. 203.0.113.0/24 is reserved for examples.
 const MAC = '3C:22:FB:7A:10:4E';
 const SERVER = '203.0.113.40';
@@ -232,6 +235,7 @@ function goTo(n,focus=true){
  $('handshake').querySelectorAll('button').forEach(b=>b.disabled=false);
  $('run-policy').disabled=policyPrediction===null;
  renderStrip();showUseIt();if(n===0)renderIntro();else draw();$('previous').disabled=false;$('next').hidden=n===8;
+ if(n===8)handIn.refresh();
  if(focus){$(n===0?'intro':'s'+n).querySelector('h1').focus();window.scrollTo({top:0,behavior:'instant'});}
 }
 $('stage-strip').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.stage!==undefined)goTo(Number(b.dataset.stage));else{goTo(7);$('term-list').focus();$('term-list').scrollIntoView({block:'start'});}};
@@ -386,6 +390,7 @@ $('home').onclick=()=>sequence([{text:`Home router leases 192.168.1.23. MAC unch
 // Stage 4: correctable practice; each destination counts at most once.
 function showDestination(){$('destination').textContent=destinations[routeIndex]+(destinations[routeIndex]==='10.20.4.12'?' · printer':'');$('route-fb').textContent='';$('next-card').hidden=true;routePath=null;draw();}
 function chooseRoute(choice){
+ routeAnswers[routeIndex]=destinations[routeIndex]+' → '+choice;
  const ip=destinations[routeIndex],expected=sameNetwork(ip,leases.school.ip,leases.school.mask)?'direct':'gateway',ok=choice===expected;
  feedback('route-fb',ok,`${ip.split('.').slice(0,3).join('.')} ${expected==='direct'?'=':'≠'} 10.20.4. ${expected==='direct'?'Send directly on this network.':'Send to the default gateway 10.20.4.1.'}${destinations[routeIndex]==='10.20.4.1'?' The gateway itself is on our network.':''}${ok?'':' Try this destination again.'}`);
  routePath=expected;draw();
@@ -412,7 +417,9 @@ $('udp').onchange=()=>{cancelSequence();$('event-log').replaceChildren();tcp=cre
 $('send').onclick=()=>{
  const handshake=tcp.handshake;tcp=createTCP(Number(document.querySelector('[name=loss]:checked').value),$('udp').checked);tcp.handshake=handshake;
  $('send').disabled=true;$('loss-picker').disabled=true;tcpEvent=null;
- sequence(tcpEvents(tcp).map(event=>({text:event.text,run:()=>{applyTCP(tcp,event);tcpEvent=event;tcpArrow=event.kind==='ack'?'back':'out';draw();}})),()=>{feedback('tcp-fb',true,tcp.udp?'UDP skipped the lost piece. No ACKs and nothing resent.':`Segment ${tcp.lost} was lost, got no ACK, and was resent. All six are now in order.`);$('send').disabled=false;$('loss-picker').disabled=false;transportRuns.add(tcp.udp?'UDP':'TCP');save();if(transportRuns.size===2)done(5);if(!tcp.udp&&!transportRuns.has('UDP'))$('tcp-fb').textContent+=" Now tick 'Same thing with UDP' and press Send again to compare.";});
+ sequence(tcpEvents(tcp).map(event=>({text:event.text,run:()=>{applyTCP(tcp,event);tcpEvent=event;tcpArrow=event.kind==='ack'?'back':'out';draw();}})),()=>{
+ transportAnswers.push((tcp.udp?'UDP':'TCP')+' — segment '+tcp.lost+(tcp.udp?' skipped':' resent'));
+ feedback('tcp-fb',true,tcp.udp?'UDP skipped the lost piece. No ACKs and nothing resent.':`Segment ${tcp.lost} was lost, got no ACK, and was resent. All six are now in order.`);$('send').disabled=false;$('loss-picker').disabled=false;transportRuns.add(tcp.udp?'UDP':'TCP');save();if(transportRuns.size===2)done(5);if(!tcp.udp&&!transportRuns.has('UDP'))$('tcp-fb').textContent+=" Now tick 'Same thing with UDP' and press Send again to compare.";});
 };
 // Stage 6: technical enforcement is separate from the human agreement.
 const requests=[`Chromebook → timetable page (${DOMAIN})`,'Chromebook → gaming site play.games-arcade.example','Unregistered phone (F0:99:B6:3D:72:05) → join School Wi-Fi'];
@@ -420,9 +427,12 @@ function showRequest(){$('policy-request').textContent=`Request ${requestIndex+1
 document.querySelectorAll('[data-policy]').forEach(b=>b.onclick=()=>{policyPrediction=b.dataset.policy;document.querySelectorAll('[data-policy]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));$('run-policy').disabled=false;});
 $('run-policy').onclick=()=>{
  const result=policyResult(requestIndex,{firewall:$('rule-firewall').checked,mac:$('rule-mac').checked,aup:$('rule-aup').checked});
+ const rules=['firewall','mac','aup'].map(id=>id.toUpperCase()+($('rule-'+id).checked?' on':' off')).join(', ');
+ const requestRun=requests[requestIndex]+' ('+rules+') — predicted '+policyPrediction+', '+(result.allow?'allowed':'blocked by '+result.rule);
  $('run-policy').disabled=true;
  sequence([{text:`${result.allow?'Allowed: no rule blocks it.':'Blocked by: '+result.rule+'.'} ${result.why}`,run:()=>{policyOutcome=result;draw();}}],()=>{
  feedback('policy-fb',policyPrediction===(result.allow?'allow':'block'),`${result.allow?'Allowed: no rule blocks it.':'Blocked by: '+result.rule+'.'} ${result.why}`);policySeen.add(requestIndex);$('run-policy').disabled=false;
+ policyAnswers.push(requestRun);
  if(policySeen.size===3)$('policy-summary').hidden=false;
  });
 };
@@ -728,6 +738,57 @@ async function copyWriting(text){
 $('copy-answer').onclick=()=>copyWriting($('your-answer').value);
 $('copy-plan').onclick=()=>copyWriting(writing.d.planner.map((item,i)=>item.label+'\n'+$('planner-'+i).value).join('\n\n'));
 renderOutline();updateWordCount();
+
+// Remember choices for this preview only. Existing progress and draft storage stay unchanged.
+const localAnswers=[],routeAnswers=[],transportAnswers=[],policyAnswers=[],sortAnswers=[],caseAnswers=[];
+let outlineStarted=false;
+$('s1').addEventListener('click',e=>{
+ const button=e.target.closest('button');
+ if(button?.dataset.device)localAnswers[0]='Destination: '+button.textContent;
+ if(button?.dataset.world)localAnswers[1]='Can a remote server use this MAC? '+button.textContent;
+});
+$('sort-list').addEventListener('click',e=>{
+ const button=e.target.closest('[data-sort]');
+ if(button)sortAnswers[button.dataset.sort]=sorts[button.dataset.sort][0]+' — '+button.dataset.tag;
+});
+$('questions').addEventListener('click',e=>{
+ const button=e.target.closest('[data-question]');
+ if(button)caseAnswers[button.dataset.question]=(Number(button.dataset.question)+1)+'. '+button.textContent;
+});
+function studentOutline(){
+ if(!outlineStarted)return '';
+ const steps=[...writing.b.chain,writing.b.distractor];
+ const lines=outline.filter(id=>id!==leaveOut).map(id=>steps[id]);
+ if(leaveOut!==null)lines.push('Left out: '+steps[leaveOut]);
+ return lines.join('\n');
+}
+const handIn=JKSend.mount($('teacher-send'),{
+ lab:'Device to Internet',form:SEND_FORM,
+ fields:[
+  {key:'lab',label:'Lab',value:()=>'Device to Internet'},
+  {key:'mac',label:'MAC address choices',value:()=>localAnswers.join('\n')},
+  {key:'prediction',label:'Home to school prediction',value:()=>prediction && document.querySelector('[name=predict]:checked').parentNode.textContent},
+  {key:'network',label:'DHCP and DNS results',value:()=>[finished.has(2) && 'School lease: '+leases.school.ip,finished.has(3) && DOMAIN+' → '+SERVER].filter(Boolean).join('\n')},
+  {key:'routes',label:'Destination choices',value:()=>routeAnswers.join('\n')},
+  {key:'transport',label:'TCP and UDP runs',value:()=>transportAnswers.join('\n') || [...transportRuns].join(', ')},
+  {key:'policy',label:'Policy predictions and results',value:()=>policyAnswers.join('\n')},
+  {key:'sort',label:'Protocol or policy?',value:()=>sortAnswers.join('\n')},
+  {key:'cases',label:'Change the case',value:()=>caseAnswers.join('\n')},
+  {key:'settings',label:writing.a.q,value:()=>Array.from(document.querySelectorAll('[name=write-a]:checked'),x=>writing.a.options[x.value]).join('\n')},
+  {key:'outline',label:writing.b.q,value:studentOutline},
+  {key:'answer',label:writing.c.q,value:()=>$('your-answer').value},
+  {key:'selfCheck',label:'Explanation self-check',value:()=>writing.c.checklist.filter((_,i)=>$('self-check-'+i).checked).join('\n')},
+  {key:'plan',label:writing.d.q,value:()=>writing.d.planner.map((item,i)=>{
+   const text=$('planner-'+i).value.trim();
+   return text && item.label+'\n'+text;
+  }).filter(Boolean).join('\n\n')}
+ ]
+});
+$('writing-content').addEventListener('input',handIn.refresh);
+$('outline').addEventListener('click',e=>{
+ if(e.target.closest('button')){outlineStarted=true;handIn.refresh();}
+});
+$('check-b').addEventListener('click',()=>{outlineStarted=true;handIn.refresh();});
 
 syncMotion();showDestination();showRequest();goTo(current,false);
 </script>

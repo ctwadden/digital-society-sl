@@ -87,12 +87,12 @@
 .jk-send-status { margin: 0; font-weight: 600; color: var(--jk-ok); min-height: 1.2em; }
 .jk-send-copybox { width: 100%; min-height: 160px; font: 13px/1.5 var(--jk-mono); }
 .jk-send-dialog { width: min(920px, 96vw); height: min(860px, 94vh); padding: 0; border: 0; border-radius: var(--jk-r-lg); background: var(--jk-paper); color: var(--jk-ink); box-shadow: 0 20px 60px #0b262c55; }
-.jk-send-dialog[open] { display: grid; grid-template-rows: auto auto 1fr auto; }
+.jk-send-dialog[open] { display: flex; flex-direction: column; }
 .jk-send-dialog::backdrop { background: #103d40aa; }
 .jk-send-dialog header, .jk-send-dialog footer { display: flex; flex-wrap: wrap; gap: var(--jk-s2) var(--jk-s3); align-items: center; padding: var(--jk-s3) var(--jk-s4); }
 .jk-send-dialog header { background: var(--jk-deep); color: #fff; }
 .jk-send-dialog header span { opacity: .85; font-size: 14px; }
 .jk-send-dialog header button { margin-left: auto; }
 .jk-send-dialog .jk-fb { margin: var(--jk-s2) var(--jk-s4) 0; }
-.jk-send-dialog iframe { width: 100%; height: 100%; border: 0; background: #fff; }
+.jk-send-dialog iframe { flex: 1 1 auto; width: 100%; min-height: 0; border: 0; background: #fff; }
 .jk-send-dialog footer { justify-content: space-between; border-top: 1px solid var(--jk-line); }

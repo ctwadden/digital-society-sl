@@ -1,4 +1,4 @@
-<!doctype html><html lang="en" class="jk-page"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'"><link rel="icon" href="data:,"><title>Who makes the rule? · IB Digital Society</title><link rel="stylesheet" href="../../shared/kit/tokens.css">
+<!doctype html><html lang="en" class="jk-page"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src data:; connect-src 'none'; frame-src https://docs.google.com; base-uri 'none'; form-action 'none'"><link rel="icon" href="data:,"><title>Who makes the rule? · IB Digital Society</title><link rel="stylesheet" href="../../shared/kit/tokens.css">
 <link rel="stylesheet" href="../../shared/kit/components.css">
 <style>
 /* Journey lab frame. The motion switch owns the body's class list. */
@@ -202,7 +202,12 @@ label { display:block; margin-top:8px }
 }
 @media(max-width:359px) { .town { display:none } .heading h1 { padding-right:0 } .deck { grid-template-columns:1fr } }
 
-</style></head><body class="motion-off">
+</style><style>
+textarea.jk-strip { display:block; width:100%; margin-block:10px; resize:vertical; border:1px solid var(--jk-muted); color:inherit; font:inherit }
+textarea.jk-strip:focus-visible { outline:3px solid var(--jk-focus); outline-offset:3px }
+.jk-send { margin-block:20px; overflow-wrap:anywhere }
+</style>
+</head><body class="motion-off">
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <!-- Original harbour skyline and faceted clay finishes for the policy diagrams. -->
 <linearGradient id="sandstone" x2=".2" y2="1"><stop stop-color="#fff1bd"/><stop offset="1" stop-color="#e1a55e"/></linearGradient>
@@ -266,7 +271,12 @@ label { display:block; margin-top:8px }
  <use href="#pine" transform="translate(267 97) scale(.7)"/><use href="#pine" transform="translate(27 97) scale(.57)"/>
 </svg></div><div id="content"></div>
 <footer><button id="back" class="jk-btn jk-soft">← Back</button><span class="note">Practice only · Saves nothing</span><button class="primary jk-btn jk-gold" id="next">Next →</button><p class="footer-label">Original practice material, not IB-issued. All people and organizations in the scenarios are made up, except where a real law is named.</p></footer></main>
-<script>/* MODEL START */
+<script src="../../shared/kit/send.js"></script>
+<script>
+/* SEND CONFIG: paste the Form's pre-filled link codes here (see FORM_SPEC.md) */
+const SEND_FORM = { url: 'https://docs.google.com/forms/d/11j7T4RM2f6cOt4e3fM_l2IN9dH0GCXuG68OWdoxU87M/viewform', entries: {} };
+
+/* MODEL START */
 const model = {
  cards: [["school", "A made-up school removes account access for breaking its device-use rules.", "private policy", "School leaders", "School account users", "School staff", "Account access removed", "Strictness does not make this a regulation. The school sets and enforces its own AUP."], ["national", "A made-up national government passes a data-protection law with legal penalties.", "law", "National government", "Everyone covered by the law", "Government and courts", "Legal penalties", "Government makes the law. Courts can apply legal penalties."], ["agency", "A made-up government agency sets detailed reporting rules under that data-protection law.", "regulation", "Government agency", "Organizations covered by the law", "Government agency", "Agency enforcement under the law", "The agency puts an existing law into practice."], ["code", "A made-up computing profession requires members not to misuse data they can access.", "professional code", "Professional body", "Members of the profession", "Professional body", "Professional membership removed", "A profession sets a code for its own members."], ["app", "A made-up app company sets terms for its own users. It removes accounts that break them.", "private policy", "App company", "App users", "App company", "App account removed", "These are the company’s own terms for its users."], ["city", "A made-up city passes an ordinance with legal penalties for unlawful use of public cameras.", "law", "City government", "Everyone covered by the ordinance", "Government and courts", "Legal penalties", "This ordinance is a government law with legal penalties."], ["public", "A made-up government sets a public plan to provide digital services for everyone. It is not a law with legal penalties.", "public policy", "Government", "Everyone using the public service", "Public service department", "Service plan reviewed", "This is a government policy for everyone. It is not an organization’s private user rule."], ["work", "A made-up company requires staff to use work accounts only for work. Staff can lose access.", "private policy", "Company leaders", "Company staff", "Company managers", "Work account access removed", "The company chooses a rule for its own staff. Losing access is an internal consequence."]],
  terms: [["law", "A rule made by a government that everyone must follow, with legal penalties if broken."], ["regulation", "A detailed rule that puts a law into practice, usually enforced by a government agency (in the UK, for example, the ICO enforces data protection)."], ["policy", "A rule an organization chooses for itself and its members, such as a school's acceptable use policy. Breaking it has consequences inside the organization (e.g. losing access), not in court."], ["public policy vs. private policy", "Public policy is set by governments for everyone. Private policy is set by a company or school for its own users."], ["professional code", "A code of conduct a profession sets for its members, e.g. computing professionals not misusing data they can access."], ["acceptable use policy (AUP)", "A school's or company's rules for how its devices, network and accounts may be used."], ["GDPR", "The EU's data-protection law (passed 2016, applies from 2018): standards for privacy, transparency and security for any organization holding data on people in the EU."], ["digital surveillance", "The collection of data about a person's online communications, connections, finances and other available information."], ["data broker", "A company that collects and stores information about users and sells it on to companies or advertisers."], ["censorship", "Blocking or removing information so people can't see or send it. Example: the \"Great Firewall of China\"; WeChat's server-side scanning of messages."], ["cybercrime", "Crime that uses or targets computers and networks, e.g. phishing, device theft, login theft, ransomware."]],
@@ -313,6 +323,29 @@ const ENF_ICON={'School staff':'i-school','Government and courts':'i-court','Gov
 const ic=id=>`<svg aria-hidden="true"><use href="#${id}"/></svg>`;
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 let part=0,sel=null,sorted={},enf={},lastPlaced=null,eu=false,euSeen=false,pos=0,tracedEnd=false,share=null,camera=false,camSeen={p:true,w:false},chatStep=0,msg='See you at the rally on Friday',chatDone=false,accuracy=95,faces=1000,slid=false,voice=null,ratings={},bansOpen={},ban=null,flipped={},ans={},playing=null;
+// These answers survive step changes only for the current visit.
+const writing = { impact: '', judgement: '' };
+const chatRuns = [];
+let ruleChoices = {};
+function recordChoice(id, choice) {
+  (ruleChoices[id] ||= []).push(choice);
+}
+const sendFields = [
+  { key: 'lab', label: "Lab", value: () => "Who makes the rule?" },
+  { key: 'rules', label: "Sort the rule", value: () => model.cards.map(([id],i) => ruleChoices[id] &&
+    'Rule ' + (i+1) + ' · ' + ruleChoices[id].join(' → ')).filter(Boolean).join('\n') },
+  { key: 'trace', label: "Trace the data", value: () => (tracedEnd || euSeen || pos || share) ?
+    STOPS[pos] + ' · GDPR ' + (eu ? 'on' : euSeen ? 'switched off' : 'off') + (share ? ' · ' + share : '') : '' },
+  { key: 'camera', label: "One tool, two jobs", value: () => camSeen.w ? 'Both modes viewed. Last choice — ' + (camera ? 'Record who enters' : 'Protect the equipment') : '' },
+  { key: 'chat', label: "Reed Chat", value: () => chatRuns.join('\n') },
+  { key: 'matches', label: "Made-up model numbers", value: () => slid ?
+    accuracy + '% accuracy · ' + faces + ' scans · ' + model.wrongMatches(accuracy,faces) + ' expected wrong matches per day' : '' },
+  { key: 'ratings', label: "How much would the ban affect them?", value: () => Object.entries(ratings).map(([name,n]) => name + ' — ' + LEVELS[n]).join('\n') },
+  { key: 'impact', label: "Who is most affected by the ban and why?", value: () => writing.impact },
+  { key: 'bans', label: "Two real bans", value: () => Object.keys(bansOpen).map(id => id === 'sf' ? 'San Francisco' : 'California AB 1215').join(', ') },
+  { key: 'judgement', label: "If accuracy were perfect, would privacy concerns remain?", value: () => writing.judgement },
+  { key: 'checks', label: "Ready for the Form?", value: () => Object.entries(ans).map(([i,j]) => (+i+1) + '. ' + model.selfCheck[i].o[j]).join('\n') }
+];
 const done=()=>[
  model.sortScore(sorted).placed===8&&Object.values(enf).filter(e=>e.ok).length===8,
  tracedEnd&&euSeen&&share!==null,
@@ -502,10 +535,10 @@ function weigh(){
  <div class="people">${VOICES.map(([n,col],i)=>`<button class="who" data-act="voice" data-i="${i}" aria-pressed="${voice===i}"><svg viewBox="-50 -40 100 120" aria-hidden="true">${person(0,0,1,col,['#43272b','#ab532b','#34232c','#645756'][i],i===2||i===0?'url(#skin2)':'url(#skin)')}</svg>${n}${ratings[n]!==undefined?' ✓':''}</button>`).join('')}</div>
  ${voice!==null?`<div class="card pop jk-card"><h3>${VOICES[voice][0]}</h3><p>Fictional voice: “${VOICES[voice][2]}”</p>
  <label class="jk-question" for="rate">How much would the ban affect them? <b>${ratings[VOICES[voice][0]]!==undefined?LEVELS[ratings[VOICES[voice][0]]]:'Move the slider'}</b></label><input id="rate" type="range" min="0" max="4" step="1" value="${ratings[VOICES[voice][0]]??2}"></div>`:''}
- ${sum?`<p class="status jk-fb" role="status">${sum}</p>`:`<p class="note">${Object.keys(ratings).length} of 4 weighed.</p>`}
+ ${sum?`<p class="status jk-fb" role="status" id="impactPrompt">${sum.replace('In your Form, explain', 'Explain')}</p><p>Write it here. It goes into your Google Form when you press Send to my teacher (Page 3).</p><textarea class="jk-strip" id="impact" aria-labelledby="impactPrompt" rows="4" autocomplete="off"></textarea>`:`<p class="note">${Object.keys(ratings).length} of 4 weighed.</p>`}
  ${text('Four fictional voices: '+VOICES.map(v=>v[0]+': “'+v[2]+'”').join(' '))}</section>
  ${bans()}
- <article class="card jk-card"><h2 class="jk-question">If accuracy were perfect, would privacy concerns remain?</h2><button id="reveal" class="jk-btn jk-primary" aria-expanded="false">Compare your reasoning</button><p id="reason" hidden>Yes. Perfect matching would remove wrong matches in this model. People could still lose control over who records their movements and uses that information. Privacy concerns remain.</p><p>Explain your judgement in your Form. Name who gains control and who may be affected.</p></article>`;
+ <article class="card jk-card"><h2 class="jk-question" id="judgementPrompt">If accuracy were perfect, would privacy concerns remain?</h2><button id="reveal" class="jk-btn jk-primary" aria-expanded="false">Compare your reasoning</button><p id="reason" hidden>Yes. Perfect matching would remove wrong matches in this model. People could still lose control over who records their movements and uses that information. Privacy concerns remain.</p><p>Explain your judgement. Name who gains control and who may be affected.</p><p>Write it here. It goes into your Google Form when you press Send to my teacher (Page 3).</p><textarea class="jk-strip" id="judgement" aria-labelledby="judgementPrompt" rows="4" autocomplete="off"></textarea></article>`;
 }
 const SF=`<h2>San Francisco · May 2019</h2><p>Separate city-government ban on facial recognition, including police. It covered all city-government uses. This was not a ban on everyone in California.</p>`;
 const CA=`<h2>California · AB 1215</h2><p>Prohibited police facial recognition / biometric surveillance using officer body cameras or their data.</p><p>1 January 2020 until it expired on 1 January 2023. It did not ban all face matching or ordinary body-camera recording.</p>`;
@@ -530,6 +563,7 @@ function remember(){
  <h2 style="margin-top:22px">Ready for the Form?</h2><p>Five new made-up cases. Pick one answer each.</p>
  ${model.selfCheck.map((q,i)=>`<div class="q"><p class="jk-question">${i+1}. ${esc(q.q)}</p><div class="opts">${q.o.map((o,j)=>`<button data-act="ans" data-i="${i}" data-j="${j}" class="${ans[i]===undefined?'':j===q.a?'right':ans[i]===j?'wrong':''}" ${ans[i]!==undefined?'disabled':''}>${ans[i]!==undefined&&j===q.a?'✓ ':ans[i]===j?'✕ ':''}${esc(o)}</button>`).join('')}</div>${ans[i]!==undefined?`<p class="status jk-fb ${ans[i]===q.a?'':'warn'}" role="status">${ans[i]===q.a?'Correct.':'Not quite.'} ${esc(q.why)}</p>`:''}</div>`).join('')}
  ${n===5?`<p class="status jk-fb" role="status"><b>${score} of 5.</b> ${score>=4?'You’re ready.':'Look back at the parts that match the ones you missed.'}</p>`:''}
+ <section data-hand-in></section>
  <p class="do">Now go back to your Form.</p>
  <details><summary>Everything on one page (summary)</summary><dl class="terms">${model.terms.map(t=>`<div><dt>${t[0]}</dt><dd>${t[1]}</dd></div>`).join('')}</dl><div class="pairs">${model.pairs.map(p=>`<article class="card jk-card"><h3>${p[0]}</h3><p>${p[1]}</p></article>`).join('')}</div>${bans(true)}</details>`;
 }
@@ -552,8 +586,8 @@ function rerender(focusSel){const y=window.scrollY||0;render();window.scrollTo(0
 function act(t){
  const a=t.dataset.act;
  if(a==='card'){sel=sel===t.dataset.id?null:t.dataset.id;rerender(sel?'.bin':null);const b=sel&&$('.bins');if(b&&b.scrollIntoView)b.scrollIntoView({block:'nearest',behavior:document.body.className==='motion-on'?'smooth':'auto'});}
- else if(a==='bin'){if(!sel)return;const r=model.place(sorted[sel],sel,t.dataset.bin);sorted[sel]=r;if(r.bin){lastPlaced=sel;sel=null;rerender('[data-act="enf"]');}else rerender(`[data-bin="${t.dataset.bin}"]`);}
- else if(a==='enf'){const id=t.dataset.id,ok=model.classify(id,5,t.dataset.v).correct;enf[id]={v:t.dataset.v,ok};rerender(ok?'.rc':'[data-act="enf"]');}
+ else if(a==='bin'){if(!sel)return;const r=model.place(sorted[sel],sel,t.dataset.bin);recordChoice(sel,t.dataset.bin + (r.status==='revealed' ? ' (shown: '+r.bin+')' : ''));sorted[sel]=r;if(r.bin){lastPlaced=sel;sel=null;rerender('[data-act="enf"]');}else rerender(`[data-bin="${t.dataset.bin}"]`);}
+ else if(a==='enf'){const id=t.dataset.id,ok=model.classify(id,5,t.dataset.v).correct;recordChoice(id,t.dataset.v);enf[id]={v:t.dataset.v,ok};rerender(ok?'.rc':'[data-act="enf"]');}
  else if(a==='share'){share=t.dataset.v;rerender(`[data-v="${share}"]`);}
  else if(a==='voice'){voice=Number(t.dataset.i);rerender('#rate');}
  else if(a==='ban'){ban=t.dataset.v;bansOpen[ban]=true;rerender(`[data-v="${ban}"]`);}
@@ -562,8 +596,17 @@ function act(t){
 }
 function sendChat(){msg=$('#chatText').value||'';chatStep=0;rerender('#chatNext');}
 function bind(){
+ if (part === 3) {
+   for (const key of Object.keys(writing)) {
+     const box = $('#'+key);
+     if (!box) continue;
+     box.value = writing[key];
+     box.oninput = () => { writing[key] = box.value; };
+   }
+ }
+ if (part === 4) JKSend.mount($('[data-hand-in]'), { lab: sendFields[0].value(), form: SEND_FORM, fields: sendFields });
  $('#content').onclick=e=>{const t=e.target&&e.target.closest&&e.target.closest('[data-act]');if(t)act(t);};
- if(part===0)$('#resetSort').onclick=()=>{sorted={};enf={};sel=null;lastPlaced=null;rerender('.rc');};
+ if(part===0)$('#resetSort').onclick=()=>{sorted={};enf={};ruleChoices={};sel=null;lastPlaced=null;rerender('.rc');};
  if(part===1){
   $('#eu').onclick=()=>{eu=!eu;if(eu)euSeen=true;rerender('#eu');};
   $('#stepBtn').onclick=()=>{stopPlay();pos=pos===3?0:pos+1;if(pos===3)tracedEnd=true;rerender('#stepBtn');};
@@ -572,7 +615,10 @@ function bind(){
  if(part===2){
   $('#protect').onclick=()=>{camera=false;camSeen.p=true;rerender('#protect');};
   $('#watch').onclick=()=>{camera=true;camSeen.w=true;rerender('#watch');};
-  $('#chatNext').onclick=()=>{chatStep=(chatStep+1)%3;if(chatStep===2)chatDone=true;rerender('#chatNext');};
+  $('#chatNext').onclick=()=>{chatStep=(chatStep+1)%3;if(chatStep===2){
+    chatDone=true;
+    chatRuns.push('“' + msg + '” — ' + model.scanMessage(msg).steps[2]);
+  }rerender('#chatNext');};
   $('#chatSend').onclick=sendChat;$('#chatText').onkeydown=e=>{if(e.key==='Enter')sendChat();};
  }
  if(part===3){

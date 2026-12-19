@@ -11,6 +11,7 @@ const model = vm.createContext({});
 new vm.Script(modelSource + '\n;this.attempt=attempt;this.canOpen=canOpen;this.FACTORS=FACTORS;', { filename: 'mfa-model.js' }).runInContext(model);
 const { attempt, canOpen, FACTORS } = model;
 
+/* 19 Dec 2026 (Chad): writing in the lab is allowed for the Send to my teacher card; the only web link is the class Google Form, opened only when the student presses Send. The lab still saves nothing and requests nothing on load. */
 test('mission 1: with only a password check, a stolen password gets in', () => {
   const r = attempt({ factor: 'none' }, 'known');
   assert.equal(r.gotIn, true);
@@ -55,4 +56,4 @@ test('authorization: a signed-in student account opens its own files but not the
   assert.equal(canOpen('riley', 'grades'), false);
 });
 
-test('practice only: writing and saving stay in the Form',()=>{assert.doesNotMatch(html,/textarea|EduMediaEvidence|Save JSON|id="(?:copy|save)"/i);assert.match(html,/Finished\? Go back to your Google Form tab and press Next\./);assert.match(html,/Google Form \(Page 3\)/);assert.match(html,/Google Form \(Page 5/);});
+test('practice only: writing and saving stay in the Form',()=>{assert.doesNotMatch(html,/EduMediaEvidence|Save JSON|id="(?:copy|save)"|localStorage|sessionStorage/i);assert.match(html,/JKSend\.mount/);assert.match(html,/Finished\? Go back to your Google Form tab and press Next\./);assert.match(html,/Google Form when you press Send to my teacher \(Page 3\)/);assert.match(html,/Google Form when you press Send to my teacher \(Page 5/);});

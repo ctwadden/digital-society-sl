@@ -1,4 +1,8 @@
 import { createAdvisorController } from './controller.mjs';
+import { STUDENT_SUBMISSION } from './submission-config.mjs';
+
+/* SEND CONFIG: paste the Form's pre-filled link codes here (see FORM_SPEC.md) */
+const SEND_FORM = { url: STUDENT_SUBMISSION.studentFormUrl, entries: {} };
 
 const store = createAdvisorController();
 const get = (id) => document.getElementById(id);
@@ -938,16 +942,32 @@ function openSubmission(attemptId, trigger) {
   const report = el('textarea', { id: 'submission-report', readonly: true, rows: 6, spellcheck: 'false' });
   const status = el('p', { id: 'submission-copy-status', role: 'status' });
   report.value = prepared.text;
-  const copy = button('Copy prepared report', async () => {
+  async function copyReport(message) {
     try {
       await navigator.clipboard.writeText(report.value);
-      status.textContent = 'Copied. Paste this report into the Form.';
+      message.textContent = 'Copied. Paste this report into the Form.';
     } catch {
       report.focus();
       report.select();
-      status.textContent = 'Clipboard access is unavailable. Copy the selected report manually.';
+      message.textContent = 'Clipboard access is unavailable. Copy the selected report manually.';
     }
-  }, { id: 'copy-submission-report', style: 'primary' });
+  }
+  const copy = button('Copy prepared report', () => copyReport(status), { id: 'copy-submission-report', style: 'primary' });
+  const card = el('section', { id: 'teacher-send' });
+  const fields = [{
+    key: 'quote', label: 'IBDS-FS-QUOTE — Paste the prepared adviser quote', value: () => prepared.text,
+  }];
+  const config = { lab: 'Floor Shift', form: SEND_FORM, fields };
+  // A shortened JSON quote cannot be imported. Keep the full manual route for long reports.
+  const fits = SEND_FORM.url && SEND_FORM.entries.quote &&
+    new URL(JKSend.formUrl(config, true)).searchParams.get(SEND_FORM.entries.quote) === prepared.text;
+  if (!fits) config.form = { url: '', entries: {} };
+  JKSend.mount(card, config);
+  // The existing Form expects only JSON, without the kit's lab and question headings.
+  card.querySelector('[data-jk="copy"]').onclick = () => copyReport(card.querySelector('.jk-send-status'));
+  if (!fits) card.querySelector('.jk-send-note').textContent = SEND_FORM.entries.quote
+    ? 'This quote is too long to pre-fill. Copy the full report and follow the steps below.'
+    : 'Copy the full report and follow the steps below to submit it in Google.';
   submissionTrigger = trigger;
   submissionDialog.replaceChildren(
     el('div', { class: 'dialog-top' },
@@ -955,6 +975,7 @@ function openSubmission(attemptId, trigger) {
       button('Close', () => submissionDialog.close(), { style: 'quiet' }),
     ),
     el('p', {}, prepared.title),
+    card,
     el('ol', { class: 'submission-steps' },
       el('li', {}, el('strong', {}, 'Copy the prepared report'),
         el('p', {}, 'You can copy the full report manually from the field below.'),
