@@ -8,7 +8,7 @@ import {sourceOf} from './coaching.js'
 // trace:'entry.TRACE_ID',caseCheck:'entry.CASE_ID',question:'entry.QUESTION_ID',
 // judgement:'entry.JUDGEMENT_ID'}}. Use seven paragraph fields in this order.
 // Only the respondent link and numeric entry IDs belong here. No learner identity.
-export const config={FORM:null}
+export const config={FORM:{url:'https://docs.google.com/forms/d/e/1FAIpQLSduiCD4ZO1S0O5EgAviai_mWz6NtCxQV-Ui8WLdcIMG7pfIMw/viewform',entries:{goal:'entry.846090048',quarters:'entry.359153139',map:'entry.1512357670',trace:'entry.219155851',question:'entry.2105797109',caseCheck:'entry.824693187',judgement:'entry.1722862336'}}}
 export const fields=['goal','quarters','map','trace','caseCheck','question','judgement']
 export const titles=['Board goal','Initiatives and responses','Stakeholder map · Q1 to Q4','Stakeholder trace','Real case check','Inquiry question','Conditional judgement']
 export function answers(s){

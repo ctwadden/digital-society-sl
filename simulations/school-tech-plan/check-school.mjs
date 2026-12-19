@@ -65,7 +65,7 @@ assert.ok(focusChecks(good).every(([ok])=>ok));
 assert.ok(pitchChecks({}).every(([ok])=>!ok));
 assert.ok(pitchChecks({claim:'Use Classroom at school',app:'Classroom',case:'0',fact:'Term 1 peaked at 42 Mbps',cite:'Pew identified barriers',affected:'Families',other:'Staff',impact:'Uploads slowed',future:'May miss deadlines',cost:'Flexible but more prep',judgement:'Only if supported'}).every(([ok])=>ok));
 console.log('PASS inquiry · yes/no, such as, missing group/place, topic without event, seven pitch cues');
-assert.equal(config.FORM,null);assert.equal(formUrl(fields(year)),null);
+assert.match(config.FORM.url,/^https:\/\/docs\.google\.com\/forms\/d\/e\/1FAIpQL[\w-]+\/viewform$/);{const live=new URL(formUrl(fields(year)));assert.equal(live.searchParams.get('usp'),'pp_url');assert.equal(Object.values(config.FORM.entries).filter(e=>live.searchParams.has(e)).length,8);}
 const form={url:'https://docs.google.com/forms/d/e/DUMMY/viewform',entries:Object.fromEntries(keys.map((k,i)=>[k,'entry.'+(100+i)]))};
 const data={...fields(year),name:'Example Testleaf',learner_id:'never-include'};
 const url=new URL(formUrl(data,form,true));

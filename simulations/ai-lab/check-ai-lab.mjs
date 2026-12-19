@@ -117,7 +117,7 @@ check('Form stays off, encodes nine allowed fields and keeps the full copy',()=>
   const s=fresh();s.before='Examples & goals?';s.after='Patterns + rewards';s.name='SyntheticIdentitySentinel';s.url='https://news.example.org/story?a=1&b=2';
   s.answers[0]=0;s.answers[1]=0;s.labels=truth;s.trained=s.broaden=true;
   const config={url:'https://docs.google.com/forms/d/e/FAKE_TEST/viewform',entries:Object.fromEntries(Object.keys(fields).map((k,i)=>[k,'entry.'+(i+1)]))};
-  assert.equal(formUrl(s),null);
+  {const live=new URL(formUrl(s));assert.equal(live.searchParams.get('usp'),'pp_url');assert.equal([...live.searchParams.keys()].filter(k=>/^entry\.\d+$/.test(k)).length,9);}
   const url=new URL(formUrl(s,config));
   assert.equal(url.searchParams.size,10);
   assert.equal(url.searchParams.get('entry.1'),s.before);

@@ -8,7 +8,7 @@ import {source} from './coaching.js';
 //   case:'entry.REAL_CASE_AND_URL', inquiry:'entry.QUESTION_DRAFT'}}
 // Use eight paragraph fields. Replace each entry.* with a numeric entry key.
 // Never add student identity, account, class list or browser metadata.
-export const config={FORM: null};
+export const config={FORM: {url:'https://docs.google.com/forms/d/e/1FAIpQLScw0jUVLgpwy1V9FHJEuVgssbh29VY3wnPTvKI4CzTqtswkcg/viewform', entries:{goal:'entry.846090048', plan:'entry.359153139', samr:'entry.1512357670', impacts:'entry.219155851', case:'entry.2105797109', audit:'entry.824693187', pitch:'entry.1722862336', inquiry:'entry.662790247'}}};
 export const keys=['goal','plan','samr','impacts','audit','pitch','case','inquiry'];
 export function fields(s){
   const w=s.writing,c=source(w),year=history(s);

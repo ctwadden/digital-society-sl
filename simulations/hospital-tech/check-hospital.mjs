@@ -160,7 +160,7 @@ check('seven-field Form, embedded and fallback links, URL limits, no identity fi
   s.name='UNUSED_TEST_VALUE'
   Object.assign(s.draft,{initiative:'video',person:'leo',how:'A & B',source:'0',question:'Question?',judgement:'Worth it if…'})
   const form={url:'https://docs.google.com/forms/d/e/demo/viewform',entries:Object.fromEntries(fields.map((k,i)=>[k,'entry.'+(i+100)]))}
-  assert.equal(formUrl(s),null)
+  {const live=new URL(formUrl(s));assert.equal(live.searchParams.get('usp'),'pp_url');assert.equal([...live.searchParams.keys()].filter(k=>/^entry\.\d+$/.test(k)).length,7)}
   assert.equal(formUrl(s,false,{...form,entries:{}}),null)
   for(const embedded of [true,false]){
     const url=new URL(formUrl(s,embedded,form))

@@ -6,7 +6,7 @@
 // There is no identity field. Only the fields below can enter a prefill.
 (() => {
   'use strict';
-  const config={FORM: null};
+  const config={FORM: {url:'https://docs.google.com/forms/d/e/1FAIpQLSdzoavL3Woc3QxI6yOtF8u8KNtjr1AqYeTn05QCei4JY9_hpw/viewform',entries:{before:'entry.846090048',results:'entry.359153139',checks:'entry.1512357670',policy:'entry.219155851',question:'entry.2105797109',system:'entry.824693187',news:'entry.1722862336',judgement:'entry.662790247',after:'entry.1818250530'}}};
   const {beforeQuestion,policies,rewards,checks,fit,learn,network,missions} = Lab;
   const fields={
     before:'Before · '+beforeQuestion,results:'Mission results',checks:'Quick checks',
