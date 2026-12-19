@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Journey art kit · Send to my teacher demo</title>
+<link rel="stylesheet" href="../tokens.css"><link rel="stylesheet" href="../components.css">
+<style>main{max-width:760px;margin:24px auto;display:grid;gap:24px;padding:0 16px} textarea{width:100%;min-height:70px;font:inherit}</style>
+</head><body class="jk-page">
+<header class="jk-topbar"><b>IB Digital Society</b><span class="jk-trail">Kit demo · Send to my teacher</span></header>
+<main>
+  <section class="jk-panel"><h2>Your answers in the lab</h2>
+    <label>My prediction <textarea id="p">They are stopped at the code, because they don't have Riley's phone.</textarea></label>
+    <label>Why (in your words) <textarea id="w"></textarea></label></section>
+  <section id="noform"></section>
+  <section id="withform"></section>
+</main>
+<script src="../send.js"></script>
+<script>
+  const fields = [
+    { key: 'lab', label: 'Lab', value: () => "Who's at the door? · MFA lab" },
+    { key: 'p', label: 'My prediction', value: () => document.getElementById('p').value },
+    { key: 'w', label: 'Why', value: () => document.getElementById('w').value }];
+  JKSend.mount(document.getElementById('noform'), { lab: "Who's at the door? (no Form linked yet)", form: { url: '', entries: {} }, fields });
+  window.demo = JKSend.mount(document.getElementById('withform'), { lab: "Who's at the door? · MFA lab",
+    form: { url: 'https://docs.google.com/forms/d/e/EXAMPLE-FORM-ID/viewform', entries: { lab: 'entry.1', p: 'entry.2', w: 'entry.3' } }, fields });
+</script></body></html>

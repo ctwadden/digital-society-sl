@@ -16,6 +16,7 @@ Live demo of every piece: `examples/kit-demo.html`.
 | `icons/*.svg`, `icons/sprite.svg`, `icons.js` | The eight stop-type icons: watch, learn, lab, game, check, write, case, show it. Same drawings as the journey map. |
 | `characters.html`, `characters/` | The cast: Mags, the technician and the Lantern Line clients, with portraits, look values and alt text (`characters.json`). |
 | `kit3d.js` | `window.JK3D` for Three.js r149: renderer setup, backdrop, lights, clay materials, rounded blocks, batched scenery, trees, ground base, clay figures, adaptive quality. |
+| `send.js` | `window.JKSend`: the **Send to my teacher** card. Opens the lab's Google Form pre-filled with the student's answers (same code as Lantern Line City), with a copy fallback until the Form is linked. Demo: `examples/send-demo.html`. |
 | `AUDIT.md` | What differed across the site before the kit, and why. |
 
 ## Adopt the kit in a lab (about 30 minutes)
@@ -50,7 +51,8 @@ Live demo of every piece: `examples/kit-demo.html`.
    Rules: pass sRGB hex colours (the kit converts them); run every canvas texture through `JK3D.paint()`;
    no ACES tone mapping and no cold blue fill light; render on demand and call `JK3D.shadowsDirty(r)` only
    after something moves; textures 512 px or smaller.
-7. **Check it.** The lab's own tests still pass, no student-facing words changed, focus ring visible on every control,
+7. **Hand-in.** End the lab with a `JKSend.mount(...)` card (see the top of `send.js`), keep the `SEND_FORM` config block near the top of the script, add `frame-src https://docs.google.com` to the CSP, and write `FORM_SPEC.md` listing each pre-filled question.
+8. **Check it.** The lab's own tests still pass, no student-facing words changed, focus ring visible on every control,
    text contrast 4.5:1 or better, readable at 390 px wide. Take before and after screenshots.
 
 ## Do and don't

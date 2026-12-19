@@ -72,3 +72,27 @@
   font: 700 12.5px var(--jk-sans); color: var(--jk-ink); background: var(--jk-paper); border: 2px solid var(--jk-ink); border-radius: 9px; padding: 3px 9px; box-shadow: 0 3px 0 #153d3e26; }
 .jk-tag.bad { background: var(--jk-no-bg); color: var(--jk-no); border-color: var(--jk-no); }
 .jk-tag.good { background: var(--jk-ok-bg); color: var(--jk-ok); border-color: var(--jk-ok); }
+
+/* "Send to my teacher" card and Form dialog (send.js) */
+.jk-send { display: grid; gap: var(--jk-s3); border-top: 4px solid var(--jk-check); }
+.jk-send-head { display: flex; gap: var(--jk-s3); align-items: flex-start; }
+.jk-send-title { margin: 0; font: 600 21px/1.25 var(--jk-serif); }
+.jk-send-note { margin: 4px 0 0; color: var(--jk-muted); font-size: 14.5px; }
+.jk-send-list { margin: 0; padding: 0; list-style: none; display: grid; gap: 6px; }
+.jk-send-list li { display: grid; gap: 2px; background: var(--jk-ivory); border-radius: var(--jk-r-sm); padding: 8px 12px; font-size: 14.5px; }
+.jk-send-list b { font: 800 12px/1.3 var(--jk-sans); letter-spacing: .04em; text-transform: uppercase; color: var(--jk-teal); }
+.jk-send-list span { white-space: pre-wrap; }
+.jk-send-missing { color: var(--jk-no); font-style: italic; }
+.jk-send-actions { display: flex; flex-wrap: wrap; gap: var(--jk-s2); }
+.jk-send-status { margin: 0; font-weight: 600; color: var(--jk-ok); min-height: 1.2em; }
+.jk-send-copybox { width: 100%; min-height: 160px; font: 13px/1.5 var(--jk-mono); }
+.jk-send-dialog { width: min(920px, 96vw); height: min(860px, 94vh); padding: 0; border: 0; border-radius: var(--jk-r-lg); background: var(--jk-paper); color: var(--jk-ink); box-shadow: 0 20px 60px #0b262c55; }
+.jk-send-dialog[open] { display: grid; grid-template-rows: auto auto 1fr auto; }
+.jk-send-dialog::backdrop { background: #103d40aa; }
+.jk-send-dialog header, .jk-send-dialog footer { display: flex; flex-wrap: wrap; gap: var(--jk-s2) var(--jk-s3); align-items: center; padding: var(--jk-s3) var(--jk-s4); }
+.jk-send-dialog header { background: var(--jk-deep); color: #fff; }
+.jk-send-dialog header span { opacity: .85; font-size: 14px; }
+.jk-send-dialog header button { margin-left: auto; }
+.jk-send-dialog .jk-fb { margin: var(--jk-s2) var(--jk-s4) 0; }
+.jk-send-dialog iframe { width: 100%; height: 100%; border: 0; background: #fff; }
+.jk-send-dialog footer { justify-content: space-between; border-top: 1px solid var(--jk-line); }
