@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Journey art kit · demo</title>
+<link rel="stylesheet" href="../tokens.css">
+<link rel="stylesheet" href="../components.css">
+<style>
+  main { max-width: 1180px; margin: 0 auto; padding: var(--jk-s5) var(--jk-s4); display: grid; gap: var(--jk-s5); }
+  .row { display: flex; flex-wrap: wrap; gap: var(--jk-s3); align-items: center; }
+  .swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: var(--jk-s2); }
+  .swatches div { border-radius: var(--jk-r-sm); padding: 46px 8px 8px; font: 600 12px var(--jk-sans); border: 1px solid var(--jk-line); background: var(--jk-paper); }
+  .swatches i { display: block; height: 38px; margin: -46px -8px 8px; border-radius: var(--jk-r-sm) var(--jk-r-sm) 0 0; }
+  .jk-stage { height: 420px; }
+</style>
+</head>
+<body class="jk-page">
+<header class="jk-topbar"><b>IB Digital Society</b><span class="jk-trail">Journey art kit · demo</span><span id="topbadge"></span></header>
+<main>
+  <section class="jk-panel">
+    <div class="jk-kicker">Kit v1 · tokens</div>
+    <h1>One look for every stop</h1>
+    <p class="jk-question">If a student jumps from the city to a lab, does it feel like the same world?</p>
+    <p class="jk-ican"><b>I can</b> build a lab page that uses the kit's colours, type, buttons and 3D starter.</p>
+    <div class="swatches" id="sw"></div>
+  </section>
+  <section class="jk-panel">
+    <h2>Stop types</h2>
+    <div class="row" id="badges"></div>
+    <h2>Buttons, chips and feedback</h2>
+    <div class="row">
+      <button class="jk-btn jk-primary">Run</button>
+      <button class="jk-btn jk-gold">Next stop</button>
+      <button class="jk-btn jk-soft">Start over</button>
+      <button class="jk-btn jk-primary" disabled>Locked</button>
+      <span class="jk-chip">Password</span>
+      <label class="jk-choice"><input type="radio" name="d" checked> Something you have</label>
+      <label class="jk-choice"><input type="radio" name="d"> Something you know</label>
+    </div>
+    <div class="row" style="margin-top:12px">
+      <div class="jk-fb ok">Stopped at check 2.</div><div class="jk-fb no">They got in.</div><div class="jk-fb wait">Waiting for the phone…</div>
+    </div>
+  </section>
+  <section class="jk-panel">
+    <h2>3D starter (kit3d.js)</h2>
+    <div class="jk-stage" id="stage"><canvas id="cv" aria-label="Demo diorama: four Lantern Line figures on a parchment base with trees and a gold block."></canvas></div>
+  </section>
+</main>
+<script src="../../../simulations/mfa-door/vendor/three.min.js"></script>
+<script src="../kit3d.js"></script>
+<script src="../icons.js"></script>
+<script>
+  const css = getComputedStyle(document.documentElement);
+  document.getElementById('sw').innerHTML = ['ink','deep','muted','paper','cream','ivory','line','teal','gold','orange','rust','sea','focus','ok','no']
+    .map(n => '<div><i style="background:var(--jk-' + n + ')"></i>--jk-' + n + '<br>' + css.getPropertyValue('--jk-' + n).trim() + '</div>').join('');
+  document.getElementById('badges').innerHTML = JKIcons.names.map(n => JKIcons.badge(n, true)).join('');
+  document.getElementById('topbadge').outerHTML = JKIcons.badge('lab', true).replace('jk-badge', 'jk-badge jk-badge-top');
+  const canvas = document.getElementById('cv'), host = document.getElementById('stage');
+  const r = JK3D.setup(new THREE.WebGLRenderer({ canvas, antialias: true }));
+  const scene = new THREE.Scene(); JK3D.backdrop(scene, 'parchment'); JK3D.lights(scene, { span: 9 });
+  scene.add(JK3D.ground(8));
+  const b = JK3D.batch(); [[-6, -3, 1.1], [-5, 2, .9], [5.5, -3.5, 1.2], [6, 1.5, .8]].forEach(t => JK3D.tree(b, ...t));
+  b.box('#c9b48a', 0, .05, 3.6, 10, .1, 1.2); scene.add(b.mesh());
+  ['mags', 'techCurls', 'theo', 'ruiz'].forEach((k, i) => { const f = JK3D.figure(k, k === 'ruiz' || k === 'theo' ? { jacket: k === 'ruiz' ? '#773860' : '#e0a93a', plain: true } : {}); f.position.set(-3 + i * 2, 0, 0); f.rotation.y = .25 - i * .1; scene.add(f); });
+  scene.add(JK3D.block('#ffbd58', [1.2, 1.2, 1.2], [3.4, .6, -2.5]), JK3D.block('#126959', [2.4, .5, 1.2], [-3.6, .25, -2.8]));
+  const cam = new THREE.PerspectiveCamera(32, 1, .1, 200); cam.position.set(9, 9, 13); cam.lookAt(0, .9, 0);
+  function draw() { const w = host.clientWidth, h = host.clientHeight; r.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); JK3D.shadowsDirty(r); r.render(scene, cam); }
+  addEventListener('resize', draw); draw();
+</script>
+</body>
+</html>

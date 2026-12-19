@@ -1,0 +1,74 @@
+/* Journey art kit · components (v1). Load tokens.css first.
+   Every class starts with jk- so it never fights a page's own CSS. */
+
+.jk-page { margin: 0; background: var(--jk-cream); color: var(--jk-ink); font: var(--jk-text)/1.55 var(--jk-sans); }
+.jk-page h1, .jk-page h2, .jk-page h3, .jk-serif { font-family: var(--jk-serif); font-weight: 600; color: var(--jk-ink); }
+
+/* Top bar: deep teal, one line, course trail on the left, stop type on the right */
+.jk-topbar { display: flex; align-items: center; gap: var(--jk-s3); min-height: 54px; padding: 0 var(--jk-s4);
+  background: var(--jk-deep); color: #fff; font-size: 14px; }
+.jk-topbar a { color: #fff; }
+.jk-topbar .jk-trail { opacity: .8; }
+.jk-topbar .jk-badge { margin-left: auto; }
+
+/* Buttons: 44px tall, pressed shade, icon + words */
+.jk-btn { display: inline-flex; align-items: center; justify-content: center; gap: 9px; min-height: var(--jk-tap);
+  padding: 10px 17px; border-radius: 11px; border: 1px solid transparent; font: 700 15px/1.25 var(--jk-sans);
+  text-decoration: none; cursor: pointer; }
+.jk-btn svg { width: 20px; height: 20px; flex: none; }
+.jk-btn.jk-primary { background: var(--jk-teal); color: #fff; box-shadow: var(--jk-press); }
+.jk-btn.jk-primary:hover { background: var(--jk-teal-dark); }
+.jk-btn.jk-gold { background: var(--jk-gold); color: var(--jk-deep); box-shadow: var(--jk-press); }
+.jk-btn.jk-soft { background: #f4f6ed; border-color: #b8c9ba; color: var(--jk-deep); }
+.jk-btn.jk-soft:hover { background: #e1ecde; }
+.jk-btn.jk-small { min-height: 36px; padding: 6px 12px; font-size: 13.5px; border-radius: 9px; }
+.jk-btn:active:not(:disabled) { transform: translateY(1px); }
+.jk-btn:disabled { opacity: .45; cursor: not-allowed; }
+
+/* Cards and panels */
+.jk-card { background: var(--jk-paper); border: 1px solid var(--jk-line); border-radius: var(--jk-r); padding: var(--jk-s4); box-shadow: var(--jk-shade); }
+.jk-panel { background: var(--jk-paper); border-radius: var(--jk-r-lg); padding: 22px 26px; box-shadow: var(--jk-shade); }
+.jk-strip { background: var(--jk-ivory); border-radius: var(--jk-r-sm); padding: var(--jk-s2) var(--jk-s3); }
+.jk-kicker { font: 800 12px/1.3 var(--jk-sans); letter-spacing: .08em; text-transform: uppercase; color: var(--jk-teal); }
+.jk-question { font: 600 19px/1.4 var(--jk-serif); color: var(--jk-rust); }
+.jk-ican { background: var(--jk-teal-soft); border-left: 4px solid var(--jk-teal); border-radius: var(--jk-r-sm); padding: 9px 13px; }
+
+/* Feedback boxes */
+.jk-fb { border-radius: var(--jk-r-sm); padding: 10px 13px; }
+.jk-fb.ok { background: var(--jk-ok-bg); color: var(--jk-ok); }
+.jk-fb.no { background: var(--jk-no-bg); color: var(--jk-no); }
+.jk-fb.wait { background: var(--jk-wait-bg); color: var(--jk-wait); }
+
+/* Chips and choice pills */
+.jk-chip { display: inline-flex; align-items: center; gap: 5px; border-radius: var(--jk-r-pill); padding: 3px 10px;
+  font: 700 12.5px/1.4 var(--jk-sans); background: var(--jk-ivory); color: var(--jk-ink); border: 1px solid var(--jk-line); }
+.jk-choice { display: inline-flex; align-items: center; gap: 7px; border: 1px solid #cfc7ae; border-radius: 10px; padding: 7px 12px;
+  background: #fff; font: 600 14px var(--jk-sans); cursor: pointer; min-height: 40px; }
+.jk-choice:has(input:checked), .jk-choice[aria-pressed=true] { border-color: var(--jk-teal); background: var(--jk-teal-soft); }
+
+/* Stop-type badge: rounded tile, icon in the type colour */
+.jk-badge { display: inline-grid; place-items: center; width: 38px; height: 38px; border-radius: 12px; flex: none; }
+.jk-badge svg, .jk-badge img { width: 22px; height: 22px; }
+.jk-badge.with-label { display: inline-flex; width: auto; gap: 7px; padding: 0 12px 0 9px; font: 800 13px var(--jk-sans); }
+.jk-badge.watch { color: var(--jk-watch); background: var(--jk-watch-bg); }
+.jk-badge.learn { color: var(--jk-learn); background: var(--jk-learn-bg); }
+.jk-badge.lab   { color: var(--jk-lab);   background: var(--jk-lab-bg); }
+.jk-badge.game  { color: var(--jk-game);  background: var(--jk-game-bg); }
+.jk-badge.check { color: var(--jk-check); background: var(--jk-check-bg); }
+.jk-badge.write { color: var(--jk-write); background: var(--jk-write-bg); }
+.jk-badge.case  { color: var(--jk-case);  background: var(--jk-case-bg); }
+.jk-badge.show  { color: var(--jk-show);  background: var(--jk-show-bg); }
+
+/* Speech bubble for a Lantern Line character */
+.jk-says { display: grid; grid-template-columns: 64px 1fr; gap: var(--jk-s3); align-items: start; }
+.jk-says img { width: 64px; height: 64px; border-radius: 50%; background: var(--jk-ivory); border: 2px solid var(--jk-paper); box-shadow: var(--jk-shade); object-fit: cover; }
+.jk-says .jk-bubble { position: relative; background: var(--jk-paper); border: 1px solid var(--jk-line); border-radius: 14px; padding: 10px 14px; }
+.jk-says .jk-bubble b:first-child { display: block; font: 700 13px var(--jk-sans); color: var(--jk-teal); }
+
+/* 3D stage frame and floating labels */
+.jk-stage { position: relative; overflow: hidden; border-radius: var(--jk-r-lg); background: linear-gradient(#fdf5e2, #f1e6cc); box-shadow: inset 0 0 0 1px var(--jk-line); }
+.jk-stage canvas { display: block; width: 100%; height: 100%; touch-action: none; cursor: grab; }
+.jk-tag { position: absolute; transform: translate(-50%, -100%); margin-top: -14px; pointer-events: none; white-space: nowrap;
+  font: 700 12.5px var(--jk-sans); color: var(--jk-ink); background: var(--jk-paper); border: 2px solid var(--jk-ink); border-radius: 9px; padding: 3px 9px; box-shadow: 0 3px 0 #153d3e26; }
+.jk-tag.bad { background: var(--jk-no-bg); color: var(--jk-no); border-color: var(--jk-no); }
+.jk-tag.good { background: var(--jk-ok-bg); color: var(--jk-ok); border-color: var(--jk-ok); }

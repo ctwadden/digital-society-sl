@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="en-CA">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>The Lantern Line cast · Journey art kit</title>
+  <link rel="stylesheet" href="tokens.css">
+  <link rel="stylesheet" href="components.css">
+  <style>
+    .jk-topbar { padding-inline: max(var(--jk-s4), (100% - 1280px) / 2); }
+    .jk-topbar svg { color: var(--jk-gold); flex: none; }
+    .jk-topbar a { margin-left: auto; padding-block: var(--jk-s3); text-underline-offset: 4px; }
+    main { max-width: 1280px; margin: auto; padding: var(--jk-s6) var(--jk-s4); }
+    .jk-intro { display: grid; grid-template-columns: 1fr 1fr; align-items: center; gap: var(--jk-s5); margin-bottom: var(--jk-s5); }
+    h1, h2, p, figure { margin: 0; }
+    h1 { font-size: clamp(32px, 4vw, 48px); letter-spacing: -.035em; line-height: 1.15; margin-block: var(--jk-s1) var(--jk-s2); }
+    .jk-intro p, .jk-place, figcaption { color: var(--jk-muted); }
+    .jk-says { align-items: center; gap: var(--jk-s4); }
+    .jk-bubble b { margin-bottom: var(--jk-s1); }
+    .jk-cast { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--jk-s4); }
+    .jk-card { padding: 0; font-size: 15px; line-height: 1.45; }
+    .jk-card a, figure a { display: block; border-radius: var(--jk-r) var(--jk-r) 0 0; }
+    .jk-card img, figure img { display: block; width: 100%; height: auto; border-radius: inherit; background: var(--jk-ivory); }
+    .jk-bio { padding: var(--jk-s4); border-top: 1px solid var(--jk-line); }
+    .jk-bio header { display: flex; align-items: center; justify-content: space-between; margin-bottom: var(--jk-s1); }
+    h2 { font-size: 26px; letter-spacing: -.025em; line-height: 1.2; }
+    .jk-swatches { display: flex; gap: var(--jk-s1); }
+    .jk-swatches i { width: 17px; height: 17px; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--jk-ink) 15%, transparent); border-radius: 50%; }
+    .jk-use { border-top: 1px solid var(--jk-line); padding-top: var(--jk-s3); margin-top: var(--jk-s3); }
+    .jk-use .jk-kicker { display: block; margin-bottom: var(--jk-s1); }
+    figure { margin-top: var(--jk-s5); }
+    figure a { border-radius: var(--jk-r); }
+    figcaption { margin-top: var(--jk-s2); text-align: center; font-size: var(--jk-small); }
+    @media (max-width: 1160px) { .jk-cast { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+    @media (max-width: 800px) {
+      .jk-cast { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .jk-intro { grid-template-columns: 1fr; gap: var(--jk-s4); }
+    }
+    @media (max-width: 540px) {
+      .jk-topbar .jk-trail { display: none; }
+      main { padding-block: var(--jk-s5); }
+      .jk-cast { grid-template-columns: 1fr; }
+      .jk-bio { font-size: var(--jk-text); }
+    }
+  </style>
+</head>
+<body class="jk-page">
+  <header class="jk-topbar">
+    <svg width="26" height="26" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M10 7V5a4 4 0 0 1 8 0v2M8 7h12l3 4H5l3-4ZM8 11 6 23h16l-2-12M5 26h18"/>
+      <path d="M14 14c-.5 2-2 2-2 4a2 2 0 1 0 4 0c0-1.5-1-3-2-4Z" fill="currentColor"/>
+    </svg>
+    <strong>Journey art kit</strong><span class="jk-trail">IB Digital Society</span>
+    <a href="characters/characters.json" download>Download cast JSON</a>
+  </header>
+  <main>
+    <div class="jk-intro">
+      <div>
+        <div class="jk-kicker">Bellwater · Character sheet</div>
+        <h1>The Lantern Line cast</h1>
+        <p>Open a portrait for the full image. Swatches show skin, hair and clothing.</p>
+      </div>
+      <aside class="jk-says" aria-label="Sample dialogue">
+        <img src="characters/mags.webp" width="64" height="64" alt="">
+        <div class="jk-bubble"><b>Mags</b>A guest can browse the web. What else would you test before telling Rosa her till is safe?</div>
+      </aside>
+    </div>
+    <section class="jk-cast" aria-label="Character portraits">
+      <article class="jk-card" id="mags">
+        <a href="characters/mags.webp" aria-label="Open full portrait of Mags"><img width="512" height="512" src="characters/mags.webp" alt="Mags beams under a high brown bun, wearing gold studs and a teal jacket with an orange stripe."></a>
+        <div class="jk-bio">
+          <header><h2>Mags</h2><span class="jk-swatches" role="img" aria-label="Skin #d49a73, hair #452f26, clothing #17675f"><i title="Skin #d49a73" style="background:#d49a73"></i><i title="Hair #452f26" style="background:#452f26"></i><i title="Clothing #17675f" style="background:#17675f"></i></span></header>
+          <b>Field mentor</b>
+          <p class="jk-place">Lantern Line HQ</p>
+          <p class="jk-use"><span class="jk-kicker">Use in a lab as</span>A coach who asks where a booking request stopped.</p>
+        </div>
+      </article>
+      <article class="jk-card" id="technician">
+        <a href="characters/technician.webp" aria-label="Open full portrait of the technician"><img width="512" height="512" src="characters/technician.webp" alt="The technician has dark curls, a brown satchel strap and an orange stripe across a teal jacket."></a>
+        <div class="jk-bio">
+          <header><h2>You</h2><span class="jk-swatches" role="img" aria-label="Skin #ba724e, hair #292127, clothing #098780"><i title="Skin #ba724e" style="background:#ba724e"></i><i title="Hair #292127" style="background:#292127"></i><i title="Clothing #098780" style="background:#098780"></i></span></header>
+          <b>Network technician</b>
+          <p class="jk-place">Lantern Line HQ</p>
+          <p class="jk-use"><span class="jk-kicker">Use in a lab as</span>The player who tests a fix with the client.</p>
+        </div>
+      </article>
+      <article class="jk-card" id="theo">
+        <a href="characters/theo.webp" aria-label="Open full portrait of Theo"><img width="512" height="512" src="characters/theo.webp" alt="Theo has neatly cropped brown hair and wears a mustard sweater with a teal lanyard."></a>
+        <div class="jk-bio">
+          <header><h2>Theo</h2><span class="jk-swatches" role="img" aria-label="Skin #d49a73, hair #3b302b, clothing #eaa653"><i title="Skin #d49a73" style="background:#d49a73"></i><i title="Hair #3b302b" style="background:#3b302b"></i><i title="Clothing #eaa653" style="background:#eaa653"></i></span></header>
+          <b>Receptionist</b>
+          <p class="jk-place">Harbour Street Clinic</p>
+          <p class="jk-use"><span class="jk-kicker">Use in a lab as</span>The first person to spot that today’s bookings won’t open.</p>
+        </div>
+      </article>
+      <article class="jk-card" id="ruiz">
+        <a href="characters/ruiz.webp" aria-label="Open full portrait of Ms. Ruiz"><img width="512" height="512" src="characters/ruiz.webp" alt="Ms. Ruiz has a dark bob and a plum blazer and carries a clipboard with a brass clip."></a>
+        <div class="jk-bio">
+          <header><h2>Ms. Ruiz</h2><span class="jk-swatches" role="img" aria-label="Skin #bb7757, hair #362737, clothing #773860"><i title="Skin #bb7757" style="background:#bb7757"></i><i title="Hair #362737" style="background:#362737"></i><i title="Clothing #773860" style="background:#773860"></i></span></header>
+          <b>Clinic manager</b>
+          <p class="jk-place">Harbour Street Clinic</p>
+          <p class="jk-use"><span class="jk-kicker">Use in a lab as</span>The manager deciding which records a temp needs to see.</p>
+        </div>
+      </article>
+      <article class="jk-card" id="ana">
+        <a href="characters/ana.webp" aria-label="Open full portrait of Ana"><img width="512" height="512" src="characters/ana.webp" alt="Ana holds a dark tablet. She has short dark hair and wears blue scrubs with pale trim."></a>
+        <div class="jk-bio">
+          <header><h2>Ana</h2><span class="jk-swatches" role="img" aria-label="Skin #a05d41, hair #281f28, clothing #438fc6"><i title="Skin #a05d41" style="background:#a05d41"></i><i title="Hair #281f28" style="background:#281f28"></i><i title="Clothing #438fc6" style="background:#438fc6"></i></span></header>
+          <b>Nurse</b>
+          <p class="jk-place">Harbour Street Clinic</p>
+          <p class="jk-use"><span class="jk-kicker">Use in a lab as</span>A nurse who tests Wi-Fi in both exam rooms.</p>
+        </div>
+      </article>
+      <article class="jk-card" id="bell">
+        <a href="characters/bell.webp" aria-label="Open full portrait of Mrs. Bell"><img width="512" height="512" src="characters/bell.webp" alt="Mrs. Bell wears teal glasses and a sage cardigan, with a silver streak in her auburn waves."></a>
+        <div class="jk-bio">
+          <header><h2>Mrs. Bell</h2><span class="jk-swatches" role="img" aria-label="Skin #efbd96, hair #934927, clothing #689780"><i title="Skin #efbd96" style="background:#efbd96"></i><i title="Hair #934927" style="background:#934927"></i><i title="Clothing #689780" style="background:#689780"></i></span></header>
+          <b>Parent</b>
+          <p class="jk-place">Bell family home</p>
+          <p class="jk-use"><span class="jk-kicker">Use in a lab as</span>A parent asking if it’s fair to log Nico’s browsing.</p>
+        </div>
+      </article>
+      <article class="jk-card" id="nico">
+        <a href="characters/nico.webp" aria-label="Open full portrait of Nico"><img width="512" height="512" src="characters/nico.webp" alt="Nico has tousled auburn hair, gold headphones around his neck and a navy hoodie."></a>
+        <div class="jk-bio">
+          <header><h2>Nico</h2><span class="jk-swatches" role="img" aria-label="Skin #edb38b, hair #a65329, clothing #304967"><i title="Skin #edb38b" style="background:#edb38b"></i><i title="Hair #a65329" style="background:#a65329"></i><i title="Clothing #304967" style="background:#304967"></i></span></header>
+          <b>Mrs. Bell’s teenage son</b>
+          <p class="jk-place">Bell family home</p>
+          <p class="jk-use"><span class="jk-kicker">Use in a lab as</span>A teen whose console went offline after a router swap.</p>
+        </div>
+      </article>
+      <article class="jk-card" id="rosa">
+        <a href="characters/rosa.webp" aria-label="Open full portrait of Rosa"><img width="512" height="512" src="characters/rosa.webp" alt="Rosa wears a gold headband over grey curls and a green apron over a terracotta shirt."></a>
+        <div class="jk-bio">
+          <header><h2>Rosa</h2><span class="jk-swatches" role="img" aria-label="Skin #864a36, hair #645754, clothing #b95237"><i title="Skin #864a36" style="background:#864a36"></i><i title="Hair #645754" style="background:#645754"></i><i title="Clothing #b95237" style="background:#b95237"></i></span></header>
+          <b>Café owner</b>
+          <p class="jk-place">Corner café</p>
+          <p class="jk-use"><span class="jk-kicker">Use in a lab as</span>An owner who spotted her till on a guest’s phone.</p>
+        </div>
+      </article>
+      <article class="jk-card" id="priya">
+        <a href="characters/priya.webp" aria-label="Open full portrait of Priya"><img width="512" height="512" src="characters/priya.webp" alt="Priya has a dark side braid, a golden overshirt and a fan of colour samples."></a>
+        <div class="jk-bio">
+          <header><h2>Priya</h2><span class="jk-swatches" role="img" aria-label="Skin #975339, hair #251e29, clothing #e8a438"><i title="Skin #975339" style="background:#975339"></i><i title="Hair #251e29" style="background:#251e29"></i><i title="Clothing #e8a438" style="background:#e8a438"></i></span></header>
+          <b>Print designer</b>
+          <p class="jk-place">Harbour Print Studio</p>
+          <p class="jk-use"><span class="jk-kicker">Use in a lab as</span>A designer pairing a drawing tablet with a laptop.</p>
+        </div>
+      </article>
+      <article class="jk-card" id="jo">
+        <a href="characters/jo.webp" aria-label="Open full portrait of Jo"><img width="512" height="512" src="characters/jo.webp" alt="Jo wears round glasses and an indigo jacket, with an orange pencil behind one ear."></a>
+        <div class="jk-bio">
+          <header><h2>Jo</h2><span class="jk-swatches" role="img" aria-label="Skin #e9b891, hair #302b32, clothing #505e91"><i title="Skin #e9b891" style="background:#e9b891"></i><i title="Hair #302b32" style="background:#302b32"></i><i title="Clothing #505e91" style="background:#505e91"></i></span></header>
+          <b>Print designer</b>
+          <p class="jk-place">Harbour Print Studio</p>
+          <p class="jk-use"><span class="jk-kicker">Use in a lab as</span>A designer who loses file access when Priya leaves.</p>
+        </div>
+      </article>
+    </section>
+    <figure>
+      <a href="characters/lineup.webp"><img src="characters/lineup.webp" width="1600" height="600" alt="The ten Lantern Line characters stand side by side on a cream background, from Mags in work boots to Jo in an indigo jacket."></a>
+      <figcaption>From left to right are Mags, the technician, Theo, Ms. Ruiz, Ana, Mrs. Bell, Nico, Rosa, Priya and Jo.</figcaption>
+    </figure>
+  </main>
+</body>
+</html>

@@ -1,0 +1,294 @@
+{
+  "version": 1,
+  "provenance": "Original fictional characters illustrated with built-in imagegen for the Journey art kit. The clinic concept art and face prints guided the portraits. Mags served as the style reference for the other nine characters. The ten portraits supplied the lineup references. Sized and compressed to WebP locally. No real people, patient records, third-party artwork or runtime generation.",
+  "palette": {
+    "ink": "#153d3e",
+    "teal": "#126959",
+    "cream": "#f7f0de",
+    "gold": "#ffbd58",
+    "orange": "#e07a3a"
+  },
+  "colourGuide": "Base colours before lighting. The first five looks follow the clinic figures in people.js and the shared kit3d.js looks. The technician uses techCurls. The jacket value is the primary garment colour, including scrubs, sweaters and shirts.",
+  "characters": [
+    {
+      "id": "mags",
+      "name": "Mags",
+      "role": "Field mentor",
+      "place": "Lantern Line HQ",
+      "look": {
+        "skin": "#d49a73",
+        "hair": "#452f26",
+        "style": "bun"
+      },
+      "jacket": "#17675f",
+      "personality": "Patient and curious, Mags lets a rookie try a test before offering a hint.",
+      "labUse": "A coach who asks where a booking request stopped.",
+      "alt": "Mags beams under a high brown bun, wearing gold studs and a teal jacket with an orange stripe.",
+      "file": "mags.webp",
+      "prompt": "Use case: style-transfer. Create one original square character portrait from the supplied Lantern Line art. Image 1 is the clinic's little matte clay characters, the exact reference for proportions and surfaces. Image 2 supplies the warm painted storytelling, dark accents and work jacket. Image 3 is the facial print for Mags, our subject. Translate that face into a dimensional clay portrait of Mags, the experienced woman field mentor, about 48, strong build. Golden tan skin #d49a73, rich chestnut brown hair #452f26 swept up into one large round high bun with a side part. Round gold stud earrings. Lively little open smile with a sliver of teeth, tiny peach freckles and happy arched brows. Deep teal #17675f collared work jacket, wide uninterrupted orange #e07a3a stripe running horizontally across the upper chest and around both sleeves, simple centre zipper and a cream shirt. No badges. \nOne straight-on eye-level orthographic view, shoulders turned a few degrees, eyes engaging us. Head and shoulders only, cropped through chest at bottom edge. Centre the face. All hair and ears inside frame with 6% air above bun. The full head including hair takes about 68% of image height. Cosy hand-painted low-poly clay miniature, lovely rounded bevels, just a few broad sculpted planes, subtly stippled handmade matte gouache finish, chunky moulded locks, tiny button nose, small vertical dark ink bean eyes with single pinprick highlights, simple graphic brows. No eye whites. Warm morning key from upper left with soft amber bounce, gentle shadows on the character. Bold silhouette readable as a tiny avatar. Palette ink #153d3e, teal #126959, cream #f7f0de, gold #ffbd58, orange #e07a3a. Background must be one completely flat uniform pale warm cream #f7f0de edge to edge. No gradient, texture or shadow on backdrop. No lettering, text, logos, watermarks, brands, borders, floating bust base, scenery or other figures.",
+      "references": [
+        "../../../connect-the-clinic/dist/3d/art/concept-a.webp",
+        "../../../connect-the-clinic/dist/3d/art/concept-b.webp",
+        "../../../connect-the-clinic/dist/3d/art/mags.webp"
+      ],
+      "width": 512,
+      "height": 512,
+      "bytes": 22918,
+      "alpha": false
+    },
+    {
+      "id": "technician",
+      "name": "You",
+      "role": "Network technician",
+      "place": "Lantern Line HQ",
+      "look": {
+        "skin": "#ba724e",
+        "hair": "#292127",
+        "style": "curls"
+      },
+      "jacket": "#098780",
+      "personality": "You like to show clients the fix by letting them try it themselves.",
+      "labUse": "The player who tests a fix with the client.",
+      "alt": "The technician has dark curls, a brown satchel strap and an orange stripe across a teal jacket.",
+      "file": "technician.webp",
+      "prompt": "Use case: style-transfer. Edit the first image, our master Lantern Line portrait, to depict a DIFFERENT fictional person. Keep its exact square frame, eye-level camera, warm upper-left key, softly shaded hand-painted low-poly clay material, chunky moulded hair, small vertical ink bean eyes with a single pinprick of cream light, tiny button nose, proportions and plain uniform warm cream #f7f0de backdrop. Image 2 is the project’s facial print for this person, use it for expression.\nReplace Mags with this character: The player, a young adult network technician, with warm medium brown #ba724e skin, compact but athletic build, a broad rounded jaw, a full cap of short chunky black-brown #292127 sculpted curls extending across the forehead, short sides. Confident closed curved smile, thick brows with one raised, a few tiny cheek freckles. No earrings, no bun, no eyelashes. Same uniform as Mags but a slightly brighter teal #098780 collared zip-up work jacket with wide orange stripe across chest and sleeves, cream shirt, and the signature brown leather tool-satchel strap crossing diagonally from the shoulder on the left of the picture. No badge.\nMatch the original portrait at a glance as a coordinated series while giving this person a distinct face and silhouette. One front-facing head and shoulders, cropped at the chest by bottom edge, eyes looking at us near mid-height, all hair and ears in frame, about 5% clear space above hair, broad shoulders across the lower third. Cosy matte miniature with tactile paint, clean dark accents and softly bevelled planes, readable as a small icon. Kit palette ink #153d3e, teal #126959, cream #f7f0de, gold #ffbd58, orange #e07a3a. Flat solid cream background right to the edges, no gradients, scenery, text, letters, numerals, logos, watermarks, brands, borders or extra people.",
+      "references": [
+        "mags.webp",
+        "../../../connect-the-clinic/dist/3d/art/technician.webp"
+      ],
+      "width": 512,
+      "height": 512,
+      "bytes": 26138,
+      "alpha": false
+    },
+    {
+      "id": "theo",
+      "name": "Theo",
+      "role": "Receptionist",
+      "place": "Harbour Street Clinic",
+      "look": {
+        "skin": "#d49a73",
+        "hair": "#3b302b",
+        "style": "crop"
+      },
+      "jacket": "#eaa653",
+      "personality": "Theo remembers the next appointment even when the screen goes blank.",
+      "labUse": "The first person to spot that today’s bookings won’t open.",
+      "alt": "Theo has neatly cropped brown hair and wears a mustard sweater with a teal lanyard.",
+      "file": "theo.webp",
+      "prompt": "Use case: style-transfer. Edit the first image, our master Lantern Line portrait, to depict a DIFFERENT fictional person. Keep its exact square frame, eye-level camera, warm upper-left key, softly shaded hand-painted low-poly clay material, chunky moulded hair, small vertical ink bean eyes with a single pinprick of cream light, tiny button nose, proportions and plain uniform warm cream #f7f0de backdrop. Image 2 is the project’s facial print for this person, use it for expression.\nReplace Mags with this character: Theo, the male receptionist in his early thirties. Soft square face, golden tan skin #d49a73. Short dark brown #3b302b neatly cropped hair, sculpted into a side part with one swept forelock, leaving ears visible. No bun, no curls, no earrings, no lashes. Kind slightly arched brows, little peach blush marks and a gentle closed smile. Mustard #eaa653 knit sweater over a cream pointed shirt collar, with a thin dark teal staff lanyard in a V continuing beyond bottom of crop. No visible card, no stripes, no jacket.\nMatch the original portrait at a glance as a coordinated series while giving this person a distinct face and silhouette. One front-facing head and shoulders, cropped at the chest by bottom edge, eyes looking at us near mid-height, all hair and ears in frame, about 5% clear space above hair, broad shoulders across the lower third. Cosy matte miniature with tactile paint, clean dark accents and softly bevelled planes, readable as a small icon. Kit palette ink #153d3e, teal #126959, cream #f7f0de, gold #ffbd58, orange #e07a3a. Flat solid cream background right to the edges, no gradients, scenery, text, letters, numerals, logos, watermarks, brands, borders or extra people.",
+      "references": [
+        "mags.webp",
+        "../../../connect-the-clinic/dist/3d/art/theo.webp"
+      ],
+      "width": 512,
+      "height": 512,
+      "bytes": 19842,
+      "alpha": false
+    },
+    {
+      "id": "ruiz",
+      "name": "Ms. Ruiz",
+      "role": "Clinic manager",
+      "place": "Harbour Street Clinic",
+      "look": {
+        "skin": "#bb7757",
+        "hair": "#362737",
+        "style": "bob"
+      },
+      "jacket": "#773860",
+      "personality": "Ms. Ruiz wants the desk open on time and a clear record of every change.",
+      "labUse": "The manager deciding which records a temp needs to see.",
+      "alt": "Ms. Ruiz has a dark bob and a plum blazer and carries a clipboard with a brass clip.",
+      "file": "ruiz.webp",
+      "prompt": "Use case: style-transfer. Edit the first image, our master Lantern Line portrait, to depict a DIFFERENT fictional person. Keep its exact square frame, eye-level camera, warm upper-left key, softly shaded hand-painted low-poly clay material, chunky moulded hair, small vertical ink bean eyes with a single pinprick of cream light, tiny button nose, proportions and plain uniform warm cream #f7f0de backdrop.\nReplace Mags with this character: Ms. Ruiz, a composed, middle-aged woman managing the clinic. Full shoulders, rounded heart-shaped face, warm brown skin #bb7757, dark espresso-plum #362737 smooth side-parted chin-length BOB framing the cheeks with sculpted ends tucked under. No bun. Small rectangular gold earrings. Attentive brows, poised small closed smile. Tailored plum #773860 jacket with slightly lighter peaked lapels over an ivory blouse and a fine teal lanyard. The top quarter of her brown clipboard with a blank cream sheet and a brass spring clip is held against her chest, angled a little at the lower right foreground below the face. No stripe.\nMatch the original portrait at a glance as a coordinated series while giving this person a distinct face and silhouette. One front-facing head and shoulders, cropped at the chest by bottom edge, eyes looking at us near mid-height, all hair and ears in frame, about 5% clear space above hair, broad shoulders across the lower third. Cosy matte miniature with tactile paint, clean dark accents and softly bevelled planes, readable as a small icon. Kit palette ink #153d3e, teal #126959, cream #f7f0de, gold #ffbd58, orange #e07a3a. Flat solid cream background right to the edges, no gradients, scenery, text, letters, numerals, logos, watermarks, brands, borders or extra people.",
+      "references": [
+        "mags.webp"
+      ],
+      "width": 512,
+      "height": 512,
+      "bytes": 25304,
+      "alpha": false
+    },
+    {
+      "id": "ana",
+      "name": "Ana",
+      "role": "Nurse",
+      "place": "Harbour Street Clinic",
+      "look": {
+        "skin": "#a05d41",
+        "hair": "#281f28",
+        "style": "crop"
+      },
+      "jacket": "#438fc6",
+      "personality": "Ana checks the tablet in each room before calling a repair finished.",
+      "labUse": "A nurse who tests Wi-Fi in both exam rooms.",
+      "alt": "Ana holds a dark tablet. She has short dark hair and wears blue scrubs with pale trim.",
+      "file": "ana.webp",
+      "prompt": "Use case: style-transfer. Edit the first image, our master Lantern Line portrait, to depict a DIFFERENT fictional person. Keep its exact square frame, eye-level camera, warm upper-left key, softly shaded hand-painted low-poly clay material, chunky moulded hair, small vertical ink bean eyes with a single pinprick of cream light, tiny button nose, proportions and plain uniform warm cream #f7f0de backdrop.\nReplace Mags with this character: Ana, an adult woman clinic nurse in her mid thirties with dark warm brown #a05d41 skin and very dark plum-black #281f28 hair in a short sculpted pixie crop with a swept fringe clear of her brows and ears. No bun. Alert, kind eyes, confident slight closed smile. Blue #438fc6 V-neck scrubs with pale aqua piping. The upper corner of her dark teal tablet in landscape orientation with a small rear camera is cradled against her chest in the lower left foreground so its plain back faces us. Shoulders and V-neck still visible. No stripe, collar, jewellery or badge.\nMatch the original portrait at a glance as a coordinated series while giving this person a distinct face and silhouette. One front-facing head and shoulders, cropped at the chest by bottom edge, eyes looking at us near mid-height, all hair and ears in frame, about 5% clear space above hair, broad shoulders across the lower third. Cosy matte miniature with tactile paint, clean dark accents and softly bevelled planes, readable as a small icon. Kit palette ink #153d3e, teal #126959, cream #f7f0de, gold #ffbd58, orange #e07a3a. Flat solid cream background right to the edges, no gradients, scenery, text, letters, numerals, logos, watermarks, brands, borders or extra people.",
+      "references": [
+        "mags.webp"
+      ],
+      "width": 512,
+      "height": 512,
+      "bytes": 21332,
+      "alpha": false
+    },
+    {
+      "id": "bell",
+      "name": "Mrs. Bell",
+      "role": "Parent",
+      "place": "Bell family home",
+      "look": {
+        "skin": "#efbd96",
+        "hair": "#934927",
+        "style": "waves"
+      },
+      "jacket": "#689780",
+      "personality": "Mrs. Bell wants to make her morning call and still have time to hear Nico out.",
+      "labUse": "A parent asking if it’s fair to log Nico’s browsing.",
+      "alt": "Mrs. Bell wears teal glasses and a sage cardigan, with a silver streak in her auburn waves.",
+      "file": "bell.webp",
+      "prompt": "Use case: style-transfer. Edit the first image, our master Lantern Line portrait, to depict a DIFFERENT fictional person. Keep its exact square frame, eye-level camera, warm upper-left key, softly shaded hand-painted low-poly clay material, chunky moulded hair, small vertical ink bean eyes with a single pinprick of cream light, tiny button nose, proportions and plain uniform warm cream #f7f0de backdrop.\nReplace Mags with this character: Mrs. Bell, a parent at home, 46 years old. Warm light peach skin #efbd96 with a few delicate freckles. Broad, soft build. Thick copper-auburn #934927 shoulder-length wavy lob, loose side part with a single pale silver ribbon of hair at the near temple, no bun. Rounded dark teal reading glasses, fine brows lifted with concern, soft closed smile. Wears a soft sage green #689780 rib-trim cardigan over a plain ivory shirt. No stripe or earrings.\nMatch the original portrait at a glance as a coordinated series while giving this person a distinct face and silhouette. One front-facing head and shoulders, cropped at the chest by bottom edge, eyes looking at us near mid-height, all hair and ears in frame, about 5% clear space above hair, broad shoulders across the lower third. Cosy matte miniature with tactile paint, clean dark accents and softly bevelled planes, readable as a small icon. Kit palette ink #153d3e, teal #126959, cream #f7f0de, gold #ffbd58, orange #e07a3a. Flat solid cream background right to the edges, no gradients, scenery, text, letters, numerals, logos, watermarks, brands, borders or extra people.",
+      "references": [
+        "mags.webp"
+      ],
+      "width": 512,
+      "height": 512,
+      "bytes": 27436,
+      "alpha": false
+    },
+    {
+      "id": "nico",
+      "name": "Nico",
+      "role": "Mrs. Bell’s teenage son",
+      "place": "Bell family home",
+      "look": {
+        "skin": "#edb38b",
+        "hair": "#a65329",
+        "style": "tousled"
+      },
+      "jacket": "#304967",
+      "personality": "At 14, Nico loves gaming with friends and wants a say in the house rules.",
+      "labUse": "A teen whose console went offline after a router swap.",
+      "alt": "Nico has tousled auburn hair, gold headphones around his neck and a navy hoodie.",
+      "file": "nico.webp",
+      "prompt": "Use case: style-transfer. Edit the first image, our master Lantern Line portrait, to depict a DIFFERENT fictional person. Keep its exact square frame, eye-level camera, warm upper-left key, softly shaded hand-painted low-poly clay material, chunky moulded hair, small vertical ink bean eyes with a single pinprick of cream light, tiny button nose, proportions and plain uniform warm cream #f7f0de backdrop.\nReplace Mags with this character: Nico, Mrs. Bell’s teenage son, about 15, slender youthful shoulders, warm peach #edb38b skin, sparse cheek freckles and tousled ochre-auburn #a65329 short hair with a slightly unruly swept fringe that leaves his eyes visible. Curiously tilted eyebrows, small playful crooked closed smile. Navy #304967 pullover hoodie, hood down, with chunky bright gold #ffbd58 over-ear gaming headphones resting around his neck, tiny teal cushions. No bun, no earrings, no glasses, no lashes, no beard, no jacket stripe. Age-appropriate fictional game portrait.\nMatch the original portrait at a glance as a coordinated series while giving this person a distinct face and silhouette. One front-facing head and shoulders, cropped at the chest by bottom edge, eyes looking at us near mid-height, all hair and ears in frame, about 5% clear space above hair, broad shoulders across the lower third. Cosy matte miniature with tactile paint, clean dark accents and softly bevelled planes, readable as a small icon. Kit palette ink #153d3e, teal #126959, cream #f7f0de, gold #ffbd58, orange #e07a3a. Flat solid cream background right to the edges, no gradients, scenery, text, letters, numerals, logos, watermarks, brands, borders or extra people.",
+      "references": [
+        "mags.webp"
+      ],
+      "width": 512,
+      "height": 512,
+      "bytes": 24312,
+      "alpha": false
+    },
+    {
+      "id": "rosa",
+      "name": "Rosa",
+      "role": "Café owner",
+      "place": "Corner café",
+      "look": {
+        "skin": "#864a36",
+        "hair": "#645754",
+        "style": "curls"
+      },
+      "jacket": "#b95237",
+      "personality": "Rosa likes a full café and keeps an eye on the queue at the till.",
+      "labUse": "An owner who spotted her till on a guest’s phone.",
+      "alt": "Rosa wears a gold headband over grey curls and a green apron over a terracotta shirt.",
+      "file": "rosa.webp",
+      "prompt": "Use case: style-transfer. Edit the first image, our master Lantern Line portrait, to depict a DIFFERENT fictional person. Keep its exact square frame, eye-level camera, warm upper-left key, softly shaded hand-painted low-poly clay material, chunky moulded hair, small vertical ink bean eyes with a single pinprick of cream light, tiny button nose, proportions and plain uniform warm cream #f7f0de backdrop.\nReplace Mags with this character: Rosa, a cheerful café owner, a sturdy woman of about 60 with rich deep brown skin #864a36 and short pepper-grey #645754 springy curls sculpted in clusters, with silver at the temples. A knotted golden yellow headband keeps her short hair off her forehead, no bun. Soft smile lines, wide warm smile and tiny gold hoop earrings. She wears a cinnamon terracotta #b95237 collared shirt under a deep pine #19594f barista bib apron with two simple brass strap buttons. No stripes, no badges or lettering.\nMatch the original portrait at a glance as a coordinated series while giving this person a distinct face and silhouette. One front-facing head and shoulders, cropped at the chest by bottom edge, eyes looking at us near mid-height, all hair and ears in frame, about 5% clear space above hair, broad shoulders across the lower third. Cosy matte miniature with tactile paint, clean dark accents and softly bevelled planes, readable as a small icon. Kit palette ink #153d3e, teal #126959, cream #f7f0de, gold #ffbd58, orange #e07a3a. Flat solid cream background right to the edges, no gradients, scenery, text, letters, numerals, logos, watermarks, brands, borders or extra people.",
+      "references": [
+        "mags.webp"
+      ],
+      "width": 512,
+      "height": 512,
+      "bytes": 25662,
+      "alpha": false
+    },
+    {
+      "id": "priya",
+      "name": "Priya",
+      "role": "Print designer",
+      "place": "Harbour Print Studio",
+      "look": {
+        "skin": "#975339",
+        "hair": "#251e29",
+        "style": "braid"
+      },
+      "jacket": "#e8a438",
+      "personality": "Priya moves between client visits and the studio with her laptop in tow.",
+      "labUse": "A designer pairing a drawing tablet with a laptop.",
+      "alt": "Priya has a dark side braid, a golden overshirt and a fan of colour samples.",
+      "file": "priya.webp",
+      "prompt": "Use case: style-transfer. Edit the first image, our master Lantern Line portrait, to depict a DIFFERENT fictional person. Keep its exact square frame, eye-level camera, warm upper-left key, softly shaded hand-painted low-poly clay material, chunky moulded hair, small vertical ink bean eyes with a single pinprick of cream light, tiny button nose, proportions and plain uniform warm cream #f7f0de backdrop.\nReplace Mags with this character: Priya, a thoughtful young adult woman print designer. Warm dark brown #975339 skin, slender face, long black #251e29 hair smoothly side-parted into one thick low plait hanging over one shoulder, no bun. Small gold stud earrings. Thoughtful expression with a slight closed smile and arched brows. She wears a saffron-gold #e8a438 open painter’s overshirt with a folded collar over an inky teal crewneck. A small fan of three solid-colour paper swatches (teal, coral and yellow) peeks just into the bottom right corner below her shoulder, held close to her chest. No lettering or markings. No stripe.\nMatch the original portrait at a glance as a coordinated series while giving this person a distinct face and silhouette. One front-facing head and shoulders, cropped at the chest by bottom edge, eyes looking at us near mid-height, all hair and ears in frame, about 5% clear space above hair, broad shoulders across the lower third. Cosy matte miniature with tactile paint, clean dark accents and softly bevelled planes, readable as a small icon. Kit palette ink #153d3e, teal #126959, cream #f7f0de, gold #ffbd58, orange #e07a3a. Flat solid cream background right to the edges, no gradients, scenery, text, letters, numerals, logos, watermarks, brands, borders or extra people.",
+      "references": [
+        "mags.webp"
+      ],
+      "width": 512,
+      "height": 512,
+      "bytes": 23280,
+      "alpha": false
+    },
+    {
+      "id": "jo",
+      "name": "Jo",
+      "role": "Print designer",
+      "place": "Harbour Print Studio",
+      "look": {
+        "skin": "#e9b891",
+        "hair": "#302b32",
+        "style": "undercut"
+      },
+      "jacket": "#505e91",
+      "personality": "Jo reads the client contract before sending a single file to the cloud.",
+      "labUse": "A designer who loses file access when Priya leaves.",
+      "alt": "Jo wears round glasses and an indigo jacket, with an orange pencil behind one ear.",
+      "file": "jo.webp",
+      "prompt": "Use case: style-transfer. Edit the first image, our master Lantern Line portrait, to depict a DIFFERENT fictional person. Keep its exact square frame, eye-level camera, warm upper-left key, softly shaded hand-painted low-poly clay material, chunky moulded hair, small vertical ink bean eyes with a single pinprick of cream light, tiny button nose, proportions and plain uniform warm cream #f7f0de backdrop.\nReplace Mags with this character: Jo, a print designer in their thirties. A broad, stocky build, fair warm beige #e9b891 skin, gentle square jaw, deep inky charcoal #302b32 straight hair in a precise, short asymmetrical undercut, a chunky swoop pushed up and over towards the viewer’s right. Round dark tortoiseshell glasses. Wry, slightly lopsided closed smile. Rust-orange pencil tucked behind one ear. Dusty indigo #505e91 chore jacket over a cream crewneck. No stripes, no earrings, no bun, no lashes.\nMatch the original portrait at a glance as a coordinated series while giving this person a distinct face and silhouette. One front-facing head and shoulders, cropped at the chest by bottom edge, eyes looking at us near mid-height, all hair and ears in frame, about 5% clear space above hair, broad shoulders across the lower third. Cosy matte miniature with tactile paint, clean dark accents and softly bevelled planes, readable as a small icon. Kit palette ink #153d3e, teal #126959, cream #f7f0de, gold #ffbd58, orange #e07a3a. Flat solid cream background right to the edges, no gradients, scenery, text, letters, numerals, logos, watermarks, brands, borders or extra people.",
+      "references": [
+        "mags.webp"
+      ],
+      "width": 512,
+      "height": 512,
+      "bytes": 19744,
+      "alpha": false
+    }
+  ],
+  "lineup": {
+    "id": "lineup",
+    "file": "lineup.webp",
+    "alt": "The ten Lantern Line characters stand side by side on a cream background, from Mags in work boots to Jo in an indigo jacket.",
+    "order": [
+      "mags",
+      "technician",
+      "theo",
+      "ruiz",
+      "ana",
+      "bell",
+      "nico",
+      "rosa",
+      "priya",
+      "jo"
+    ],
+    "prompt": "Use case: compositing. Turn this exact set of TEN original handmade clay character portraits into ONE extra-wide 8:3 panoramic full-body cast photo of all TEN figurines standing side by side in a SINGLE horizontal row. The attached image is the identity and outfit reference for all ten. Use each person once, extending their bodies down to their feet. Preserve each sculpted hairstyle, skin colour, painted bean eyes, mouth, expression, clothing and accessories. Each has a different appearance. One row only. All ten standing at the same depth with shoes on one common baseline, visible from head to toe, relaxed poses. Picture ten equal spaces across the width. Read the reference in book order, placing its top row on the LEFT and bottom row on the RIGHT, side by side:\n1. Mags, high brown bun, earrings, teal and orange work jacket, utility belt, navy trousers, dark boots, smiling.\n2. Young adult technician with dark curls and one raised brow, teal and orange work jacket, brown diagonal strap with a leather tool satchel, navy trousers, boots.\n3. Theo, young man with brown crop, mustard sweater, teal lanyard, charcoal pants.\n4. Ms. Ruiz, dark bob, plum blazer, cream blouse, clipboard with gold clip, navy suit trousers.\n5. Ana, short dark crop, blue scrubs top and trousers, holding dark tablet.\n6. Mrs. Bell, auburn waves with silver streak and teal glasses, sage cardigan, jeans, fuller build.\n7. Nico, her slightly shorter teenage son with tousled copper hair, navy hoodie, yellow headphones around neck and sneakers.\n8. Rosa, older woman with rich dark skin and short grey curls wearing knotted yellow headband, terracotta shirt and green café apron, sturdy figure.\n9. Priya, dark side braid, golden overshirt with teal shirt underneath, holding coloured sample cards, dark slacks.\n10. Jo, short asymmetric cut, round glasses, orange pencil behind ear, indigo chore jacket and cream shirt, wide stance.\nExactly ten different people. Warm illustrated hand-painted low-poly clay, chunky friendly proportions about 3.6 heads tall, matte tactile paint, soft warm light from upper left, gentle contact shadow at each pair of shoes. Straight-on orthographic view on a seamless flat warm cream #f7f0de ground and background, no horizon, frame, base, text, letters, signage, logos, brands, watermark, decoration, furniture or scenery. No grid. Keep all ten complete figures in the central horizontal band with clear cream above and below them, with extra space to the left of Mags and to the right of Jo.",
+    "references": [
+      "mags.webp",
+      "technician.webp",
+      "theo.webp",
+      "ruiz.webp",
+      "ana.webp",
+      "bell.webp",
+      "nico.webp",
+      "rosa.webp",
+      "priya.webp",
+      "jo.webp"
+    ],
+    "width": 1600,
+    "height": 600,
+    "bytes": 130044,
+    "alpha": false,
+    "referenceLayout": "Two rows of five portraits in reading order."
+  },
+  "webpBytes": 366012
+}

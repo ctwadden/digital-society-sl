@@ -1,0 +1,66 @@
+/* Journey art kit · tokens (v1, 19 Dec 2026)
+   One value for every colour, font, size and focus ring on the course site.
+   Taken from Lantern Line City, the 3D clinic, the street and the journey map.
+   Use the variables; never type these hex values into a page again. */
+:root {
+  /* Ink and surfaces */
+  --jk-ink: #153d3e;        /* body text, outlines */
+  --jk-deep: #103d40;       /* top bars, night panels */
+  --jk-muted: #4b6664;      /* secondary text (5.9:1 on paper) */
+  --jk-paper: #fffdf6;      /* cards and panels */
+  --jk-cream: #f6f2e5;      /* page background */
+  --jk-ivory: #f7f0de;      /* raised strips, table heads */
+  --jk-line: #dcd6bf;       /* borders and rules */
+
+  /* Brand and warm accents */
+  --jk-teal: #126959;       /* primary buttons, links, "have" */
+  --jk-teal-dark: #0f5449;  /* primary hover */
+  --jk-teal-soft: #e1eee4;  /* selected choices, I can box */
+  --jk-gold: #ffbd58;       /* highlights, "selected" pins */
+  --jk-gold-soft: #fff0d2;
+  --jk-orange: #e07a3a;     /* small warm details, 3D trim */
+  --jk-rust: #9e481d;       /* the question, warnings (6.3:1 on paper) */
+  --jk-sea: #41b9ac;        /* harbour water, 3D sky behind the city */
+  --jk-focus: #d45120;      /* the one focus-ring colour */
+
+  /* Feedback */
+  --jk-ok: #1d6b3f;   --jk-ok-bg: #dcf3e2;
+  --jk-no: #9e481d;   --jk-no-bg: #fde8dc;
+  --jk-wait: #31578b; --jk-wait-bg: #e6edf6;
+
+  /* Stop types (text colour / tile background), from the journey map */
+  --jk-watch: #ad4638; --jk-watch-bg: #ffe0d6;
+  --jk-learn: #245e8a; --jk-learn-bg: #dfedfa;
+  --jk-lab:   #16725c; --jk-lab-bg:   #d5f0e0;
+  --jk-game:  #67429c; --jk-game-bg:  #ece2ff;
+  --jk-check: #895713; --jk-check-bg: #ffecbb;
+  --jk-write: #815339; --jk-write-bg: #f3e4d7;
+  --jk-case:  #31578b; --jk-case-bg:  #dfe3f5;
+  --jk-show:  #913f69; --jk-show-bg:  #f7ddec;
+
+  /* Type: Georgia for headings and the question, system UI for reading */
+  --jk-serif: Georgia, "Times New Roman", serif;
+  --jk-sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --jk-mono: ui-monospace, Menlo, Consolas, monospace;
+  --jk-text: 16px;      --jk-small: 13.5px;   --jk-tiny: 12px;
+  --jk-h1: clamp(26px, 3.2vw, 34px);  --jk-h2: 21px;  --jk-h3: 16.5px;
+
+  /* Space, shape, depth */
+  --jk-s1: 4px; --jk-s2: 8px; --jk-s3: 12px; --jk-s4: 16px; --jk-s5: 24px; --jk-s6: 32px;
+  --jk-r-sm: 8px; --jk-r: 12px; --jk-r-lg: 20px; --jk-r-pill: 999px;
+  --jk-shade: 0 3px 0 #153d3e10, 0 8px 18px #423b2310;
+  --jk-press: inset 0 -3px #061f231e;
+  --jk-tap: 44px;       /* smallest button height */
+}
+
+/* The one focus ring: orange line plus a white halo, visible on dark and light */
+:where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: 3px solid var(--jk-focus);
+  outline-offset: 3px;
+  box-shadow: 0 0 0 3px #fff;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root { --jk-motion: 0; }
+  *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+}

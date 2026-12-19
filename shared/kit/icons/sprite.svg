@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <symbol id="jk-watch" viewBox="0 0 24 24"><title>Watch</title><path d="M5 3v18l15-9z"/></symbol>
+  <symbol id="jk-learn" viewBox="0 0 24 24"><title>Learn</title><path d="M12 6c-3-3-7-3-10-2v15c3-1 7-1 10 2 3-3 7-3 10-2V4c-3-1-7-1-10 2v15"/></symbol>
+  <symbol id="jk-lab" viewBox="0 0 24 24"><title>Lab</title><path d="M8 3h8m-6 0v7L4 20q0 1 2 1h12q2 0 2-1l-6-10V3M8 14h8"/></symbol>
+  <symbol id="jk-game" viewBox="0 0 24 24"><title>Game</title><path d="M8 6h8q4 0 5 6l1 5q-1 5-6-1H8q-5 6-6 1l1-5q1-6 5-6ZM6 11h4m-2-2v4m7-1h.1M18 10h.1"/></symbol>
+  <symbol id="jk-check" viewBox="0 0 24 24"><title>Check</title><path d="M4 9a8.5 8.5 0 1 1 1 9M4 4v6h6m-2 3 3 3 5-6"/></symbol>
+  <symbol id="jk-write" viewBox="0 0 24 24"><title>Write</title><path d="m4 16-1 5 5-1L21 7l-4-4zM14 6l4 4M13 21h8"/></symbol>
+  <symbol id="jk-case" viewBox="0 0 24 24"><title>Case</title><path d="M3 6h7l2 3h9v11H3zM3 6V4h7l2 2h8v3"/></symbol>
+  <symbol id="jk-show" viewBox="0 0 24 24"><title>Show it</title><path d="M5 22V3q4-2 8 0t8 0v11q-4 2-8 0t-8 0"/></symbol>
+</svg>
