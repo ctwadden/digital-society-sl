@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en-CA">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#103d3f">
+  <meta name="robots" content="noindex,nofollow">
+  <title>Bellwater Community Hospital · Who feels it?</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'%3E%3Crect width='30' height='30' rx='7' fill='%23133e3d'/%3E%3Cpath fill='%23ffc365' d='M12 5h6v7h7v6h-7v7h-6v-7H5v-6h7z'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="hospital.css">
+  <script defer src="../../connect-the-clinic/dist/3d/vendor/three.min.js"></script>
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <svg aria-hidden="true" width="48" height="52" viewBox="0 0 52 56" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round">
+        <path d="M23 11V7a3 3 0 0 1 6 0v4M10 19h32l-9-8H19zM14 20l3 21h18l3-21M12 44h28M4 25l4 1m-3 9 4-2m39-8-4 1m3 9-4-2M5 49q5 5 11 1t10 0 10 0 11 0"/>
+        <path stroke="#fff0bb" stroke-width="4" d="M26 25v11M20.5 30.5h11"/>
+      </svg>
+      <div><span class="tag">Lantern Line <i>·</i> Health</span><h1>Bellwater Community Hospital</h1></div>
+    </div>
+    <div id="headStats"></div>
+    <nav aria-label="Tools">
+      <button data-action="guide" id="guide">Field guide</button>
+      <button data-action="restart" id="restart" aria-label="Restart" title="Restart"></button>
+    </nav>
+  </header>
+  <div id="warning" role="alert" hidden></div>
+  <main id="game">
+    <section class="map" aria-label="Bellwater town, hospital, hillside village and harbour">
+      <div id="land">
+        <div id="routes" aria-hidden="true"></div>
+        <div id="pins"></div>
+        <div id="voice"></div>
+      </div>
+      <div id="meters"></div>
+    </section>
+    <aside aria-label="Quarter decisions" id="panel"></aside>
+  </main>
+  <main id="notebook" hidden></main>
+  <dialog aria-labelledby="dialogTitle" id="modal">
+    <div class="modalHead"><div><div class="tag" id="overline"></div><h2 id="dialogTitle" tabindex="-1"></h2></div>
+      <button data-action="close" aria-label="Close" class="close">×</button></div>
+    <div id="dialogBody"></div>
+  </dialog>
+  <div id="announce" class="sr" role="status"></div>
+</body>
+</html>

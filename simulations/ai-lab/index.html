@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en-CA">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; img-src 'self' data:; style-src 'self' 'unsafe-inline'">
+<title>Bellwater AI Lab · Train it, test it, question it</title>
+<link rel="icon" href="../../shared/kit/icons/lab.svg">
+<link rel="stylesheet" href="../../shared/kit/tokens.css">
+<link rel="stylesheet" href="../../shared/kit/components.css">
+<link rel="stylesheet" href="lab.css">
+<script defer src="../../shared/kit/icons.js"></script>
+<script defer src="../../connect-the-clinic/dist/3d/vendor/three.min.js"></script>
+<script defer src="../../shared/kit/kit3d.js"></script>
+<script defer src="models.js"></script>
+<script defer src="content.js"></script>
+<script defer src="coaching.js"></script>
+<script defer src="state.js"></script>
+<script defer src="form.js"></script>
+<script defer src="room.js"></script>
+<script defer src="visuals.js"></script>
+<script defer src="lab.js"></script>
+</head>
+<body class="jk-page">
+<header class="jk-topbar" id="bar"></header>
+<div id="save" role="status"></div>
+<main id="main" tabindex="-1"></main>
+<footer><span id="local"></span><div class="row">
+<button class="jk-btn jk-small jk-soft" data-act="download">Save a copy</button>
+<button class="jk-btn jk-small jk-soft" data-act="restart">Restart</button></div></footer>
+<div id="announce" class="sr" role="status"></div>
+<noscript>Turn on JavaScript to run the Bellwater experiments.</noscript>
+</body>
+</html>
