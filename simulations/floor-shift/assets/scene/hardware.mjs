@@ -1,20 +1,18 @@
 /* Original spatial models. Local part coordinates use +Z away from the board. */
-const COLORS = {
-  midnight: [0x22384b, .55, .42], graphite: [0x29343c, .52, .45],
-  steel: [0xa5bac6, .39, .35], chrome: [0xd6e1e5, .48, .32],
-  edge: [0x557c91, .36, .45], black: [0x182531, .10, .61],
-  rubber: [0x142329, .02, .88], board: [0x285e4e, .12, .65],
-  trace: [0x69b09c, .2, .55], green: [0x2f8c72, .23, .52],
-  ink: [0xd2e4df, .04, .69], gold: [0xd9ac58, .42, .38],
-  copper: [0xce886e, .35, .39], lagoon: [0x208bbc, .3, .38],
-  yellow: [0xffd34f, .15, .5], white: [0xfff6e6, .08, .48],
-  blue: [0x407aaa, .12, .48], violet: [0x5e64ab, .18, .48],
-};
-
-export function createHardwareKit(T) {
-  const materials = new Map(Object.entries(COLORS).map(([key, [color, metalness, roughness]]) => [
-    key, new T.MeshStandardMaterial({ color, metalness, roughness }),
+export function createHardwareKit(T, JK3D) {
+  const P = JK3D.palette;
+  // The guide uses these colours to locate the boards, contacts, chips and cooling parts.
+  const colors = {
+    midnight: P.teal, graphite: P.slate, steel: '#b8c2b7', chrome: '#e5e6d8',
+    edge: P.honey, black: '#202f32', rubber: P.deep, board: P.pine,
+    trace: '#77b99a', green: P.shades[3], ink: P.ivory, gold: P.gold,
+    copper: P.orange, lagoon: P.sea, yellow: P.gold, blue: P.glass,
+  };
+  // Own the copies we dispose when the workbench closes. The kit caches its originals.
+  const materials = new Map(Object.entries(colors).map(([key, color]) => [
+    key, JK3D.clay(color).clone(),
   ]));
+  const shellBox = JK3D.roundedBox(.075).toNonIndexed();
   const stock = new T.BoxGeometry(1, 1, 1);
   const stockBox = stock.toNonIndexed();
   stock.dispose();
@@ -29,41 +27,44 @@ export function createHardwareKit(T) {
       materials.set('screen', materials.get('blue'));
       return;
     }
-    const field = ctx.createLinearGradient(0, 0, 384, 240);
-    field.addColorStop(0, '#172333');
-    field.addColorStop(1, '#295972');
+    // A small harbour wallpaper, painted directly on the display texture.
+    const field = ctx.createLinearGradient(0, 0, 0, 210);
+    field.addColorStop(0, P.deep);
+    field.addColorStop(1, P.teal);
     ctx.fillStyle = field;
     ctx.fillRect(0, 0, 384, 240);
-    ctx.strokeStyle = '#6bafa5';
-    ctx.lineWidth = 13;
+    ctx.fillStyle = P.gold;
     ctx.beginPath();
-    ctx.ellipse(302, 94, 167, 91, -.54, -.95, 2.5);
-    ctx.stroke();
-    ctx.strokeStyle = '#5d85a2';
-    ctx.lineWidth = 34;
-    ctx.beginPath();
-    ctx.ellipse(369, 106, 162, 103, -.48, -.42, 2.55);
-    ctx.stroke();
-    ctx.strokeStyle = '#ffd670';
-    ctx.lineWidth = 4;
-    ctx.beginPath();
-    ctx.ellipse(320, 160, 169, 67, -.58, -.7, 2.56);
-    ctx.stroke();
-    ctx.fillStyle = '#fff6e6';
-    ctx.font = '600 32px system-ui, sans-serif';
-    ctx.fillText('Floor Shift', 22, 58);
-    ctx.fillStyle = '#c0d3d7';
-    ctx.font = '500 14px system-ui, sans-serif';
-    ctx.fillText('DISPLAY OUTPUT', 24, 84);
-    ctx.fillStyle = '#152735';
+    ctx.arc(293, 94, 47, 0, 2 * Math.PI);
+    ctx.fill();
+    function silhouette(color, points) {
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      for (const [x, y] of points) ctx.lineTo(x, y);
+      ctx.closePath();
+      ctx.fill();
+    }
+    silhouette(P.sea, [[0,138], [74,110], [125,135], [203,93], [285,138], [384,84], [384,211], [0,211]]);
+    silhouette(P.pine, [[0,125], [66,151], [114,144], [182,170], [0,180]]);
+    silhouette(P.teal, [[384,110], [335,150], [288,154], [240,174], [384,173]]);
+    for (const [x,y,h] of [[22,90,64], [56,112,43], [339,106,51], [367,75,80]]) {
+      silhouette(P.deep, [[x,y], [x-h*.37,y+h], [x+h*.37,y+h]]);
+    }
+    ctx.fillStyle = P.ivory;
+    for (const [x,y,w] of [[200,178,49], [174,190,36], [240,201,23]]) ctx.fillRect(x,y,w,4);
+    ctx.fillStyle = P.paper;
+    ctx.font = 'bold 40px Georgia, serif';
+    ctx.fillText('Floor Shift', 22, 56);
+    ctx.fillStyle = P.gold;
+    ctx.font = '700 17px system-ui, sans-serif';
+    ctx.fillText('DISPLAY OUTPUT', 24, 83);
+    ctx.fillStyle = P.deep;
     ctx.fillRect(0, 211, 384, 29);
-    for (const [i, color] of ['#ffe09b', '#a9c9ca', '#799eaf'].entries()) {
+    for (const [i, color] of [P.gold, P.ivory, P.sea].entries()) {
       ctx.fillStyle = color;
       ctx.fillRect(163 + i * 20, 219, 10, 10);
     }
-    const map = new T.CanvasTexture(canvas);
-    map.encoding = T.sRGBEncoding;
-    map.anisotropy = 2;
+    const map = JK3D.paint(new T.CanvasTexture(canvas));
     textures.add(map);
     const material = new T.MeshBasicMaterial({ map });
     materials.set('screen', material);
@@ -107,7 +108,7 @@ export function createHardwareKit(T) {
       geometry.dispose();
     }
     const box = (key, x, y, z, w, h, d, rx, ry, rz) => stamp(
-      stockBox, key, x, y, z, w, h, d, rx, ry, rz,
+      Math.min(w, h, d) > .08 ? shellBox : stockBox, key, x, y, z, w, h, d, rx, ry, rz,
     );
     function panel(key, x, y, z, w, h, d, corner = .1, rx = 0) {
       const s = new T.Shape();
@@ -151,6 +152,7 @@ export function createHardwareKit(T) {
   }
 
   function dispose() {
+    shellBox.dispose();
     stockBox.dispose();
     for (const material of materials.values()) material.dispose();
     for (const texture of textures) texture.dispose();
@@ -169,13 +171,13 @@ function bolts(b, w, h, z, inset = .12) {
 
 function fan(b, x, y, z, r) {
   b.disk('black', x, y, z, r, .045);
-  b.ring('edge', x, y, z + .044, r * .92, .022);
+  b.ring('gold', x, y, z + .044, r * .92, .022);
   for (let i = 0; i < 7; i += 1) {
     const a = i * 2 * Math.PI / 7;
     b.box('midnight', x + Math.cos(a) * r * .46, y + Math.sin(a) * r * .46, z + .057,
       r * .68, r * .18, .045, 0, 0, a - .48);
   }
-  b.disk('steel', x, y, z + .071, r * .29, .035);
+  b.disk('yellow', x, y, z + .071, r * .29, .035);
   b.disk('black', x, y, z + .094, r * .17, .022);
 }
 
@@ -389,8 +391,8 @@ function makeAssembly(T, kit, kind) {
       b.panel('steel', 0, 0, -.43, 3.32, 3.98, .12, .17);
       b.panel('graphite', 0, 0, -.34, 3.19, 3.84, .16, .115);
       b.panel('midnight', 0, 0, -.23, 3.03, 3.67, .08, .105);
-      b.panel('steel', 0, 1.941, -.13, 3.32, .15, .96, .056);
-      b.panel('graphite', 0, -1.928, -.086, 3.32, .18, 1.08, .07);
+      b.panel('ink', 0, 1.941, -.13, 3.32, .15, .96, .056);
+      b.panel('midnight', 0, -1.928, -.086, 3.32, .18, 1.08, .07);
       b.box('steel', -1.592, 0, -.096, .158, 3.75, .65);
       b.box('edge', 1.58, 0, -.166, .176, 3.75, .52);
       b.box('graphite', -1.571, 0, .226, .177, 3.78, .137);

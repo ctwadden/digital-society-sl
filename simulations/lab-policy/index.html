@@ -1,79 +1,271 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'"><link rel="icon" href="data:,"><title>Who makes the rule? · IB Digital Society</title><style>
-:root{--ink:#152c39;--teal:#09695f;--gold:#ffcb68;--paper:#f4f0e6;--line:#d9d6ca;--scene:#e4eae2;--red:#b3261e}
-*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
-body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 system-ui,sans-serif}
-button,input{font:inherit}button{cursor:pointer;border:1px solid #8b9a9b;border-radius:8px;padding:9px 14px;background:white;color:var(--ink);font-weight:650;min-height:44px}
-button:hover{background:#e4f1ee}button:disabled{opacity:.5;cursor:default}button.primary{background:var(--teal);color:white;border-color:var(--teal)}
-button[aria-pressed=true]{border:2px solid var(--teal);background:#e3eee7}
-:focus-visible{outline:4px solid #a74a00;outline-offset:3px}
-header{background:var(--ink);color:white;padding:12px 26px;display:flex;justify-content:space-between;align-items:center;gap:12px}
-header small{display:block;font-size:13px;font-weight:400;color:#d0dfdf}header button{background:transparent;color:white;border-color:#64828d}header button[aria-pressed=true]{background:#09695f;color:white}
-main{max-width:1150px;margin:auto;padding:18px 22px}
-nav{display:flex;gap:8px;margin-bottom:18px;flex-wrap:wrap}nav button{flex:1;font-size:14px;padding:8px 6px;min-width:120px}nav button[aria-current=step]{background:var(--ink);color:white}
-nav .tick{color:var(--teal);font-weight:800}nav button[aria-current=step] .tick{color:var(--gold)}
-.eyebrow{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--teal);font-weight:750}
-h1{font-size:clamp(27px,3vw,39px);line-height:1.13;margin:7px 0 12px}h2{font-size:19px;margin:0 0 9px}h3{font-size:16px;margin:0 0 6px}p{margin:8px 0}
-.intro{max-width:850px}.start{display:flex;flex-wrap:wrap;gap:10px;align-items:center;background:#fff6e0;border:2px solid var(--gold);border-radius:12px;padding:10px 14px;margin:0 0 14px}.start a{background:var(--teal);color:#fff;border-radius:8px;padding:8px 12px;font-weight:700;text-decoration:none}.start a:focus-visible{outline:3px solid var(--ink)}.start .sn{font-weight:800}.start .tb{font-weight:600}.bdef{font-size:12px;color:#3b4a4b;text-align:center;line-height:1.25;padding:0 4px}.do{background:var(--gold);color:var(--ink);border-radius:8px;padding:10px 14px;font-weight:700;margin:14px 0}
-.card{border:1px solid #a9b9af;border-radius:12px;background:#fffcf6;padding:16px;margin:12px 0}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start}
-.art{width:100%;height:auto;display:block;border-radius:12px;background:var(--scene);margin-top:8px}
-.lbl{font:700 15px system-ui,sans-serif;fill:#152c39}.sm{font:600 13px system-ui,sans-serif;fill:#152c39}.lt{fill:#fff}
-.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:10px}
-.status{padding:12px;background:#e3eee7;border-left:4px solid var(--teal);border-radius:0 8px 8px 0;margin-top:10px}
-.status.warn{background:#fff1d6;border-color:#a74a00}
-details{margin-top:12px;border-top:1px solid var(--line);padding-top:8px}summary{cursor:pointer;font-weight:700;min-height:32px}
-footer{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:22px;border-top:1px solid var(--line);padding-top:14px;flex-wrap:wrap}
-.note{font-size:13px;color:#52636a}.footer-label{flex-basis:100%;font-size:12px}
-.deck{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}
-.rc{text-align:left;font-weight:500;line-height:1.35;padding:10px 12px;background:#fffaf0;border:2px solid #c9c2ad;box-shadow:0 2px 0 #c9c2ad;height:auto}
-.rc b{display:block;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--teal)}
-.rc[aria-pressed=true]{border-color:#a74a00;box-shadow:0 0 0 3px var(--gold)}
-.bins{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:14px}
-.bin{display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 6px;border:2px dashed #8b9a9b;border-radius:12px;background:white;height:auto;font-size:14px}
-.bin svg{width:46px;height:46px;color:var(--teal)}.bin.ready{border-style:solid;border-color:var(--teal);background:#e3eee7}
-.placed{display:flex;flex-direction:column;gap:4px;margin-top:6px;width:100%}.placed span{font-size:12px;background:#fffaf0;border:1px solid #c9c2ad;border-radius:6px;padding:2px 6px;font-weight:600}
-.score{font-weight:800;font-size:20px}
-.strip{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px}
-.strip>div{background:var(--scene);border-radius:10px;padding:10px;text-align:center;font-size:14px}.strip svg{width:42px;height:42px;color:var(--teal);display:block;margin:0 auto 4px}
-.strip .ask{background:#fff1d6;border:2px dashed #a74a00}
-.choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-top:8px}
-.choices button{display:flex;flex-direction:column;align-items:center;gap:4px;height:auto;padding:10px}.choices svg{width:40px;height:40px;color:var(--teal)}
-.choices button.wrong{border:2px solid var(--red);background:#fde8e8}
-.mover{transition:none}.motion-on .mover{transition:transform .8s ease-in-out}
-.motion-on .pop{animation:pop .5s ease-out;transform-origin:center;transform-box:fill-box}@keyframes pop{from{opacity:0}to{opacity:1}}
-@media (prefers-reduced-motion:reduce){.motion-on .mover{transition:none}.motion-on .pop{animation:none}}
-.people{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
-.who{display:flex;flex-direction:column;align-items:center;height:auto;padding:8px;gap:2px}.who svg{width:90px;height:100px}
-input[type=range]{width:100%;min-height:32px}label{display:block;margin-top:8px}
-.flip{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
-.fc{min-height:150px;display:flex;align-items:center;justify-content:center;text-align:center;font-size:20px;font-weight:800;background:var(--ink);color:var(--gold);border:0;padding:12px}
-.fc[aria-pressed=true]{background:#fffcf6;color:var(--ink);font-size:14px;font-weight:500;border:2px solid var(--ink)}
-.q{margin:14px 0}.q>p{font-weight:650}.opts{display:grid;gap:6px}.opts button{text-align:left;font-weight:500;height:auto}
-.opts button.right{border:2px solid var(--teal);background:#e3eee7}.opts button.wrong{border:2px solid var(--red);background:#fde8e8}.opts button:disabled{opacity:1;cursor:default}
-.terms{display:grid;grid-template-columns:repeat(3,1fr);gap:0 20px}.terms dt{font-weight:750;margin-top:8px}.terms dd{margin:0;font-size:14px;line-height:1.4}
-.pairs{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
-.chatin{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}.chatin input{flex:1;min-width:200px;padding:10px;border:1px solid #8b9a9b;border-radius:8px;min-height:44px}
-.wordlist span{display:inline-block;background:var(--ink);color:var(--gold);border-radius:99px;padding:2px 10px;font-size:13px;font-weight:700;margin-right:4px}
-@media(max-width:760px){.grid,.pairs,.terms{grid-template-columns:1fr}.bins{grid-template-columns:repeat(2,1fr)}.strip{grid-template-columns:1fr 1fr}.people{grid-template-columns:1fr 1fr}.flip{grid-template-columns:1fr 1fr}main{padding:14px}header{padding:10px 14px}nav button{min-width:44%}}
+<!doctype html><html lang="en" class="jk-page"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'"><link rel="icon" href="data:,"><title>Who makes the rule? · IB Digital Society</title><link rel="stylesheet" href="../../shared/kit/tokens.css">
+<link rel="stylesheet" href="../../shared/kit/components.css">
+<style>
+/* Journey lab frame. The motion switch owns the body's class list. */
+* { box-sizing:border-box; min-width:0 }
+[hidden] { display:none !important }
+body { margin:0; accent-color:var(--jk-teal) }
+button, input { font:inherit; color:inherit }
+button, summary { cursor:pointer; touch-action:manipulation }
+button { min-height:var(--jk-tap); padding:9px 14px; border:1px solid var(--jk-line); border-radius:var(--jk-r);
+  background:var(--jk-paper); font:650 15px/1.35 var(--jk-sans) }
+button:where(:not(.jk-btn)):enabled:hover { background:var(--jk-teal-soft); border-color:var(--jk-teal) }
+button[aria-pressed=true] { background:var(--jk-teal-soft); border-color:var(--jk-teal); box-shadow:inset 0 0 0 1px var(--jk-teal) }
+button.jk-btn:disabled, button:disabled { opacity:1; color:var(--jk-muted); background:var(--jk-cream);
+  border-color:var(--jk-line); box-shadow:none; cursor:default }
+:is(button,a,input,summary,[tabindex]):focus-visible { position:relative; z-index:2; box-shadow:0 0 0 3px var(--jk-paper) !important }
+.jk-topbar { padding:8px max(18px, (100% - 1200px)/2); border-bottom:3px solid var(--jk-gold); min-height:64px }
+.jk-topbar b { font:bold 19px/1.2 var(--jk-serif); letter-spacing:-.02em }
+.jk-topbar .jk-trail { font:500 14px/1.35 var(--jk-sans); letter-spacing:0; opacity:1; color:var(--jk-teal-soft) }
+.jk-topbar small { display:block; color:var(--jk-gold); margin-top:2px; font:600 16px/1.2 var(--jk-serif); letter-spacing:0 }
+#motion { flex:none; font-size:var(--jk-small); padding-inline:12px; background:var(--jk-paper); border:0; color:var(--jk-ink) }
+#motion::before { content:""; width:9px; height:9px; border-radius:50%; background:var(--jk-muted) }
+#motion[aria-pressed=true]::before { background:var(--jk-lab) }
+#motion:hover { background:var(--jk-gold-soft) }
+main { max-width:1236px; padding:14px 18px 24px; margin:auto }
+nav { display:flex; gap:4px; margin-bottom:16px; padding:4px; border:1px solid var(--jk-line);
+  border-radius:var(--jk-r); background:var(--jk-ivory) }
+nav button { flex:1; padding:6px 4px; color:var(--jk-teal-dark); font-size:14px; border:0; border-radius:var(--jk-r-sm); background:transparent }
+nav button:disabled { background:transparent }
+nav button[aria-current=step], nav button[aria-current=step]:enabled:hover, .mission-bar button[aria-current] {
+  color:var(--jk-paper); background:var(--jk-teal); box-shadow:var(--jk-press) }
+h1,h2,h3 { line-height:1.18; text-wrap:pretty; letter-spacing:-.02em }
+h1 { font-size:var(--jk-h1); margin:4px 0 10px }
+h2 { font-size:var(--jk-h2); margin:0 0 9px }
+h3 { font-size:var(--jk-h3); margin:0 0 6px }
+p { margin:8px 0 }
+.row { display:flex; align-items:center; gap:10px; flex-wrap:wrap }
+.note { font-size:var(--jk-small); color:var(--jk-muted) }
+details { margin-top:14px; padding-top:6px; border-top:1px solid var(--jk-line) }
+summary { font-weight:700; color:var(--jk-teal-dark); min-height:var(--jk-tap); padding-block:10px; line-height:1.5 }
+summary:hover { text-decoration:underline; text-underline-offset:3px }
+footer { display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;
+  margin-top:12px; padding-top:14px; border-top:1px solid var(--jk-line) }
+@media(max-width:760px) {
+  main { padding:12px }
+  .jk-topbar { gap:8px; padding:9px 12px }
+  .jk-topbar b { font-size:16px }
+  .jk-topbar .jk-trail { display:block; margin-top:3px; font-size:13px }
+  #motion { padding:8px 10px; gap:6px }
+  nav { margin-bottom:14px }
+  nav button { font-size:13px; padding-inline:2px }
+  footer .note { order:3; width:100%; text-align:center }
+}
+@media(max-width:365px) {
+  .jk-topbar { flex-wrap:wrap }
+  .jk-topbar b { flex:1 0 100% }
+  .jk-topbar .jk-badge { margin-left:0; margin-right:auto }
+}
+
+/* Five activities, from the sorting desk to the self-check. */
+nav .tick { color:var(--jk-teal); font-weight:800 }
+nav button[aria-current=step] .tick { color:var(--jk-paper) }
+.heading { position:relative; padding-right:240px }
+.town { position:absolute; bottom:-10px; right:6px; width:222px; height:78px; pointer-events:none }
+.start { display:flex; flex-wrap:wrap; gap:10px 14px; align-items:center; background:var(--jk-gold-soft);
+  border:1px solid var(--jk-gold); border-radius:var(--jk-r); padding:9px 14px; margin:0 0 12px }
+.start .sn { font:700 19px var(--jk-serif); color:var(--jk-rust) }
+.start .tb { font-size:15px; font-weight:600 }
+.start a { padding:9px 13px }
+.do { background:var(--jk-gold); border-radius:var(--jk-r-sm); padding:10px 14px; font-weight:700; margin:14px 0 }
+.intro { max-width:900px }
+.row { margin-top:10px }
+.card { margin:14px 0 }
+.card h2:first-child { margin-top:0 }
+.card :last-child { margin-bottom:0 }
+.grid,.pairs { display:grid; grid-template-columns:1fr 1fr; gap:16px; align-items:start }
+.grid .card,.pairs .card { margin:0 }
+.grid + .card { margin-top:16px }
+.status { background:var(--jk-teal-soft); border-left:4px solid var(--jk-teal); margin-top:10px }
+.status.warn { background:var(--jk-no-bg); border-color:var(--jk-no); color:var(--jk-no) }
+.footer-label { flex-basis:100%; font-size:var(--jk-small); color:var(--jk-muted) }
+.score { font:700 20px/1.25 var(--jk-serif); color:var(--jk-teal-dark) }
+.deck { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:12px }
+.rc { text-align:left; display:flex; flex-direction:column; gap:6px; font:500 15.5px/1.4 var(--jk-sans);
+  padding:12px 14px 14px; box-shadow:var(--jk-shade); position:relative }
+.rc::before { content:""; position:absolute; top:0; right:14px; width:13px; height:21px;
+  background:var(--jk-gold); clip-path:polygon(0 0,100% 0,100% 100%,50% 78%,0 100%) }
+.rc b { font:800 var(--jk-tiny)/1.3 var(--jk-sans); letter-spacing:.09em; text-transform:uppercase; color:var(--jk-teal) }
+.rc[aria-pressed=true],.rc[aria-pressed=true]:hover { border-color:var(--jk-rust); background:var(--jk-gold-soft); box-shadow:0 0 0 2px var(--jk-gold) }
+.rc[aria-pressed=true]::before { background:var(--jk-rust) }
+.bins { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:12px; margin-top:18px }
+.bin { display:flex; flex-direction:column; gap:4px; align-items:center; padding:9px 10px 12px;
+  border:2px dashed var(--jk-muted); background:var(--jk-teal-soft) }
+.bin svg { width:54px; height:54px; color:var(--jk-teal) }
+.bin>span:first-of-type { font:700 19px/1.2 var(--jk-serif) }
+.bdef { font-size:var(--jk-small); font-weight:500; text-align:center; line-height:1.35; text-wrap:pretty }
+.bin.ready { border-style:solid; border-color:var(--jk-teal); background:var(--jk-lab-bg); box-shadow:var(--jk-press) }
+.bin.ready:hover { background:var(--jk-gold-soft); border-color:var(--jk-rust) }
+.placed { display:flex; flex-wrap:wrap; justify-content:center; gap:4px; width:100% }
+.placed:empty { display:none }
+.placed span { font-size:13px; background:var(--jk-paper); border:1px solid var(--jk-line); border-radius:var(--jk-r-sm); padding:3px 7px; font-weight:650 }
+.strip, .people { display:grid; grid-template-columns:repeat(4,1fr); gap:10px; margin-top:12px }
+.strip>div { background:var(--jk-ivory); border-radius:var(--jk-r); padding:10px; text-align:center; font-size:14px }
+.strip svg, .choices svg { width:46px; height:46px; color:var(--jk-teal); display:block; margin:0 auto 4px }
+.strip .ask { background:var(--jk-gold-soft); border:2px dashed var(--jk-rust) }
+.choices { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:10px; margin-top:8px }
+.choices button,.who { display:flex; flex-direction:column; align-items:center; gap:4px; padding:10px }
+.choices button.wrong, .opts button.wrong { border:2px solid var(--jk-no); color:var(--jk-no); background:var(--jk-no-bg) }
+.who svg { width:90px; height:100px }
+input[type=range] { width:100%; min-height:var(--jk-tap); margin:0 }
+label { display:block; margin-top:8px }
+.flip { display:grid; grid-template-columns:repeat(3,1fr); gap:12px }
+.fc { min-height:146px; text-align:center; font:700 23px/1.25 var(--jk-serif); background:var(--jk-deep);
+  color:var(--jk-gold); border:0; padding:14px; box-shadow:var(--jk-shade) }
+.fc:hover:enabled { background:var(--jk-teal-dark); color:var(--jk-paper) }
+.fc[aria-pressed=true],.fc[aria-pressed=true]:enabled:hover { background:var(--jk-paper); color:var(--jk-ink);
+  font:500 15px/1.45 var(--jk-sans); border:2px solid var(--jk-teal) }
+.q { margin:18px 0; max-width:850px }
+.opts { display:grid; gap:7px }
+.opts button { text-align:left; font-weight:500 }
+.opts button:disabled { background:var(--jk-paper) }
+.opts button.right { border:2px solid var(--jk-ok); background:var(--jk-ok-bg); color:var(--jk-ok) }
+.terms { display:grid; grid-template-columns:repeat(3,1fr); gap:0 20px }
+.terms dt { font-weight:750; margin-top:8px }
+.terms dd { margin:0; font-size:15px; line-height:1.45 }
+.chatin { display:flex; gap:8px; flex-wrap:wrap; margin-top:6px }
+.chatin input { flex:1; min-width:180px; padding:10px; border:1px solid var(--jk-muted); border-radius:var(--jk-r-sm); min-height:var(--jk-tap) }
+.wordlist span { display:inline-block; background:var(--jk-deep); color:var(--jk-gold); border-radius:var(--jk-r-pill); padding:2px 10px; font-size:14px; font-weight:700; margin:3px 4px 0 0 }
+
+/* Diagrams have a fixed drawing coordinate system and live DOM labels. */
+.art { display:block; width:100%; height:auto; border-radius:var(--jk-r); margin:12px auto 0; background:var(--jk-ivory) }
+.lbl { font:700 19px var(--jk-sans); fill:var(--jk-ink) }
+.sm { font:650 16px var(--jk-sans); fill:var(--jk-ink) }
+.lt { fill:var(--jk-paper) }
+#protocol .lbl,#privacy .lbl { font-size:15px }
+#protocol .sm,#privacy .sm { font-size:14px }
+#camera .art, #bans .art, .matching { max-width:850px }
+#camera .sm { font-size:15px }
+#chat .sm { font-size:18px }
+#bans .sm { font-size:17px }
+#crowd { margin-top:0 }
+.art-scroll { border-radius:var(--jk-r) }
+.card h2.jk-question { color:var(--jk-rust) }
+.mover { transition:none }
+.motion-on .mover { transition:transform .8s ease-in-out }
+.motion-on .pop { animation:pop .5s ease-out; transform-origin:center; transform-box:fill-box }
+@keyframes pop { from { opacity:0 } to { opacity:1 } }
+@media(prefers-reduced-motion:reduce) { .motion-on .mover { transition:none } .motion-on .pop { animation:none } }
+@media(max-width:980px) {
+  .deck { grid-template-columns:repeat(3,1fr) }
+  .bins { gap:8px }
+  .bin { padding-inline:5px }
+  .start { gap:8px 12px }
+}
+@media(max-width:780px) {
+  .deck,.people,.strip,.flip { grid-template-columns:repeat(2,1fr) }
+  .grid,.pairs,.terms { grid-template-columns:1fr }
+  .bins { grid-template-columns:repeat(2,1fr) }
+  .bin:last-child { grid-column:1/-1 }
+  .bin:last-child .bdef { max-width:280px }
+  nav { display:grid; grid-template-columns:repeat(6,1fr) }
+  nav button { grid-column:span 2 }
+  nav button:nth-child(n+4) { grid-column:span 3 }
+  .heading { padding-right:150px }
+  .town { right:0; width:145px; height:auto }
+  .start { padding:10px; gap:8px }
+  .start .tb { font-size:14px }
+  .jk-topbar small { font-size:15px; margin-top:4px }
+  .art-scroll { overflow-x:auto; scrollbar-color:var(--jk-teal) var(--jk-ivory); padding-bottom:4px }
+  #broker .art { min-width:780px }
+  #chat .art { min-width:650px }
+  #camera .art-scroll { container-type:inline-size; overflow:visible }
+  #camera .art { overflow:visible }
+  #bans .art, .matching { min-width:550px }
+}
+@container (max-width:560px) {
+  #camera .art:has(.entry-log) { margin-bottom:13cqi }
+  #camera .sm { font-size:26px }
+  #camera .sm.equipment { font-size:22px }
+  #camera .sm.face-log { transform:translate(12px,-6px) }
+  #camera .entry-log { transform:translate(112px,304px) }
+  #camera .entry-log rect { width:476px; height:80px }
+  #camera .entry-log text { transform:translateY(9px) }
+  #camera .entry-log text:last-child { transform:translateY(21px) }
+}
+@media(max-width:540px) {
+  .heading { padding-right:0 }
+  .town { width:114px; bottom:-7px }
+  .heading h1 { padding-right:110px }
+  .start { display:grid; grid-template-columns:1fr 1fr }
+  .start .sn,.start .tb { grid-column:1/-1 }
+  .start a { text-align:center; padding:8px 5px; font-size:14px }
+  .deck { gap:10px }
+  .rc { padding:11px; font-size:14.5px }
+  .score { font-size:18px }
+  .intro + .row { display:grid; grid-template-columns:1fr auto; gap:1px 8px }
+  #resetSort { grid-column:2; grid-row:1/3 }
+  .intro + .row .note { grid-column:1 }
+  .card { padding:12px }
+  .choices { grid-template-columns:1fr 1fr }
+  .footer-label { order:4 }
+}
+@media(max-width:359px) { .town { display:none } .heading h1 { padding-right:0 } .deck { grid-template-columns:1fr } }
+
 </style></head><body class="motion-off">
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
-<symbol id="i-gov" viewBox="0 0 64 64"><path d="M6 24 32 8l26 16z" fill="currentColor"/><path d="M12 28v22m10-22v22m10-22v22m10-22v22m10-22v22" stroke="currentColor" stroke-width="5"/><rect x="6" y="52" width="52" height="6" fill="currentColor"/></symbol>
-<symbol id="i-agency" viewBox="0 0 64 64"><rect x="12" y="8" width="40" height="50" rx="5" fill="none" stroke="currentColor" stroke-width="4"/><rect x="22" y="4" width="20" height="10" rx="3" fill="currentColor"/><path d="M20 26h24M20 36h24M20 46h14" stroke="currentColor" stroke-width="4"/></symbol>
-<symbol id="i-co" viewBox="0 0 64 64"><rect x="14" y="6" width="36" height="52" rx="3" fill="none" stroke="currentColor" stroke-width="4"/><path d="M22 16h6m8 0h6M22 26h6m8 0h6M22 36h6m8 0h6" stroke="currentColor" stroke-width="4"/><rect x="27" y="46" width="10" height="12" fill="currentColor"/></symbol>
-<symbol id="i-school" viewBox="0 0 64 64"><path d="M4 26 32 12l28 14-28 14z" fill="currentColor"/><path d="M14 32v14q18 10 36 0V32" fill="none" stroke="currentColor" stroke-width="4"/><path d="M56 28v18" stroke="currentColor" stroke-width="3"/></symbol>
-<symbol id="i-badge" viewBox="0 0 64 64"><circle cx="32" cy="26" r="18" fill="none" stroke="currentColor" stroke-width="5"/><path d="M22 40l-6 20 16-8 16 8-6-20" fill="currentColor"/><path d="M24 26l6 6 10-12" fill="none" stroke="currentColor" stroke-width="4"/></symbol>
-<symbol id="i-plan" viewBox="0 0 64 64"><rect x="6" y="12" width="52" height="40" rx="5" fill="none" stroke="currentColor" stroke-width="4"/><path d="M14 40l10-10 8 6 14-14" fill="none" stroke="currentColor" stroke-width="4"/><circle cx="48" cy="22" r="4" fill="currentColor"/></symbol>
-<symbol id="i-court" viewBox="0 0 64 64"><path d="M18 22l14-14 10 10-14 14z" fill="currentColor"/><path d="M30 24l22 22" stroke="currentColor" stroke-width="7" stroke-linecap="round"/><rect x="6" y="50" width="30" height="8" rx="2" fill="currentColor"/></symbol>
-<symbol id="i-people" viewBox="0 0 64 64"><circle cx="20" cy="20" r="8" fill="currentColor"/><circle cx="44" cy="20" r="8" fill="currentColor"/><path d="M6 54q0-22 14-22t14 22zm24 0q0-22 14-22t14 22z" fill="currentColor"/></symbol>
+<!-- Original harbour skyline and faceted clay finishes for the policy diagrams. -->
+<linearGradient id="sandstone" x2=".2" y2="1"><stop stop-color="#fff1bd"/><stop offset="1" stop-color="#e1a55e"/></linearGradient>
+<linearGradient id="terracotta" x2=".6" y2="1"><stop stop-color="#f39c59"/><stop offset="1" stop-color="#ac502b"/></linearGradient>
+<linearGradient id="roof" x2=".6" y2="1"><stop stop-color="#408b78"/><stop offset="1" stop-color="var(--jk-teal-dark)"/></linearGradient>
+<linearGradient id="evergreen" x2="0" y2="1"><stop stop-color="#549a74"/><stop offset="1" stop-color="var(--jk-teal)"/></linearGradient>
+<linearGradient id="parchment" x2="0" y2="1"><stop stop-color="var(--jk-gold-soft)"/><stop offset="1" stop-color="#efdfb9"/></linearGradient>
+<linearGradient id="screen" x2=".7" y2="1"><stop stop-color="var(--jk-paper)"/><stop offset="1" stop-color="#c8e8d5"/></linearGradient>
+<radialGradient id="skin" cx=".32" cy=".24" r=".82"><stop stop-color="#ffd5a5"/><stop offset=".75" stop-color="#e9a977"/><stop offset="1" stop-color="#c58157"/></radialGradient>
+<radialGradient id="skin2" cx=".28" cy=".2" r=".86"><stop stop-color="#de9766"/><stop offset=".72" stop-color="#b46b47"/><stop offset="1" stop-color="#894428"/></radialGradient>
+<radialGradient id="clay-depth" cx=".3" cy=".22" r=".8"><stop stop-color="var(--jk-paper)" stop-opacity=".19"/><stop offset=".7" stop-color="#38152a" stop-opacity="0"/><stop offset="1" stop-color="#331729" stop-opacity=".26"/></radialGradient>
+<g id="pine">
+ <rect x="-3" y="-22" width="6" height="24" rx="2" fill="#8e4e2c"/>
+ <path d="M0-52 17-8 0-4-17-8z" fill="var(--jk-teal)"/><path d="M0-52v48l-17-4z" fill="#4a916b"/>
+ <path d="M0-62 13-29 0-26-13-29z" fill="url(#evergreen)"/><path d="M0-62v36l-13-3z" fill="#6bac72"/>
+</g>
+<g id="harbour-house">
+ <path d="M0 0v-34h43V0z" fill="url(#sandstone)"/><path d="M43 0v-34l8-6V-4z" fill="#b77444"/>
+ <path d="m-5-32 10-18h38l10 18z" fill="url(#terracotta)"/>
+ <path d="M7-23h9v11H7zm20 0h9v11h-9z" fill="var(--jk-teal)"/>
+ <path d="M-4-32h56M12-46h23" stroke="#ffc07a" stroke-width="2"/>
+</g>
+<g id="civic-hall">
+ <rect x="8" y="23" width="48" height="31" rx="2" fill="#b2613e"/>
+ <path d="M10 25h44v27H10z" fill="var(--jk-rust)"/>
+ <path d="M10 22h44v6H10zM10 46h44v6H10z" fill="url(#sandstone)"/>
+ <path d="M14 26v22m12-22v22m12-22v22m12-22v22" stroke="var(--jk-paper)" stroke-width="6"/>
+ <rect x="5" y="50" width="54" height="6" rx="2" fill="url(#sandstone)"/><rect x="1" y="55" width="62" height="5" rx="2" fill="#9c5937"/>
+ <path d="M1 24 32 3l31 21z" fill="url(#roof)"/><path d="M32 3v21H1z" fill="#39836c"/>
+ <path d="M1 23h62" stroke="var(--jk-gold)" stroke-width="4" stroke-linecap="round"/>
+ <circle cx="32" cy="15" r="4.5" fill="var(--jk-paper)"/>
+</g>
+
+<symbol id="i-gov" viewBox="0 0 64 64"><use href="#civic-hall"/></symbol>
+<symbol id="i-agency" viewBox="0 0 64 64"><rect x="9" y="7" width="46" height="55" rx="7" fill="url(#terracotta)"/><rect x="13" y="10" width="38" height="45" rx="4" fill="var(--jk-paper)"/><path d="M20 24h24M20 34h24M20 44h17" stroke="var(--jk-teal)" stroke-width="4" stroke-linecap="round"/><rect x="20" y="4" width="24" height="11" rx="4" fill="url(#roof)"/><circle cx="32" cy="8" r="6" fill="var(--jk-teal-dark)"/><circle cx="32" cy="8" r="2.4" fill="var(--jk-gold)"/></symbol>
+<symbol id="i-co" viewBox="0 0 64 64"><path d="M10 57V10L42 4l12 7v46z" fill="url(#terracotta)"/><path d="M10 10 42 4v53H10z" fill="url(#sandstone)"/><path d="M6 12V7l36-6 16 7v6L42 7z" fill="var(--jk-teal-dark)"/><path d="M16 19h8m6-2h7M16 30h8m6-1h7M47 18v5m0 5v5" stroke="var(--jk-teal)" stroke-width="6"/><rect x="20" y="40" width="13" height="17" rx="2" fill="var(--jk-teal-dark)"/><rect x="4" y="55" width="56" height="6" rx="3" fill="var(--jk-teal)"/></symbol>
+<symbol id="i-school" viewBox="0 0 64 64"><path d="M13 28v21q19 12 38 0V28" fill="url(#roof)"/><path d="M1 25 32 8l31 17-31 17z" fill="var(--jk-deep)"/><path d="m32 23 24 4v18" fill="none" stroke="var(--jk-gold)" stroke-width="4"/><circle cx="56" cy="48" r="5" fill="var(--jk-orange)"/></symbol>
+<symbol id="i-badge" viewBox="0 0 64 64"><path d="M19 33 9 60l14-6 6 8 6-28z" fill="var(--jk-teal-dark)"/><path d="m31 35 6 27 7-9 13 6-11-28z" fill="var(--jk-teal)"/><circle cx="32" cy="27" r="22" fill="var(--jk-rust)"/><circle cx="32" cy="24" r="22" fill="url(#sandstone)"/><circle cx="32" cy="24" r="16" fill="var(--jk-gold)" stroke="#bb6d2b" stroke-width="2"/><path d="m23 24 6 6 12-13" fill="none" stroke="var(--jk-deep)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="i-plan" viewBox="0 0 64 64"><path d="M32 22v28m-4-4L17 60m19-14 11 14" fill="none" stroke="#985334" stroke-width="6" stroke-linecap="round"/><rect x="3" y="7" width="58" height="42" rx="6" fill="url(#roof)"/><rect x="7" y="11" width="50" height="32" rx="3" fill="var(--jk-paper)"/><path d="M14 37V27h6v10zm11 0V23h6v14zm11 0v-8h6v8zm11 0V16h5v21z" fill="#ebc081"/><path d="m13 32 12-11 11 5 12-10" fill="none" stroke="var(--jk-teal)" stroke-width="4" stroke-linecap="round"/><circle cx="48" cy="16" r="4" fill="var(--jk-rust)"/></symbol>
+<symbol id="i-court" viewBox="0 0 64 64"><path d="M29 24 55 48" stroke="#783d2b" stroke-width="9" stroke-linecap="round"/><path d="m10 25 23-23 14 14-23 23z" fill="url(#terracotta)"/><path d="M13 21l14 14m2-30 14 14" stroke="var(--jk-gold)" stroke-width="5"/><rect x="4" y="50" width="36" height="10" rx="3" fill="url(#roof)"/></symbol>
+<symbol id="i-people" viewBox="0 0 64 64"><path d="M2 56q0-24 16-24t16 24" fill="url(#roof)"/><path d="M30 56q0-24 16-24t16 24" fill="url(#terracotta)"/><circle cx="18" cy="22" r="12" fill="url(#skin2)"/><circle cx="46" cy="22" r="12" fill="url(#skin)"/><path d="M6 21Q5 4 19 8q12 1 11 12L20 14zm28 0Q32 5 46 7q14-1 12 15l-8-7z" fill="#54322a"/><path d="M14 21v4m8-4v4m20-4v4m8-4v4" stroke="#351d27" stroke-width="3.5" stroke-linecap="round"/></symbol>
 <symbol id="i-x" viewBox="0 0 64 64"><circle cx="32" cy="32" r="26" fill="none" stroke="currentColor" stroke-width="5"/><path d="M22 22l20 20m0-20L22 42" stroke="currentColor" stroke-width="6"/></symbol>
 <symbol id="i-lock" viewBox="0 0 64 64"><path d="M17 28V18a15 15 0 0 1 30 0v10" fill="none" stroke="currentColor" stroke-width="5"/><rect x="9" y="27" width="46" height="32" rx="5" fill="none" stroke="currentColor" stroke-width="4"/><circle cx="32" cy="41" r="4" fill="currentColor"/></symbol>
 <symbol id="i-eye" viewBox="0 0 64 64"><path d="M4 32q28-30 56 0-28 30-56 0z" fill="none" stroke="currentColor" stroke-width="5"/><circle cx="32" cy="32" r="9" fill="currentColor"/></symbol>
 <symbol id="i-shield" viewBox="0 0 64 64"><path d="M32 4l24 9v18q0 18-24 29Q8 49 8 31V13z" fill="none" stroke="currentColor" stroke-width="5"/><path d="M21 32l8 8 14-16" fill="none" stroke="currentColor" stroke-width="5"/></symbol>
 <symbol id="i-pin" viewBox="0 0 64 64"><path d="M32 60S12 36 12 24a20 20 0 0 1 40 0c0 12-20 36-20 36z" fill="currentColor"/><circle cx="32" cy="24" r="8" fill="#fff"/></symbol>
 </defs></svg>
-<header><b>IB DIGITAL SOCIETY · 4.6D Laws, regulations and policies<small>Who makes the rule?</small></b><button id="motion" aria-pressed="false">Motion: off</button></header>
-<main><nav aria-label="Lab steps"></nav><div class="eyebrow" id="step"></div><h1 id="title" tabindex="-1"></h1><div id="content"></div>
-<footer><button id="back">← Back</button><span class="note">Practice only · Saves nothing</span><button class="primary" id="next">Next →</button><p class="footer-label">Original practice material, not IB-issued. All people and organizations in the scenarios are made up, except where a real law is named.</p></footer></main>
+<header class="jk-topbar"><b>IB DIGITAL SOCIETY <span class="jk-trail">· 4.6D Laws, regulations and policies</span><small>Who makes the rule?</small></b><span class="jk-badge lab" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3h8m-6 0v7L4 20q0 1 2 1h12q2 0 2-1l-6-10V3M8 14h8"/></svg></span><button id="motion" class="jk-btn jk-soft" aria-pressed="false">Motion: off</button></header>
+<main><nav aria-label="Lab steps"></nav><div class="heading"><div class="eyebrow jk-kicker" id="step"></div><h1 id="title" tabindex="-1"></h1><svg class="town" aria-hidden="true" viewBox="0 0 296 104">
+ <circle cx="198" cy="43" r="38" fill="var(--jk-gold)"/>
+ <path d="M48 39q-1-7 11-7 10-18 23 0 15 0 14 7zm163-15q0-6 10-6 7-13 16 0 11 0 10 6z" fill="var(--jk-paper)"/>
+ <path d="M8 92 80 49l45 22 63-30 94 51z" fill="#a7c9a6"/>
+ <path d="M0 95 38 68l57 12 116-17 85 32z" fill="#83a97a"/>
+ <ellipse cx="149" cy="94" rx="140" ry="8" fill="#8eae6e"/>
+ <use href="#pine" transform="translate(52 90) scale(.94)"/><use href="#harbour-house" transform="translate(66 93) scale(.95)"/>
+ <use href="#harbour-house" transform="translate(195 93) scale(.87)"/>
+ <path d="M153 7v30" stroke="var(--jk-deep)" stroke-width="3"/><path d="M154 7h23l-6 6 6 5h-23z" fill="var(--jk-watch)"/>
+ <use href="#civic-hall" transform="translate(111 18) scale(1.3)"/>
+ <path d="M142 96h23l12 7h-47z" fill="#dfb677"/>
+ <use href="#pine" transform="translate(107 96) scale(.69)"/><use href="#pine" transform="translate(241 94) scale(1.12)"/>
+ <use href="#pine" transform="translate(267 97) scale(.7)"/><use href="#pine" transform="translate(27 97) scale(.57)"/>
+</svg></div><div id="content"></div>
+<footer><button id="back" class="jk-btn jk-soft">← Back</button><span class="note">Practice only · Saves nothing</span><button class="primary jk-btn jk-gold" id="next">Next →</button><p class="footer-label">Original practice material, not IB-issued. All people and organizations in the scenarios are made up, except where a real law is named.</p></footer></main>
 <script>/* MODEL START */
 const model = {
  cards: [["school", "A made-up school removes account access for breaking its device-use rules.", "private policy", "School leaders", "School account users", "School staff", "Account access removed", "Strictness does not make this a regulation. The school sets and enforces its own AUP."], ["national", "A made-up national government passes a data-protection law with legal penalties.", "law", "National government", "Everyone covered by the law", "Government and courts", "Legal penalties", "Government makes the law. Courts can apply legal penalties."], ["agency", "A made-up government agency sets detailed reporting rules under that data-protection law.", "regulation", "Government agency", "Organizations covered by the law", "Government agency", "Agency enforcement under the law", "The agency puts an existing law into practice."], ["code", "A made-up computing profession requires members not to misuse data they can access.", "professional code", "Professional body", "Members of the profession", "Professional body", "Professional membership removed", "A profession sets a code for its own members."], ["app", "A made-up app company sets terms for its own users. It removes accounts that break them.", "private policy", "App company", "App users", "App company", "App account removed", "These are the company’s own terms for its users."], ["city", "A made-up city passes an ordinance with legal penalties for unlawful use of public cameras.", "law", "City government", "Everyone covered by the ordinance", "Government and courts", "Legal penalties", "This ordinance is a government law with legal penalties."], ["public", "A made-up government sets a public plan to provide digital services for everyone. It is not a law with legal penalties.", "public policy", "Government", "Everyone using the public service", "Public service department", "Service plan reviewed", "This is a government policy for everyone. It is not an organization’s private user rule."], ["work", "A made-up company requires staff to use work accounts only for work. Staff can lose access.", "private policy", "Company leaders", "Company staff", "Company managers", "Work account access removed", "The company chooses a rule for its own staff. Losing access is an internal consequence."]],
@@ -130,9 +322,35 @@ const done=()=>[
 const term=n=>{const t=model.terms.find(t=>t[0]===n);return `<p><b>${t[0]}:</b> ${t[1]}</p>`;};
 const pair=n=>{const p=model.pairs.find(p=>p[0]===n);return `<p><b>${p[0]}:</b> ${p[1]}</p>`;};
 const text=t=>`<details><summary>Text version</summary><p>${t}</p></details>`;
-const person=(x,y,s,shirt,hair='#152c39',skin='#e8be80')=>`<g transform="translate(${x} ${y}) scale(${s})"><path d="M-34 76v-36q34-30 68 0v36z" fill="${shirt}"/><circle cx="0" cy="0" r="24" fill="${skin}"/><path d="M-25 -2q-6-34 26-28 24-2 24 26l-16-12-30 14z" fill="${hair}"/><circle cx="-8" cy="3" r="2.6" fill="#152c39"/><circle cx="8" cy="3" r="2.6" fill="#152c39"/><path d="M-7 13q7 5 14 0" stroke="#152c39" stroke-width="2.4" fill="none"/></g>`;
-const phone=(x,y,lbl)=>`<g transform="translate(${x} ${y})"><rect x="-26" y="-46" width="52" height="92" rx="9" fill="#152c39"/><rect x="-20" y="-36" width="40" height="66" rx="3" fill="#fffaf0"/><circle cx="0" cy="38" r="3.5" fill="#fffaf0"/>${lbl?`<text y="72" text-anchor="middle" class="lbl">${lbl}</text>`:''}</g>`;
-const server=(x,y,lbl)=>`<g transform="translate(${x} ${y})"><rect x="-40" y="-56" width="80" height="112" rx="6" fill="#152c39"/>${[0,1,2,3].map(i=>`<rect x="-30" y="${-46+i*26}" width="60" height="18" rx="3" fill="#2d4a5a"/><circle cx="20" cy="${-37+i*26}" r="3.5" fill="#ffcb68"/>`).join('')}<text y="82" text-anchor="middle" class="lbl">${lbl}</text></g>`;
+const person=(x,y,s,shirt,hair='#4b2e29',skin='url(#skin)')=>`<g transform="translate(${x} ${y}) scale(${s})">
+ <ellipse cy="71" rx="38" ry="6" fill="#80471d" opacity=".17"/>
+ <path d="M-34 65q0-43 34-43t34 43q-2 9-34 9t-34-9" fill="${shirt}"/>
+ <ellipse cy="48" rx="32" ry="26" fill="url(#clay-depth)"/>
+ <path d="M-16 27q16 25 32 0" fill="none" stroke="var(--jk-ivory)" stroke-width="4"/>
+ <path d="M-23 39q-8 10-10 22m56-22q8 10 10 22" stroke="${shirt}" stroke-width="13" stroke-linecap="round" fill="none"/>
+ <circle cx="-33" cy="65" r="6" fill="${skin}"/><circle cx="33" cy="65" r="6" fill="${skin}"/>
+ <circle cx="-24" cy="4" r="5" fill="${skin}"/><circle cx="24" cy="4" r="5" fill="${skin}"/>
+ <ellipse rx="25" ry="27" fill="${skin}"/>
+ <path d="M-25 4q-9-31 13-32 33-9 38 14v18L14-11Q3-4-9-6L-19-9Z" fill="${hair}"/>
+ <path d="M-25-6q-3-17 15-22 19-4 29 4-16-1-23 7z" fill="var(--jk-paper)" opacity=".12"/>
+ <g fill="#361f22"><ellipse cx="-9" cy="4" rx="2.9" ry="4.2"/><ellipse cx="9" cy="4" rx="2.9" ry="4.2"/></g>
+ <path d="M-6 14q6 6 12 0" stroke="#643327" stroke-width="2.6" stroke-linecap="round" fill="none"/>
+ </g>`;
+const phone=(x,y,lbl)=>`<g transform="translate(${x} ${y})">
+ <ellipse cy="49" rx="45" ry="6" fill="#8c572d" opacity=".18"/>
+ <rect x="-31" y="-46" width="66" height="94" rx="12" fill="#894c2d"/>
+ <rect x="-33" y="-49" width="65" height="94" rx="12" fill="var(--jk-deep)"/>
+ <rect x="-27" y="-40" width="53" height="73" rx="5" fill="url(#screen)"/>
+ <path d="M-8-44H8" stroke="var(--jk-gold)" stroke-width="3" stroke-linecap="round"/>
+ <circle cx="0" cy="39" r="3.5" fill="var(--jk-paper)"/>
+ ${lbl?`<text y="78" text-anchor="middle" class="lbl">${lbl}</text>`:''}</g>`;
+const server=(x,y,lbl)=>`<g transform="translate(${x} ${y})">
+ <ellipse cy="55" rx="58" ry="7" fill="#8c572d" opacity=".18"/>
+ <rect x="-36" y="-52" width="83" height="110" rx="8" fill="#81452d"/>
+ <rect x="-41" y="-56" width="81" height="111" rx="7" fill="url(#roof)"/>
+ ${[0,1,2,3].map(i=>`<g transform="translate(0 ${i*25})"><rect x="-33" y="-47" width="66" height="20" rx="4" fill="var(--jk-deep)"/>
+ <path d="M-24-37h21" stroke="var(--jk-sea)" stroke-width="3" stroke-linecap="round"/><circle cx="21" cy="-37" r="4" fill="var(--jk-gold)"/></g>`).join('')}
+ <text y="78" text-anchor="middle" class="lbl">${lbl}</text></g>`;
 
 /* ---------- Part 1: Sort the rule ---------- */
 const BINDEF={'law':'Made by government. Applies to everyone. Courts punish.','regulation':'Detailed rules under a law. An agency enforces.','private policy':'An organization\u2019s own rules for its users or staff.','public policy':'A government plan for everyone. Not a law.','professional code':'A profession\u2019s rules for its members.'};
@@ -140,18 +358,18 @@ function sort(){
  const sc=model.sortScore(sorted);
  const cards=model.cards.filter(c=>!(sorted[c[0]]&&sorted[c[0]].bin));
  let h=`<p class="intro">Eight made-up rules. <b>Click a rule card, then click the bin it belongs in.</b> Then pick who enforces it.</p>
- <div class="row"><span class="score" role="status">${sc.text}</span><span class="note">${sc.placed} of 8 placed</span><button id="resetSort">Reset</button></div>
+ <div class="row"><span class="score" role="status">${sc.text}</span><span class="note">${sc.placed} of 8 placed</span><button id="resetSort" class="jk-btn jk-soft">Reset</button></div>
  <h2 style="margin-top:14px">Rule cards</h2><div class="deck" aria-label="Rule cards">${cards.length?cards.map(c=>`<button class="rc" data-act="card" data-id="${c[0]}" aria-pressed="${sel===c[0]}"><b>Rule ${model.cards.indexOf(c)+1}</b>${esc(c[1])}</button>`).join(''):'<p class="note">All eight rules are placed.</p>'}</div>
  <div class="bins" aria-label="Bins">${model.bins.map(b=>`<button class="bin ${sel?'ready':''}" data-act="bin" data-bin="${b}" aria-label="Bin: ${b}${sel?'. Place the selected rule here.':''}">${ic(ICON[b])}<span>${b}</span><span class="bdef">${BINDEF[b]}</span><span class="placed">${model.cards.filter(c=>sorted[c[0]]&&sorted[c[0]].bin===b).map(c=>`<span>Rule ${model.cards.indexOf(c)+1}${sorted[c[0]].status==='revealed'?' (shown)':' ✓'}</span>`).join('')}</span></button>`).join('')}</div>`;
- if(sel&&sorted[sel]&&sorted[sel].status==='hint')h+=`<p class="status warn" role="status">${esc(sorted[sel].text)}</p>`;
+ if(sel&&sorted[sel]&&sorted[sel].status==='hint')h+=`<p class="status jk-fb warn" role="status">${esc(sorted[sel].text)}</p>`;
  else if(!sel&&cards.length&&!lastPlaced)h+=`<p class="note">Choose a rule card first.</p>`;
  const pending=k=>sorted[k]&&sorted[k].bin&&!(enf[k]&&enf[k].ok);
  const focus=(lastPlaced&&pending(lastPlaced))?lastPlaced:(Object.keys(sorted).find(pending)||lastPlaced);
  if(focus&&sorted[focus]&&sorted[focus].bin){const c=model.cards.find(x=>x[0]===focus),e=enf[focus];
-  h+=`<article class="card pop"><h2>Rule ${model.cards.indexOf(c)+1}: ${esc(c[2])}</h2><p class="status ${sorted[focus].status==='revealed'?'warn':''}" role="status">${esc(sorted[focus].text)}</p>
+  h+=`<article class="card pop jk-card"><h2>Rule ${model.cards.indexOf(c)+1}: ${esc(c[2])}</h2><p class="status jk-fb ${sorted[focus].status==='revealed'?'warn':''}" role="status">${esc(sorted[focus].text)}</p>
   <div class="strip"><div>${ic(ICON[c[2]])}<b>Who makes it</b><br>${esc(c[3])}</div><div>${ic('i-people')}<b>Who it applies to</b><br>${esc(c[4])}</div>
   <div class="${e&&e.ok?'':'ask'}">${ic(e&&e.ok?ENF_ICON[c[5]]:'i-eye')}<b>Who enforces it?</b><br>${e&&e.ok?esc(c[5]):'Choose below'}</div><div>${ic('i-x')}<b>What happens if broken</b><br>${esc(c[6])}</div></div>
-  ${e&&e.ok?'':`<p style="margin-top:12px"><b>Who enforces this rule?</b></p><div class="choices">${model.enforcerChoices(c[0]).map(o=>`<button data-act="enf" data-id="${c[0]}" data-v="${esc(o)}" class="${e&&e.v===o?'wrong':''}">${ic(ENF_ICON[o]||'i-co')}${esc(o)}</button>`).join('')}</div>${e&&!e.ok?`<p class="status warn" role="status">Not this one. Who actually takes action when someone breaks <i>this</i> rule?</p>`:''}`}</article>`;}
+  ${e&&e.ok?'':`<p class="jk-question" style="margin-top:12px"><b>Who enforces this rule?</b></p><div class="choices">${model.enforcerChoices(c[0]).map(o=>`<button data-act="enf" data-id="${c[0]}" data-v="${esc(o)}" class="${e&&e.v===o?'wrong':''}">${ic(ENF_ICON[o]||'i-co')}${esc(o)}</button>`).join('')}</div>${e&&!e.ok?`<p class="status jk-fb warn" role="status">Not this one. Who actually takes action when someone breaks <i>this</i> rule?</p>`:''}`}</article>`;}
  h+=`<span id="school" hidden></span>${text('Eight rule cards: '+model.cards.map((c,i)=>'Rule '+(i+1)+': '+c[1]+' It is a '+c[2]+', made by '+c[3]+', enforced by '+c[5]+'.').join(' '))}
  <details><summary>The rules to use</summary>${model.terms.slice(0,6).map(t=>term(t[0])).join('')}${pair('law vs. policy')}<p>A strict school rule is still a private policy. “Private” describes its scope, even in a public school. Separate laws may also apply to the same action.</p></details>${term('cybercrime')}`;
  return h;
@@ -166,35 +384,44 @@ function stepText(i){return [
  'A data broker buys the location history, combines it with other data and builds a profile to sell.'+(eu?' Under GDPR, sharing must be explained to you and needs a lawful basis.':''),
  'An advertiser buys the profile and targets ads at you, based on where you go.'][i];}
 function trace(){
- const art=`<svg class="art" viewBox="0 0 1000 330" role="img" aria-label="A location pin travels from a phone to the app company Wayleaf, a data broker and an advertiser. It is at step ${pos+1}: ${STOPS[pos]}.${eu?' A GDPR checkpoint gate stands after the phone, the phone shows a permission notice, and badges for privacy, transparency and security sit along the route.':''}">
- <rect width="1000" height="330" rx="14" fill="#e4eae2"/><path d="M110 170H890" stroke="#9fb3ad" stroke-width="6" stroke-dasharray="14 10"/>
+ const art=`<div class="art-scroll" tabindex="0" data-centre="${XS[pos]/1000}"><svg class="art" viewBox="0 0 1000 330" role="img" aria-label="A location pin travels from a phone to the app company Wayleaf, a data broker and an advertiser. It is at step ${pos+1}: ${STOPS[pos]}.${eu?' A GDPR checkpoint gate stands after the phone, the phone shows a permission notice, and badges for privacy, transparency and security sit along the route.':''}">
+ <rect width="1000" height="330" rx="14" fill="url(#parchment)"/>
+ <path d="m0 155 66-62 85 55 75-26 75 24 112-67 107 61 137-29 65-34 91 51 102-44 85 37v70H0" fill="#c2d7b7"/>
+ <path d="M0 171q190-73 350-6t315-31 335 33v31H0z" fill="#94b990"/>
+ <path d="M0 196h1000v134H0z" fill="var(--jk-ivory)"/>
+ <use href="#pine" transform="translate(39 189) scale(1.4)"/><use href="#pine" transform="translate(314 184) scale(.88)"/>
+ <use href="#pine" transform="translate(739 179) scale(1.3)"/><use href="#pine" transform="translate(765 185) scale(.8)"/>
+ <use href="#pine" transform="translate(978 190) scale(1.4)"/>
+ <path d="M110 170H890" stroke="var(--jk-paper)" stroke-width="19" stroke-linecap="round"/>
+ <path d="M110 170H890" stroke="var(--jk-teal)" stroke-width="5" stroke-dasharray="12 10"/>
  ${phone(110,150,'Your phone')}${server(370,150,'Wayleaf')}
- <g transform="translate(630 150)"><rect x="-60" y="-50" width="120" height="100" rx="6" fill="#152c39"/><path d="M-66-50l66-32 66 32z" fill="#09695f"/>${[0,1,2].map(i=>`<rect x="${-44+i*32}" y="-20" width="24" height="34" rx="3" fill="#fffaf0"/>`).join('')}<text y="78" text-anchor="middle" class="lbl">Data broker</text></g>
- <g transform="translate(890 150)"><rect x="-58" y="-60" width="116" height="74" rx="6" fill="#ffcb68" stroke="#152c39" stroke-width="5"/><text y="-28" text-anchor="middle" class="lbl">AD</text><text y="-8" text-anchor="middle" class="sm">near you!</text><path d="M-30 14v40m60-40v40" stroke="#152c39" stroke-width="8"/><text y="78" text-anchor="middle" class="lbl">Advertiser</text></g>
- ${eu?`<g class="pop"><rect x="208" y="70" width="60" height="150" rx="8" fill="#09695f"/><use href="#i-shield" x="213" y="118" width="50" height="50" style="color:#fff"/><text x="238" y="240" text-anchor="middle" class="sm">GDPR</text><text x="238" y="256" text-anchor="middle" class="sm">checkpoint</text>
- <g transform="translate(110 8)"><rect x="-96" y="0" width="192" height="54" rx="10" fill="#fffaf0" stroke="#152c39" stroke-width="3"/><text y="22" text-anchor="middle" class="sm">Wayleaf uses your location</text><text y="42" text-anchor="middle" class="sm">for maps and ads. Allow?</text></g>
- ${[['privacy','i-eye',430],['transparency','i-agency',560],['security','i-lock',700]].map(([b,i,x])=>`<g transform="translate(${x-62} 270)"><rect width="${b==='transparency'?146:118}" height="34" rx="17" fill="#152c39"/><use href="#${i}" x="9" y="6" width="22" height="22" style="color:#ffcb68"/><text x="38" y="23" class="sm lt">${b}</text></g>`).join('')}</g>`:''}
- <g class="mover" style="transform:translate(${XS[pos]}px,0px)"><use href="#i-pin" x="-20" y="62" width="40" height="40" style="color:#b3261e"/></g>
- ${STOPS.map((s,i)=>`<text x="${XS[i]}" y="${eu?262:316}" text-anchor="middle" class="sm">${i<=pos?'●':'○'} Step ${i+1}</text>`).join('')}</svg>`;
+ <g transform="translate(630 150)"><ellipse cy="47" rx="79" ry="8" fill="#824829" opacity=".2"/><use href="#harbour-house" transform="translate(-57 46) scale(2.39)"/>
+ <path d="M-15 46V14h29v32" fill="var(--jk-teal-dark)"/><path d="M-45 44H-24M21 44H43" stroke="var(--jk-paper)" stroke-width="6"/><text y="78" text-anchor="middle" class="lbl">Data broker</text></g>
+ <g transform="translate(890 150)"><rect x="-58" y="-60" width="116" height="74" rx="6" fill="url(#sandstone)" stroke="var(--jk-deep)" stroke-width="5"/><text y="-28" text-anchor="middle" class="lbl">AD</text><text y="-8" text-anchor="middle" class="sm">near you!</text><path d="M-30 14v40m60-40v40" stroke="var(--jk-deep)" stroke-width="8"/><text y="78" text-anchor="middle" class="lbl">Advertiser</text></g>
+ ${eu?`<g class="pop"><rect x="208" y="70" width="60" height="128" rx="8" fill="var(--jk-teal)"/><use href="#i-shield" x="213" y="118" width="50" height="50" style="color:#fff"/><text x="238" y="221" text-anchor="middle" class="sm">GDPR</text><text x="238" y="242" text-anchor="middle" class="sm">checkpoint</text>
+ <g transform="translate(110 8)"><rect x="-107" y="0" width="218" height="54" rx="10" fill="var(--jk-paper)" stroke="var(--jk-deep)" stroke-width="3"/><text y="22" text-anchor="middle" class="sm">Wayleaf uses your location</text><text y="42" text-anchor="middle" class="sm">for maps and ads. Allow?</text></g>
+ ${[['privacy','i-eye',335],['transparency','i-agency',485],['security','i-lock',677]].map(([b,i,x])=>`<g transform="translate(${x-62} 270)"><rect width="${b==='transparency'?178:136}" height="34" rx="17" fill="var(--jk-deep)"/><use href="#${i}" x="9" y="6" width="22" height="22" style="color:var(--jk-gold)"/><text x="38" y="23" class="sm lt">${b}</text></g>`).join('')}</g>`:''}
+ <g class="mover" style="transform:translate(${XS[pos]}px,0px)"><use href="#i-pin" x="-20" y="62" width="40" height="40" style="color:var(--jk-watch)"/></g>
+ ${STOPS.map((s,i)=>`<text x="${XS[i]}" y="${eu?262:316}" text-anchor="middle" class="sm">${i<=pos?'●':'○'} Step ${i+1}</text>`).join('')}</svg></div>`;
  return `<p class="intro">Follow one made-up user’s location through a made-up app, Wayleaf.</p>
- <section class="card" id="broker"><h2>Where does your location go?</h2>
- <div class="row"><button id="stepBtn" class="primary">${pos===3?'Start again':'Step →'}</button><button id="playBtn">${playing?'Pause':'Play'}</button><span class="note">Step ${pos+1} of 4: ${STOPS[pos]}</span></div>
- ${art}<p class="status" role="status">${stepText(pos)}</p>
+ <section class="card jk-card" id="broker"><h2 class="jk-question">Where does your location go?</h2>
+ <div class="row"><button id="stepBtn" class="primary jk-btn jk-primary">${pos===3?'Start again':'Step →'}</button><button id="playBtn" class="jk-btn jk-soft">${playing?'Pause':'Play'}</button><span class="note">Step ${pos+1} of 4: ${STOPS[pos]}</span></div>
+ ${art}<p class="status jk-fb" role="status">${stepText(pos)}</p>
  <div class="row"><button id="eu" aria-pressed="${eu}">${eu?'✓ The user is in the EU (GDPR applies)':'Switch on: the user is in the EU (GDPR applies)'}</button></div>
  <div id="gdpr" role="status"><p>${eu?'GDPR applies: the app must meet standards for privacy, transparency and security. Look for the checkpoint, the notice and the three badges.':'This model does not apply GDPR to this user. That does not mean sharing is automatically legal or that no other law applies.'}</p></div>
  ${text('A location pin moves in four steps: the phone, Wayleaf’s servers, a data broker and an advertiser. '+[0,1,2,3].map(stepText).join(' ')+(eu?' With GDPR on, a checkpoint appears after the phone, the app shows a notice asking permission, and badges for privacy, transparency and security appear along the route.':''))}
  ${term('data broker')}${term('GDPR')}</section>
- <div class="grid"><article class="card" id="privacy"><h2>Who can see your location?</h2><p>Made-up user Sam chooses a setting.</p>
- <svg class="art" viewBox="0 0 400 170" role="img" aria-label="Sam holds a phone. Location sharing is set to ${share||'not chosen yet'}."><rect width="400" height="170" rx="12" fill="#e4eae2"/>${person(90,62,1,'#09695f')}<text x="90" y="162" text-anchor="middle" class="lbl">Sam</text>${phone(260,80,'')}<text x="260" y="64" text-anchor="middle" class="sm">${share?esc(share):'Choose…'}</text><use href="#${share==='Everyone'?'i-people':share==='Only me'?'i-lock':'i-eye'}" x="242" y="72" width="36" height="36" style="color:#09695f"/></svg>
+ <div class="grid"><article class="card jk-card" id="privacy"><h2 class="jk-question">Who can see your location?</h2><p>Made-up user Sam chooses a setting.</p>
+ <svg class="art" viewBox="0 0 400 170" role="img" aria-label="Sam holds a phone. Location sharing is set to ${share||'not chosen yet'}."><rect width="400" height="170" rx="12" fill="url(#parchment)"/>${person(90,62,1,'var(--jk-teal)')}<text x="90" y="162" text-anchor="middle" class="lbl">Sam</text><g transform="translate(260 80) scale(1.6 1.25)">${phone(0,0,'')}</g><text x="260" y="64" text-anchor="middle" class="sm">${share?esc(share):'Choose…'}</text><use href="#${share==='Everyone'?'i-people':share==='Only me'?'i-lock':'i-eye'}" x="242" y="72" width="36" height="36" style="color:var(--jk-teal)"/></svg>
  <div class="row">${['Friends','Everyone','Only me'].map(o=>`<button data-act="share" data-v="${o}" aria-pressed="${share===o}">${o}</button>`).join('')}</div>
- ${share?`<p class="status" role="status">Sam chose “${share}”. ${share==='Everyone'?'That is still a privacy choice: Sam decided who sees it.':'Limiting who sees it is control over personal information.'} Privacy means Sam decides. It is not evidence that Sam has anything to hide.</p>`:''}
+ ${share?`<p class="status jk-fb" role="status">Sam chose “${share}”. ${share==='Everyone'?'That is still a privacy choice: Sam decided who sees it.':'Limiting who sees it is control over personal information.'} Privacy means Sam decides. It is not evidence that Sam has anything to hide.</p>`:''}
  ${pair('privacy vs. secrecy')}${text('A made-up user, Sam, chooses who can see their location: friends, everyone, or only them. Whatever Sam picks, the choice itself is privacy: control over personal information, not secrecy.')}</article>
- <article class="card" id="protocol"><h2>“Our school requires HTTPS.”</h2>
- <svg class="art" viewBox="0 0 400 180" role="img" aria-label="Left: a school notice board saying all school sites must use HTTPS, a rule people follow. Right: two devices pass a padlocked packet, the protocol devices follow."><rect width="400" height="180" rx="12" fill="#e4eae2"/>
- <rect x="20" y="20" width="160" height="110" rx="6" fill="#b88e56"/><rect x="34" y="34" width="132" height="82" rx="3" fill="#fffaf0"/><text x="100" y="58" text-anchor="middle" class="sm">SCHOOL POLICY</text><text x="100" y="80" text-anchor="middle" class="sm">All school sites</text><text x="100" y="98" text-anchor="middle" class="sm">must use HTTPS.</text>
+ <article class="card jk-card" id="protocol"><h2>“Our school requires HTTPS.”</h2>
+ <svg class="art" viewBox="0 0 400 180" role="img" aria-label="Left: a school notice board saying all school sites must use HTTPS, a rule people follow. Right: two devices pass a padlocked packet, the protocol devices follow."><rect width="400" height="180" rx="12" fill="url(#parchment)"/>
+ <rect x="20" y="20" width="160" height="110" rx="6" fill="url(#terracotta)"/><path d="M24 24h152" stroke="var(--jk-gold)" stroke-width="5"/><rect x="34" y="34" width="132" height="82" rx="3" fill="var(--jk-paper)"/><circle cx="100" cy="38" r="4" fill="var(--jk-watch)"/><text x="100" y="58" text-anchor="middle" class="sm">SCHOOL POLICY</text><text x="100" y="80" text-anchor="middle" class="sm">All school sites</text><text x="100" y="98" text-anchor="middle" class="sm">must use HTTPS.</text>
  <text x="100" y="160" text-anchor="middle" class="lbl">Policy: people follow</text>
- <rect x="215" y="50" width="44" height="64" rx="6" fill="#152c39"/><rect x="345" y="50" width="44" height="64" rx="6" fill="#152c39"/><path d="M262 82h80" stroke="#152c39" stroke-width="4" stroke-dasharray="6 6"/>
- <g class="mover" style="transform:translateX(${pos%2?40:0}px)"><rect x="272" y="66" width="34" height="30" rx="4" fill="#ffcb68" stroke="#152c39" stroke-width="2"/><use href="#i-lock" x="278" y="68" width="22" height="22" style="color:#152c39"/></g>
+ <rect x="215" y="50" width="44" height="64" rx="6" fill="var(--jk-deep)"/><rect x="345" y="50" width="44" height="64" rx="6" fill="var(--jk-deep)"/><path d="M222 56h30v45h-30zm130 0h30v45h-30z" fill="url(#screen)"/><path d="M262 82h80" stroke="var(--jk-deep)" stroke-width="4" stroke-dasharray="6 6"/>
+ <g class="mover" style="transform:translateX(${pos%2?40:0}px)"><rect x="272" y="66" width="34" height="30" rx="4" fill="var(--jk-gold)" stroke="var(--jk-deep)" stroke-width="2"/><use href="#i-lock" x="278" y="68" width="22" height="22" style="color:var(--jk-deep)"/></g>
  <text x="302" y="160" text-anchor="middle" class="lbl">Protocol: devices follow</text></svg>
  ${pair('policy vs. protocol')}<p>The school makes the policy. HTTPS governs how devices exchange data. The school has not invented a new protocol.</p>
  ${text('Left, a school notice board: “All school sites must use HTTPS.” That is a policy, made by people. Right, two devices pass a padlocked packet: HTTPS is the protocol the devices follow.')}</article></div>`;
@@ -202,86 +429,95 @@ function trace(){
 
 /* ---------- Part 3: One tool, two jobs ---------- */
 function camArt(){
- return `<svg class="art" viewBox="0 0 700 300" role="img" aria-label="A server room with a ceiling camera. ${camera?'The camera view highlights the face of a person entering, and an entry log lists who came in.':'The camera view highlights the server racks it protects.'}">
- <rect width="700" height="300" rx="14" fill="#e4eae2"/><path d="M0 262h700" stroke="#c0cdbf" stroke-width="3"/>
- <rect x="40" y="70" width="90" height="192" rx="4" fill="#b88e56"/><circle cx="116" cy="170" r="6" fill="#152c39"/><text x="85" y="60" text-anchor="middle" class="sm">Door</text>
- ${person(186,150,1.1,'#09695f','#5a3a22','#c99566')}
- ${[0,1,2].map(i=>`<g transform="translate(${400+i*95} 92)"><rect width="78" height="170" rx="5" fill="#152c39"/>${[0,1,2,3,4].map(j=>`<rect x="9" y="${12+j*31}" width="60" height="20" rx="3" fill="#2d4a5a"/><circle cx="58" cy="${22+j*31}" r="3.5" fill="#ffcb68"/>`).join('')}</g>`).join('')}
- <g transform="translate(330 30)"><rect x="-26" y="-10" width="52" height="26" rx="6" fill="#152c39"/><circle cx="14" cy="3" r="7" fill="#ffcb68"/></g>
- ${camera?`<path d="M330 40L130 110L250 262z" fill="#b3261e" fill-opacity=".12"/><rect x="150" y="112" width="72" height="66" fill="none" stroke="#b3261e" stroke-width="5" class="pop"/><text x="186" y="104" text-anchor="middle" class="sm" style="fill:#b3261e">FACE LOGGED</text>
-   <g transform="translate(470 12)" class="pop"><rect width="215" height="62" rx="8" fill="#fffaf0" stroke="#152c39" stroke-width="2"/><text x="10" y="22" class="sm">Entry log (made-up)</text><text x="10" y="44" class="sm">08:02 Person A · 08:15 Person B</text></g>`
-  :`<path d="M330 40L390 262L690 262L690 80z" fill="#09695f" fill-opacity=".14"/><rect x="392" y="84" width="294" height="186" rx="8" fill="none" stroke="#09695f" stroke-width="5" class="pop"/><use href="#i-shield" x="470" y="26" width="44" height="44" style="color:#09695f"/><text x="520" y="54" class="sm">EQUIPMENT PROTECTED</text>`}
- </svg>`;
+ return `<div class="art-scroll"><svg class="art" viewBox="0 0 700 300" role="img" aria-label="A server room with a ceiling camera. ${camera?'The camera view highlights the face of a person entering, and an entry log lists who came in.':'The camera view highlights the server racks it protects.'}">
+ <rect width="700" height="300" rx="14" fill="url(#parchment)"/>
+ <path d="M0 186h700v76H0z" fill="#9dbfa6"/><path d="M0 186h700M0 257h700" stroke="#4d826a" stroke-width="7"/>
+ <path d="M0 262h700v38H0z" fill="#dcad73"/><path d="M0 284h700M136 262l-23 38m196-38-8 38m195-38 18 38m99-38 25 38" stroke="#bc844c" stroke-width="2"/>
+ <path d="M0 6h700M330 0v28" stroke="#b67a42" stroke-width="13"/>
+ <rect x="36" y="70" width="99" height="192" rx="5" fill="#93552f"/>
+ <rect x="44" y="78" width="83" height="184" rx="3" fill="url(#terracotta)"/>
+ <rect x="54" y="90" width="63" height="52" rx="4" fill="url(#screen)"/><path d="m57 126 33-33h17l-47 47h-3z" fill="var(--jk-paper)"/>
+ <circle cx="116" cy="170" r="7" fill="var(--jk-gold)"/><text x="85" y="60" text-anchor="middle" class="sm">Door</text>
+ <ellipse cx="186" cy="263" rx="45" ry="6" fill="#704c31" opacity=".22"/>
+ <path d="M169 223v32m34-32v32" stroke="var(--jk-deep)" stroke-width="21" stroke-linecap="round"/>
+ <path d="M166 256h9m25 0h10" stroke="#5f392d" stroke-width="16" stroke-linecap="round"/>
+ ${person(186,150,1.1,'url(#roof)','#5a3a22','url(#skin2)')}
+ ${[0,1,2].map(i=>`<g transform="translate(${400+i*95} 92)"><rect width="78" height="170" rx="7" fill="url(#roof)"/>${[0,1,2,3,4].map(j=>`<rect x="9" y="${12+j*31}" width="60" height="20" rx="3" fill="var(--jk-deep)"/><path d="M17 ${22+j*31}h23" stroke="var(--jk-sea)" stroke-width="3"/><circle cx="58" cy="${22+j*31}" r="3.5" fill="var(--jk-gold)"/>`).join('')}</g>`).join('')}
+ <g transform="translate(330 30)"><rect x="-26" y="-10" width="52" height="26" rx="6" fill="var(--jk-deep)"/><circle cx="14" cy="3" r="7" fill="var(--jk-gold)"/></g>
+ ${camera?`<path d="M330 40L130 110L250 262z" fill="var(--jk-watch)" fill-opacity=".12"/><rect x="150" y="112" width="72" height="66" fill="none" stroke="var(--jk-watch)" stroke-width="5" class="pop"/><text x="210" y="65" text-anchor="middle" class="sm face-log" style="fill:var(--jk-no)">FACE LOGGED</text>
+   <g transform="translate(424 12)" class="pop entry-log"><rect width="262" height="62" rx="8" fill="var(--jk-paper)" stroke="var(--jk-deep)" stroke-width="2"/><text x="10" y="22" class="sm">Entry log (made-up)</text><text x="10" y="44" class="sm">08:02 Person A · 08:15 Person B</text></g>`
+  :`<path d="M330 40L390 262L690 262L690 80z" fill="var(--jk-teal)" fill-opacity=".14"/><rect x="392" y="84" width="294" height="186" rx="8" fill="none" stroke="var(--jk-teal)" stroke-width="5" class="pop"/><use href="#i-shield" x="351" y="26" width="44" height="44" style="color:var(--jk-teal)"/><text x="545" y="54" class="sm equipment" text-anchor="middle">EQUIPMENT PROTECTED</text>`}
+ </svg></div>`;
 }
 function chatArt(r){
  const xs=[120,450,780];const at=r.word&&chatStep===2?1:chatStep;
- return `<svg class="art" viewBox="0 0 900 300" role="img" aria-label="A message travels from the sender's phone to Reed Chat's server, where a scanner checks it against a word list.${chatStep>=1&&r.word?' The server stamps it BLOCKED. The recipient gets nothing.':chatStep===2?' The server delivers it.':''}">
- <rect width="900" height="300" rx="14" fill="#e4eae2"/><path d="M120 140H780" stroke="#9fb3ad" stroke-width="6" stroke-dasharray="14 10"/>
+ return `<div class="art-scroll" tabindex="0" data-centre="${(chatStep>=1&&r.word?580:xs[at])/900}"><svg class="art" viewBox="0 0 900 300" role="img" aria-label="A message travels from the sender's phone to Reed Chat's server, where a scanner checks it against a word list.${chatStep>=1&&r.word?' The server stamps it BLOCKED. The recipient gets nothing.':chatStep===2?' The server delivers it.':''}">
+ <rect width="900" height="300" rx="14" fill="url(#parchment)"/><path d="M0 184H900v116H0z" fill="var(--jk-ivory)"/><path d="M120 140H780" stroke="var(--jk-teal)" stroke-width="6" stroke-dasharray="14 10"/>
  ${phone(120,140,'Sender’s phone')}${server(450,140,'Reed Chat server')}${phone(780,140,'Recipient’s phone')}
  <text x="120" y="30" text-anchor="middle" class="sm">No checking here</text>
- ${chatStep>=1?`<g class="pop"><path d="M398 78h104" stroke="#ffcb68" stroke-width="8"/><text x="510" y="50" class="sm">Scanning against</text><text x="510" y="66" class="sm">the word list…</text></g>`:''}
- ${chatStep===2&&r.delivered?`<g class="pop"><rect x="752" y="112" width="56" height="26" rx="6" fill="#09695f"/><text x="780" y="130" text-anchor="middle" class="sm lt">1 new</text></g>`:''}
- ${chatStep===2&&!r.delivered?`<text x="780" y="128" text-anchor="middle" class="sm">No message</text>`:''}
- ${chatStep>=1&&r.word?`<g class="pop" transform="rotate(-8 615 150)"><rect x="529" y="126" width="172" height="46" rx="6" fill="#fffaf0" stroke="#b3261e" stroke-width="5"/><text x="615" y="158" text-anchor="middle" style="font:800 24px system-ui;fill:#b3261e">✕ BLOCKED</text></g>`:''}
- <g class="mover" style="transform:translate(${xs[at]}px,0px)"><rect x="-56" y="${at===1?12:72}" width="112" height="34" rx="12" fill="#fffaf0" stroke="#152c39" stroke-width="3"/><text x="0" y="${at===1?34:94}" text-anchor="middle" class="sm">✉ message</text></g></svg>`;
+ ${chatStep>=1?`<g class="pop"><path d="M398 78h104" stroke="var(--jk-gold)" stroke-width="8"/><text x="516" y="40" class="sm">Scanning against</text><text x="516" y="63" class="sm">the word list…</text></g>`:''}
+ ${chatStep===2&&r.delivered?`<g class="pop"><rect x="752" y="112" width="56" height="26" rx="6" fill="var(--jk-teal)"/><text x="780" y="130" text-anchor="middle" class="sm lt" textLength="46" lengthAdjust="spacingAndGlyphs">1 new</text></g>`:''}
+ ${chatStep===2&&!r.delivered?`<rect x="709" y="106" width="142" height="32" rx="7" fill="var(--jk-paper)"/><text x="780" y="128" text-anchor="middle" class="sm">No message</text>`:''}
+ ${chatStep>=1&&r.word?`<g class="pop" transform="rotate(-8 615 150)"><rect x="529" y="126" width="172" height="46" rx="6" fill="var(--jk-paper)" stroke="var(--jk-watch)" stroke-width="5"/><text x="615" y="158" text-anchor="middle" style="font:800 24px var(--jk-sans);fill:var(--jk-watch)">✕ BLOCKED</text></g>`:''}
+ <g class="mover" style="transform:translate(${xs[at]}px,0px)"><rect x="-69" y="${at===1?12:72}" width="138" height="34" rx="12" fill="var(--jk-paper)" stroke="var(--jk-deep)" stroke-width="3"/><text x="0" y="${at===1?34:96}" text-anchor="middle" class="sm">✉ message</text></g></svg></div>`;
 }
 function tools(){
  const r=model.scanMessage(msg);
- return `<section class="card" id="camera"><h2>Same server-room camera. Change the question.</h2>
+ return `<section class="card jk-card" id="camera"><h2>Same server-room camera. Change the question.</h2>
  <div class="row"><button id="protect" aria-pressed="${!camera}">Protect the equipment</button><button id="watch" aria-pressed="${camera}">Record who enters</button></div>
- ${camArt()}<p class="status" role="status">${camera?'Watching people is surveillance.':'Protecting systems and data is security.'}</p>
+ ${camArt()}<p class="status jk-fb" role="status">${camera?'Watching people is surveillance.':'Protecting systems and data is security.'}</p>
  ${text('A ceiling camera in a server room. In “Protect the equipment” mode, its view highlights the server racks: security. In “Record who enters” mode, it highlights the face of a person coming through the door and adds them to an entry log: surveillance. The same tool can serve both.')}${pair('surveillance vs. security')}</section>
- <article class="card" id="surveillance">${term('digital surveillance')}<p>Collecting a person’s messages, contacts and spending fits this definition.</p></article>
- <section class="card" id="chat"><h2>Made-up chat app: Reed Chat</h2><p>Based on reports about WeChat from 2022. This is not a test of today’s WeChat.</p>
+ <article class="card jk-card" id="surveillance">${term('digital surveillance')}<p>Collecting a person’s messages, contacts and spending fits this definition.</p></article>
+ <section class="card jk-card" id="chat"><h2>Made-up chat app: Reed Chat</h2><p>Based on reports about WeChat from 2022. This is not a test of today’s WeChat.</p>
  <p>Made-up blocked-word list: <span class="wordlist">${model.blockedWords.map(w=>`<span>${w}</span>`).join('')}</span></p>
- <label for="chatText"><b>Type a short made-up message, then press Send.</b></label><div class="chatin"><input id="chatText" value="${esc(msg)}" maxlength="80"><button id="chatSend">Send</button></div>
+ <label for="chatText"><b>Type a short made-up message, then press Send.</b></label><div class="chatin"><input id="chatText" value="${esc(msg)}" maxlength="80"><button id="chatSend" class="jk-btn jk-primary">Send</button></div>
  ${chatArt(r)}
- <div class="row"><button id="chatNext" class="primary">${chatStep===2?'Restart route':'Next step →'}</button><span>Step ${chatStep+1} of 3</span></div>
- <p class="status ${chatStep>=1&&r.word?'warn':''}" role="status">${chatStep===0?'Your phone sends the message. The phone does not check anything.':chatStep===1?(r.word?`The server finds “${esc(r.word)}” on its list and blocks the message.`:'The server checks the word list and finds nothing.'):esc(r.steps[2])}</p>
+ <div class="row"><button id="chatNext" class="primary jk-btn jk-primary">${chatStep===2?'Restart route':'Next step →'}</button><span>Step ${chatStep+1} of 3</span></div>
+ <p class="status jk-fb ${chatStep>=1&&r.word?'warn':''}" role="status">${chatStep===0?'Your phone sends the message. The phone does not check anything.':chatStep===1?(r.word?`The server finds “${esc(r.word)}” on its list and blocks the message.`:'The server checks the word list and finds nothing.'):esc(r.steps[2])}</p>
  ${text(r.steps.join(' ')+' The scan happens on the company server, not on either phone.')}${term('censorship')}</section>`;
 }
 
 /* ---------- Part 4: Weigh the ban ---------- */
-const VOICES=[['Police','#152c39','A possible match may help us investigate. We must check it.'],['Residents','#09695f','Who can record where we go? Who controls that information?'],['People wrongly matched','#b3261e','A wrong match can bring attention to the wrong person.'],['City council','#a74a00','We must weigh safety, privacy and the scope of any rule.']];
+const VOICES=[['Police','var(--jk-deep)','A possible match may help us investigate. We must check it.'],['Residents','var(--jk-teal)','Who can record where we go? Who controls that information?'],['People wrongly matched','var(--jk-watch)','A wrong match can bring attention to the wrong person.'],['City council','var(--jk-rust)','We must weigh safety, privacy and the scope of any rule.']];
 const LEVELS=['Not at all','A little','Some','A lot','Hugely'];
 function crowdArt(){
  const c=model.crowd(accuracy,faces);const lit=new Set();let k=0;while(lit.size<c.lit){lit.add((k*37+11)%100);k++;}
- return `<svg class="art" id="crowd" viewBox="0 0 520 290" role="img" aria-label="A crowd of 100 faces. ${c.lit} are marked with an exclamation mark as expected wrong matches."><rect width="520" height="290" rx="12" fill="#e4eae2"/>
- ${Array.from({length:100},(_,i)=>{const x=36+(i%10)*48,y=28+Math.floor(i/10)*26,on=lit.has(i);return `<g transform="translate(${x} ${y})"><circle r="10" fill="${on?'#ffcb68':'#e8be80'}" stroke="${on?'#b3261e':'#152c39'}" stroke-width="${on?3:1}"/>${on?'<text x="13" y="5" style="font:800 15px system-ui;fill:#b3261e">!</text>':''}</g>`}).join('')}</svg>`;
+ return `<svg class="art" id="crowd" viewBox="0 0 520 290" role="img" aria-label="A crowd of 100 faces. ${c.lit} are marked with an exclamation mark as expected wrong matches."><rect width="520" height="290" rx="12" fill="url(#parchment)"/>
+ ${Array.from({length:100},(_,i)=>{const x=36+(i%10)*48,y=28+Math.floor(i/10)*26,on=lit.has(i);return `<g transform="translate(${x} ${y})"><circle r="10" fill="${on?'var(--jk-gold)':i%3?'url(#skin)':'url(#skin2)'}" stroke="${on?'var(--jk-watch)':'var(--jk-deep)'}" stroke-width="${on?3:1}"/><path d="M-10-1q-1-13 12-9 8 0 8 9L4-5Z" fill="#51312a"/><path d="M-3 0v3m6-3v3" stroke="#341f21" stroke-width="2.6" stroke-linecap="round"/>${on?'<text x="13" y="5" style="font:800 20px var(--jk-sans);fill:var(--jk-watch)">!</text>':''}</g>`}).join('')}</svg>`;
 }
 function weigh(){
  const c=model.crowd(accuracy,faces),sum=model.weighSummary(ratings);
- return `<section class="card"><h2>How face matching works</h2><svg class="art" viewBox="0 0 700 170" role="img" aria-label="A camera image is compared with database images and gives a possible match, not proof."><rect width="700" height="170" rx="12" fill="#e4eae2"/>
- <g transform="translate(90 70)"><rect x="-40" y="-26" width="80" height="52" rx="8" fill="#152c39"/><circle r="15" fill="#ffcb68"/></g><text x="90" y="140" text-anchor="middle" class="lbl">Camera image</text>
- <path d="M150 70h90" stroke="#152c39" stroke-width="5"/><g transform="translate(330 70)">${[0,1,2].map(i=>`<rect x="${-60+i*42}" y="-30" width="36" height="50" rx="4" fill="#fffaf0" stroke="#152c39" stroke-width="2"/><circle cx="${-42+i*42}" cy="-10" r="9" fill="#e8be80"/>`).join('')}</g><text x="330" y="140" text-anchor="middle" class="lbl">Compare with database</text>
- <path d="M410 70h90" stroke="#152c39" stroke-width="5"/><g transform="translate(590 70)"><rect x="-70" y="-30" width="140" height="56" rx="10" fill="#fffaf0" stroke="#a74a00" stroke-width="3" stroke-dasharray="7 5"/><text y="-4" text-anchor="middle" class="sm">Possible match</text><text y="16" text-anchor="middle" class="sm">Not proof</text></g></svg>
+ return `<section class="card jk-card"><h2>How face matching works</h2><div class="art-scroll" tabindex="0"><svg class="art matching" viewBox="0 0 700 170" role="img" aria-label="A camera image is compared with database images and gives a possible match, not proof."><rect width="700" height="170" rx="12" fill="url(#parchment)"/>
+ <g transform="translate(90 70)"><rect x="-40" y="-26" width="80" height="52" rx="8" fill="var(--jk-deep)"/><path d="M-21-26l7-11h27l7 11" fill="var(--jk-teal)"/><circle r="19" fill="var(--jk-gold)"/><circle r="13" fill="var(--jk-teal-dark)"/><circle cx="-4" cy="-4" r="5" fill="var(--jk-paper)"/></g><text x="90" y="140" text-anchor="middle" class="lbl">Camera image</text>
+ <path d="M150 70h90" stroke="var(--jk-deep)" stroke-width="5"/><g transform="translate(330 70)">${[0,1,2].map(i=>`<rect x="${-60+i*42}" y="-30" width="36" height="50" rx="4" fill="var(--jk-paper)" stroke="var(--jk-deep)" stroke-width="2"/><g transform="translate(${-42+i*42} -12)">${person(0,0,.36,'url(#roof)','#553629',i===1?'url(#skin2)':'url(#skin)')}</g>`).join('')}</g><text x="330" y="140" text-anchor="middle" class="lbl">Compare with database</text>
+ <path d="M410 70h90" stroke="var(--jk-deep)" stroke-width="5"/><g transform="translate(590 70)"><rect x="-70" y="-30" width="140" height="56" rx="10" fill="var(--jk-paper)" stroke="var(--jk-rust)" stroke-width="3" stroke-dasharray="7 5"/><text y="-4" text-anchor="middle" class="sm">Possible match</text><text y="16" text-anchor="middle" class="sm">Not proof</text></g></svg></div>
  ${text('A camera image is compared with images in a database. The result is a possible match. It can be the wrong person. A match is not proof of guilt.')}</section>
- <section class="card"><h2>Made-up model numbers</h2><p>In this simplified model, accuracy means the share of scans without a wrong match. This is not a measured rate for any system.</p>
+ <section class="card jk-card"><h2>Made-up model numbers</h2><p>In this simplified model, accuracy means the share of scans without a wrong match. This is not a measured rate for any system.</p>
  <div class="grid"><div>${crowdArt()}<p class="note" id="each">Each face stands for ${c.each.toLocaleString('en',{maximumFractionDigits:2})} scans. Faces marked “!” are expected wrong matches (${c.lit} of 100).</p></div>
  <div><label>Match accuracy: <output id="acc">${accuracy}</output>%<input id="accuracy" type="range" min="0" max="100" step="1" value="${accuracy}"></label>
  <label>Faces scanned per day: <output id="count">${faces}</output><input id="faces" type="range" min="100" max="10000" step="100" value="${faces}"></label>
- <p class="status" id="wrong" role="status">Made-up model numbers: ${model.wrongMatches(accuracy,faces).toLocaleString('en',{maximumFractionDigits:2})} expected wrong matches per day.</p>
+ <p class="status jk-fb" id="wrong" role="status">Made-up model numbers: ${model.wrongMatches(accuracy,faces).toLocaleString('en',{maximumFractionDigits:2})} expected wrong matches per day.</p>
  <p>Expected wrong matches = faces scanned × (100 − accuracy) ÷ 100. This is an expectation, not a guaranteed daily count.</p></div></div></section>
- <section class="card"><h2>Hear the stakeholders</h2><p>Click each person. Then set how much a face-matching ban would affect them.</p>
- <div class="people">${VOICES.map(([n,col],i)=>`<button class="who" data-act="voice" data-i="${i}" aria-pressed="${voice===i}"><svg viewBox="-50 -40 100 120" aria-hidden="true">${person(0,0,1.15,col)}</svg>${n}${ratings[n]!==undefined?' ✓':''}</button>`).join('')}</div>
- ${voice!==null?`<div class="card pop"><h3>${VOICES[voice][0]}</h3><p>Fictional voice: “${VOICES[voice][2]}”</p>
- <label for="rate">How much would the ban affect them? <b>${ratings[VOICES[voice][0]]!==undefined?LEVELS[ratings[VOICES[voice][0]]]:'Move the slider'}</b></label><input id="rate" type="range" min="0" max="4" step="1" value="${ratings[VOICES[voice][0]]??2}"></div>`:''}
- ${sum?`<p class="status" role="status">${sum}</p>`:`<p class="note">${Object.keys(ratings).length} of 4 weighed.</p>`}
+ <section class="card jk-card"><h2>Hear the stakeholders</h2><p>Click each person. Then set how much a face-matching ban would affect them.</p>
+ <div class="people">${VOICES.map(([n,col],i)=>`<button class="who" data-act="voice" data-i="${i}" aria-pressed="${voice===i}"><svg viewBox="-50 -40 100 120" aria-hidden="true">${person(0,0,1,col,['#43272b','#ab532b','#34232c','#645756'][i],i===2||i===0?'url(#skin2)':'url(#skin)')}</svg>${n}${ratings[n]!==undefined?' ✓':''}</button>`).join('')}</div>
+ ${voice!==null?`<div class="card pop jk-card"><h3>${VOICES[voice][0]}</h3><p>Fictional voice: “${VOICES[voice][2]}”</p>
+ <label class="jk-question" for="rate">How much would the ban affect them? <b>${ratings[VOICES[voice][0]]!==undefined?LEVELS[ratings[VOICES[voice][0]]]:'Move the slider'}</b></label><input id="rate" type="range" min="0" max="4" step="1" value="${ratings[VOICES[voice][0]]??2}"></div>`:''}
+ ${sum?`<p class="status jk-fb" role="status">${sum}</p>`:`<p class="note">${Object.keys(ratings).length} of 4 weighed.</p>`}
  ${text('Four fictional voices: '+VOICES.map(v=>v[0]+': “'+v[2]+'”').join(' '))}</section>
  ${bans()}
- <article class="card"><h2>If accuracy were perfect, would privacy concerns remain?</h2><button id="reveal" aria-expanded="false">Compare your reasoning</button><p id="reason" hidden>Yes. Perfect matching would remove wrong matches in this model. People could still lose control over who records their movements and uses that information. Privacy concerns remain.</p><p>Explain your judgement in your Form. Name who gains control and who may be affected.</p></article>`;
+ <article class="card jk-card"><h2 class="jk-question">If accuracy were perfect, would privacy concerns remain?</h2><button id="reveal" class="jk-btn jk-primary" aria-expanded="false">Compare your reasoning</button><p id="reason" hidden>Yes. Perfect matching would remove wrong matches in this model. People could still lose control over who records their movements and uses that information. Privacy concerns remain.</p><p>Explain your judgement in your Form. Name who gains control and who may be affected.</p></article>`;
 }
 const SF=`<h2>San Francisco · May 2019</h2><p>Separate city-government ban on facial recognition, including police. It covered all city-government uses. This was not a ban on everyone in California.</p>`;
 const CA=`<h2>California · AB 1215</h2><p>Prohibited police facial recognition / biometric surveillance using officer body cameras or their data.</p><p>1 January 2020 until it expired on 1 January 2023. It did not ban all face matching or ordinary body-camera recording.</p>`;
 function bans(flat){
- if(flat)return `<div class="grid"><article class="card">${SF}</article><article class="card">${CA}</article></div><p class="note">Historical decisions. These dates do not describe current law.</p>`;
- return `<section class="card" id="bans"><h2>Two real bans</h2><p>Click each ban to see its scope and dates.</p>
- <svg class="art" viewBox="0 0 700 150" role="img" aria-label="Timeline from 2019 to 2023. San Francisco's city ban in May 2019. California's AB 1215, on police body cameras, from January 2020 until it expired in January 2023."><rect width="700" height="150" rx="12" fill="#e4eae2"/>
- <path d="M60 110H640" stroke="#152c39" stroke-width="4"/>${[2019,2020,2021,2022,2023].map((y,i)=>`<path d="M${60+i*145} 102v16" stroke="#152c39" stroke-width="4"/><text x="${60+i*145}" y="138" text-anchor="middle" class="sm">${y}</text>`).join('')}
- <circle cx="114" cy="74" r="14" fill="${ban==='sf'?'#ffcb68':'#09695f'}" stroke="#152c39" stroke-width="3"/><text x="114" y="44" text-anchor="middle" class="sm">San Francisco</text>
- <rect x="205" y="64" width="435" height="18" rx="9" fill="${ban==='ca'?'#ffcb68':'#09695f'}" stroke="#152c39" stroke-width="3"/><text x="422" y="52" text-anchor="middle" class="sm">California AB 1215 (police body cameras)</text></svg>
+ if(flat)return `<div class="grid"><article class="card jk-card">${SF}</article><article class="card jk-card">${CA}</article></div><p class="note">Historical decisions. These dates do not describe current law.</p>`;
+ return `<section class="card jk-card" id="bans"><h2>Two real bans</h2><p>Click each ban to see its scope and dates.</p>
+ <div class="art-scroll" tabindex="0" data-centre="${ban==='ca' ? .60 : .16}"><svg class="art" viewBox="0 0 700 150" role="img" aria-label="Timeline from 2019 to 2023. San Francisco's city ban in May 2019. California's AB 1215, on police body cameras, from January 2020 until it expired in January 2023."><rect width="700" height="150" rx="12" fill="url(#parchment)"/>
+ <path d="M60 110H640" stroke="var(--jk-deep)" stroke-width="4"/>${[2019,2020,2021,2022,2023].map((y,i)=>`<path d="M${60+i*145} 102v16" stroke="var(--jk-deep)" stroke-width="4"/><text x="${60+i*145}" y="138" text-anchor="middle" class="sm">${y}</text>`).join('')}
+ <circle cx="114" cy="74" r="14" fill="${ban==='sf'?'var(--jk-gold)':'var(--jk-teal)'}" stroke="var(--jk-deep)" stroke-width="3"/><text x="114" y="44" text-anchor="middle" class="sm">San Francisco</text>
+ <rect x="205" y="64" width="435" height="18" rx="9" fill="${ban==='ca'?'var(--jk-gold)':'var(--jk-teal)'}" stroke="var(--jk-deep)" stroke-width="3"/><text x="422" y="52" text-anchor="middle" class="sm">California AB 1215 (police body cameras)</text></svg></div>
  <div class="row"><button data-act="ban" data-v="sf" aria-pressed="${ban==='sf'}"><svg width="26" height="26" aria-hidden="true" style="vertical-align:middle"><use href="#i-co"/></svg> San Francisco (one city)</button><button data-act="ban" data-v="ca" aria-pressed="${ban==='ca'}"><svg width="26" height="26" viewBox="0 0 64 64" aria-hidden="true" style="vertical-align:middle"><path d="M14 4h18v18l22 26-4 12H34l-2-8-14-14L10 22z" fill="none" stroke="currentColor" stroke-width="4"/></svg> California (whole state, body cameras)</button></div>
- ${ban==='sf'?`<article class="card pop">${SF}</article>`:ban==='ca'?`<article class="card pop">${CA}</article>`:''}
+ ${ban==='sf'?`<article class="card pop jk-card">${SF}</article>`:ban==='ca'?`<article class="card pop jk-card">${CA}</article>`:''}
  <p class="note">Historical decisions. These dates do not describe current law.</p>${text(SF.replace(/<[^>]+>/g,' ')+' '+CA.replace(/<[^>]+>/g,' '))}</section>`;
 }
 
@@ -292,10 +528,10 @@ function remember(){
  return `<h2>Flip the cards</h2><p>Say the definition to yourself, then flip to check.</p>
  <div class="flip">${FLIP.map(t=>{const d=model.terms.find(x=>x[0]===t)[1];return `<button class="fc" data-act="flip" data-v="${t}" aria-pressed="${!!flipped[t]}">${flipped[t]?esc(d):esc(t)}</button>`}).join('')}</div>
  <h2 style="margin-top:22px">Ready for the Form?</h2><p>Five new made-up cases. Pick one answer each.</p>
- ${model.selfCheck.map((q,i)=>`<div class="q"><p>${i+1}. ${esc(q.q)}</p><div class="opts">${q.o.map((o,j)=>`<button data-act="ans" data-i="${i}" data-j="${j}" class="${ans[i]===undefined?'':j===q.a?'right':ans[i]===j?'wrong':''}" ${ans[i]!==undefined?'disabled':''}>${ans[i]!==undefined&&j===q.a?'✓ ':ans[i]===j?'✕ ':''}${esc(o)}</button>`).join('')}</div>${ans[i]!==undefined?`<p class="status ${ans[i]===q.a?'':'warn'}" role="status">${ans[i]===q.a?'Correct.':'Not quite.'} ${esc(q.why)}</p>`:''}</div>`).join('')}
- ${n===5?`<p class="status" role="status"><b>${score} of 5.</b> ${score>=4?'You’re ready.':'Look back at the parts that match the ones you missed.'}</p>`:''}
+ ${model.selfCheck.map((q,i)=>`<div class="q"><p class="jk-question">${i+1}. ${esc(q.q)}</p><div class="opts">${q.o.map((o,j)=>`<button data-act="ans" data-i="${i}" data-j="${j}" class="${ans[i]===undefined?'':j===q.a?'right':ans[i]===j?'wrong':''}" ${ans[i]!==undefined?'disabled':''}>${ans[i]!==undefined&&j===q.a?'✓ ':ans[i]===j?'✕ ':''}${esc(o)}</button>`).join('')}</div>${ans[i]!==undefined?`<p class="status jk-fb ${ans[i]===q.a?'':'warn'}" role="status">${ans[i]===q.a?'Correct.':'Not quite.'} ${esc(q.why)}</p>`:''}</div>`).join('')}
+ ${n===5?`<p class="status jk-fb" role="status"><b>${score} of 5.</b> ${score>=4?'You’re ready.':'Look back at the parts that match the ones you missed.'}</p>`:''}
  <p class="do">Now go back to your Form.</p>
- <details><summary>Everything on one page (summary)</summary><dl class="terms">${model.terms.map(t=>`<div><dt>${t[0]}</dt><dd>${t[1]}</dd></div>`).join('')}</dl><div class="pairs">${model.pairs.map(p=>`<article class="card"><h3>${p[0]}</h3><p>${p[1]}</p></article>`).join('')}</div>${bans(true)}</details>`;
+ <details><summary>Everything on one page (summary)</summary><dl class="terms">${model.terms.map(t=>`<div><dt>${t[0]}</dt><dd>${t[1]}</dd></div>`).join('')}</dl><div class="pairs">${model.pairs.map(p=>`<article class="card jk-card"><h3>${p[0]}</h3><p>${p[1]}</p></article>`).join('')}</div>${bans(true)}</details>`;
 }
 
 /* ---------- shell ---------- */
@@ -304,8 +540,12 @@ function render(){
  $('nav').innerHTML=labels.map((l,i)=>`<button data-part="${i}" ${i===part?'aria-current="step"':''}>${i+1} ${l}${d[i]?' <span class="tick">✓<span hidden> done</span></span>':''}</button>`).join('');
  document.querySelectorAll('[data-part]').forEach(b=>b.onclick=()=>go(Number(b.dataset.part)));
  $('#step').textContent=`Who makes the rule? · ${part+1} of 5`;$('#title').textContent=labels[part];
- $('#content').innerHTML='<div class="start"><span class="sn">Start here:</span> <a href="https://drive.google.com/file/d/1DtlhGsnglh_YRKXV_AppwpEyvNqvN-8T/view" target="_blank" rel="noopener">▶ 1. Watch the video</a> <a href="https://docs.google.com/forms/d/11j7T4RM2f6cOt4e3fM_l2IN9dH0GCXuG68OWdoxU87M/viewform" target="_blank" rel="noopener">📝 2. Open the Form</a><span class="tb">Keep your Google Form open.</span> <span class="tb">📘 Textbook 4.6D, pp. 281–284</span></div>'+[sort,trace,tools,weigh,remember][part]();
+ $('#content').innerHTML='<div class="start"><span class="sn">Start here:</span> <a class="jk-btn jk-primary" href="https://drive.google.com/file/d/1DtlhGsnglh_YRKXV_AppwpEyvNqvN-8T/view" target="_blank" rel="noopener">▶ 1. Watch the video</a> <a class="jk-btn jk-primary" href="https://docs.google.com/forms/d/11j7T4RM2f6cOt4e3fM_l2IN9dH0GCXuG68OWdoxU87M/viewform" target="_blank" rel="noopener">📝 2. Open the Form</a><span class="tb">Keep your Google Form open.</span> <span class="tb">📘 Textbook 4.6D, pp. 281–284</span></div>'+[sort,trace,tools,weigh,remember][part]();
  $('#back').disabled=part===0;$('#next').hidden=part===4;
+ // Keep the current location visible on narrow screens without scrolling the page.
+ document.querySelectorAll('.art-scroll[data-centre]').forEach(view=>{
+  if(view.scrollWidth>view.clientWidth) view.scrollLeft=view.scrollWidth*Number(view.dataset.centre)-view.clientWidth/2;
+ });
  bind();
 }
 function rerender(focusSel){const y=window.scrollY||0;render();window.scrollTo(0,y);if(focusSel){const el=$(focusSel);if(el&&el.focus)el.focus({preventScroll:true});}}

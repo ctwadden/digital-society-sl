@@ -77,5 +77,20 @@
     "result": "Asset inspected",
     "evidence": "Native image-generation preview and saved 1536 × 1024 project PNG inspected. Six square panels, six subjects, clean tile boundaries, legible facial expressions, intentional colour and complete heads. No apparent text, logos or anatomical defects.",
     "scope": "Source artwork only. Review the embedded crops in the rendered simulation at desktop and phone sizes and record independent review before approval."
+  },
+  "journeyAdaptation": {
+    "file": "customer-portraits-clay.webp",
+    "format": "image/webp",
+    "width": 1536,
+    "height": 1024,
+    "sha256": "55e1ca55e72aa36bd94fd9c358ebf466ccc6024cd8372e045652d66ae0fd70c9",
+    "bytes": 200328,
+    "method": "OpenAI built-in image generation, style transfer. WebP quality 91. Same synthetic cast, grid and crop positions.",
+    "editTarget": "customer-portraits.png",
+    "styleReferences": [
+      "../../../../shared/kit/characters/mags.webp",
+      "../../../../shared/kit/characters/nico.webp"
+    ],
+    "prompt": "Use case: style-transfer. Restyle the SIX original synthetic customers in image 1 in the exact matte clay illustration style of images 2 and 3. Image 1 is the edit target and defines identities, poses, clothes, skin tones, expressions and positions. Images 2 and 3 are style references ONLY. Deliver ONE 1536×1024 landscape 3:2 sprite sheet, exactly three equal columns and two equal rows of six square head-and-shoulders portraits, butt joined without any borders, gutters, panel lines, words, symbols or overlap. Centers at 1/6, 1/2 and 5/6 of width, eyes at 1/4 and 3/4 of total height. Each 512-square cell shows ONE expressive miniature, whole hair and ears inside that cell with a little headroom and shoulders cropped at bottom of each cell. Uniform flat warm pale cream #f7f0de background across ALL portraits right to every edge. Use the simple chunky hand moulded hair masses, gently faceted contours, tiny raised clay nose, painted dark teal vertical bean eyes with one dot of light, expressive eyebrows, simple smile and warm upper-left sunlight of the style references. Charming, cosy hand-painted clay figures with distinct individual faces. Top left older smiling woman with short wavy pearl grey hair, teal cardigan and cream shirt. Top middle dark-skinned adult man with cropped black curls, trimmed beard, raised eyebrow, olive overshirt and striped cream tee. Top right East Asian student with short black bob, marigold shirt over light blue tee. Bottom left middle-aged brown-skinned woman with voluminous dark coiled hair, hoop earrings, plum blazer and a knowing smile. Bottom middle olive-skinned young man with tousled wavy dark hair, dusty blue jacket, cream tee. Bottom right fair freckled student with auburn curls in a loose updo, lavender hoodie, small hoops. Keep this exact order. No people or outfits from style references. No props, headphones, text, labels, watermarks, cast shadows on backdrop, gradients, realistic eyes or photographic features."
   }
 }

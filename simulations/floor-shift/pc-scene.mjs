@@ -53,55 +53,70 @@ const PARTS = {
   },
 };
 
+// The inspector lives in a shadow root. Kit variables inherit from the page.
 const STYLE = `
-  :host { display:block; min-inline-size:0; color:#13233d; font:inherit; }
+  :host { display:block; min-inline-size:0; color:var(--jk-ink); font:inherit; }
   *, *::before, *::after { box-sizing:border-box; }
-  .inspector { overflow:hidden; border:1px solid #bac3bf; border-radius:16px; background:#fffcf2; }
+  .inspector { position:relative; overflow:hidden; border:1px solid var(--jk-line); border-radius:var(--jk-r); background:var(--jk-paper); }
   .stage {
-    position:relative; isolation:isolate; display:grid; place-items:center; block-size:clamp(250px, 46vw, 392px);
-    overflow:hidden; background:radial-gradient(ellipse at 50% 37%, #3c5d6c, #1e3346 62%, #13243a 100%);
+    position:relative; isolation:isolate; display:grid; place-items:center; block-size:clamp(260px,46vw,392px);
+    overflow:hidden; background:var(--jk-ivory);
   }
-  .stage[data-mode="text"] { block-size:auto; min-block-size:112px; padding:16px; color:#fff9e9; }
-  .stage-note { display:grid; gap:4px; text-align:center; max-inline-size:36ch; font-size:.87rem; margin:0; }
-  .stage-note strong { color:#ffdc64; font-size:1rem; }
+  .stage[data-mode="text"] { block-size:auto; min-block-size:112px; padding:16px; }
+  .stage-note { display:grid; gap:4px; text-align:center; max-inline-size:36ch; font-size:.9rem; margin:0; }
+  .stage-note strong { color:var(--jk-teal-dark); font:bold 1.12rem var(--jk-serif); }
   canvas { display:block; inline-size:100%; block-size:100%; cursor:grab; touch-action:pan-y; }
   canvas:active { cursor:grabbing; }
-  canvas:focus-visible { outline:3px solid #ffdc42; outline-offset:-4px; }
+  canvas:focus-visible { outline:3px solid var(--jk-focus); outline-offset:-6px; box-shadow:inset 0 0 0 3px var(--jk-paper); }
   .tag, .reticle { position:absolute; pointer-events:none; z-index:1; }
   .tag {
     inset-block-start:10px; inset-inline-start:10px; inline-size:max-content; max-inline-size:calc(100% - 20px);
-    color:#fff9e9; background:#13233ded; border:1px solid #6c8191; border-radius:6px;
-    padding:5px 8px; font-size:.73rem; line-height:1.2;
+    color:var(--jk-ink); background:var(--jk-paper); border:2px solid var(--jk-ink); border-radius:var(--jk-r-sm);
+    padding:5px 8px; font:700 .8rem/1.2 var(--jk-sans); box-shadow:var(--jk-shade);
   }
   .reticle {
-    transform:translate(-50%, -50%); inline-size:23px; block-size:23px; border:2px solid #ffdc65;
-    border-radius:50%; box-shadow:0 0 0 2px #172635; 
+    transform:translate(-50%, -50%); inline-size:23px; block-size:23px; border:3px solid var(--jk-gold);
+    border-radius:50%; box-shadow:0 0 0 2px var(--jk-deep), inset 0 0 0 1px var(--jk-deep);
   }
   [hidden] { display:none !important; }
-  .viewport-controls, .parts { display:flex; flex-wrap:wrap; align-items:center; gap:6px; padding:9px 12px; }
-  .viewport-controls { background:#e6eeeb; border-block-end:1px solid #bac3bf; }
+  .viewport-controls, .parts { display:flex; flex-wrap:wrap; align-items:center; gap:8px; padding:10px 12px; }
+  .viewport-controls { background:var(--jk-ivory); border-block:1px solid var(--jk-line); }
   .camera-controls { display:flex; flex-wrap:wrap; align-items:center; gap:6px; }
-  @media (max-width:530px) {
-    .camera-controls { order:1; flex-basis:100%; gap:4px; }
-    .camera-controls button { min-inline-size:34px; padding-inline:7px; }
-  }
   button {
-    font:inherit; font-size:.79rem; font-weight:650; line-height:1.2; min-block-size:38px; min-inline-size:38px;
-    padding:6px 10px; border:1px solid #7b8e9e; border-radius:7px; color:#13233d; background:#fffdf6; cursor:pointer;
+    font:700 .875rem/1.2 var(--jk-sans); min-block-size:var(--jk-tap); min-inline-size:var(--jk-tap);
+    padding:6px 12px; border:1px solid var(--jk-line); border-radius:var(--jk-r-sm);
+    color:var(--jk-deep); background:var(--jk-paper); cursor:pointer;
   }
-  button:hover { background:#e5f0ee; }
-  button[aria-pressed="true"] { color:#fff9e9; background:#13233d; border-color:#13233d; }
+  .camera-controls button:not(:last-child) { font-size:1.15rem; }
+  button:hover { background:var(--jk-teal-soft); }
+  button[aria-pressed="true"] { color:var(--jk-paper); background:var(--jk-teal); border-color:var(--jk-teal); box-shadow:var(--jk-press); }
   .parts button[aria-pressed="true"]::before { content:'✓ '; }
-  button:focus-visible, input:focus-visible { outline:3px solid #125f8b; outline-offset:2px; }
-  label { font-size:.78rem; line-height:1.2; display:flex; align-items:center; gap:5px; min-block-size:38px; }
-  label input { inline-size:1.1rem; block-size:1.1rem; accent-color:#13233d; }
-  .details { border-block-start:1px solid #d8dfd8; padding:13px 14px 15px; }
-  .details h3 { margin:0 0 5px; font-size:1rem; line-height:1.25; }
-  .context, .spec, .details p { overflow-wrap:anywhere; }
-  .details p { margin:5px 0 0; font-size:.86rem; line-height:1.46; }
-  .details .context { color:#46556c; font-size:.76rem; padding-block-end:4px; }
+  button:focus-visible, input:focus-visible {
+    outline:3px solid var(--jk-focus); outline-offset:3px; box-shadow:0 0 0 3px var(--jk-paper);
+  }
+  label { font-size:.875rem; line-height:1.2; display:flex; align-items:center; gap:5px; min-block-size:var(--jk-tap); }
+  label input { inline-size:1.1rem; block-size:1.1rem; accent-color:var(--jk-teal); }
+  .details { border-block-start:1px solid var(--jk-line); padding:var(--jk-s4); }
+  .details h3 { margin:0 0 5px; font:bold var(--jk-h2)/1.25 var(--jk-serif); }
+  .details p { overflow-wrap:anywhere; margin:5px 0 0; font-size:.94rem; line-height:1.5; }
+  .details .context { color:var(--jk-muted); font-size:var(--jk-small); padding-block-end:4px; }
   .details .spec { font-weight:650; }
-  .narrow-note { color:#46556c; }
+  .narrow-note { color:var(--jk-muted); }
+  @media (max-width:960px) {
+    .tag { position:static; display:block; margin:8px auto; box-shadow:none; }
+  }
+  @media (max-width:760px) {
+    .camera-controls { order:1; flex-basis:100%; gap:4px; }
+    .camera-controls button { min-inline-size:34px; padding-inline:6px; }
+    .viewport-controls, .parts { padding-inline:8px; gap:6px; }
+    .parts { display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); }
+    .parts button { padding-inline:4px; }
+    .tag { font-size:var(--jk-tiny); padding:4px 7px; }
+  }
+  @media (max-width:480px) {
+    .camera-controls { display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:6px; }
+    .camera-controls button:last-child { grid-column:1/-1; }
+  }
 `;
 
 function element(tag, attrs = {}, text = '') {
@@ -123,7 +138,7 @@ export async function createPCScene(container, { onSelect, reducedMotion = false
   stageNote.append(title, note);
   const stageTag = element('span', { class: 'tag', 'aria-hidden': 'true', hidden: '' });
   const reticle = element('span', { class: 'reticle', 'aria-hidden': 'true', hidden: '' });
-  stage.append(stageNote, stageTag, reticle);
+  stage.append(stageNote, reticle);
 
   const cameraControls = element('div', { class: 'camera-controls', hidden: '', role: 'group', 'aria-label': '3D camera' });
   const controls = element('div', { class: 'viewport-controls' });
@@ -185,7 +200,7 @@ export async function createPCScene(container, { onSelect, reducedMotion = false
     partButtons.set(id, button(parts, part.label, () => selectPart(id), { 'aria-pressed': 'false' }));
   }
   details.append(productName, detailTitle, spec, description, location, viewDescription, disclaimer);
-  inspector.append(stage, controls, parts, details);
+  inspector.append(stageTag, stage, controls, parts, details);
   shadow.append(element('style', {}, STYLE), inspector);
   container.append(host);
 
@@ -282,6 +297,9 @@ export async function createPCScene(container, { onSelect, reducedMotion = false
       import(dependencyUrl('./vendor/three-r149.module.mjs')),
       import(dependencyUrl('./assets/scene/hardware.mjs')),
     ]);
+    // The shared kit reads the bundled r149 namespace once, when it loads.
+    globalThis.THREE = T;
+    await import(dependencyUrl('../../shared/kit/kit3d.js'));
     if (!disposed) {
       view = openHardwareView(T, hardware, stage, reticle, { selectPart, fallback, listen });
       view.show(kind, exploded);
@@ -307,30 +325,21 @@ function openHardwareView(T, { createHardwareKit, buildHardware }, stage, reticl
     tabindex: '0',
     'aria-label': 'Computer cutaway. Arrow keys orbit, plus and minus zoom, zero resets the camera. Use the part buttons for descriptions.',
   });
-  const renderer = new T.WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: 'low-power' });
-  T.ColorManagement.legacyMode = false;
-  renderer.outputEncoding = T.sRGBEncoding;
-  renderer.toneMapping = T.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.05;
-  renderer.setClearColor(0x122337, 0);
-  const dpr = Math.min(globalThis.devicePixelRatio || 1, 1.5);
-  renderer.setPixelRatio(dpr);
+  const { JK3D } = globalThis;
+  // Keep the workbench's inexpensive contact shade and on-demand rendering.
+  const renderer = JK3D.setup(new T.WebGLRenderer({
+    canvas, antialias: true, powerPreference: 'low-power',
+  }), { shadows: false });
+  const dpr = renderer.getPixelRatio();
   stage.prepend(canvas);
 
-  const kit = createHardwareKit(T);
+  const kit = createHardwareKit(T, JK3D);
   const world = new T.Scene();
   const camera = new T.PerspectiveCamera(38, 1, .1, 55);
-  const floor = createFloor(T);
-  world.add(floor, new T.HemisphereLight(0xe4f6ff, 0x74828a, .79));
-  for (const [color, intensity, position] of [
-    [0xffedda, 1.65, [2, 6.5, 6]],
-    [0x9dd5ee, .61, [-4, 2, 1]],
-    [0xcae6ff, .88, [1, 3, -6]],
-  ]) {
-    const light = new T.DirectionalLight(color, intensity);
-    light.position.set(...position);
-    world.add(light);
-  }
+  const floor = createFloor(T, JK3D);
+  world.add(floor);
+  JK3D.backdrop(world, 'parchment');
+  JK3D.lights(world, { shadows: false, from: [-6, 10, 9] });
 
   const models = new Map();
   const target = new T.Vector3();
@@ -573,6 +582,7 @@ function openHardwareView(T, { createHardwareKit, buildHardware }, stage, reticl
     canvas.remove();
     for (const { root } of models.values()) root.traverse(node => node.geometry?.dispose());
     models.clear();
+    world.background.dispose();
     floor.geometry.dispose();
     floor.material.map?.dispose();
     floor.material.dispose();
@@ -593,19 +603,20 @@ function openHardwareView(T, { createHardwareKit, buildHardware }, stage, reticl
   };
 }
 
-function createFloor(T) {
+function createFloor(T, JK3D) {
   const canvas = document.createElement('canvas');
   canvas.width = canvas.height = 128;
   const context = canvas.getContext('2d');
-  const material = new T.MeshBasicMaterial({ color: 0x101c2a, transparent: true, depthWrite: false });
+  const material = JK3D.flat(JK3D.palette.wood, .42);
+  material.depthWrite = false;
   if (context) {
     const gradient = context.createRadialGradient(64, 64, 6, 64, 64, 62);
-    gradient.addColorStop(0, 'rgba(4,12,19,0.82)');
-    gradient.addColorStop(.50, 'rgba(4,12,19,0.59)');
-    gradient.addColorStop(1, 'rgba(4,12,19,0)');
+    gradient.addColorStop(0, 'rgba(255,255,255,0.82)');
+    gradient.addColorStop(.50, 'rgba(255,255,255,0.59)');
+    gradient.addColorStop(1, 'rgba(255,255,255,0)');
     context.fillStyle = gradient;
     context.fillRect(0, 0, 128, 128);
-    material.map = new T.CanvasTexture(canvas);
+    material.map = JK3D.paint(new T.CanvasTexture(canvas));
   } else {
     material.opacity = 0;
   }

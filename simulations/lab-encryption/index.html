@@ -1,34 +1,276 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" class="jk-page">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
 <link rel="icon" href="data:,"><title>Who can read it? · IB Digital Society</title>
+<link rel="stylesheet" href="../../shared/kit/tokens.css">
+<link rel="stylesheet" href="../../shared/kit/components.css">
 <style>
-:root{--ink:#152c39;--teal:#09695f;--gold:#ffcb68;--paper:#f4f0e6;--line:#d9d6ca}*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 system-ui,sans-serif}button,input,select{font:inherit}button,select{cursor:pointer}button{border:1px solid #8b9a9b;border-radius:7px;padding:9px 14px;background:white;color:var(--ink);font-weight:650}button:hover{background:#e4f1ee}button:disabled{opacity:.5;cursor:default}button.primary{background:var(--teal);color:white;border-color:var(--teal)}:focus-visible{outline:4px solid #a74a00;outline-offset:3px}header{background:var(--ink);color:white;padding:12px 26px;display:flex;justify-content:space-between;align-items:center;gap:12px}header span{font-size:13px;color:#d0dfdf}main{max-width:1250px;margin:auto;padding:18px 26px}nav{display:flex;gap:8px;margin-bottom:18px}nav button{flex:1;font-size:13px;padding:8px 4px}nav button[aria-current=step]{background:var(--ink);color:white}.eyebrow{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--teal);font-weight:750}h1{font-size:clamp(27px,3vw,39px);line-height:1.13;margin:7px 0 12px}h2{font-size:18px;margin:0 0 9px}p{margin:8px 0}.intro{max-width:850px}.workspace{display:grid;grid-template-columns:1.2fr 1fr;gap:22px;margin-top:17px}.scene{background:var(--ink);color:white;border-radius:12px;padding:24px;min-height:285px;display:flex;flex-direction:column;justify-content:center;gap:14px;overflow:hidden}.scene .muted{color:#bdd2d5}.readout{border:1px solid #64828d;border-radius:9px;padding:14px;font-family:ui-monospace,monospace;overflow-wrap:anywhere}.caption{font-size:14px;color:#d0e0df}.row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.flow{display:flex;align-items:center;justify-content:space-around;gap:10px;text-align:center}.symbol{width:62px;height:62px;display:block;margin:0 auto 8px;color:var(--gold)}.box{display:inline-block;border:2px solid currentColor;border-radius:8px;padding:12px;color:var(--gold);font-size:26px}.controls{background:#fffcf6;border:1px solid var(--line);border-radius:12px;padding:20px}.result{padding:12px;border-left:4px solid var(--teal);background:#e3eee7;margin-top:12px}.result:empty{display:none}.explain{margin-top:16px;font-size:15px}details{margin-top:16px;border-top:1px solid var(--line);padding-top:10px}summary{cursor:pointer;font-weight:700}dl{font-size:15px}dt{font-weight:750;margin-top:10px}dd{margin-left:0}footer{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:20px;border-top:1px solid var(--line);padding-top:14px}.note{font-size:13px;color:#52636a}.switches{display:flex;gap:12px;flex-wrap:wrap}.switches label{border:1px solid var(--line);padding:8px;border-radius:7px}.route{display:flex;justify-content:space-between;gap:3px;margin-bottom:12px}.stop{flex:1;border:1px solid #587784;border-radius:6px;padding:7px 4px;text-align:center;font-size:12px}.stop.active{border:2px solid var(--gold);color:var(--gold)}.route .stop:not(:last-child):after{content:' →';color:#d0dfdf}.route-states{display:flex;gap:3px;margin:-4px 0 12px}.route-state{flex:1;min-width:0;text-align:center;font-size:12px}.route-state .symbol{display:block;width:28px;height:28px;margin:0 auto 4px}.move{animation:travel 1.1s ease-out}.warning{color:#ffd08c}.certificate{border:1px solid #8aa7a8;border-radius:8px;padding:12px}.debrief{max-width:800px;background:#fffcf6;border:1px solid var(--line);padding:22px;border-radius:12px}.debrief li{margin:12px 0}@keyframes travel{from{transform:translateX(-30px);opacity:.2}to{transform:translateX(0);opacity:1}}body.motion-off *{animation:none!important;transition:none!important}@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}[hidden]{display:none!important}@media(max-width:750px){header,main{padding:12px}nav{gap:4px}nav button{font-size:11px}.workspace{grid-template-columns:1fr}.scene{min-height:230px;padding:17px}footer{flex-wrap:wrap}}@media(max-height:680px) and (min-width:751px){main{padding-top:10px}nav{margin-bottom:10px}h1{font-size:29px}.scene{min-height:255px;padding:18px}.workspace{margin-top:10px}.controls{padding:14px}footer{margin-top:12px}}
-.route-state .symbol{color:inherit}.route-state[data-readable="true"]{color:#ffb4a8}.route-state[data-readable="true"] span{font-weight:700}.route-state[data-readable="false"]{color:#8fe3c3}
+/* Journey lab frame. The motion switch owns the body's class list. */
+* { box-sizing:border-box; min-width:0 }
+[hidden] { display:none !important }
+body { margin:0; accent-color:var(--jk-teal) }
+button, input { font:inherit; color:inherit }
+button, summary { cursor:pointer; touch-action:manipulation }
+button { min-height:var(--jk-tap); padding:9px 14px; border:1px solid var(--jk-line); border-radius:var(--jk-r);
+  background:var(--jk-paper); font:650 15px/1.35 var(--jk-sans) }
+button:where(:not(.jk-btn)):enabled:hover { background:var(--jk-teal-soft); border-color:var(--jk-teal) }
+button[aria-pressed=true] { background:var(--jk-teal-soft); border-color:var(--jk-teal); box-shadow:inset 0 0 0 1px var(--jk-teal) }
+button.jk-btn:disabled, button:disabled { opacity:1; color:var(--jk-muted); background:var(--jk-cream);
+  border-color:var(--jk-line); box-shadow:none; cursor:default }
+:is(button,a,input,summary,[tabindex]):focus-visible { position:relative; z-index:2; box-shadow:0 0 0 3px var(--jk-paper) !important }
+.jk-topbar { padding:8px max(18px, (100% - 1200px)/2); border-bottom:3px solid var(--jk-gold); min-height:64px }
+.jk-topbar b { font:bold 19px/1.2 var(--jk-serif); letter-spacing:-.02em }
+.jk-topbar .jk-trail { font:500 14px/1.35 var(--jk-sans); letter-spacing:0; opacity:1; color:var(--jk-teal-soft) }
+.jk-topbar small { display:block; color:var(--jk-gold); margin-top:2px; font:600 16px/1.2 var(--jk-serif); letter-spacing:0 }
+#motion { flex:none; font-size:var(--jk-small); padding-inline:12px; background:var(--jk-paper); border:0; color:var(--jk-ink) }
+#motion::before { content:""; width:9px; height:9px; border-radius:50%; background:var(--jk-muted) }
+#motion[aria-pressed=true]::before { background:var(--jk-lab) }
+#motion:hover { background:var(--jk-gold-soft) }
+main { max-width:1236px; padding:14px 18px 24px; margin:auto }
+nav { display:flex; gap:4px; margin-bottom:16px; padding:4px; border:1px solid var(--jk-line);
+  border-radius:var(--jk-r); background:var(--jk-ivory) }
+nav button { flex:1; padding:6px 4px; color:var(--jk-teal-dark); font-size:14px; border:0; border-radius:var(--jk-r-sm); background:transparent }
+nav button:disabled { background:transparent }
+nav button[aria-current=step], nav button[aria-current=step]:enabled:hover, .mission-bar button[aria-current] {
+  color:var(--jk-paper); background:var(--jk-teal); box-shadow:var(--jk-press) }
+h1,h2,h3 { line-height:1.18; text-wrap:pretty; letter-spacing:-.02em }
+h1 { font-size:var(--jk-h1); margin:4px 0 10px }
+h2 { font-size:var(--jk-h2); margin:0 0 9px }
+h3 { font-size:var(--jk-h3); margin:0 0 6px }
+p { margin:8px 0 }
+.row { display:flex; align-items:center; gap:10px; flex-wrap:wrap }
+.note { font-size:var(--jk-small); color:var(--jk-muted) }
+details { margin-top:14px; padding-top:6px; border-top:1px solid var(--jk-line) }
+summary { font-weight:700; color:var(--jk-teal-dark); min-height:var(--jk-tap); padding-block:10px; line-height:1.5 }
+summary:hover { text-decoration:underline; text-underline-offset:3px }
+footer { display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;
+  margin-top:12px; padding-top:14px; border-top:1px solid var(--jk-line) }
+@media(max-width:760px) {
+  main { padding:12px }
+  .jk-topbar { gap:8px; padding:9px 12px }
+  .jk-topbar b { font-size:16px }
+  .jk-topbar .jk-trail { display:block; margin-top:3px; font-size:13px }
+  #motion { padding:8px 10px; gap:6px }
+  nav { margin-bottom:14px }
+  nav button { font-size:13px; padding-inline:2px }
+  footer .note { order:3; width:100%; text-align:center }
+}
+@media(max-width:365px) {
+  .jk-topbar { flex-wrap:wrap }
+  .jk-topbar b { flex:1 0 100% }
+  .jk-topbar .jk-badge { margin-left:0; margin-right:auto }
+}
 
+/* The mailroom, demonstrations and packing bench */
+#keyLegend { display:flex; flex-wrap:wrap; gap:6px 16px; align-items:center; margin-bottom:14px; padding:9px 12px;
+  background:var(--jk-gold-soft); border-radius:var(--jk-r); border:1px solid var(--jk-line); font-size:var(--jk-small) }
+#keyLegend span { display:inline-flex; align-items:center; gap:6px }
+#keyLegend svg { width:24px; height:24px; margin:0 }
+.symbol { display:block; width:50px; height:50px; margin:0 auto 8px; color:var(--jk-teal) }
+#keyLegend span:first-child svg, [data-item=gold] svg { color:var(--jk-check) }
+#content>p:first-child { margin-top:0 }
+.brief { font-size:15.5px; margin-bottom:14px }
+.learn-grid { display:grid; grid-template-columns:minmax(0,1.6fr) minmax(380px,1fr); gap:18px; align-items:start }
+.show-card { display:grid; grid-template-columns:auto 1fr auto; align-items:center; align-content:center; gap:7px 12px; margin-bottom:10px; padding:16px; min-height:110px }
+.show-card .prop { grid-row:1/3; width:54px; height:54px; background:var(--jk-ivory); border-radius:50% }
+.show-card small { grid-column:2/-1 }
+.show-card h2 { margin:0; font-size:19px }
+.show-card p { margin:0; color:var(--jk-muted); font-size:14px; line-height:1.4 }
+.show-card button { grid-column:3; grid-row:1/3; padding:8px 13px; font-size:14px; max-width:108px }
+.show-card button:disabled { background:var(--jk-cream); color:var(--jk-muted) }
+.show-card small { font-size:var(--jk-small); font-weight:700; color:var(--jk-ok) }
+.show-card.active { border-color:var(--jk-teal); background:var(--jk-teal-soft); box-shadow:inset 0 0 0 1px var(--jk-teal) }
+.mailroom { padding:10px; container-type:inline-size }
+.mail-art-window { border-radius:var(--jk-r-sm); overflow:hidden; background:var(--jk-ivory) }
+.mail-illustration { display:block; width:100%; height:auto }
+.live-caption { margin-top:10px; padding:9px 12px; font-size:15px; border-radius:var(--jk-r-sm); background:var(--jk-teal-soft); border-left:4px solid var(--jk-teal) }
+.text-version { margin:6px 4px 0; padding-top:0; border:0; font-size:14px }
+.trace { padding-left:22px; margin:0 0 10px }
+.trace li { margin-block:5px }
+.mail-illustration text { font:650 21px var(--jk-sans); fill:var(--jk-ink) }
+.mail-illustration .name { font:bold 30px var(--jk-serif) }
+.mail-illustration .light, .badge text, .mail-illustration .bubble-text { fill:var(--jk-paper) }
+.mail-illustration .bubble-text { font-weight:800 }
+.mail-illustration .copy-label { fill:var(--jk-watch) }
+.mail-illustration .floor-label { font-size:22px }
+.mail-illustration:has(.shared-label) .floor-label { transform:translateX(-49px) }
+.shared { color:#ae6b08 }
+.public,.private,.copy-public { color:var(--jk-teal) }
+.copy-key { color:var(--jk-watch) }
+.speech-read { fill:var(--jk-watch) }
+.speech-locked { fill:var(--jk-teal) }
+.mini-snoop { display:block; width:110px; height:138px; margin:auto }
+.mini-snoop text { display:none }
+@container (max-width:560px) {
+  .mail-illustration .small-label.note-text { font-size:24px }
+  .mail-illustration:has(.shared-label) .floor-label { font-size:24px; transform:translateX(-52px) }
+  .mail-illustration .small-label.shared-label { font-size:27px }
+  .mail-illustration .name { font-size:38px }
+  .mail-illustration .small-label, .mail-illustration .floor-label, .mail-illustration .badge text { font-size:31px }
+  .mail-illustration .parcel-label, .mail-illustration .bubble-text, .mail-illustration .copy-label { font-size:26px }
+}
+.myth-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:14px }
+.myth-grid>div { display:grid; place-items:center }
+.myth-card { min-height:156px; text-align:left; white-space:normal; padding:18px; font:500 16px/1.5 var(--jk-sans); box-shadow:var(--jk-shade) }
+.myth-card b { display:block; margin-bottom:6px; font:700 21px var(--jk-serif); color:var(--jk-rust) }
+.myth-card.flipped { background:var(--jk-teal-soft); border-color:var(--jk-teal) }
+.myth-card.flipped b { color:var(--jk-teal-dark) }
+.myth-card .symbol { float:right; width:36px; height:36px; margin:0 0 5px 8px }
+.myth-footer { margin-top:16px }
+.mission-bar, .toggle-row { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:12px }
+.mission-bar button { font-size:14px; padding:7px 12px }
+.pack-items, .slots { display:grid; grid-template-columns:repeat(3,1fr); gap:8px }
+.pack-item { padding:8px 4px; font-size:var(--jk-small); min-height:78px }
+.pack-item .symbol { height:30px; width:32px; margin:0 auto 4px }
+.pack-item small { font-size:var(--jk-tiny) }
+.slots { grid-template-columns:1fr 1fr }
+.slot { text-align:left; font-size:var(--jk-small); padding:9px; min-height:70px; border:2px dashed var(--jk-muted) }
+.slot b,.slot span { display:block }
+.slot span { font-weight:400; margin-top:3px }
+.slot.drag-over { background:var(--jk-teal-soft); border-color:var(--jk-teal) }
+.bench-note, .status-note { font-size:14px; line-height:1.45 }
+.status-note { color:var(--jk-teal-dark); font-weight:650 }
+.result-banner { font-size:18px; font-weight:750; border-left:5px solid; border-radius:var(--jk-r-sm); padding:9px 12px;
+  margin-top:14px; background:var(--jk-ok-bg); color:var(--jk-ok) }
+.result-banner.read { background:var(--jk-no-bg); color:var(--jk-no) }
+.result-banner.blocked { background:var(--jk-gold-soft); color:var(--jk-check) }
+.pack-check { margin-top:16px }
+fieldset { margin:0; border:0; padding:0 }
+legend { padding:0; margin-bottom:8px }
+.pack-check label { display:flex; min-height:var(--jk-tap); margin-bottom:8px }
+.jk-choice input { flex:none; width:17px; height:17px; margin:0 3px 0 0 }
+.check-feedback:empty { display:none }
+.internet-route { background:var(--jk-paper); border:1px solid var(--jk-line); border-radius:var(--jk-r); padding:14px; box-shadow:var(--jk-shade) }
+.phone-origin { font-size:15px; font-weight:700; margin-bottom:12px }
+.internet-stops { display:grid; grid-template-columns:repeat(4,1fr); gap:18px }
+.internet-stop { text-align:center; position:relative; display:flex; flex-direction:column }
+.internet-stop h2 { font-size:19px }
+.internet-stop:not(:last-child)::after { content:'→'; position:absolute; right:-9px; transform:translateX(50%); top:55px; font-size:18px }
+.internet-stop .mini-snoop { width:84px; height:94px; margin:auto auto 0 }
+.bubble { border:2px solid; border-radius:var(--jk-r-sm); padding:9px; font-weight:700; font-size:15px; line-height:1.45 }
+.bubble.readable { color:var(--jk-no); background:var(--jk-no-bg) }
+.bubble.locked { color:var(--jk-teal-dark); background:var(--jk-teal-soft) }
+.bubble.jordan { background:var(--jk-ivory); color:var(--jk-ink) }
+.bubble small { display:block; font-size:13px; font-weight:500 }
+.route-bracket { margin:8px 0; padding:4px; border:2px solid var(--jk-teal); border-top:0; text-align:center; font-size:14px; background:var(--jk-teal-soft) }
+.route-bracket.wpa { width:25% }
+.route-bracket.https { width:75% }
+.route-actions { margin-top:16px }
+.route-actions fieldset { margin:10px 0 }
+details + .card { margin-top:12px }
+.remember-card { display:flex; gap:22px; align-items:center; padding:24px; background:var(--jk-teal-soft);
+  border:2px solid var(--jk-teal); border-radius:var(--jk-r-lg) }
+.remember-card .rule { font:700 clamp(22px,2.2vw,30px)/1.4 var(--jk-serif) }
+.remember-card .mini-snoop { width:150px; height:170px; flex-shrink:0 }
+dt { font-weight:750; margin-top:10px }
+dd { margin:0 }
+@media(max-width:660px) and (min-height:680px) {
+  .learn-grid:has([data-show]) .mailroom { position:sticky; top:6px; z-index:1 }
+  .learn-grid:has([data-show]) .mailroom:has(details[open]) { position:static }
+  [data-show] { scroll-margin-top:calc(50vw + 170px) }
+}
+@media(max-width:960px) {
+  .learn-grid { grid-template-columns:1fr; gap:14px }
+  .myth-grid { grid-template-columns:1fr 1fr }
+  .internet-stop h2 { font-size:16px }
+  .remember-card { display:block; padding:16px }
+}
+@media(max-width:660px) {
+  .myth-grid { grid-template-columns:1fr }
+  .internet-stops { grid-template-columns:1fr 1fr; gap:16px }
+  .internet-stop:nth-child(2)::after { display:none }
+  .show-card { grid-template-columns:1fr auto; padding:13px; gap:6px 9px; min-height:90px }
+  .show-card .prop { display:none }
+  .show-card button { grid-column:2 }
+  .show-card small { grid-column:1/-1 }
+  .show-card h2 { font-size:18px }
+  .show-card button { max-width:88px; padding:8px 10px }
+  .mailroom { padding:7px }
+  .mission-bar { display:grid; grid-template-columns:1fr 1fr }
+  .bubble { font-size:14px; padding:6px 4px }
+  .route-bracket.wpa { min-width:110px }
+  .brief { font-size:15px }
+  #keyLegend { font-size:13px; gap:5px 12px }
+}
+@media(max-width:440px) {
+  nav { display:grid; grid-template-columns:repeat(6,1fr) }
+  nav button { grid-column:span 2 }
+  nav button:nth-child(n+4) { grid-column:span 3 }
+  .pack-items { grid-template-columns:1fr 1fr }
+}
 
-/* The illustration uses the existing story frames; the model stays separate. */
-nav{flex-wrap:wrap}nav button{min-width:100px}.workspace.mail-workspace{grid-template-columns:minmax(0,1.8fr) minmax(340px,1fr);gap:18px;align-items:start}.mailroom{display:block;min-height:0;padding:14px;background:#e4eae2;color:var(--ink);border:1px solid #b7c7bd}.scene .eyebrow{color:var(--teal);font-size:11px}.mail-illustration{width:100%;height:auto;display:block;overflow:visible;margin:5px 0 0}.mail-illustration text{font-family:system-ui,sans-serif;fill:var(--ink);font-size:20px;font-weight:650}.mail-illustration .small-label{font-size:18px}.mail-illustration .name{font-size:25px;font-weight:800}.mail-illustration .light{fill:#fffaf0}.mail-illustration .shared{color:#b27a00}.mail-illustration .public,.mail-illustration .private{color:#09695f}.mail-illustration .badge{fill:#09695f}.mail-illustration .badge text{fill:#fff;font-size:18px}.mail-illustration .copy-key{color:#ae342d}.mail-illustration .copy-public{color:#09695f}.mailroom .readout{font-family:inherit;border:0;border-top:1px solid #b7c7bd;border-radius:0;font-size:14px;min-height:55px;line-height:1.4;padding:10px 0 0}.snoop-result{font-size:22px;font-weight:800;padding:10px 12px;border:2px solid;border-radius:8px;line-height:1.3;margin-top:8px}.snoop-result.readable{color:#912d27;background:#ffede6}.snoop-result.locked{color:#075846;background:#d8f3e4}.big-rule{font-size:18px;font-weight:800;margin:8px 0}.trace{font-size:14px;padding-left:22px}.trace li{margin:5px 0}.text-version{margin-top:10px;padding-top:8px}.text-version[open]{background:#fffaf0;padding:10px;border-radius:5px}.happened{margin-top:16px;border:1px solid #7a9290;border-left:5px solid var(--teal);border-radius:7px;background:#e3eee7;padding:16px}.happened h2,.check h2{font-size:18px}.check{margin-top:16px}.check fieldset,.key-route{border:1px solid #9aa9a6;border-radius:7px;padding:12px}.check label,.key-route label{display:block;margin:9px 0}.check legend,.key-route legend{font-weight:700}.feedback{background:#e3eee7;padding:12px;margin-top:10px;border-left:4px solid var(--teal)}.feedback:empty{display:none}.summary-card{background:#fffcf6;border:1px solid #9aa9a6;border-radius:10px;padding:18px;margin-top:18px}.table-scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:14px}th,td{border:1px solid #899994;text-align:left;padding:10px;vertical-align:top}caption{text-align:left;font-weight:750;margin-bottom:8px}.speed{display:grid;grid-template-columns:1fr 1fr;gap:12px;font-size:13px;margin-top:10px}.speed div{border:1px solid #9daf9f;padding:6px 8px;border-radius:7px}.speed i{display:block;height:6px;background:#09695f;margin-top:5px}.speed .fast{background:#b27a00;width:100%}.speed .slow{width:25%}.next-hint{max-width:400px;text-align:center}button:disabled{opacity:1;color:#56646a;background:#e2e5e2;border-color:#a8b1af}.eyebrow{color:#086258}fieldset:disabled{color:#56646a}.delivered{visibility:hidden}.wait-hint{display:inline-block;margin-left:9px;font-size:13px;color:#52636a}
-#parcel{transition:transform var(--travel-time,750ms) ease-in-out;transform:translateX(var(--parcel-x,0px))}.snoop-upper{transform-origin:500px 245px;transition:transform .25s}.pupils{transform:translateX(var(--look,0px));transition:transform .3s}.mail-copy,.snoop-bubble,.copied-item,.jordan-note,.grin,.frown,.try-padlock{opacity:0}.is-visible{opacity:1}.snoop-lean .snoop-upper{transform:rotate(-9deg) translate(-5px,5px)}.snoop-grab .snoop-arm{transform:translate(-26px,18px) rotate(-10deg);transform-origin:510px 220px}.snoop-grab .copied-item{animation:copy-pop .45s ease-out}.snoop-read .mail-copy{animation:photocopy .6s ease-out}.snoop-read .grin{opacity:1}.snoop-read .neutral-mouth,.snoop-frustrated .neutral-mouth{opacity:0}.snoop-frustrated .frown{opacity:1}.snoop-shake .parcel-lock{animation:rattle .14s linear 5;transform-origin:0 -35px}.snoop-shake .try-padlock{opacity:1;animation:failed-lock .65s ease-in-out}.jordan-open .jordan-note{opacity:1;animation:unfold .45s ease-out;transform-origin:810px 225px}.belt-dashes{stroke-dasharray:10 18}.belt-running .belt-dashes{animation:belt-roll .6s linear infinite}.speech-read{fill:#ae342d}.speech-locked{fill:#09695f}.mail-illustration .bubble-text{fill:white;font-size:22px;font-weight:800}.mail-illustration .copy-label{fill:#912d27;font-size:18px}.mail-illustration .parcel-label{font-size:18px}.mail-illustration .slow-tag{font-size:18px;fill:#fff}.mail-illustration .floor-label{font-size:18px;fill:#405961}
-@keyframes belt-roll{to{stroke-dashoffset:-28}}@keyframes photocopy{from{transform:translate(0,45px);opacity:0}to{transform:translate(0,0);opacity:1}}@keyframes copy-pop{from{opacity:0;transform:scale(.75)}to{opacity:1;transform:scale(1)}}@keyframes rattle{0%,100%{transform:rotate(-9deg)}50%{transform:rotate(9deg)}}@keyframes failed-lock{0%{transform:translate(20px,-12px)}50%{transform:translate(0,0)}100%{transform:translate(15px,-8px)}}@keyframes unfold{from{transform:scaleY(.15)}to{transform:scaleY(1)}}
-@media(min-width:901px){header{padding:8px 26px}main{padding-top:12px}nav{margin-bottom:10px}h1{font-size:32px;margin:4px 0 8px}.mail-workspace{margin-top:12px}.mail-workspace .controls{padding:14px}.mail-workspace .key-route{padding:8px}.mail-workspace .key-route label{margin:6px 0}#content>.intro~p{font-size:14px;line-height:1.35;margin:5px 0}}
-@media(max-width:900px){.workspace.mail-workspace{grid-template-columns:1fr}.mail-illustration{min-width:650px}.mail-art-window{overflow-x:auto}.mailroom{padding:10px}.controls{padding:15px}.wait-hint{margin:6px 0}.snoop-result{font-size:20px}}@media(prefers-reduced-motion:reduce){.mail-illustration *{animation:none!important;transition:none!important}}
-/* Teach first: compact controls beside the original mailroom. */
-header small{display:block;font-size:12px;font-weight:400}#keyLegend{position:sticky;top:0;z-index:3;background:#fff8e8;border:1px solid #c9b37e;border-radius:7px;padding:7px 10px;font-size:12px;margin-bottom:12px;display:flex;gap:13px;flex-wrap:wrap}#keyLegend span{display:inline-flex;align-items:center;gap:5px}#keyLegend svg{width:23px;height:23px;margin:0;display:inline}.learn-grid{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(325px,1fr);gap:16px;align-items:start}.card{border:1px solid #a9b9af;border-radius:9px;background:#fffcf6;padding:11px}.show-card{margin-bottom:8px}.show-card h2{font-size:16px;margin:0}.show-card p{font-size:14px;line-height:1.35}.show-card.active{border:2px solid var(--teal)}.show-card button{padding:5px 12px;font-size:14px}.mailroom{padding:10px}.mail-illustration{min-width:0}.live-caption{font-size:15px;line-height:1.4;min-height:44px;margin-top:8px}.mini-snoop{display:block;width:92px;height:110px;margin:0 auto}.myth-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.myth-card{min-height:156px;text-align:left;white-space:normal;font-size:16px;background:#fffcf6}.myth-card.flipped{background:#d8f3e4;border-color:var(--teal)}.myth-card b{display:block;margin-bottom:9px}.pack-items{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.pack-item{padding:7px 4px;font-size:12px;min-height:73px}.pack-item .symbol{height:26px;width:30px;margin:0 auto 2px}.pack-item[aria-pressed=true]{outline:3px solid var(--teal);background:#d8f3e4}.slots{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:9px}.slot{text-align:left;font-size:12px;padding:8px;min-height:66px;border:2px dashed #9eaea4}.slot b,.slot span{display:block}.slot span{font-weight:400;line-height:1.3;margin-top:3px}.slot.drag-over{background:#d8f3e4;border-color:var(--teal)}.bench-note{font-size:12px;line-height:1.35}.mission-bar{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 8px}.mission-bar button{padding:5px 10px;font-size:12px}.mission-bar button[aria-current]{background:var(--teal);color:white}.result-banner{font-size:18px;font-weight:800;border-left:5px solid;padding:8px 10px;margin-top:9px;background:#d8f3e4;color:#075846}.result-banner.read{background:#ffede6;color:#912d27}.result-banner.blocked{background:#fff0ce;color:#754600}.pack-check{margin-top:12px}.pack-check fieldset{border:1px solid #a9b9af;border-radius:7px;padding:8px}.pack-check label{display:block;font-size:14px;margin:5px 0}.pack-check button{font-size:14px;padding:6px 12px}.myth-footer{margin-top:16px}.internet-route{background:#e4eae2;border:1px solid #b7c7bd;border-radius:12px;padding:14px}.phone-origin{font-size:14px;font-weight:700;margin-bottom:9px}.internet-stops{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.internet-stop{text-align:center;position:relative;min-width:0}.internet-stop:not(:last-child):after{content:'→';position:absolute;right:-14px;top:70px;font-size:25px}.internet-stop .mini-snoop{width:67px;height:78px}.bubble{border:2px solid;border-radius:10px;padding:9px;font-size:14px;min-height:78px;line-height:1.4;background:#fffaf0}.bubble.readable{color:#912d27;border-color:#ae342d}.bubble.locked{color:#075846;border-color:#09695f;background:#d8f3e4}.bubble small{display:block;font-size:11px}.route-bracket{margin:7px 0;border:2px solid var(--teal);border-top:0;text-align:center;font-size:12px;min-height:22px;background:#f4f0e6}.route-bracket.wpa{width:25%}.route-bracket.https{width:75%}.route-bracket.end{width:100%}.route-actions{margin-top:12px}.route-actions fieldset{border:0;padding:0;margin:10px 0}.toggle-row{display:flex;gap:18px;flex-wrap:wrap}.toggle-row label{padding:8px;border:1px solid #9eaea4;border-radius:7px;background:#fffcf6}.remember-card{display:flex;gap:25px;align-items:center;padding:25px;background:#d8f3e4;border:2px solid var(--teal);border-radius:12px}.remember-card .rule{font-size:clamp(21px,2.2vw,30px);font-weight:800;line-height:1.5}.remember-card .mini-snoop{width:150px;height:170px;flex-shrink:0}.brief{max-width:820px;font-size:15px}.status-note{font-size:13px;min-height:20px}.check-feedback{font-size:14px;background:#e3eee7;padding:8px;border-radius:5px}.check-feedback:empty{display:none}.mailroom details{font-size:13px}.mailroom .trace{font-size:13px}.mail-illustration .bubble-text{font-size:19px}footer{margin-top:13px}#title{font-size:29px}#content>p:first-child{margin-top:0}
-@media(max-width:850px){.learn-grid{grid-template-columns:1fr}.myth-grid{grid-template-columns:1fr 1fr}.internet-stops{gap:7px}.bubble{padding:5px;font-size:12px}.internet-stop h2{font-size:13px}.remember-card{display:block}.pack-items{grid-template-columns:repeat(3,1fr)}}@media(max-width:500px){.myth-grid{grid-template-columns:1fr}.internet-stops{grid-template-columns:1fr 1fr;gap:16px}.internet-stop:nth-child(2):after{display:none}#keyLegend{position:static}.route-bracket{font-size:11px}nav button{min-width:55px}.remember-card{padding:13px}}
-.bubble.jordan{background:#e8f2ef;border-color:#0b6b5f;color:#123}</style>
+/* Original story-frame transitions. */
+#parcel{transition:transform var(--travel-time,750ms) ease-in-out;transform:translateX(var(--parcel-x,0px))}.snoop-upper{transform-origin:500px 245px;transition:transform .25s}.pupils{transform:translateX(var(--look,0px));transition:transform .3s}.mail-copy,.snoop-bubble,.copied-item,.jordan-note,.grin,.frown,.try-padlock{opacity:0}.is-visible{opacity:1}.snoop-lean .snoop-upper{transform:rotate(-9deg) translate(-5px,5px)}.snoop-grab .snoop-arm{transform:translate(-26px,18px) rotate(-10deg);transform-origin:510px 220px}.snoop-grab .copied-item{animation:copy-pop .45s ease-out}.snoop-read .mail-copy{animation:photocopy .6s ease-out}.snoop-read .grin{opacity:1}.snoop-read .neutral-mouth,.snoop-frustrated .neutral-mouth{opacity:0}.snoop-frustrated .frown{opacity:1}.snoop-shake .parcel-lock{animation:rattle .14s linear 5;transform-origin:0 -35px}.snoop-shake .try-padlock{opacity:1;animation:failed-lock .65s ease-in-out}.jordan-open .jordan-note{opacity:1;animation:unfold .45s ease-out;transform-origin:810px 225px}.belt-dashes{stroke-dasharray:10 18}.belt-running .belt-dashes{animation:belt-roll .6s linear infinite}@keyframes belt-roll{to{stroke-dashoffset:-28}}@keyframes photocopy{from{transform:translate(0,45px);opacity:0}to{transform:translate(0,0);opacity:1}}@keyframes copy-pop{from{opacity:0;transform:scale(.75)}to{opacity:1;transform:scale(1)}}@keyframes rattle{0%,100%{transform:rotate(-9deg)}50%{transform:rotate(9deg)}}@keyframes failed-lock{0%{transform:translate(20px,-12px)}50%{transform:translate(0,0)}100%{transform:translate(15px,-8px)}}@keyframes unfold{from{transform:scaleY(.15)}to{transform:scaleY(1)}}
+
+body.motion-off * { animation:none !important; transition:none !important }
+@media(prefers-reduced-motion:reduce) { * { animation:none !important; transition:none !important } }
+
+</style>
 </head>
 <body>
-<header><b>IB DIGITAL SOCIETY <span> / 3.4 Networks</span></b><button id="motion" aria-pressed="false">Motion: off</button></header>
+<header class="jk-topbar"><b>IB DIGITAL SOCIETY <span class="jk-trail"> / 3.4 Networks</span></b><span class="jk-badge lab" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3h8m-6 0v7L4 20q0 1 2 1h12q2 0 2-1l-6-10V3M8 14h8"/></svg></span><button id="motion" class="jk-btn jk-soft" aria-pressed="false">Motion: off</button></header>
 <main>
 <nav aria-label="Lab steps"></nav>
-<div class="eyebrow" id="step"></div><h1 id="title" tabindex="-1"></h1>
+<div class="eyebrow jk-kicker" id="step"></div><h1 id="title" tabindex="-1"></h1>
 <aside id="keyLegend" aria-label="Key legend" hidden></aside><div id="content"></div>
-<footer><button id="back">← Back</button><span class="note" id="nextHint">Practice only · Saves nothing · Keep your Google Form open</span><button class="primary" id="next">Next →</button></footer>
+<footer><button id="back" class="jk-btn jk-soft">← Back</button><span class="note" id="nextHint">Practice only · Saves nothing · Keep your Google Form open</span><button class="primary jk-btn jk-gold" id="next">Next →</button></footer>
 </main>
-<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><symbol id="lock" viewBox="0 0 64 64"><path d="M17 28V18a15 15 0 0 1 30 0v10" fill="none" stroke="currentColor" stroke-width="5"/><rect x="9" y="27" width="46" height="32" rx="5" fill="none" stroke="currentColor" stroke-width="4"/><circle cx="32" cy="41" r="4" fill="currentColor"/><path d="M32 43v7" stroke="currentColor" stroke-width="4"/></symbol><symbol id="open" viewBox="0 0 64 64"><path d="M18 28V17a14 14 0 0 1 28 0" fill="none" stroke="currentColor" stroke-width="5"/><rect x="9" y="27" width="46" height="32" rx="5" fill="none" stroke="currentColor" stroke-width="4"/></symbol><symbol id="key" viewBox="0 0 64 64"><circle cx="19" cy="20" r="12" fill="none" stroke="currentColor" stroke-width="5"/><path d="M28 29l26 26m-9-9 7-7m-15-1 7-7" fill="none" stroke="currentColor" stroke-width="6"/></symbol></defs></svg>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<!-- Original clay finishes and props for this lab, in the mailroom's 1000-unit coordinate system. -->
+<linearGradient id="oak" x2="0" y2="1"><stop stop-color="#e6a85e"/><stop offset="1" stop-color="#ab5930"/></linearGradient>
+<linearGradient id="green-clay" x2=".7" y2="1"><stop stop-color="#32917b"/><stop offset=".72" stop-color="var(--jk-teal)"/><stop offset="1" stop-color="var(--jk-teal-dark)"/></linearGradient>
+<radialGradient id="honey-clay" cx=".28" cy=".18" r=".9"><stop stop-color="#ffe499"/><stop offset=".6" stop-color="var(--jk-gold)"/><stop offset="1" stop-color="#d77825"/></radialGradient>
+<radialGradient id="warm-clay" cx=".32" cy=".25" r=".82"><stop stop-color="#ffdaac"/><stop offset=".72" stop-color="#efae79"/><stop offset="1" stop-color="#cc805a"/></radialGradient>
+<radialGradient id="umber-clay" cx=".34" cy=".22" r=".8"><stop stop-color="#e6a776"/><stop offset=".75" stop-color="#b86d47"/><stop offset="1" stop-color="#8f4a35"/></radialGradient>
+<radialGradient id="hair-clay" cx=".28" cy=".2" r=".87"><stop stop-color="#67473f"/><stop offset=".75" stop-color="#39282b"/><stop offset="1" stop-color="#281d26"/></radialGradient>
+<radialGradient id="plum-clay" cx=".34" cy=".2" r=".9"><stop stop-color="#ad637b"/><stop offset=".74" stop-color="#773860"/><stop offset="1" stop-color="#542747"/></radialGradient>
+<linearGradient id="uniform" x2=".85" y2="1"><stop stop-color="#395e60"/><stop offset="1" stop-color="var(--jk-deep)"/></linearGradient>
+<linearGradient id="wall" x2="0" y2="1"><stop stop-color="#ffebbb"/><stop offset="1" stop-color="var(--jk-ivory)"/></linearGradient>
+<g id="mail-window">
+  <rect x="-5" y="-4" width="170" height="156" rx="17" fill="#c99158"/>
+  <rect width="160" height="144" rx="13" fill="var(--jk-paper)"/>
+  <rect x="7" y="7" width="146" height="130" rx="8" fill="#ade0d5"/>
+  <circle cx="42" cy="40" r="19" fill="#fff1ae"/>
+  <path d="M7 92 52 55l36 31 31-31 34 18v62H7z" fill="#76b396"/>
+  <path d="M7 105 55 84l55 33 43-29v49H7z" fill="#a8bb6b"/>
+  <path d="M93 94h44v38H93z" fill="#e68b51"/><path d="M88 94l18-23h18l18 23z" fill="var(--jk-teal)"/>
+  <path d="M101 97v22m14-22v22m14-22v22" stroke="var(--jk-gold-soft)" stroke-width="7"/>
+  <path d="M10 131 34 77l23 54zm40-5 14-39 20 39z" fill="var(--jk-teal)"/>
+  <path d="M34 77v54H10zM64 87v39H50z" fill="#428867"/>
+  <path d="M80 0v140M3 56h154" stroke="var(--jk-paper)" stroke-width="7"/>
+  <rect x="-11" y="144" width="182" height="12" rx="5" fill="url(#oak)"/>
+</g>
+<g id="sorting-desk">
+  <ellipse cx="107" cy="348" rx="112" ry="11" fill="#875028" opacity=".2"/>
+  <path d="M19 227v114h16l5-114m150 0v114h-16l-5-114" fill="#80492e"/>
+  <path d="M20 241h168v68H20z" fill="url(#oak)"/><path d="M20 241h168v9H20z" fill="#904521" opacity=".48"/>
+  <rect x="7" y="218" width="196" height="25" rx="6" fill="#925432"/>
+  <rect y="212" width="210" height="20" rx="7" fill="url(#oak)"/>
+  <rect y="212" width="210" height="7" rx="3.5" fill="#ffce82"/>
+  <path d="M37 319h132" stroke="#8b492b" stroke-width="9"/>
+</g>
+<g id="jordan-figure">
+  <path d="M-52 88q0-54 27-60h50q27 6 27 60z" fill="url(#honey-clay)"/>
+  <path d="M-38 81q30 20 71-7" fill="none" stroke="#cf6c29" stroke-width="14" stroke-linecap="round"/>
+  <path d="M-21 33q22 34 42 0" stroke="var(--jk-teal)" stroke-width="7" fill="none"/>
+  <path d="M-29 62q-15 22-46 16" stroke="url(#honey-clay)" stroke-width="25" stroke-linecap="round" fill="none"/>
+  <ellipse cx="-76" cy="77" rx="14" ry="12" fill="url(#warm-clay)"/>
+  <ellipse cx="0" cy="8" rx="37" ry="38" fill="url(#warm-clay)"/><circle cx="35" cy="11" r="8" fill="url(#warm-clay)"/>
+  <path d="M-38 3Q-48-35-9-37q43-12 50 25 3 17-6 26L22-9Q3 2-15-5l-10-4z" fill="#8e4124"/>
+  <path d="M-40-10Q-43-34-8-36t45 13Q6-36-14-9Z" fill="#b95d31"/>
+  <g fill="#372831"><ellipse cx="-23" cy="10" rx="4.3" ry="6.4"/><ellipse cx="3" cy="10" rx="4.3" ry="6.4"/></g>
+  <path d="M-18 26q8 8 16-1" stroke="#653227" stroke-width="3.4" fill="none" stroke-linecap="round"/>
+  <ellipse cx="16" cy="22" rx="7.5" ry="4.2" fill="#e6855c" opacity=".66"/>
+</g>
+<g id="folded-letter">
+  <rect x="-30" y="-18" width="60" height="42" rx="6" fill="#dbad68"/>
+  <rect x="-30" y="-21" width="60" height="41" rx="5" fill="var(--jk-paper)" stroke="#aa7044" stroke-width="2"/>
+  <path d="m-28-18 28 22 28-22M-27 18l20-18m34 18L7 0" fill="none" stroke="#bf8c55" stroke-width="2.5"/>
+  <circle cy="3" r="6" fill="var(--jk-watch)"/>
+</g>
+<symbol id="lock" viewBox="0 0 64 64"><path d="M17 28V18a15 15 0 0 1 30 0v10" fill="none" stroke="currentColor" stroke-width="5"/><rect x="9" y="27" width="46" height="32" rx="5" fill="none" stroke="currentColor" stroke-width="4"/><circle cx="32" cy="41" r="4" fill="currentColor"/><path d="M32 43v7" stroke="currentColor" stroke-width="4"/></symbol><symbol id="open" viewBox="0 0 64 64"><path d="M18 28V17a14 14 0 0 1 28 0" fill="none" stroke="currentColor" stroke-width="5"/><rect x="9" y="27" width="46" height="32" rx="5" fill="none" stroke="currentColor" stroke-width="4"/></symbol><symbol id="key" viewBox="0 0 64 64"><circle cx="19" cy="20" r="12" fill="none" stroke="currentColor" stroke-width="5"/><path d="M28 29l26 26m-9-9 7-7m-15-1 7-7" fill="none" stroke="currentColor" stroke-width="6"/></symbol></defs></svg>
 <script>
 /* MODEL START */
 const MESSAGE='MEET AT FOUR';
@@ -125,55 +367,130 @@ WPA:"Encryption on a Wi-Fi connection, so people nearby can't read the radio sig
 hash:"A one-way fingerprint of data. Websites store the hash of your password, not the password. It can't be turned back into the password, so it isn't encryption."
 };
 function glossary(names){return `<details><summary>Words to know · read the definitions</summary><dl>${names.map(n=>`<dt>${n}</dt><dd>${terms[n]}</dd>`).join('')}</dl></details>`;}
-function svgKey(x,y,kind='shared',scale=1){return `<g class="${kind}" transform="translate(${x} ${y}) scale(${scale})"><circle cx="0" cy="0" r="12" fill="none" stroke="currentColor" stroke-width="7"/><path d="M10 8l35 24m-10-7 7-9m-18 2 7-9" fill="none" stroke="currentColor" stroke-width="7" stroke-linejoin="round"/></g>`;}
-function svgPadlock(x,y,open=false){return `<g transform="translate(${x} ${y})" fill="none" stroke="currentColor" stroke-width="6"><path d="${open?'M-13 0v-15a13 13 0 0 1 26 0':'M-13 0v-12a13 13 0 0 1 26 0V0'}"/><rect x="-22" y="0" width="44" height="31" rx="6" fill="#e2f1e5"/><path d="M0 10v10"/></g>`;}
+function svgKey(x,y,kind='shared',scale=1){return `<g class="${kind}" style="filter:drop-shadow(0 2px 1px var(--jk-paper))" transform="translate(${x} ${y}) scale(${scale})"><circle cx="0" cy="0" r="12" fill="none" stroke="currentColor" stroke-width="7"/><path stroke-linecap="round" d="M10 8l35 24m-10-7 7-9m-18 2 7-9" fill="none" stroke="currentColor" stroke-width="7" stroke-linejoin="round"/></g>`;}
+function svgPadlock(x,y,open=false){return `<g transform="translate(${x} ${y})" fill="none" stroke="currentColor" stroke-width="6"><path d="${open?'M-13 0v-15a13 13 0 0 1 26 0':'M-13 0v-12a13 13 0 0 1 26 0V0'}"/><rect x="-22" y="0" width="44" height="31" rx="6" fill="var(--jk-teal-soft)"/><path d="M0 10v10"/></g>`;}
 function visualState(n,s){const f=s.frames[s.frame];return {f,read:!!f?.snoopReads,failed:!!f?.failed,gold:!!f?.copiedGold,pub:!!f?.copiedPublic,privateCopy:!!f?.copiedPrivate,privateSent:!!f?.privateSent,delivered:!!f?.sharedDelivered,jordan:!!f?.jordanReads};}
-function parcelCaption(lines){return `<g transform="translate(0 42)"><rect x="-115" width="230" height="${lines.length*22+12}" rx="8" fill="#fffaf0" stroke="#b7c7bd" stroke-width="2"/>${lines.map((line,i)=>`<text class="parcel-label" x="0" y="${i*22+24}" text-anchor="middle">${line}</text>`).join('')}</g>`;}
+function parcelCaption(lines){return `<g transform="translate(0 42)"><rect x="-163" width="326" height="${lines.length*29+10}" rx="8" fill="var(--jk-paper)" stroke="var(--jk-line)" stroke-width="2"/>${lines.map((line,i)=>`<text class="parcel-label" x="0" y="${i*29+27}" text-anchor="middle">${line}</text>`).join('')}</g>`;}
 function parcelContent(f){
  if(!f)return '';
  if(f.item==='nothing')return parcelCaption(['nothing sent']);
  if(f.item==='public')return `<g class="public">${svgPadlock(0,-45,true)}${parcelCaption(['public key · locks only'])}</g>`;
  if(f.item==='private')return svgKey(-15,-65,'private')+parcelCaption(['private key · unlocks']);
  if(f.item==='shared')return svgKey(-15,-65)+parcelCaption(['gold key · same key']);
- if(f.item==='note')return `<rect x="-72" y="-69" width="144" height="65" rx="5" fill="#fffaf0" stroke="#152c39" stroke-width="3"/><text x="0" y="-31" text-anchor="middle" class="small-label">MEET AT FOUR</text>${parcelCaption(['note = plaintext'])}`;
- return `<path d="M-48-63l48-16 48 16v59H-48z" fill="#d8a760" stroke="#152c39" stroke-width="3"/><path d="M-48-63L0-48l48-15M0-48v44" fill="none" stroke="#152c39" stroke-width="3"/>${f.locked?`<g class="parcel-lock" style="color:${f.lockKind==='gold'?'#9a6600':'#09695f'}">${svgPadlock(0,-42)}</g>`:''}${f.hybrid?svgKey(-15,-100,'shared',.6)+'<text x="-60" y="-125" class="small-label">slow · once</text>':''}${parcelCaption([f.locked?'locked box = ciphertext':'box with no lock',f.locked?(f.lockKind==='gold'?'gold key locks it':'Jordan’s padlock'):'anyone can open'])}`;
+ if(f.item==='note')return `<rect x="-94" y="-69" width="188" height="65" rx="5" fill="var(--jk-paper)" stroke="var(--jk-deep)" stroke-width="3"/><text x="0" y="-30" text-anchor="middle" class="small-label note-text">MEET AT FOUR</text>${parcelCaption(['note = plaintext'])}`;
+ return `<path d="M-48-63l48-16 48 16v59H-48z" fill="#d8a760" stroke="var(--jk-deep)" stroke-width="3"/><path d="m-47-62 47-16 47 16-47 14z" fill="#ffda8d"/><path d="M0-48l47-14v57H0z" fill="#c9813f"/><path d="M-48-63L0-48l48-15M0-48v44" fill="none" stroke="var(--jk-deep)" stroke-width="3"/>${f.locked?`<g class="parcel-lock" style="color:${f.lockKind==='gold'?'var(--jk-check)':'var(--jk-teal)'}">${svgPadlock(0,-42)}</g>`:''}${f.hybrid?svgKey(-15,-100,'shared',.6)+'<text x="-60" y="-125" class="small-label note-text" style="paint-order:stroke;stroke:var(--jk-paper);stroke-width:7px">slow · once</text>':''}${parcelCaption([f.locked?'locked box = ciphertext':'box with no lock',f.locked?(f.lockKind==='gold'?'gold key locks it':'Jordan’s padlock'):'anyone can open'])}`;
 }
 function mailArtwork(n,s){
  const v=visualState(n,s),f=v.f;
- return `<div class="mail-art-window"><svg id="mailArt" class="mail-illustration" viewBox="0 0 1000 432" role="img" aria-label="Made-up mailroom: Riley sends a note along a conveyor, the Snoop tries to read it, and Jordan receives it. The text version below describes each event.">
- <rect width="1000" height="432" rx="14" fill="#e4eae2"/><path d="M0 367h1000" stroke="#c0cdbf" stroke-width="3"/>
- <rect x="395" y="15" width="210" height="33" rx="16" fill="#152c39"/><text x="500" y="39" text-anchor="middle" class="light small-label">MAIL SORTING</text>
- <g class="person"><text class="name" x="120" y="42" text-anchor="middle">Riley</text><text x="120" y="66" text-anchor="middle" class="small-label">Sender</text>
- <path d="M76 218v-49q44-38 88 0v49" fill="#09695f"/><path d="M92 198l55 26 35-10" fill="none" stroke="#09695f" stroke-width="23" stroke-linecap="round"/>
- <circle cx="120" cy="125" r="31" fill="#e8be80"/><path d="M89 123q-10-52 36-38 30-5 28 35l-23-19-41 22" fill="#152c39"/><circle cx="132" cy="125" r="3" fill="#152c39"/><path d="M133 142q8 5 12-3" stroke="#152c39" stroke-width="3" fill="none"/>
- <rect x="33" y="218" width="200" height="15" rx="6" fill="#b88e56"/><path d="M49 235v110m169-110v110" stroke="#152c39" stroke-width="11"/>
- <rect x="50" y="187" width="47" height="30" rx="3" fill="#fffaf0" transform="rotate(-9 50 187)"/><path d="M175 188l-16 21" stroke="#152c39" stroke-width="5"/>
- ${n===1||n===3?svgKey(85,259)+`<text x="35" y="383" class="small-label">gold key =</text><text x="35" y="405" class="small-label">shared key</text>`:''}</g>
- <g class="person"><g class="snoop-upper"><path d="M442 248v-65q58-35 116 0v65" fill="#152c39"/><path d="M485 184l15 28 16-28" fill="#ffcb68"/>
- <ellipse cx="500" cy="139" rx="43" ry="37" fill="#e8be80"/>
- <path d="M451 112l12-37q38-26 78 0l10 37z" fill="#09695f"/><path d="M442 110q69-18 126 3l-5 13q-66-14-116-1z" fill="#152c39"/><path d="M477 83h45" stroke="#ffcb68" stroke-width="7"/>
- <ellipse cx="481" cy="139" rx="13" ry="14" fill="#fffaf0"/><ellipse cx="515" cy="139" rx="13" ry="14" fill="#fffaf0"/>
- <g class="pupils"><circle cx="482" cy="141" r="6" fill="#152c39"/><circle cx="516" cy="141" r="6" fill="#152c39"/></g><path d="M468 120l18 4m21 0 18-5" stroke="#152c39" stroke-width="4" stroke-linecap="round"/>
- <path class="neutral-mouth" d="M489 163q12 4 22-3" stroke="#152c39" stroke-width="3" fill="none"/>
- <path class="grin" d="M484 158q16 25 33-1z" fill="#fffaf0" stroke="#152c39" stroke-width="3"/>
- <path class="frown" d="M487 168q13-16 27-1" fill="none" stroke="#152c39" stroke-width="4"/>
- <g class="snoop-arm"><path d="M539 198l40-26" stroke="#152c39" stroke-width="22" stroke-linecap="round"/><circle cx="583" cy="170" r="12" fill="#e8be80"/><path d="M584 171l22-29" stroke="#b88e56" stroke-width="12" stroke-linecap="round"/><circle cx="623" cy="117" r="33" fill="#e9f3e9" fill-opacity=".7" stroke="#152c39" stroke-width="9"/><path d="M605 111q6-15 19-15" fill="none" stroke="#fffaf0" stroke-width="5" stroke-linecap="round"/></g>
- <path d="M455 202l-26 37h42" fill="none" stroke="#152c39" stroke-width="22" stroke-linecap="round"/><circle cx="472" cy="238" r="12" fill="#e8be80"/>
- <g id="copiedItem" class="copied-item ${v.gold||v.pub||v.privateCopy?'is-visible':''}">${v.privateCopy?svgKey(440,213,'copy-key',.8):v.gold?svgKey(440,213,'copy-key',.8):v.pub?`<g class="copy-public">${svgPadlock(444,197,true)}</g>`:''}</g></g>
- <rect x="380" y="247" width="250" height="102" rx="10" fill="#b88e56"/><rect x="373" y="240" width="264" height="17" rx="7" fill="#152c39"/><text x="505" y="376" text-anchor="middle" class="name">The Snoop</text>
- <g id="copyLabel">${v.privateCopy?'<text x="290" y="185" text-anchor="middle" class="copy-label">copied private key!</text>':v.gold?'<text x="290" y="185" text-anchor="middle" class="copy-label">red copy = shared key</text>':v.pub?'<text x="290" y="185" text-anchor="middle" class="small-label">copied open padlock =</text><text x="290" y="208" text-anchor="middle" class="small-label">Jordan’s public key</text>':''}</g>
- <g id="mailCopy" class="mail-copy ${v.read&&n===0?'is-visible':''}"><rect x="568" y="182" width="84" height="62" rx="4" fill="#fffaf0" stroke="#ae342d" stroke-width="3"/><path d="M581 198h56m-56 13h56m-56 13h35" stroke="#ae342d" stroke-width="3"/><text x="612" y="174" text-anchor="middle" class="copy-label">photocopy</text></g>
+ return `<div class="mail-art-window"><svg id="mailArt" class="mail-illustration" viewBox="0 0 1000 500" role="img" aria-label="Made-up mailroom: Riley sends a note along a conveyor, the Snoop tries to read it, and Jordan receives it. The text version below describes each event.">
+ <g aria-hidden="true">
+  <rect width="1000" height="500" fill="url(#wall)"/>
+  <path d="M0 0h1000v14H0z" fill="#c67843"/><path d="M0 14h1000v8H0z" fill="#e8b171"/>
+  <rect y="163" width="1000" height="162" fill="#96b7a0"/>
+  <path d="M0 168H1000" stroke="var(--jk-teal)" stroke-width="14"/>
+  <path d="M0 177H1000" stroke="#c6d8af" stroke-width="5"/>
+  ${Array.from({length:25},(_,i)=>`<path d="M${i*41} 181v133" stroke="#769c87" stroke-width="3"/>`).join('')}
+  <rect y="313" width="1000" height="187" fill="#efd59e"/>
+  <path d="M0 313h1000" stroke="#af7346" stroke-width="12"/>
+  <path d="M0 360H1000M0 422h1000M160 315 0 475m308-160L185 500m666-185 149 160M688 315l129 185M500 315v185" stroke="#dfb979" stroke-width="3"/>
+  <path d="M211 174h146l250 186H370zM657 174h146l197 157v29H900z" fill="#fff8d5" opacity=".4"/>
+  <use href="#mail-window" x="202" y="32"/><use href="#mail-window" x="653" y="32"/>
+  <rect x="366" y="28" width="270" height="164" rx="8" fill="#b2683b"/>
+  <rect x="377" y="39" width="248" height="144" rx="6" fill="#844127"/>
+  ${[0,1,2].map(i=>`<g transform="translate(0 ${i*46})">
+    <path d="M366 85h270" stroke="#e4a563" stroke-width="9"/>
+    <use href="#folded-letter" transform="translate(410 66) rotate(-6) scale(.77)"/>
+    <rect x="532" y="48" width="79" height="31" rx="4" fill="#e8b775"/><path d="M566 48h12v31h-12z" fill="#fddf9c"/>
+   </g>`).join('')}
+  <path d="M444 34v150m115-150v150" stroke="#d89252" stroke-width="9"/>
+  <path d="M0 355h1000v145H0z" fill="var(--jk-gold-soft)" opacity=".67"/>
+  <ellipse cx="499" cy="345" rx="146" ry="13" fill="#895734" opacity=".2"/>
+  <path d="M381 5v42m238-42v42" stroke="#9e673e" stroke-width="6"/>
  </g>
- <g class="person"><text class="name" x="871" y="42" text-anchor="middle">Jordan</text><text x="871" y="66" text-anchor="middle" class="small-label">Receiver</text>
- <path d="M831 218v-49q42-34 84 0v49" fill="#09695f"/><path d="M848 202l-35 20-28-13" fill="none" stroke="#09695f" stroke-width="22" stroke-linecap="round"/>
- <circle cx="871" cy="125" r="31" fill="#e8be80"/><path d="M840 126q-17-54 29-44 42-6 35 52l-15-37q-21 15-49 17z" fill="#152c39"/><circle cx="859" cy="127" r="3" fill="#152c39"/><path d="M848 141q7 7 15 0" stroke="#152c39" stroke-width="3" fill="none"/>
- <rect x="775" y="218" width="207" height="15" rx="6" fill="#b88e56"/><path d="M791 235v110m176-110v110" stroke="#152c39" stroke-width="11"/>
- ${!v.privateSent?`<g class="private" aria-label="Jordan's key = private key, never sent">${svgKey(914,190,'private',.8)}<g class="badge"><rect x="736" y="352" width="216" height="28" rx="12"/><text x="844" y="372" text-anchor="middle">never leaves Jordan</text></g><path d="M929 208v73" stroke="#09695f" stroke-width="2" stroke-dasharray="4 4"/></g>`:''}
- <g id="jordanShared">${v.delivered?svgKey(795,254)+`<text x="740" y="403" class="small-label">gold key = shared key</text>`:''}</g>
- <g id="jordanNote" class="jordan-note ${v.jordan?'is-visible':''}"><rect x="739" y="158" width="162" height="62" rx="5" fill="#fffaf0" stroke="#09695f" stroke-width="3"/><path d="M744 188h152" stroke="#d9d6ca" stroke-width="2"/><text x="820" y="183" text-anchor="middle" class="small-label">MEET AT FOUR</text><text x="820" y="209" text-anchor="middle" class="small-label">note = plaintext</text></g></g>
- <g><rect x="158" y="259" width="682" height="29" rx="15" fill="#152c39"/><path class="belt-dashes" d="M177 274h646" stroke="#a9c0b6" stroke-width="8"/><circle cx="173" cy="274" r="6" fill="#ffcb68"/><circle cx="825" cy="274" r="6" fill="#ffcb68"/><path d="M246 290v55m510-55v55" stroke="#152c39" stroke-width="8"/><path d="M245 416h510m-13-7 13 7-13 7" stroke="#607b75" stroke-width="3" fill="none"/><text x="500" y="405" text-anchor="middle" class="floor-label">conveyor · Riley → Snoop → Jordan</text></g>
+ <rect x="346" y="14" width="308" height="51" rx="14" fill="#9d5e34"/>
+ <rect x="346" y="9" width="308" height="51" rx="14" fill="var(--jk-deep)" stroke="var(--jk-gold)" stroke-width="4"/>
+ <circle cx="362" cy="34" r="4" fill="var(--jk-gold)"/><circle cx="638" cy="34" r="4" fill="var(--jk-gold)"/>
+ <text x="500" y="44" text-anchor="middle" class="light small-label">MAIL SORTING</text>
+ <g class="person">
+  <rect x="23" y="6" width="194" height="76" rx="16" fill="var(--jk-paper)" stroke="#bd854e" stroke-width="3"/>
+  <text class="name" x="120" y="39" text-anchor="middle">Riley</text><text x="120" y="71" text-anchor="middle" class="small-label">Sender</text>
+  <path d="M66 216q-3-60 53-60t53 60" fill="url(#plum-clay)"/>
+  <path d="M80 183q-14-17 16-21h44q34 3 16 21" fill="#643052"/>
+  <path d="M107 167v29m26-29v29" stroke="var(--jk-gold-soft)" stroke-width="4" stroke-linecap="round"/>
+  <path d="M83 185q-7 27 24 26m41-28q-4 26 32 20" stroke="url(#plum-clay)" stroke-width="25" fill="none" stroke-linecap="round"/>
+  <ellipse cx="172" cy="201" rx="14" ry="12" fill="url(#umber-clay)"/>
+  <path d="m162 211 26-36" stroke="var(--jk-ink)" stroke-width="6" stroke-linecap="round"/>
+  <ellipse cx="120" cy="133" rx="37" ry="38" fill="url(#umber-clay)"/>
+  <circle cx="85" cy="137" r="8" fill="url(#umber-clay)"/>
+  <g fill="url(#hair-clay)"><ellipse cx="119" cy="110" rx="39" ry="22"/>
+   <circle cx="88" cy="119" r="15"/><circle cx="97" cy="104" r="17"/><circle cx="119" cy="101" r="18"/>
+   <circle cx="139" cy="103" r="15"/><circle cx="153" cy="111" r="11"/>
+  </g>
+  <g fill="#2b1e27"><ellipse cx="117" cy="137" rx="4.5" ry="6.4"/><ellipse cx="143" cy="137" rx="4.5" ry="6.4"/></g>
+  <path d="M123 151q8 9 16 0" stroke="#512822" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+  <ellipse cx="103" cy="148" rx="7" ry="4" fill="#e99165" opacity=".65"/>
+  <use href="#sorting-desk" x="18"/>
+  <use href="#folded-letter" transform="translate(65 193) rotate(-9) scale(.92)"/>
+  ${n===1||n===3?svgKey(77,264,'shared',1.2)+`<text x="25" y="409" class="small-label">gold key =</text><text x="25" y="443" class="small-label">shared key</text>`:''}</g>
+ <g class="person"><g class="snoop-upper">
+  <path d="M431 248q0-75 69-75t69 75" fill="url(#uniform)"/>
+  <path d="M469 184l31 50 31-50" fill="var(--jk-gold)"/>
+  <path d="M465 182l8 30 16-7-13 15 21 21m41-59-8 31-17-8 11 15-20 21" fill="var(--jk-teal)"/>
+  <ellipse cx="500" cy="143" rx="47" ry="42" fill="url(#warm-clay)"/>
+  <circle cx="455" cy="145" r="9" fill="url(#warm-clay)"/><circle cx="545" cy="145" r="9" fill="url(#warm-clay)"/>
+  <path d="M450 127q-8-45 28-47h44q36 2 28 47z" fill="url(#green-clay)"/>
+  <path d="M452 104q47-11 96 0v11h-96z" fill="url(#honey-clay)"/>
+  <path d="M439 119q56-16 122 0l10 10q-71-8-142 0z" fill="var(--jk-deep)"/>
+  <circle cx="500" cy="96" r="11" fill="url(#honey-clay)"/><path d="M493 93h14l-7 6z" fill="var(--jk-paper)"/>
+  <ellipse cx="481" cy="146" rx="14" ry="15" fill="var(--jk-paper)"/><ellipse cx="518" cy="146" rx="14" ry="15" fill="var(--jk-paper)"/>
+  <g class="pupils" fill="#38272d"><ellipse cx="482" cy="147" rx="6" ry="8"/><ellipse cx="518" cy="147" rx="6" ry="8"/></g>
+  <path d="M467 130l20 5m23 0 20-6" stroke="#53352a" stroke-width="4.5" stroke-linecap="round"/>
+  <path class="neutral-mouth" d="M490 169q10 5 23-3" stroke="#613325" stroke-width="3.5" stroke-linecap="round" fill="none"/>
+  <path class="grin" d="M484 165q16 25 33-1z" fill="var(--jk-paper)" stroke="var(--jk-deep)" stroke-width="3"/>
+  <path class="frown" d="M487 174q13-16 27-1" fill="none" stroke="var(--jk-deep)" stroke-width="4"/>
+  <g class="snoop-arm">
+   <path d="M548 209q13 9 36-28" stroke="url(#uniform)" stroke-width="26" stroke-linecap="round" fill="none"/>
+   <path d="M579 188l30-42" stroke="#955331" stroke-width="15" stroke-linecap="round"/>
+   <path d="M588 172l17-23" stroke="var(--jk-gold)" stroke-width="5" stroke-linecap="round"/>
+   <circle cx="583" cy="179" r="14" fill="url(#warm-clay)"/>
+   <circle cx="624" cy="120" r="34" fill="#b8efe3" fill-opacity=".92" stroke="var(--jk-deep)" stroke-width="11"/>
+   <circle cx="624" cy="120" r="36" fill="none" stroke="#447772" stroke-width="3"/>
+   <path d="M605 116q6-16 20-16" fill="none" stroke="var(--jk-paper)" stroke-width="6" stroke-linecap="round"/>
+  </g>
+  <path d="M451 203q-33 30-13 35h31" fill="none" stroke="url(#uniform)" stroke-width="26" stroke-linecap="round"/>
+  <circle cx="474" cy="237" r="14" fill="url(#warm-clay)"/>
+ <g id="copiedItem" class="copied-item ${v.gold||v.pub||v.privateCopy?'is-visible':''}">${v.privateCopy?svgKey(440,213,'copy-key',.8):v.gold?svgKey(440,213,'copy-key',.8):v.pub?`<g class="copy-public">${svgPadlock(444,197,true)}</g>`:''}</g></g>
+ <rect x="380" y="247" width="250" height="102" rx="12" fill="url(#oak)"/>
+ <path d="M394 293v42h222v-42" fill="#b76b39" stroke="#87472b" stroke-width="4"/>
+ <rect x="373" y="240" width="264" height="17" rx="7" fill="#954c29"/><rect x="373" y="237" width="264" height="10" rx="5" fill="#edb56b"/>
+ <rect x="366" y="376" width="268" height="54" rx="16" fill="var(--jk-paper)" stroke="#c4904e" stroke-width="3"/>
+ <text x="500" y="415" text-anchor="middle" class="name">The Snoop</text>
+ <g id="copyLabel">${v.privateCopy||v.gold||v.pub?'<rect x="137" y="149" width="291" height="68" rx="12" fill="var(--jk-paper)"/>':''}${v.privateCopy?'<text x="282" y="192" text-anchor="middle" class="copy-label">copied private key!</text>':v.gold?'<text x="282" y="192" text-anchor="middle" class="copy-label" textLength="267" lengthAdjust="spacingAndGlyphs">red copy = shared key</text>':v.pub?'<text x="282" y="177" text-anchor="middle" class="small-label" textLength="266" lengthAdjust="spacingAndGlyphs">copied open padlock =</text><text x="282" y="207" text-anchor="middle" class="small-label" textLength="234" lengthAdjust="spacingAndGlyphs">Jordan’s public key</text>':''}</g>
+ <g id="mailCopy" class="mail-copy ${v.read&&n===0?'is-visible':''}"><rect x="551" y="167" width="132" height="76" rx="7" fill="var(--jk-paper)" stroke="var(--jk-watch)" stroke-width="3"/><path d="M573 200h84m-84 13h84m-84 13h56" stroke="var(--jk-watch)" stroke-width="3"/><text x="617" y="190" text-anchor="middle" class="copy-label" textLength="116" lengthAdjust="spacingAndGlyphs">photocopy</text></g>
+ </g>
+ <rect x="777" y="6" width="188" height="76" rx="16" fill="var(--jk-paper)" stroke="#bd854e" stroke-width="3"/>
+ <g class="person"><text class="name" x="871" y="39" text-anchor="middle">Jordan</text><text x="871" y="71" text-anchor="middle" class="small-label">Receiver</text>
+ <use href="#jordan-figure" x="871" y="124"/>
+ <use href="#sorting-desk" x="771"/>
+ ${!v.privateSent?`<g class="private" aria-label="Jordan's key = private key, never sent">
+  <rect x="912" y="162" width="63" height="50" rx="10" fill="var(--jk-paper)"/>${svgKey(932,180,'private',.84)}
+  <path d="M963 209h23v191h-26" fill="none" stroke="var(--jk-teal-dark)" stroke-width="4" stroke-dasharray="7 6"/>
+  <g class="badge"><rect x="658" y="376" width="321" height="52" rx="16" fill="var(--jk-teal-dark)"/><text x="818" y="410" text-anchor="middle">never leaves Jordan</text></g></g>`:''}
+ <g id="jordanShared">${v.delivered?svgKey(886,265)+`<text x="686" y="462" class="small-label shared-label" textLength="291" lengthAdjust="spacingAndGlyphs">gold key = shared key</text>`:''}</g>
+ <g id="jordanNote" class="jordan-note ${v.jordan?'is-visible':''}"><rect x="682" y="105" width="184" height="66" rx="8" fill="var(--jk-paper)" stroke="var(--jk-teal)" stroke-width="3"/><path d="M691 138h176" stroke="var(--jk-line)" stroke-width="2"/><text x="779" y="130" text-anchor="middle" class="small-label note-text" textLength="163" lengthAdjust="spacingAndGlyphs">MEET AT FOUR</text><text x="779" y="162" text-anchor="middle" class="small-label note-text" textLength="167" lengthAdjust="spacingAndGlyphs">note = plaintext</text></g></g>
+ <g>
+  <path d="M246 290v55m510-55v55" stroke="var(--jk-deep)" stroke-width="14"/>
+  <path d="M228 345h36m474 0h36" stroke="var(--jk-deep)" stroke-width="9" stroke-linecap="round"/>
+  <rect x="153" y="255" width="692" height="39" rx="19" fill="var(--jk-teal)"/>
+  <rect x="158" y="259" width="682" height="29" rx="15" fill="var(--jk-deep)"/>
+  <path class="belt-dashes" d="M191 274h620" stroke="#a6cdaf" stroke-width="8"/>
+  <circle cx="173" cy="274" r="9" fill="url(#honey-clay)"/><circle cx="825" cy="274" r="9" fill="url(#honey-clay)"/>
+  <rect x="197" y="435" width="606" height="39" rx="13" fill="var(--jk-gold-soft)"/>
+  <path d="M249 480h502m-14-8 14 8-14 8" stroke="var(--jk-teal)" stroke-width="4" fill="none"/>
+  <text x="500" y="464" text-anchor="middle" class="floor-label">conveyor · Riley → Snoop → Jordan</text>
+ </g>
  <g transform="translate(190 254)"><g id="parcel" style="--parcel-x:${f?f.at*310:0}px"><g id="parcelDrawing">${parcelContent(f,n)}</g><g class="try-padlock public">${svgPadlock(60,-47,true)}</g></g></g>
- <g id="snoopBubble" transform="translate(110 40)" class="snoop-bubble ${v.read||v.failed?'is-visible':''}"><path id="bubbleShape" class="${v.read?'speech-read':'speech-locked'}" d="M291 12h-145q-16 0-16 16v43q0 16 16 16h126l25 20-6-20q16 0 16-16V28q0-16-16-16z"/><text id="bubbleText" x="219" y="59" text-anchor="middle" class="bubble-text">${v.privateCopy?'Thanks for the key!':v.read?'MEET AT FOUR!':v.failed?'Locked!':''}</text></g>
+ <g id="snoopBubble" transform="translate(76 40)" class="snoop-bubble ${v.read||v.failed?'is-visible':''}"><path id="bubbleShape" class="${v.read?'speech-read':'speech-locked'}" d="M335 22H105q-16 0-16 16v42q0 16 16 16h196l38 19-10-19q22 0 22-16V38q0-16-16-16z"/><text id="bubbleText" x="219" y="68" text-anchor="middle" class="bubble-text" ${v.privateCopy?'textLength="232" lengthAdjust="spacingAndGlyphs"':''}>${v.privateCopy?'Thanks for the key!':v.read?'MEET AT FOUR!':v.failed?'Locked!':''}</text></g>
  </svg></div>`;
 }
 const labels=['Show','Myths','Pack','Internet','Remember'];
@@ -210,14 +527,14 @@ function miniSnoop(){
  const markup=mailArtwork(2,{frames:[],frame:-1});
  const start=markup.indexOf('<g class="person"><g class="snoop-upper">');
  const end=markup.indexOf('<g class="person"><text class="name" x="871"',start);
- return `<svg class="mini-snoop" viewBox="420 65 245 290" aria-label="The Snoop" role="img">${markup.slice(start,end)}</svg>`;
+ return `<svg class="mini-snoop" viewBox="366 63 305 294" aria-label="The Snoop" role="img">${markup.slice(start,end)}</svg>`;
 }
 function updateMotion(){document.body.classList.toggle('motion-off',!motion);$('#motion').textContent='Motion: '+(motion?'on':'off');$('#motion').setAttribute('aria-pressed',String(motion));if(!motion&&finishFrame)finishFrame();}
 $('#motion').onclick=()=>{motion=!motion;updateMotion();};updateMotion();
 matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change',e=>{if(e.matches){motion=false;updateMotion();}});
 function waitMotion(ms){if(!motion)return Promise.resolve();return new Promise(resolve=>{const timer=setTimeout(done,ms);function done(){clearTimeout(timer);finishFrame=null;resolve();}finishFrame=done;});}
 function legend(){return `<span>${icon('key','gold key')} gold key = shared key (symmetric)</span><span>${icon('open','open padlock')} open padlock = public key</span><span>${icon('key','Jordan’s key')} Jordan’s key = private key</span><span>${icon('lock','locked box')} locked box = ciphertext</span><span>▤ note = plaintext</span>`;}
-function artPanel(){return `<section class="mailroom card" aria-label="Mailroom animation"><div id="artHost">${mailArtwork(artKind,artState)}</div><div id="animationStatus" tabindex="-1" class="live-caption" role="status" aria-atomic="true">${artState.frames.at(-1)?.text||'Riley → the Snoop → Jordan. Watch what travels.'}</div><details class="text-version"><summary>Text version</summary><ol id="animationText" class="trace">${artState.frames.map(f=>`<li>${f.text}</li>`).join('')}</ol></details></section>`;}
+function artPanel(){return `<section class="mailroom card jk-card" aria-label="Mailroom animation"><div id="artHost">${mailArtwork(artKind,artState)}</div><div id="animationStatus" tabindex="-1" class="live-caption" role="status" aria-atomic="true">${artState.frames.at(-1)?.text||'Riley → the Snoop → Jordan. Watch what travels.'}</div><details class="text-version"><summary>Text version</summary><ol id="animationText" class="trace">${artState.frames.map(f=>`<li>${f.text}</li>`).join('')}</ol></details></section>`;}
 function decorateArt(){
  const f=artState.frames[artState.frame];if(!f)return;
  const art=$('#mailArt');
@@ -248,8 +565,18 @@ function showFrames(n){
  if(n===2)return [frame('Jordan hands out open padlocks to anyone.',2,'public'),frame('Even the Snoop can take a public padlock.',1,'public',{copiedPublic:true}),frame('Riley takes one and snaps it shut on the box.',0,'box',{locked:true,copiedPublic:true}),frame('The Snoop tries a public padlock as a key: it cannot open the box.',1,'box',{locked:true,copiedPublic:true,failed:true})];
  return [frame('Jordan’s private key stays fixed to Jordan’s desk.',0,'box',{locked:true}),frame('The padlocked box passes the Snoop; a public padlock cannot open it.',1,'box',{locked:true,copiedPublic:true,failed:true}),frame('Only Jordan’s matching private key opens it: '+MESSAGE,2,'note',{jordanReads:true})];
 }
+// The demonstration cards use the same objects as the animation.
+function prop(i){
+ const drawing=[
+  '<use href="#folded-letter" transform="rotate(-10)"/>',
+  svgKey(-17,-12,'shared',.85),
+  '<g class="public">'+svgPadlock(0,0,true)+'</g>',
+  svgKey(-17,-12,'private',.85)
+ ];
+ return `<svg aria-hidden="true" class="prop" viewBox="-40 -40 80 80"><ellipse cy="29" rx="29" ry="5" fill="#774c28" opacity=".16"/>${drawing[i]}</svg>`;
+}
 function renderShow(){
- $('#content').innerHTML=`<p class="brief">Open your Google Form first (Page 1). Keep it open. Learn each piece, then pack your own secret message.</p><div class="learn-grid">${artPanel()}<section aria-label="Meet the four things">${showCards.map((c,i)=>`<article class="card show-card ${activeCard===i?'active':''}"><h2>${i+1}. ${c.title}</h2><p>${activeCard===i?c.caption:'Watch it work in the mailroom.'}</p><button data-show="${i}" ${busy?'disabled':''}>${progress.shown[i]?'Show me again':'Show me'}</button> ${progress.shown[i]?'<small>✓ opened</small>':''}</article>`).join('')}</section></div>${glossary(['plaintext','encryption','ciphertext','decryption','key','symmetric encryption','asymmetric encryption','public key','private key'])}`;
+ $('#content').innerHTML=`<p class="brief">Open your Google Form first (Page 1). Keep it open. Learn each piece, then pack your own secret message.</p><div class="learn-grid">${artPanel()}<section aria-label="Meet the four things">${showCards.map((c,i)=>`<article class="card show-card jk-card ${activeCard===i?'active':''}">${prop(i)}<h2>${i+1}. ${c.title}</h2><p>${activeCard===i?c.caption:'Watch it work in the mailroom.'}</p><button class="jk-btn jk-primary" data-show="${i}" ${busy?'disabled':''}>${progress.shown[i]?'Show me again':'Show me'}</button> ${progress.shown[i]?'<small>✓ opened</small>':''}</article>`).join('')}</section></div>${glossary(['plaintext','encryption','ciphertext','decryption','key','symmetric encryption','asymmetric encryption','public key','private key'])}`;
  document.querySelectorAll('[data-show]').forEach(b=>b.onclick=async()=>{activeCard=Number(b.dataset.show);await playFrames(showFrames(activeCard),activeCard===1?1:activeCard===0?0:2);progress.shown[activeCard]=true;render();$(`[data-show="${activeCard}"]`).focus();});decorateArt();
 }
 function renderMyths(){
@@ -272,13 +599,13 @@ function packingFrames(p,r){
 function checkMarkup(){
  const s=progress.missions[mission-1],session=packSessions[mission-1],c=checks[mission-1];
  if(!missionExperienced(mission,s))return '';
- return `<section class="pack-check"><h2>One check · after doing</h2><fieldset ${checkUnlocked(s.check)?'disabled':''}><legend>${c.q}</legend>${c.options.map((o,i)=>`<label><input type="radio" name="mission-check" value="${i}" ${session.answer===i?'checked':''}> ${o}</label>`).join('')}<button id="answerCheck">Check answer</button></fieldset><p class="status-note">${s.check.tries} of 2 tries used.</p><div class="check-feedback" role="status">${session.feedback}</div></section>`;
+ return `<section class="pack-check"><h2>One check · after doing</h2><fieldset ${checkUnlocked(s.check)?'disabled':''}><legend class="jk-question">${c.q}</legend>${c.options.map((o,i)=>`<label class="jk-choice"><input type="radio" name="mission-check" value="${i}" ${session.answer===i?'checked':''}> ${o}</label>`).join('')}<button id="answerCheck" class="jk-btn jk-primary">Check answer</button></fieldset><p class="status-note">${s.check.tries} of 2 tries used.</p><div class="check-feedback jk-fb wait" role="status">${session.feedback}</div></section>`;
 }
 function renderPack(){
  const s=progress.missions[mission-1],session=packSessions[mission-1],p=session.packing,r=session.result;
  if(session.frames.length){artState={frames:session.frames,frame:session.frames.length-1};artKind=p.lock==='gold'?1:2;}
  else{artState={frames:[],frame:-1};artKind=2;}
- $('#content').innerHTML=`<div class="mission-bar" aria-label="Packing missions">${missionTitles.map((_,i)=>`<button data-mission="${i+1}" ${i+1===mission?'aria-current="step"':''} ${i>0&&!progress.missions.slice(0,i).every((m,n)=>missionComplete(n+1,m))?'disabled':''}>Mission ${i+1}${missionComplete(i+1,progress.missions[i])?' ✓':''}</button>`).join('')}</div><div class="learn-grid"><div>${artPanel()}${r?`<div class="result-banner ${r.outcome}" role="status">${r.outcome==='read'?'Snoop reads it':r.outcome==='blocked'?"Jordan can’t open it":'Snoop sees only a locked box'}</div><p class="brief">${r.why}${mission===1&&r.snoopReads?' Now lock it.':''}</p>`:''}${mission===2&&s.tries>=2?'<div class="card"><b>Stuck? That’s the point.</b><p>Sending the gold key lets the Snoop copy it. Keeping it leaves Jordan without a key.</p><p>Try Jordan’s public padlock in Mission 3.</p></div>':''}${checkMarkup()}</div><section class="card" aria-label="Riley’s packing bench"><h2>${mission}. ${missionTitles[mission-1]}</h2><p class="bench-note">${missionHints[mission-1]}</p><p class="bench-note">Drag an item, or select it and choose a slot. Send the box by placing it on the belt.</p><div class="pack-items">${ITEMS.map(i=>`<button class="pack-item" data-item="${i}" draggable="true" aria-pressed="${selected===i}">${itemIcon(i)}${itemLabels[i]}${i==='private'&&p.private==='desk'?'<small> · Jordan’s desk</small>':''}</button>`).join('')}</div><p id="selectionStatus" class="status-note" role="status">${selected?'Selected: '+itemLabels[selected]+'. Choose a slot.':'Select an item.'}</p><div class="slots">${SLOTS.map(slot=>`<button class="slot" data-slot="${slot}"><b>${slotLabels[slot]}</b><span>${slotContents(p,slot)}</span></button>`).join('')}</div><p class="bench-note">Gold key: using it on a lock keeps a copy at Riley’s desk. Move that copy onto the belt to share it.</p><div class="row"><button id="send" class="primary">Send →</button><button id="clearLock">Remove lock</button><button id="resetBench">Reset bench</button></div><p class="bench-note">${s.tries} sends · Practice only. Nothing is saved.</p>${missionComplete(mission,s)&&mission<4?'<button id="nextMission" class="primary">Next mission →</button>':''}</section></div>`;
+ $('#content').innerHTML=`<div class="mission-bar" aria-label="Packing missions">${missionTitles.map((_,i)=>`<button data-mission="${i+1}" ${i+1===mission?'aria-current="step"':''} ${i>0&&!progress.missions.slice(0,i).every((m,n)=>missionComplete(n+1,m))?'disabled':''}>Mission ${i+1}${missionComplete(i+1,progress.missions[i])?' ✓':''}</button>`).join('')}</div><div class="learn-grid"><div>${artPanel()}${r?`<div class="result-banner ${r.outcome}" role="status">${r.outcome==='read'?'Snoop reads it':r.outcome==='blocked'?"Jordan can’t open it":'Snoop sees only a locked box'}</div><p class="brief">${r.why}${mission===1&&r.snoopReads?' Now lock it.':''}</p>`:''}${mission===2&&s.tries>=2?'<div class="card jk-card"><b>Stuck? That’s the point.</b><p>Sending the gold key lets the Snoop copy it. Keeping it leaves Jordan without a key.</p><p>Try Jordan’s public padlock in Mission 3.</p></div>':''}${checkMarkup()}</div><section class="card jk-card" aria-label="Riley’s packing bench"><h2>${mission}. ${missionTitles[mission-1]}</h2><p class="bench-note">${missionHints[mission-1]}</p><p class="bench-note">Drag an item, or select it and choose a slot. Send the box by placing it on the belt.</p><div class="pack-items">${ITEMS.map(i=>`<button class="pack-item" data-item="${i}" draggable="true" aria-pressed="${selected===i}">${itemIcon(i)}${itemLabels[i]}${i==='private'&&p.private==='desk'?'<small> · Jordan’s desk</small>':''}</button>`).join('')}</div><p id="selectionStatus" class="status-note" role="status">${selected?'Selected: '+itemLabels[selected]+'. Choose a slot.':'Select an item.'}</p><div class="slots">${SLOTS.map(slot=>`<button class="slot" data-slot="${slot}"><b>${slotLabels[slot]}</b><span>${slotContents(p,slot)}</span></button>`).join('')}</div><p class="bench-note">Gold key: using it on a lock keeps a copy at Riley’s desk. Move that copy onto the belt to share it.</p><div class="row"><button id="send" class="primary jk-btn jk-primary">Send →</button><button id="clearLock" class="jk-btn jk-soft">Remove lock</button><button id="resetBench" class="jk-btn jk-soft">Reset bench</button></div><p class="bench-note">${s.tries} sends · Practice only. Nothing is saved.</p>${missionComplete(mission,s)&&mission<4?'<button id="nextMission" class="primary jk-btn jk-gold">Next mission →</button>':''}</section></div>`;
  document.querySelectorAll('[data-item]').forEach(b=>{
   b.onclick=()=>{selected=b.dataset.item;document.querySelectorAll('[data-item]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));$('#selectionStatus').textContent='Selected: '+itemLabels[selected]+'. Choose a slot.';};
   b.ondragstart=e=>{selected=b.dataset.item;e.dataTransfer.setData('text/plain',selected);e.dataTransfer.effectAllowed='move';};
@@ -295,19 +622,19 @@ function renderPack(){
 }
 const routeCaptions=['No locks: everyone reads it.','WPA locks only the café Wi-Fi stretch. The provider and app still read it.','HTTPS locks the trip to the app server. The server opens it and reads the message.','End-to-end keeps the message locked until Jordan. Every Snoop still sees metadata.'];
 function renderRouteScene(){
- $('#routeScene').innerHTML=`<div class="phone-origin">Riley’s phone → café Wi-Fi → internet provider → chat app server → Jordan</div><div class="internet-stops">${['cafe','provider','server','jordan'].map((stop,i)=>{const r=observe(routeSettings,stop);return `<article class="internet-stop" data-stop="${stop}" data-readable="${r.readable}"><h2>${['Café Wi-Fi snoop','Internet provider snoop','Chat app server','Jordan'][i]}</h2>${i===3?'<svg class="mini-snoop" viewBox="0 0 80 80" width="64" height="64" aria-hidden="true"><circle cx="40" cy="24" r="14" fill="#d9b77e"/><path d="M26 20q14-16 28 0q-2-12-14-12t-14 12z" fill="#1d2b36"/><rect x="22" y="40" width="36" height="28" rx="12" fill="#0b6b5f"/><rect x="10" y="66" width="60" height="8" rx="3" fill="#a8845a"/></svg>':miniSnoop()}<div class="bubble ${i===3?'jordan':(r.readable?'readable':'locked')}">${r.readable?MESSAGE:'🔒 locked box'}<small>sent 16:00 to chat app</small></div></article>`;}).join('')}</div>${routeSettings.wpa?'<div class="route-bracket wpa">WPA · café air only</div>':''}${routeSettings.https?'<div class="route-bracket https">HTTPS · Riley → app server (opens here)</div>':''}${routeSettings.endToEnd?'<div class="route-bracket end">End-to-end · Riley → Jordan</div>':''}`;
+ $('#routeScene').innerHTML=`<div class="phone-origin">Riley’s phone → café Wi-Fi → internet provider → chat app server → Jordan</div><div class="internet-stops">${['cafe','provider','server','jordan'].map((stop,i)=>{const r=observe(routeSettings,stop);return `<article class="internet-stop" data-stop="${stop}" data-readable="${r.readable}"><h2>${['Café Wi-Fi snoop','Internet provider snoop','Chat app server','Jordan'][i]}</h2>${i===3?'<svg class="mini-snoop" viewBox="0 0 80 80" width="64" height="64" aria-hidden="true"><use href="#jordan-figure" transform="translate(44 29) scale(.55)"/><rect x="8" y="72" width="64" height="6" rx="3" fill="url(#oak)"/></svg>':miniSnoop()}<div class="bubble ${i===3?'jordan':(r.readable?'readable':'locked')}">${r.readable?MESSAGE:'🔒 locked box'}<small>sent 16:00 to chat app</small></div></article>`;}).join('')}</div>${routeSettings.wpa?'<div class="route-bracket wpa">WPA · café air only</div>':''}${routeSettings.https?'<div class="route-bracket https">HTTPS · Riley → app server (opens here)</div>':''}${routeSettings.endToEnd?'<div class="route-bracket end">End-to-end · Riley → Jordan</div>':''}`;
 }
 function routeCoverage(){return [routeSettings.wpa?'WPA: café Wi-Fi only.':'',routeSettings.https?'HTTPS: Riley to app server; the server opens it.':'',routeSettings.endToEnd?'End-to-end: Riley to Jordan; the app cannot open it.':''].filter(Boolean).join(' ')||'No locks cover this route.';}
 function renderInternet(){
  const challenge=progress.challenges[0]?1:0;
- $('#content').innerHTML=`<p>See what each stop can read. Metadata means when a box was sent and to which service.</p><section id="routeScene" class="internet-route" aria-label="Real internet route"></section><section class="route-actions"><button id="playRoute">${progress.routeDemo?'Replay guided demo':'Play guided demo'}</button><p id="routeCaption" role="status">${routeIndex>=0?routeCaptions[routeIndex]:'Watch the locks appear before trying them yourself.'}</p>${progress.routeDemo?`<div class="card"><h2>Your turn · ${challenge+1} of 2</h2><p>${challenge===0?'Stop the café snoop but let the chat app read it.':'Make sure even the chat app can’t read it.'}</p><fieldset><legend>Choose the locks</legend><div class="toggle-row">${[['wpa','WPA'],['https','HTTPS'],['endToEnd','End-to-end']].map(([id,name])=>`<label><input type="checkbox" data-lock="${id}" ${routeSettings[id]?'checked':''}> ${name}</label>`).join('')}</div></fieldset><button id="testRoute">Run this route</button><p id="routeFeedback" role="status">${routeFeedback}</p></div>`:''}</section><details><summary>Text version</summary><p>${STOPS.map(stop=>{const r=observe(routeSettings,stop);return `${stop}: ${r.readable?MESSAGE:'locked box'}; sent 16:00 to chat app.`;}).join(' ')}</p><p>${routeCoverage()}</p></details><div class="card"><h2>Lock icon check</h2><p>The lock icon means the trip is encrypted and the site’s digital certificate matches its name. It does not prove the site is honest. A phishing site can get a valid certificate for its own name, so it can still trick Riley.</p></div>${glossary(['WPA','HTTPS','digital certificate','end-to-end encryption'])}`;
+ $('#content').innerHTML=`<p>See what each stop can read. Metadata means when a box was sent and to which service.</p><section id="routeScene" class="internet-route" aria-label="Real internet route"></section><section class="route-actions"><button id="playRoute" class="jk-btn jk-primary">${progress.routeDemo?'Replay guided demo':'Play guided demo'}</button><p id="routeCaption" role="status">${routeIndex>=0?routeCaptions[routeIndex]:'Watch the locks appear before trying them yourself.'}</p>${progress.routeDemo?`<div class="card jk-card"><h2>Your turn · ${challenge+1} of 2</h2><p>${challenge===0?'Stop the café snoop but let the chat app read it.':'Make sure even the chat app can’t read it.'}</p><fieldset><legend class="jk-question">Choose the locks</legend><div class="toggle-row">${[['wpa','WPA'],['https','HTTPS'],['endToEnd','End-to-end']].map(([id,name])=>`<label class="jk-choice"><input type="checkbox" data-lock="${id}" ${routeSettings[id]?'checked':''}> ${name}</label>`).join('')}</div></fieldset><button id="testRoute" class="jk-btn jk-primary">Run this route</button><p id="routeFeedback" role="status">${routeFeedback}</p></div>`:''}</section><details><summary>Text version</summary><p>${STOPS.map(stop=>{const r=observe(routeSettings,stop);return `${stop}: ${r.readable?MESSAGE:'locked box'}; sent 16:00 to chat app.`;}).join(' ')}</p><p>${routeCoverage()}</p></details><div class="card jk-card"><h2>Lock icon check</h2><p>The lock icon means the trip is encrypted and the site’s digital certificate matches its name. It does not prove the site is honest. A phishing site can get a valid certificate for its own name, so it can still trick Riley.</p></div>${glossary(['WPA','HTTPS','digital certificate','end-to-end encryption'])}`;
  renderRouteScene();
  $('#playRoute').onclick=async()=>{busy=true;syncGates();$('#playRoute').disabled=true;document.querySelectorAll('[data-lock],#testRoute').forEach(b=>b.disabled=true);for(let i=0;i<4;i++){routeIndex=i;routeSettings={wpa:i>=1,https:i>=2,endToEnd:i>=3};renderRouteScene();$('#routeCaption').textContent=routeCaptions[i];await waitMotion(2000);}progress.routeDemo=true;routeIndex=3;busy=false;routeFeedback='Your turn: choose locks, then run the route.';render();$('#testRoute').focus();};
  document.querySelectorAll('[data-lock]').forEach(b=>b.onchange=()=>{routeSettings[b.dataset.lock]=b.checked;renderRouteScene();$('#routeFeedback').textContent='Settings changed. Run the route to check them.';$('#content details p').textContent=STOPS.map(stop=>{const r=observe(routeSettings,stop);return `${stop}: ${r.readable?MESSAGE:'locked box'}; sent 16:00 to chat app.`;}).join(' ');$('#content details p+p').textContent=routeCoverage();});
  $('#testRoute')?.addEventListener('click',()=>{const pass=routeChallenge(routeSettings,challenge);routeFeedback=(pass?'That works. ':'Try again. ')+routeCoverage();if(pass){progress.challenges[challenge]=true;if(challenge===0){routeSettings={};routeFeedback+=' Now keep even the app out.';}else routeFeedback+=' Both challenges complete.';}render();$('#routeFeedback').setAttribute('tabindex','-1');$('#routeFeedback').focus();});
 }
 function renderRemember(){
- $('#content').innerHTML=`<section class="remember-card">${miniSnoop()}<p class="rule">Public locks. Private unlocks. The private key never travels.<br>HTTPS: the server can read. End-to-end: only Riley and Jordan can.</p></section><p><b>Go back to the Form, Page 3.</b> Explain what changed when you used the padlock.</p><details><summary>Back-door question · Google Form (Page 5)</summary><p>End-to-end encryption protects privacy. It also makes it harder for police to track crime.</p><p>Should governments be able to force a “back door”?</p><p><b>back door:</b> An extra key or way in, held by someone other than the sender and receiver. Anyone who gets that key can read the messages.</p><p>In 4–6 sentences, explain how the keys work, consider both sides, and give a judgement with a condition.</p><p><b>Write this in your Google Form (Page 5).</b></p><p class="note">Dilemma adapted from Hodder, Digital Society, p.277.</p></details><details><summary>Before the quiz · keep these ideas apart</summary><p>A password proves who you are and lets you in. Encryption changes the data itself, so a thief who gets the data still can’t read it.</p><p>Encryption can be reversed with the right key. A hash can’t be reversed at all.</p><dl><dt>hash</dt><dd>${terms.hash}</dd></dl></details>`;
+ $('#content').innerHTML=`<section class="remember-card">${miniSnoop()}<p class="rule">Public locks. Private unlocks. The private key never travels.<br>HTTPS: the server can read. End-to-end: only Riley and Jordan can.</p></section><p><b>Go back to the Form, Page 3.</b> Explain what changed when you used the padlock.</p><details><summary>Back-door question · Google Form (Page 5)</summary><p>End-to-end encryption protects privacy. It also makes it harder for police to track crime.</p><p class="jk-question">Should governments be able to force a “back door”?</p><p><b>back door:</b> An extra key or way in, held by someone other than the sender and receiver. Anyone who gets that key can read the messages.</p><p>In 4–6 sentences, explain how the keys work, consider both sides, and give a judgement with a condition.</p><p><b>Write this in your Google Form (Page 5).</b></p><p class="note">Dilemma adapted from Hodder, Digital Society, p.277.</p></details><details><summary>Before the quiz · keep these ideas apart</summary><p>A password proves who you are and lets you in. Encryption changes the data itself, so a thief who gets the data still can’t read it.</p><p>Encryption can be reversed with the right key. A hash can’t be reversed at all.</p><dl><dt>hash</dt><dd>${terms.hash}</dd></dl></details>`;
 }
 function syncGates(){
  $('#next').disabled=busy||!partComplete(stage,progress);$('#back').disabled=busy||stage===0;

@@ -1,0 +1,240 @@
+/* Journey kit layout for Device to Internet. The player's motion rules stay in index.html. */
+* { box-sizing: border-box }
+[hidden], .print-only { display: none !important }
+html { scroll-padding-block-start: 80px; background: var(--jk-cream) }
+body { accent-color: var(--jk-teal) }
+button, a, input, summary, label { touch-action: manipulation }
+button, summary, label { cursor: pointer }
+button, textarea { font: inherit; color: inherit; max-width: 100%; overflow-wrap: anywhere }
+button.jk-btn:disabled { opacity: 1; color: var(--jk-muted); background: var(--jk-cream); border: 1px dashed var(--jk-muted); box-shadow: none }
+button.jk-btn[aria-pressed=true] { background: var(--jk-teal-soft); border-color: var(--jk-teal); box-shadow: inset 0 0 0 1px var(--jk-teal) }
+button:focus-visible, h1:focus, #term-list:focus { outline: 3px solid var(--jk-focus); outline-offset: 3px; box-shadow: 0 0 0 3px white !important }
+input { margin: 0; width: 17px; height: 17px; flex: none; vertical-align: middle }
+a { color: var(--jk-teal); text-underline-offset: 3px }
+h1, h2, h3 { text-wrap: balance; line-height: 1.16; letter-spacing: -.02em }
+h1 { margin: 5px 0 12px; font-size: var(--jk-h1) }
+h2 { margin: 18px 0 8px; font-size: var(--jk-h2) }
+h3 { margin: 12px 0 6px; font-size: var(--jk-h3) }
+p { margin: var(--jk-s2) 0 }
+.note, .breaks { font-size: var(--jk-small); color: var(--jk-muted) }
+.top { position: sticky; top: 0; z-index: 20; min-height: 60px; border-bottom: 3px solid var(--jk-gold);
+  padding-inline: max(18px, (100% - 1400px) / 2) }
+.top b { font: bold 21px var(--jk-serif); white-space: nowrap; letter-spacing: -.02em }
+.crumb { padding-left: 14px; border-left: 1px solid var(--jk-muted) }
+.top label, .controls label, .row label { display: flex; gap: 8px; align-items: center; min-height: var(--jk-tap) }
+.top label { white-space: nowrap; accent-color: var(--jk-gold) }
+.strip, .wrap { display: grid; max-width: 1436px; margin: auto; padding: 18px }
+.strip { grid-template-columns: repeat(10,minmax(0,1fr)); gap: 8px; padding-block: 14px 0 }
+.strip button { background: var(--jk-paper); border: 1px solid var(--jk-line); color: var(--jk-ink);
+  border-radius: var(--jk-r); padding: 8px 3px; font: 750 14px/1.3 var(--jk-sans); box-shadow: var(--jk-press) }
+.strip small { display: block; margin-top: 3px; font: 450 var(--jk-tiny)/1.25 var(--jk-sans); color: var(--jk-muted) }
+.strip button:hover, .jk-choice:hover { border-color: var(--jk-teal) }
+.strip [aria-current] { background: var(--jk-teal); color: var(--jk-paper); border-color: var(--jk-teal-dark) }
+.strip [aria-current] small { color: var(--jk-paper) }
+.opts, .row, .next, .controls { display: flex; flex-wrap: wrap; gap: var(--jk-s2); align-items: center }
+.opts { margin: 10px 0 }
+.next { justify-content: space-between; border-top: 1px solid var(--jk-line); margin-top: 12px; padding-top: 16px }
+details { margin-top: 14px; border-top: 1px solid var(--jk-line); font-size: 15px }
+summary { font-weight: 650; color: var(--jk-teal-dark); padding-block: 10px; min-height: var(--jk-tap) }
+details ol { padding-left: 24px }
+details li { margin-bottom: 6px }
+details li::marker, .info li::marker { color: var(--jk-teal); font-weight: bold }
+
+/* Keep the narration, progress and playback in one column beside the illustration. */
+.intro-panel, .right { min-width: 0; border: 1px solid var(--jk-line); overflow-wrap: anywhere }
+.intro-panel { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); grid-template-rows: auto auto auto auto auto;
+  column-gap: 32px; width: min(1190px,100% - 36px); margin: 22px auto; padding: 24px 28px 8px 24px }
+.intro-panel > :is(.kicker,h1,.note,.intro-play), .intro-side { grid-column: 2 }
+.intro-panel .kicker { align-self: end }
+.intro-panel h1 { font-size: clamp(28px,3.15vw,42px); margin: 5px 0 0 }
+.intro-panel > .note { margin: 6px 0 0; line-height: 1.45 }
+.intro-grid { display: contents }
+#intro-art { grid-column: 1; grid-row: 1/6; align-self: center; border: 1px solid var(--jk-line); box-shadow: var(--jk-shade) }
+.intro-play { margin: 16px 0 0 }
+.intro-panel .jk-btn { padding-inline: 13px; font-size: 14px }
+.intro-side { align-self: start; min-width: 0 }
+#intro-caption { margin: 18px 0; padding-top: 16px; border-top: 1px solid var(--jk-line);
+  font-size: clamp(17px,1.45vw,20px); line-height: 1.45; text-wrap: pretty }
+#intro-progress { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 7px;
+  margin: 0 0 18px; padding: 0; list-style: none }
+#intro-progress li { text-align: center; padding: 7px 0; border: 1px solid var(--jk-line);
+  border-radius: var(--jk-r-sm); background: var(--jk-ivory); font: 650 14px/1.4 var(--jk-sans) }
+#intro-progress .lit { background: var(--jk-lab-bg); color: var(--jk-teal-dark); border-color: var(--jk-teal) }
+#intro-beat { font-size: 15px; font-variant-numeric: tabular-nums }
+#sound-state { margin-left: 8px }
+.intro-side .opts { margin-bottom: 0 }
+#intro-finish, .intro-panel details { grid-column: 1/-1 }
+#intro-finish { margin-top: 12px }
+#intro-finish .why { margin-top: 0 }
+
+/* Practice stages */
+.wrap { grid-template-columns: minmax(0,1fr) minmax(0,1.12fr); align-items: start; gap: 20px }
+.right { grid-area: 1/1; padding: 22px 24px }
+.left { grid-area: 1/2; position: sticky; top: 76px; min-width: 0; display: grid; gap: 12px; overflow-wrap: anywhere }
+.stage { min-width: 0; padding: 16px; border: 1px solid var(--jk-line); box-shadow: var(--jk-shade);
+  background: radial-gradient(ellipse at 35% 28%,var(--jk-paper),var(--jk-ivory) 75%,var(--jk-write-bg)) }
+.scene-title { margin: 0; font: 800 13px/1.4 var(--jk-sans); color: var(--jk-teal-dark); text-transform: uppercase; letter-spacing: .055em }
+.info { border-left: 4px solid var(--jk-teal); padding: 10px 14px; font-size: 15px }
+.info p { margin: 3px 0 }
+.info:has(li) #event-current { display: none }
+.info ol { padding-left: 28px; margin: 4px 0; max-height: 95px; overflow: auto }
+.info li { padding: 2px 0 }
+.controls { padding: 10px 14px; font-size: 14px }
+.controls .jk-btn { padding: 8px 12px; font-size: 14px }
+.definition, .scenario, .why { font-size: 15px; margin: 12px 0 }
+.analogy { display: flow-root; margin: 14px 0; padding: 16px; background: var(--jk-gold-soft); box-shadow: none }
+.analogy h2, .use-it h2, .lease h3 { margin: 0 }
+.analogy svg { float: right; margin: 10px 0 10px 14px; width: min(42%,220px) }
+.analogy-text { font-size: 15px }
+.analogy .breaks { clear: both; margin: 12px 0 0; color: var(--jk-write) }
+.use-it { margin-top: 14px; padding: 14px }
+.step { display: flex; gap: 10px; margin: 14px 0 }
+.step .n { flex: none; width: 26px; height: 26px; background: var(--jk-gold); color: var(--jk-deep);
+  border-radius: 50%; font-weight: 700; text-align: center }
+fieldset { min-width: 0; padding: 0; border: 0; margin: 10px 0 }
+legend { padding: 0 }
+label.jk-choice, #questions button { min-height: var(--jk-tap) }
+#questions .opts { display: grid }
+#questions button { text-align: left; line-height: 1.45; font-size: 15px; font-weight: 500 }
+#questions button:hover { background: var(--jk-teal-soft) }
+.rules label, .writing-part label:has(input) { display: flex; gap: 10px; align-items: baseline; padding: 9px 10px;
+  border: 1px solid var(--jk-line); border-radius: var(--jk-r-sm); margin: 6px 0; font-size: 15px }
+.rules label:has(:checked), .writing-part label:has(:checked) { background: var(--jk-teal-soft); border-color: var(--jk-teal) }
+.rules input, .writing-part input { align-self: start; margin-top: 3px }
+.fb { font-size: 15px; margin: 10px 0 }
+.fb:empty { display: none }
+code { font: .94em var(--jk-mono); overflow-wrap: anywhere }
+mark { background: var(--jk-check-bg); color: var(--jk-deep); padding: 1px 3px; border-radius: 3px }
+.lease { padding: 11px 14px; box-shadow: none }
+.lease dl { display: grid; grid-template-columns: 1fr 1.2fr; font-size: 14px; margin: 6px 0 0 }
+.lease dt, .lease dd { margin: 0; padding: 4px 0; border-top: 1px solid var(--jk-line) }
+.lease dd { font-weight: 650; font-variant-numeric: tabular-nums }
+.destination { font-size: 23px; font-weight: bold; margin: 9px 0 }
+.segments { display: grid; grid-template-columns: repeat(6,minmax(0,1fr)); gap: 6px; margin: 10px 0 }
+.seg { padding: 5px 2px; text-align: center; font-size: var(--jk-small); border-radius: var(--jk-r-sm);
+  background: var(--jk-paper); border: 1px solid var(--jk-line) }
+.seg.lost { border: 2px dashed var(--jk-no); color: var(--jk-no); background: var(--jk-no-bg) }
+.page, .journey-end { padding: 10px 12px; background: var(--jk-teal-soft); border: 2px solid var(--jk-teal); border-radius: var(--jk-r-sm) }
+.sort { padding: 8px 0; border-bottom: 1px solid var(--jk-line) }
+.sort .opts { margin: 5px 0 }
+.sort .fb { margin: 3px 0 }
+table { width: 100%; border-collapse: collapse; font-size: 14px; margin: 8px 0; background: var(--jk-paper) }
+th, td { padding: 5px 7px; text-align: left; border-bottom: 1px solid var(--jk-line); vertical-align: top }
+th { background: var(--jk-ivory) }
+caption { background: var(--jk-deep); color: var(--jk-paper); font-weight: bold; padding: 5px }
+.terms th { width: 31% }
+.journey { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px; list-style: none; padding: 0 }
+.journey li { position: relative; padding: 10px 22px 10px 10px; font-size: 14px;
+  background: var(--jk-paper); border: 1px solid var(--jk-line); border-radius: var(--jk-r) }
+.journey li::after { content: "→"; position: absolute; right: 5px; top: 12px; color: var(--jk-teal) }
+.journey svg { width: 40px; float: left; margin-right: 10px; background: var(--jk-teal-soft); border-radius: var(--jk-r-sm) }
+.journey b { display: block }
+
+/* Diagrams share the colours of the player. Only the animated flight paths move. */
+:is(#scene,#intro-art,.analogy) svg { display: block; height: auto }
+#scene > svg, #intro-art svg { width: 100% }
+#scene > svg { max-width: 680px; margin: auto }
+svg text { fill: var(--jk-ink); font: 500 16px var(--jk-sans); stroke: none }
+svg text[font-weight="700"] { font-weight: 700 }
+svg .tiny { font-size: 14px; font-variant-numeric: tabular-nums }
+svg .node { fill: var(--jk-paper); stroke: var(--jk-teal); stroke-width: 1.6 }
+svg .edge, svg .route { stroke: var(--jk-muted); stroke-width: 2.5; fill: none; stroke-linejoin: round }
+svg .route { stroke: var(--jk-teal); stroke-width: 4 }
+svg .piece { fill: var(--jk-gold); stroke: var(--jk-deep); stroke-width: 1.8 }
+#scene svg > text { paint-order: stroke; stroke: var(--jk-ivory); stroke-width: 6px; stroke-linejoin: round; font-weight: 600 }
+#scene [data-stop] { fill: var(--jk-no) }
+.analogy text { font-size: 15px; font-weight: 650 }
+#intro-art text { font-size: 17px; font-weight: 650 }
+#intro-art .stamp { fill: var(--jk-paper); font-size: 15px; font-weight: 750 }
+#intro-art .screen-title { font: bold 19px var(--jk-serif) }
+#intro-art .screen-link { font-size: 16px; font-weight: 750 }
+
+/* Writing and self-check */
+.writing { display: block; max-width: 1040px }
+.writing-part { padding: 14px 0; border-top: 1px solid var(--jk-line) }
+.writing-part h2 { color: var(--jk-rust); margin-top: 6px }
+.writing-part label[for] { display: block; margin: 14px 0 6px; font-weight: 650 }
+textarea { display: block; width: 100%; min-height: 130px; resize: vertical; padding: 10px;
+  border: 1px solid var(--jk-muted); border-radius: var(--jk-r-sm); color: var(--jk-ink); background: white }
+.outline-list { padding: 0; list-style: none }
+.outline-list li { border: 1px solid var(--jk-line); padding: 12px; border-radius: var(--jk-r); margin: 8px 0 }
+.outline-list li.excluded { background: var(--jk-cream) }
+.outline-list .row { margin-top: 8px }
+.writing-part .tip { background: var(--jk-gold-soft) }
+.link-word { text-decoration: underline var(--jk-teal); text-underline-offset: 3px }
+.copy-fallback textarea { min-height: 180px }
+
+@media (max-width: 1150px) {
+  .strip { grid-template-columns: repeat(5,minmax(0,1fr)) }
+  .intro-panel { grid-template-columns: minmax(0,1fr) minmax(0,1.15fr); padding: 18px 18px 6px; column-gap: 20px }
+  .intro-panel .jk-btn { padding-inline: 9px }
+  .right { padding: 18px }
+  .stage { padding: 12px }
+  .top { gap: 10px }
+  .top .crumb { font-size: var(--jk-small) }
+}
+@media (min-width: 900px) and (max-width: 1099px) {
+  /* Keep the wide network diagram at a readable scale on smaller laptops. */
+  .wrap { grid-template-columns: minmax(0,1fr); max-width: 850px }
+  .left { grid-area: 2/1; position: static }
+}
+@media (max-width: 899px) {
+  html { scroll-padding-block-start: 12px }
+  .top { position: static; display: grid; grid-template-columns: 1fr auto auto auto; padding: 8px 12px; gap: 2px 12px }
+  .top .crumb { grid-row: 2; grid-column: 1/-1; padding: 0; border: 0 }
+  .strip, .wrap { padding: 12px; gap: 8px }
+  .strip { padding-bottom: 0 }
+  .wrap { grid-template-columns: minmax(0,1fr); gap: 12px }
+  .left { grid-area: 2/1; position: static }
+  #scene > svg { max-width: 400px }
+  .intro-panel { display: block; width: calc(100% - 24px); margin: 12px auto; padding: 16px 16px 6px }
+  .intro-panel h1 { font-size: clamp(27px,5vw,36px) }
+  #intro-art { max-width: 440px; margin: 14px auto 0 }
+  #intro-caption { margin: 14px 0; border: none; padding: 0 }
+  .intro-play { margin-top: 12px }
+  .intro-panel .opts .jk-btn { flex: 1 1 auto }
+}
+@media (max-width: 560px) {
+  .top { grid-template-columns: minmax(0,1fr) auto auto; gap: 4px 8px }
+  .top b { font-size: 18px }
+  .top label { font-size: 13px; gap: 6px; min-height: 36px }
+  .top .crumb { grid-column: 1/2; font-size: var(--jk-tiny); line-height: 1.35 }
+  .top .jk-badge { grid-area: 2/2/3/4; height: 32px; font-size: 12px }
+  .top .jk-badge svg { width: 18px; height: 18px }
+  .strip { padding: 9px 9px 0; gap: 5px }
+  .strip button { font-size: 12px; border-radius: var(--jk-r-sm); padding: 6px 1px; letter-spacing: -.02em }
+  .strip small { font-size: 11.5px; margin-top: 2px; line-height: 1.2 }
+  .intro-panel, .right { padding-inline: 14px }
+  .intro-panel .opts { gap: 6px }
+  .intro-panel .jk-btn { padding-inline: 6px; font-size: 13.5px }
+  .intro-panel .intro-play .jk-btn { flex-basis: 44% }
+  #intro-progress li { font-size: 13px }
+  .top #reset { padding-inline: 10px }
+  .stage { padding: 10px }
+  .segments { grid-template-columns: repeat(3,minmax(0,1fr)) }
+  .journey { grid-template-columns: 1fr }
+  .analogy { padding: 12px }
+  .analogy svg { float: none; width: min(220px,100%); margin: 10px auto }
+  .next .jk-btn, .opts .jk-btn { font-size: 14px; padding-inline: 10px }
+  .jk-choice { padding-inline: 10px }
+  .lease dl, table { font-size: var(--jk-small) }
+  .lease dl { column-gap: 6px }
+  #term-list th { width: 36% }
+  th, td { padding: 5px }
+}
+@media (max-width: 370px) {
+  .top b { white-space: normal }
+  .strip { grid-template-columns: repeat(3,minmax(0,1fr)) }
+  .intro-side .opts .jk-btn { flex-basis: 40% }
+}
+@media print {
+  html, body.jk-page { background: white; color: black; font: 11pt/1.4 sans-serif }
+  .top, .strip, .left, .next, .no-print, .stage-content, #intro, a { display: none !important }
+  .wrap { display: block; padding: 0 }
+  .right { padding: 0; border: none; background: white; box-shadow: none }
+  #s7, #term-list, .print-only { display: block !important }
+  #s7 > h1, #s7 > .kicker, #s7 > .definition, #s7 > details, #questions, #s7 > .note { display: none !important }
+  #term-list h2 { margin-top: 0 }
+  tr, .print-only p { break-inside: avoid }
+  th, td { padding: 4px }
+}

@@ -6,21 +6,24 @@
   <meta name="color-scheme" content="light">
   <meta name="description" content="Interview customers, compare computers, and defend your advice in an IB Digital Society simulation.">
   <title>Floor Shift · Computer Advice Lab</title>
+  <link rel="icon" href="../../shared/kit/icons/lab.svg">
+  <link rel="stylesheet" href="../../shared/kit/tokens.css">
+  <link rel="stylesheet" href="../../shared/kit/components.css">
   <link rel="stylesheet" href="./styles.css">
 </head>
-<body>
+<body class="jk-page">
   <a class="skip-link" href="#main">Skip to activity</a>
-  <header class="site-header">
+  <header class="site-header jk-topbar">
     <div class="header-inner wrap">
       <button class="wordmark" id="home-link" type="button" aria-label="Floor Shift home">
-        <span class="wordmark-icon" aria-hidden="true"></span><span>FLOOR SHIFT<span>COMPUTER ADVICE LAB</span></span>
+        <span class="jk-badge lab" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="../../shared/kit/icons/sprite.svg#jk-lab"/></svg></span><span>FLOOR SHIFT<span>COMPUTER ADVICE LAB</span></span>
       </button>
       <nav class="top-nav" aria-label="Activity">
-        <button type="button" data-screen="floor">The counter</button>
-        <button type="button" data-screen="learn">Training</button>
-        <button type="button" data-screen="report">Shift report</button>
+        <button type="button" data-screen="floor"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 11v10h16V11M2 8l2-5h16l2 5a3.33 3.33 0 0 1-6.66 0 3.34 3.34 0 0 1-6.68 0A3.33 3.33 0 0 1 2 8ZM9 21v-6h6v6"/></svg>The counter</button>
+        <button type="button" data-screen="learn"><svg aria-hidden="true" viewBox="0 0 24 24"><use href="../../shared/kit/icons/sprite.svg#jk-learn"/></svg>Training</button>
+        <button type="button" data-screen="report"><svg aria-hidden="true" viewBox="0 0 24 24"><use href="../../shared/kit/icons/sprite.svg#jk-write"/></svg>Shift report</button>
       </nav>
-      <button class="tools-link" id="tools-link" type="button">Learning tools</button>
+      <button class="tools-link jk-btn" id="tools-link" type="button"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 7h3m6 0h9M3 17h9m6 0h3"/><circle cx="9" cy="7" r="3"/><circle cx="15" cy="17" r="3"/></svg>Learning tools</button>
     </div>
   </header>
   <div class="status-bar">
@@ -35,10 +38,10 @@
     <div id="floor-screen" class="wrap screen" hidden></div>
     <div id="learn-screen" class="wrap screen" hidden>
       <div id="learn-heading"></div>
-      <section id="workbench" class="workbench" aria-labelledby="workbench-title">
+      <section id="workbench" class="workbench jk-panel" aria-labelledby="workbench-title">
         <div class="bench-intro">
           <div>
-            <p class="eyebrow">Component workbench</p>
+            <p class="eyebrow jk-kicker">Component workbench</p>
             <h2 id="workbench-title" tabindex="-1">Inside the computer</h2>
             <p>Inspect where the parts sit and what they do. The catalogue gives each model’s actual specifications for this simulation.</p>
           </div>
@@ -46,7 +49,7 @@
         </div>
         <div class="bench-body">
           <div id="pc-viewport" aria-label="Interactive computer model"></div>
-          <div class="bench-text" id="bench-text"></div>
+          <div class="bench-text jk-card" id="bench-text"></div>
         </div>
       </section>
       <div id="learn-lessons"></div>
@@ -62,7 +65,7 @@
   <dialog id="tools-dialog" aria-labelledby="tools-title">
     <div class="dialog-top">
       <h2 id="tools-title">Learning tools</h2>
-      <button type="button" class="button quiet" data-close="tools-dialog">Close</button>
+      <button type="button" class="button jk-btn jk-soft" data-close="tools-dialog">Close</button>
     </div>
     <p>Use the tools you need. The report records help separately from recommendation fit.</p>
     <div id="tool-controls"></div>
@@ -70,7 +73,7 @@
   <dialog id="recovery-dialog" aria-labelledby="recovery-title">
     <div class="dialog-top">
       <h2 id="recovery-title"></h2>
-      <button type="button" class="button quiet" data-close="recovery-dialog">Cancel</button>
+      <button type="button" class="button jk-btn jk-soft" data-close="recovery-dialog">Cancel</button>
     </div>
     <div id="recovery-content"></div>
     <p id="recovery-status" role="alert"></p>

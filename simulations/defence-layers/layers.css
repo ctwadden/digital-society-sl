@@ -1,0 +1,41 @@
+[data-target=physical], [data-layer=physical] { --tint: var(--jk-write-bg); --accent: var(--jk-write) }
+[data-target=network], [data-layer=network] { --tint: var(--jk-learn-bg); --accent: var(--jk-learn) }
+[data-target=software], [data-layer=software] { --tint: var(--jk-check-bg); --accent: var(--jk-check) }
+[data-target=user], [data-layer=user] { --tint: var(--jk-lab-bg); --accent: var(--jk-teal-dark) }
+[data-target=platform], [data-layer=platform] { --tint: var(--jk-watch-bg); --accent: var(--jk-rust) }
+.layerStrip { display: grid; gap: 5px; margin-top: 12px }
+.layerStrip > div { display: grid; grid-template-columns: 22px 84px 1fr; gap: 8px; align-items: center; padding: 7px 10px;
+  background: var(--tint); border-radius: var(--jk-r-sm) }
+.layerStrip svg { width: 21px; height: 21px; color: var(--accent) }
+.layerStrip b { font-size: 14px }
+.layerStrip small { font-size: var(--jk-small); line-height: 1.35 }
+.layerChip { background: var(--tint); border-color: var(--accent); color: var(--jk-ink); padding-block: 2px }
+.depthTrack { position: relative; padding: 48px 0 14px; display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 12px; margin-block: 12px }
+.depthTrack::before { content: ''; position: absolute; left: 0; right: 0; top: 16px; border-top: 3px dashed var(--jk-muted) }
+.depthToken { position: absolute; top: 0; left: 0; background: var(--jk-deep); color: var(--jk-paper); border-radius: var(--jk-r-sm);
+  font: 700 14px/1.5 var(--jk-sans); padding: 6px 12px; white-space: nowrap; box-shadow: var(--jk-press) }
+.wall { padding: 12px; border-radius: var(--jk-r); background: var(--tint); border: 2px solid var(--accent); box-shadow: var(--jk-press) }
+.wall.off { border-style: dashed; box-shadow: none; background: var(--jk-cream) }
+.wall.hit { outline: 3px solid var(--jk-teal); outline-offset: 2px }
+.wall label, #firewallToggle label { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-weight: 650; min-height: var(--jk-tap) }
+.wall input, #firewallToggle input { margin: 0 2px; width: 18px; height: 18px; flex: none }
+.wallResult { font-size: 14px }
+#depthQuestions h3 { color: var(--jk-rust); margin-top: 15px }
+@media (min-width: 1151px) {
+  .layerStrip { gap: 4px; margin-top: 10px }
+  .layerStrip > div { padding-block: 5px }
+  .reading section { margin-top: 15px; padding-top: 14px }
+  #beforeSort .drop { min-height: 82px }
+  #beforeSort .cards { margin-block: 11px }
+}
+@media (max-width: 850px) {
+  .depthTrack { grid-template-columns: 1fr 1fr }
+  .depthToken { transform: translateX(-65%) }
+  .depthToken[style^="left: 0"], .depthToken:not([style]) { transform: none }
+}
+@media (max-width: 560px) {
+  .layerStrip > div { grid-template-columns: 21px 1fr; gap: 0 7px; padding: 6px 9px }
+  .layerStrip small { grid-column: 2 }
+  .wall { padding: 10px }
+  .wall label { font-size: 14px }
+}
