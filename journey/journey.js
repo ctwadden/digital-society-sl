@@ -1,384 +1,449 @@
-import {buildCourse, files, fresh, classDay, readSave, save, dueChecks, nextStop, schedule,
-  complete, streak, cityProgress, places, SAVE_KEY, CITY_KEY} from './stops.js';
-import {jobs} from '../connect-the-clinic/dist/city/work.js';
+import {plan, finalIA, activeTerm, classDay, readSave, fresh, save, schedule, answer,
+  dueChecks, finished, gameState, nextStop, SAVE_KEY} from './stops.js';
+import {readGames, career, enableRobots} from './progress.js';
+import {bank, lessons, prompts} from './practice.js';
 
-const $ = selector => document.querySelector(selector);
+const {course, routes, flags, robotReader} = globalThis.JOURNEY_DATA;
+const $ = s => document.querySelector(s);
 const main = $('#content');
-const log = $('#log');
-const pad = n => String(n).padStart(2, '0');
-const esc = value => String(value).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;');
-const fmt = iso => new Date(iso).toLocaleDateString('en-CA', {month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC'});
-const paths = {
-  Watch:'M5 3v18l15-9z',
-  Learn:'M12 6c-3-3-7-3-10-2v15c3-1 7-1 10 2 3-3 7-3 10-2V4c-3-1-7-1-10 2v15',
-  Lab:'M8 3h8m-6 0v7L4 20q0 1 2 1h12q2 0 2-1l-6-10V3M8 14h8',
-  Game:'M8 6h8q4 0 5 6l1 5q-1 5-6-1H8q-5 6-6 1l1-5q1-6 5-6ZM6 11h4m-2-2v4m7-1h.1M18 10h.1',
-  Check:'M4 9a8.5 8.5 0 1 1 1 9M4 4v6h6m-2 3 3 3 5-6',
-  Write:'m4 16-1 5 5-1L21 7l-4-4zM14 6l4 4M13 21h8',
-  Case:'M3 6h7l2 3h9v11H3zM3 6V4h7l2 2h8v3',
-  'Show it':'M5 22V3q4-2 8 0t8 0v11q-4 2-8 0t-8 0',
-  check:'m5 12 5 5 10-11', done:'M21 12a9 9 0 1 1-9-9q3 0 4 1M8 11l4 4L21 5',
-  lock:'M5 10h14v11H5zM8 10V7a4 4 0 0 1 8 0v3m-4 5v2',
-  fire:'M12 22C3 22 2 13 7 8q0 4 2 5c-1-6 5-7 3-12 10 7 12 21 0 21Zm0 0q-5-1 0-8 5 6 0 8Z',
-  right:'M3 12h18m-7-7 7 7-7 7', left:'M21 12H3m7-7-7 7 7 7',
-  chevron:'m9 6 6 6-6 6', external:'M13 4h7v7M20 4 9 15M9 5H4v15h15v-5',
+const esc = value => String(value).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
+const pad = n => String(n).padStart(2,'0');
+const fmt = d => new Date(d).toLocaleDateString('en-CA',{month:'short',day:'numeric',year:'numeric',timeZone:'UTC'});
+const icons = {
+  term:'M5 5h14v16H5zM8 3v4m8-4v4M5 10h14m-11 4h3m2 0h3m-8 3h3',
   map:'M2 6l7-3 6 3 7-3v15l-7 3-6-3-7 3zM9 3v15m6-12v15',
-  list:'M8 6h13M8 12h13M8 18h13M3 6h.1M3 12h.1M3 18h.1',
-  journal:'M6 3h14v18H6q-3-2 0-4h14M4 19V5l2-2m3 0v14m4-10h4',
-  clock:'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0ZM12 7v5l3 2',
-  close:'M5 5l14 14M19 5 5 19', school:'M2 10l10-7 10 7M4 9v12h16V9m-10 12v-6h4v6m-2-11v1',
-  health:'M9 3h6v6h6v6h-6v6H9v-6H3V9h6Z',
-  shop:'M5 12v9h14v-9M2 10l3-7h14l3 7q-2 4-5 0-2 4-5 0-2 4-5 0-3 4-5 0Zm8 11v-6h4v6',
-  tree:'m12 2 7 10h-3l5 6H3l5-6H5zM12 18v4',
-  music:'M9 17V5l11-2v12M9 17a3 3 0 1 1-6 0 3 3 0 1 1 6 0m11-2a3 3 0 1 1-6 0 3 3 0 1 1 6 0',
-  hall:'M2 9l10-6 10 6zM5 12v6m7-6v6m7-6v6M2 21h20',
+  career:'M3 7h18v13H3zM8 7V4h8v3M3 12q9 4 18 0m-9 1v3',
   pin:'M12 22Q4 14 4 10a8 8 0 1 1 16 0q0 4-8 12ZM15 10a3 3 0 1 1-6 0 3 3 0 1 1 6 0',
-  links:'m10 13 4-4M8 9 5 12a5 5 0 0 0 7 7l3-3m1-1 3-3a5 5 0 0 0-7-7L9 8'
+  right:'M3 12h18m-7-7 7 7-7 7',left:'M21 12H3m7-7-7 7 7 7',chevron:'m9 6 6 6-6 6',
+  lock:'M5 10h14v11H5zM8 10V7a4 4 0 0 1 8 0v3m-4 5v2',done:'m4 12 5 5L20 6',
+  external:'M13 4h7v7M20 4 9 15M9 5H4v15h15v-5',
+  education:'M2 9l10-6 10 6-10 6zM6 11v6q6 5 12 0v-6m4-2v8',
+  health:'M9 3h6v6h6v6h-6v6H9v-6H3V9h6Z',
+  ai:'M6 6h12v12H6zM10 10h4v4h-4zM9 3v3m6-3v3m-6 12v3m6-3v3M3 9h3m-3 6h3m12-6h3m-3 6h3',
+  robots:'M4 8h16v11H4zM12 8V4m-2 0h4M8 12v1m8-1v1m-7 3h6M2 12v4m20-4v4',
+  return:'M3 12a9 9 0 1 0 3-6L3 9M3 3v6h6m3-2v5l3 2',
+  revision:'M5 22V3q4-2 8 0t8 0v11q-4 2-8 0t-8 0'
 };
-const icon = name => '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + paths[name] + '"/></svg>';
-const key = type => type.split(' ')[0];
-const badge = s => '<span class="badge ' + key(s.type) + '">' + icon(s.type) + '</span>';
-const itemLink = s => '#stop/' + s.id;
-const unitLink = n => '#s' + pad(n);
-const statusClass = s => s.status.split(' ')[0];
-const statusTag = s => '<span class="status ' + statusClass(s) + '">' + s.status + '</span>';
-const numStops = n => n + (n === 1 ? ' stop' : ' stops');
-const fromMap = '<a class="back" href="#map">' + icon('left') + 'World map</a>';
-const fromUnit = '<a class="back" href="#s04">' + icon('left') + 'Sprint 04</a>';
-const roomLink = '<a class="soft" href="#stop/write">' + icon('Write') + 'Writing room</a>';
-let course, sprint, all, state, today, due, next, city, current, selected, memoryOnly = false;
-let lastUnit = 4;
-
-function storageWarning() {
-  memoryOnly = true;
-  $('#warning').textContent = 'Browser storage is unavailable. Progress will last only until you reload this tab.';
-}
+const icon = k => icons[k] ? `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${icons[k]}"/></svg>` : JKIcons.svg(k === 'exams' ? 'write' : k);
+const badge = type => JKIcons.badge(type.split(' ')[0].toLowerCase(),false);
+const portrait = id => `<img class="portrait" src="../shared/kit/characters/${id}.webp" width="52" height="52" alt="">`;
+const closed = `<span class="closed">${icon('lock')}Not open yet</span>`;
+const link = (hash, text, style='jk-btn jk-primary') => `<a class="${style}" href="#${hash}">${text}</a>`;
+const back = (key,title) => link(key,icon('left')+esc(title),'back');
+const stopLink = s => 'stop/'+s.id;
+const all = Object.entries(routes).flatMap(([key,r]) => r.stops.map(s => Object.assign(s,{route:key})));
+const byID = new Map(all.map(s => [s.id,s]));
+const revision = ['s14','s15','s16'].flatMap(k => routes[k].stops);
+const stopsOf = key => key === 'revision' ? revision : routes[key]?.stops || [];
+const open = key => key === 'revision' ? revision.some(s => !s.locked) : routes[key]?.open;
+const available = key => stopsOf(key).filter(s => !s.locked);
+const heading = key => key === 'revision' ? 'Mocks and revision' : routes[key].title;
+const roleOf = id => career(games).find(r => r.id === id);
+const dueFor = s => due.filter(x => x.stop === s);
+const done = s => finished(s,state,games,bank);
+const progress = key => `${available(key).filter(done).length} of ${available(key).length} stops`;
+const currentDate = () => classDay(location.search);
+let storage, state, today, current, games, due, roles, next, fallback;
+let selectedMap = 2;
+const rooms = {};
+function warn(text) { $('#warning').textContent = text; }
+try {
+  storage = localStorage;
+  storage.getItem(SAVE_KEY);
+} catch { warn('Storage is unavailable. Progress lasts only in this tab.'); }
+state = readSave(storage, all, bank);
 function persist() {
-  if (!memoryOnly) try { save(localStorage, state); } catch { storageWarning(); }
+  try { save(storage,state); } catch { warn('Progress could not be saved. Keep this tab open.'); }
 }
-function updateCity() {
-  try { city = cityProgress(localStorage); } catch { city = null; }
-  for (const el of document.querySelectorAll('[data-city]')) el.textContent = cityText();
+function refresh() {
+  today = currentDate();
+  current = activeTerm(today);
+  games = readGames(storage);
+  roles = career(games);
+  due = dueChecks(all,state,bank,today);
+  next = nextStop(stopsOf(current?.key),state,games,bank,due);
+  fallback = !next && routes.review.open && routes.review.stops.find(s => s.game && !s.locked && !done(s));
 }
-function cityText() {
-  return city ? 'Lantern Line City · ' + city.done + ' of 6 jobs finished · ' + city.paid + ' paid'
-    : 'Lantern Line City · No city progress found in this browser.';
+function navigation(key) {
+  const items = [['term','This term','term'],['map','Course map','map'],['checks','Checks','check'],['career','My career','career']];
+  $('#nav').innerHTML = items.map(([id,title,glyph]) => id === 'map' && !flags['course-route'] ?
+    '<span>Course map · Not open yet</span>' :
+    `<a href="#${id}" ${key === id ? 'aria-current="page"' : ''}>${icon(glyph)}${title}${id==='checks' && due.length ? '<b>'+due.length+'</b>':''}</a>`).join('');
+  $('#teacher').href = 'connects.html' + (location.search.includes('today=') ? '?today='+today : '');
 }
-function header() {
-  today = classDay(location.search);
-  due = dueChecks(all, state, today);
-  next = nextStop(sprint.stops, state, today);
-  const total = Object.keys(state.done).length;
-  const title = total >= 30 ? 'Trail guide' : total >= 15 ? 'Navigator' : total >= 5 ? 'Pathfinder' : 'Explorer';
-  $('#rank').textContent = 'Sprint ' + pad(current?.number ?? 4) + ' · ' + title;
-  const stat = (name, n, label) => icon(name) + '<span><b>' + n + '</b> ' + label + '</span>';
-  $('#stats').innerHTML = '<span>' + stat('fire', streak(state.days, today), 'day streak') + '</span><span>' +
-    stat('done', total, total === 1 ? 'stop done' : 'stops done') + '</span><a href="#due" aria-label="Checks due, ' + due.length + '">' + stat('clock', due.length, 'due') + '</a>';
-  $('#next').innerHTML = 'Next stop' + icon('right');
-  $('#next').title = next ? next.title : 'Review your journey';
-  $('#journal').innerHTML = icon('journal') + 'My journey';
-  $('#banner').innerHTML = due.length && location.hash !== '#due' ?
-    '<a class="due-banner" href="#due">' + icon('Check') + due.length + (due.length === 1 ? ' check due' : ' checks due') +
-    '<span>Review now ' + icon('right') + '</span></a>' : '';
+function nextButton() {
+  const s = next || fallback;
+  const target = s ? stopLink(s) : 'checks';
+  const label = due.length ? 'Review due · '+due[0].stop.title :
+    next ? next.title : fallback ? 'Review · '+fallback.title : 'Review calendar';
+  return link(target,`<span>Next stop<small>${esc(label)}</small></span>${icon('right')}`,'jk-btn jk-gold next');
+}
+const pending = 'Course Map sprint pending';
+function mapping(key) {
+  if (key === 'health') return pending;
+  if (key === 'revision') return 'Sprints 14–16';
+  const n = routes[key]?.sprint;
+  return n ? 'Sprint '+pad(n) : '';
+}
+function hero() {
+  const upcoming = plan.find(t => t.start > today);
+  const scene = current || upcoming || plan.at(-1);
+  const label = current ? 'You are here' : upcoming ? 'Up next' : 'After the route';
+  const title = current?.title || (upcoming ? upcoming.title : 'Course review');
+  const note = current ? scene.question : upcoming ? 'The next stop on your route starts '+fmt(upcoming.start)+'.' : 'Revisit your checks and use your game results to practise writing.';
+  const locked = current && !open(current.key);
+  const sub = locked ? closed.replace('Not open yet', (mapping(scene.key) || 'Route')+' · Not open yet') : current && !next ? 'Route finished' : '';
+  return `<section class="hero ${scene.key}"><div class="hero-copy">
+    <div class="eyeline">${icon('pin')}${label} <span>·</span> ${fmt(today)}</div>
+    <h1>${title}</h1><p>${note}</p>
+    <div class="actions">${nextButton()}${sub || (current && !due.length ? link('route/'+scene.key,'View route '+icon('chevron'),'lightlink') : '')}</div>
+  </div><span class="location">${icon('pin')} Bellwater · ${({education:'School',health:'Community Hospital',ai:'AI Lab',robots:'Robot Works'})[scene.key] || 'Harbour'}</span></section>`;
+}
+function timelineRow(t) {
+  const here = current === t;
+  const status = !open(t.key) ? closed : `<small>${progress(t.key)}</small>${icon('chevron')}`;
+  const content = `<span class="pin">${icon(t.key)}</span><span class="date">${t.dates}</span>
+    <span class="topic">${t.title}${t.key==='robots' ? ' <small>Coming</small>':''}
+    ${mapping(t.key) ? '<small>'+mapping(t.key)+'</small>':''}</span>
+    ${here ? '<b class="here">You are here</b>':''}<span class="row-end">${status}</span>`;
+  const attrs = `class="term-row ${here?'active':''}" ${here?'aria-current="step"':''}`;
+  return open(t.key) ? `<li><a ${attrs} href="#route/${t.key}">${content}</a></li>` : `<li><div ${attrs}>${content}</div></li>`;
+}
+function iaCard() {
+  const days = Math.round((Date.parse(finalIA)-Date.parse(today))/86400000);
+  return `<section class="jk-card ia"><div class="pair"><span class="jk-kicker">Alongside your route</span>${icon('revision')}</div>
+    <h2>Inquiry project <span>IA</span></h2><div class="pair"><strong>Final · 12 March</strong>
+    <small>${days>0 ? days+' days left' : days===0 ? 'Due today' : 'Date passed'}</small></div>
+    ${open('ia') ? link('route/ia','Open IA track '+icon('chevron'),'back') : closed}</section>`;
+}
+function careerCard() {
+  const earned = roles.filter(r => r.finished);
+  return `<a class="jk-card career-card" href="#career"><div class="pair"><h2>My career</h2>${icon('right')}</div>
+    <div class="cast">${roles.map(r=>`<span class="${r.finished?'earned':''}">${portrait(r.portrait)}${r.finished ? icon('done') : ''}</span>`).join('')}</div>
+    <strong>${earned.at(-1)?.title || 'Your first Bellwater job'}</strong><small>${earned.length ? earned.length+' of 5 roles · See your evidence' : 'Finish a simulation to collect a line for your writing.'}</small></a>`;
+}
+function termPage() {
+  main.innerHTML = hero()+`<div class="columns term-grid"><section class="jk-card calendar">
+    <div class="section-head pair"><h2>This term</h2><span>January–May 2027</span></div>
+    <ol class="timeline">${plan.map(timelineRow).join('')}</ol>
+    ${!current ? '<p class="fine">You are here · '+fmt(today)+' · No scheduled sprint today.</p>':''}
+    </section><aside class="stack">${iaCard()}${careerCard()}
+    <section class="jk-card review-card"><div class="pair"><h2>Networks review</h2>${badge('Lab')}</div>
+      <p>Revisit the labs, games and eight practice questions.</p>
+      <div class="actions">${open('review') ? link('route/review','Open review '+icon('right'),'back') : closed}
+      ${open('networks') ? link('route/networks','Lesson route','back') : ''}</div></section></aside></div>`;
 }
 const points = [[17,81],[29,70],[44,77],[62,73],[79,78],[90,61],[80,42],[62,46],[44,54],[27,47],[10,41],[22,21],[36,25],[51,17],[66,24],[83,12]];
-const labels = [['Foundations',22,92],['Content districts',65,90],['Practice inquiry',61,36],
-  ['Exam roads',36,40],['The IA mountain',19,10],['Exam roads',56,7],['Summit',91,22]];
-function route() {
-  const path = 'M170 486 Q195 429 290 420 T440 462 Q526 489 620 438 Q705 414 790 468 Q864 490 900 366 Q921 284 800 252 Q726 222 620 276 C555 310 508 329 440 324 S341 277 270 282 Q148 296 100 246 Q54 155 220 126 Q264 116 360 150 Q420 165 510 102 Q590 65 660 144 Q745 191 830 72';
-  return '<div class="island" role="group" aria-label="Route from the harbour to the summit">' +
-    '<svg class="trail" viewBox="0 0 1000 600" preserveAspectRatio="none" aria-hidden="true">' +
-    '<path d="' + path + '" stroke="#143d38" opacity=".8" stroke-width="10"/><path d="' + path +
-    '" stroke="#fff1bf" stroke-width="6" stroke-dasharray="5 9"/></svg>' +
-    labels.map(([title,x,y]) => `<span class="region" style="left:${x}%;top:${y}%">${title}</span>`).join('') +
-    course.map((s,i) => `<a class="node ${statusClass(s)}" data-sprint="${s.number}" href="${unitLink(s.number)}"
-      style="left:${points[i][0]}%;top:${points[i][1]}%" aria-label="Sprint ${pad(s.number)} · ${esc(s.title)} · ${s.id} · ${s.status} · ${numStops(s.count)}"
-      ${s.number === 4 ? 'aria-current="step"' : ''}>${pad(s.number)}</a>`).join('') + '</div>';
-}
-function placeList(n) {
-  if (!places[n]) return '';
-  const stops = course[n-1].stops;
-  return '<div class="places">' + places[n].map(([glyph,ctx,place], i) => {
-    const stop = n === 4 ? stops.find(s => i ? s.city : s.id === 'write') : stops[i];
-    return `<div>${icon(glyph)}<a href="${itemLink(stop)}">${place} <small>· ${ctx}</small></a>${icon('chevron')}</div>`;
-  }).join('') + '</div>';
-}
-function preview(s, showButton = true) {
-  const n = s.number, [x,y] = points[n-1];
-  const note = n === 4 ? '5 lesson pages, 8 videos, labs, games and timed writing. L2 has practice only.'
-    : s.count ? s.stops.map(o => esc(o.title)).join(' · ') : 'The outline is ready. Activities are still to come.';
-  return `<div class="postcard" style="--x:${x}%;--y:${y}%"><span>Sprint ${pad(n)}</span></div>
-    <div class="pad"><div class="pair">${statusTag(s)} <small>${s.id} · ${numStops(s.count)}</small></div>
-    <h2>${esc(s.title)}</h2><p>${esc(s.brief)}</p>${placeList(n)}
-    <p class="inventory">${note}</p>
-    ${showButton ? `<a class="primary wide" href="${unitLink(n)}">${s.count ? 'Open sprint ' + pad(n) : 'View outline'}${icon('right')}</a>` : ''}</div>`;
-}
-function mapPage(list) {
-  const legend = '<div class="legend"><span class="Built">Built</span><span class="Partly">Partly built</span><span class="Planned">Planned</span></div>';
-  main.innerHTML = `<div class="toolbar"><h1>World map</h1><div class="switch">
-    <a href="#map" ${list ? '' : 'aria-current="page"'}>${icon('map')}Map</a>
-    <a href="#list" ${list ? 'aria-current="page"' : ''}>${icon('list')}List</a></div>
-    ${legend}</div><div class="world">
-    ${list ? '<div class="catalogue panel">' + course.map(s => `<a href="${unitLink(s.number)}" data-sprint="${s.number}">
-    <strong>${pad(s.number)}</strong><span><small>${s.area}</small>${esc(s.title)}</span>${statusTag(s)}${icon('chevron')}</a>`).join('') + '</div>' : route()}
-    <aside class="panel preview" id="preview" aria-label="Sprint preview">${preview(course[lastUnit-1])}</aside></div>`;
-  const show = el => {
-    const n = Number(el.dataset.sprint);
-    $('#preview').innerHTML = preview(course[n-1]);
-    for (const node of main.querySelectorAll('[data-sprint]')) node.classList.toggle('selected', node === el);
-  };
-  for (const el of main.querySelectorAll('[data-sprint]')) {
-    el.addEventListener('pointerenter', () => show(el));
-    el.addEventListener('focus', () => show(el));
+const labels = [['Foundations',22,92],['Content districts',65,90],['Practice inquiry',61,36],['Exam roads',36,40],['The IA mountain',19,10],['Exam roads',56,7],['Summit',91,22]];
+const trail = 'M170 486 Q195 429 290 420 T440 462 Q526 489 620 438 Q705 414 790 468 Q864 490 900 366 Q921 284 800 252 Q726 222 620 276 C555 310 508 329 440 324 S341 277 270 282 Q148 296 100 246 Q54 155 220 126 Q264 116 360 150 Q420 165 510 102 Q590 65 660 144 Q745 191 830 72';
+function mapPage() {
+  if (!flags['course-route']) return unavailable();
+  const caption = s => 'Sprint '+pad(s.number)+' · '+s.title+' · '+(s.open?'Open':'Not open yet');
+  main.innerHTML = `<div class="titlebar"><h1>Course map</h1><small>16 sprints · Choose a pin to see the route</small></div>
+    <div class="columns world"><div class="island">
+    <img src="art/bellwater.webp" loading="lazy" width="1536" height="1024" alt="Bellwater, from the harbour to the summit">
+    <svg class="trail" viewBox="0 0 1000 600" preserveAspectRatio="none" aria-hidden="true"><path d="${trail}" stroke="#153d3e" stroke-width="10"/><path d="${trail}" stroke="#fff0cd" stroke-width="6" stroke-dasharray="5 9"/></svg>
+    ${labels.map(([name,x,y])=>`<span class="region" style="left:${x}%;top:${y}%">${name}</span>`).join('')}
+    ${course.map((s,i)=>`<button class="node ${s.open?'released':''}" style="left:${points[i][0]}%;top:${points[i][1]}%" aria-label="${esc(caption(s))}" data-pin="${s.number}">${pad(s.number)}${s.open?'':icon('lock')}</button>`).join('')}
+    </div><aside id="preview" class="jk-card" aria-live="polite"></aside></div>
+    <h2 class="subhead">All sprints</h2><div class="catalogue">${course.map(s=>{
+      const label = '<b>'+pad(s.number)+'</b><span>'+esc(s.title)+'</span>'+(s.open?icon('chevron'):closed);
+      return s.open ? link('s'+pad(s.number),label,'catalog-row') : '<div class="catalog-row">'+label+'</div>';
+    }).join('')}</div>`;
+  const pins = [...main.querySelectorAll('[data-pin]')];
+  function preview(n) {
+    selectedMap = n;
+    const s = course[n-1];
+    pins.forEach(b => b.setAttribute('aria-pressed', Number(b.dataset.pin)===n));
+    $('#preview').innerHTML = `<span class="jk-kicker">Sprint ${pad(n)} · ${s.id}</span><h2>${esc(s.title)}</h2><p>${esc(s.brief)}</p>
+      ${s.open ? s.routes.map(k => link('route/'+k,(s.routes.length>1 ? heading(k) : 'Open sprint')+' '+icon('right'))).join('') : closed}`;
   }
+  pins.forEach(b => { b.onclick = () => preview(Number(b.dataset.pin)); b.onfocus = b.onclick; });
+  preview(selectedMap);
 }
-function stateName(s) {
-  if (s.locked) return 'Locked';
-  if (due.includes(s)) return 'Due again';
-  if (state.done[s.id]) return 'Done';
-  return next === s ? 'Next' : 'Open';
+function status(s) {
+  const g = gameState(s,games);
+  if (s.locked) return closed;
+  if (dueFor(s).length) return '<strong>Due again</strong>';
+  if (done(s)) return icon('done')+(g?.finished ? 'Finished' : 'Done');
+  if (g?.started) return 'Started';
+  if (s.coming) return 'Coming';
+  return s === next ? 'Next '+icon('chevron') : icon('chevron');
 }
 function row(s) {
-  const status = stateName(s);
-  const label = status === 'Open' ? icon('chevron') : status === 'Done' ? icon('check') + 'Done' :
-    status === 'Locked' ? icon('lock') + 'Locked' : status;
-  return `<a class="stop ${key(status)}" href="${itemLink(s)}" ${selected === s ? 'aria-current="step"' : ''}>
-    ${badge(s)}<span><small>${s.type}</small>${esc(s.title)}</span><b>${label}</b></a>`;
+  const g = gameState(s,games);
+  const content = `${badge(s.type)}<span class="topic"><small>${s.type}${s.coming?' · Coming':''}</small>${esc(s.title)}
+    ${!s.locked && g?.started && g.detail ? '<small>'+esc(g.detail)+'</small>' : ''}</span><span class="row-end">${status(s)}</span>`;
+  return s.locked ? `<div class="stop">${content}</div>` : link(stopLink(s),content,'stop'+(s===next?' active':''));
 }
-function previewPage(s) {
-  main.innerHTML = `<div class="toolbar">${fromMap}<span class="eyebrow">${s.area}</span></div>
-    <div class="unit"><aside class="panel summary">${preview(s, false)}</aside>
-    <section class="panel pad"><span class="eyebrow">Sprint ${pad(s.number)} · ${s.status}</span>
-      <h1>${s.count ? 'Available practice' : 'Sprint outline'}</h1>
-      <p>${esc(s.new_learning)}</p><div class="rows">${s.stops.map(row).join('')}</div>
-      ${s.count ? '<p class="fine">These pages cover part of this sprint. The full route is still being built.</p>' : ''}
-      <a class="soft" href="#s04">Go to sprint 04 ${icon('right')}</a></section></div>`;
+function routePage(key) {
+  if (!open(key)) return unavailable();
+  const items = stopsOf(key);
+  const groups = Object.groupBy(items,s => key==='revision' ? heading(s.route) : s.group || 'Route');
+  const focus = items.find(s => !s.locked && !done(s));
+  const n = routes[key]?.sprint;
+  const here = current?.key === key;
+  const summary = n ? course[n-1].brief : plan.find(t=>t.key===key)?.question;
+  const guide = key==='review' ? 'Practise the route of a message, from your device to a server. Then try the questions from memory.' :
+    plan.find(t=>t.key===key)?.question || summary || 'Check your sources and bring your own work to class.';
+  main.innerHTML = `${back(here || !n || ['education','ai','robots'].includes(key) ? 'term':'map',here || !n || ['education','ai','robots'].includes(key) ? 'This term':'Course map')}
+    <div class="columns"><section class="jk-card route"><div class="section-head">
+    <span class="jk-kicker">${here?'You are here · ':''}${mapping(key) || 'Bellwater'}${n?' · '+course[n-1].id:''}</span>
+    <h1>${esc(heading(key))}</h1><div class="meter"><progress value="${available(key).filter(done).length}" max="${available(key).length || 1}" aria-label="Route progress"></progress>${progress(key)}</div></div>
+    ${Object.entries(groups).map(([title,stops]) => title==='Route'?stops.map(row).join('') :
+       `<details ${stops.includes(focus)||stops.some(s=>dueFor(s).length)?'open':''}><summary>${esc(title)} · ${stops.filter(s=>!s.locked&&done(s)).length}/${stops.filter(s=>!s.locked).length}</summary>${stops.map(row).join('')}</details>`).join('')}
+    </section><aside class="stack"><section class="jk-card guide"><div class="scenery ${key}"></div><div class="inset">
+    <div class="mentor">${portrait('mags')}<span><b>Mags</b><small>Field mentor</small></span></div><h2>${esc(guide)}</h2>
+    ${nextButton()}${!here&&!due.length?'<small>Next stop follows this term’s calendar.</small>':''}</div></section>
+    ${key==='networks'&&open('review') ? link('stop/networks-check','Try the Networks check','jk-btn jk-soft'):''}
+    ${key==='review'&&open('networks') ? link('route/networks','Open Networks lessons','jk-btn jk-soft'):''}
+    ${careerCard()}</aside></div>`;
 }
-function unitPage(s) {
-  const n = s.stops.filter(o => state.done[o.id]).length;
-  const activeGroup = selected?.group || next?.group || 'L1';
-  const groups = s.groups.map(g => {
-    const stops = s.stops.filter(o => o.group === g.label);
-    const done = stops.filter(o => state.done[o.id]).length;
-    return `<details class="lesson" ${activeGroup === g.label ? 'open' : ''}>
-      <summary><span class="lesson-id">${g.label}</span><span>${esc(g.title)}</span>
-      <small>${done}/${stops.filter(o => !o.locked).length}</small>${icon('chevron')}</summary>
-      ${g.label === 'L2' ? '<p class="gap">The lesson isn’t posted yet. Try these network jobs.</p>' : ''}
-      <div class="rows">${stops.map(row).join('')}</div></details>`;
-  }).join('');
-  main.innerHTML = `<div class="toolbar">${fromMap}<span class="eyebrow">Sprint 04 · 3.4 Networks</span>${roomLink}</div>
-    <div class="unit"><section><h1>${esc(s.title)}</h1><div class="progress"><progress max="${s.count}" value="${n}" aria-label="Sprint progress"></progress>
-    <span>${n} of ${s.count} done</span></div><div class="lessons">${groups}</div></section>
-    ${selected ? stopPanel(selected) : `<aside class="panel summary"><div class="postcard"><span>Bellwater School</span></div>
-    <div class="pad"><span class="eyebrow">Your route</span><h2>Follow a message</h2>
-    <p>How does a message get from your school to the internet? Trace its path, then fix a network at a clinic.</p>
-    ${placeList(4)}<p class="fine" data-city>${cityText()}</p>
-    <a class="primary wide" href="${next ? itemLink(next) : '#due'}">${next ? 'Continue to ' + next.group : 'Check your reviews'}${icon('right')}</a></div></aside>`}
-    </div>`;
-}
-function stopPanel(s) {
-  const dates = schedule(state, s);
-  const check = s.type === 'Check';
-  const label = {Watch:'Watch on YouTube', Learn:'Open resource', Check:'Open lesson Form', Game:'Play game',
-    Lab:'Open lab', Case:'Read case', 'Show it':'Open assessment', Write:'Open practice'}[s.type];
-  return `<aside class="panel detail" tabindex="-1" aria-label="Selected stop"><div class="pad">
-    <div class="pair"><span class="type">${badge(s)}${s.group} · ${s.type}</span><span class="tag">${stateName(s)}</span></div>
-    <h2>${esc(s.title)}</h2><p>${esc(s.note || 'Open the course page to try this activity.')}</p>
-    ${s.locked ? '<a class="soft" href="#s04">Back to the route</a>' : `
-    ${s.security ? '<p class="reminder">Do page 1 of your teacher’s lab Form first. Finish it after the lab.</p>' : ''}
-    ${s.city ? `<p class="reminder" data-city>${cityText()}</p><details class="jobs"><summary>Six jobs in the city</summary><ol>${jobs.slice(0,6).map(j => '<li>' + esc(j.title) + '</li>').join('')}</ol></details>` : ''}
-    <a class="primary wide" href="${esc(s.href)}" target="_blank" rel="noopener noreferrer">${s.pdf ? 'Open workbook' : label}${icon('external')}</a>
-    ${s.pdf ? `<a class="pdf" href="${esc(s.pdf)}" target="_blank" rel="noopener noreferrer">Print PDF ${icon('external')}</a>` : ''}
-    <p class="fine">Opens in a new tab. Come back here to tick it off.</p>
-    ${check ? `<label class="sent"><input type="checkbox" id="sent" ${state.sent[s.id] ? 'checked' : ''}> I submitted this Form to my teacher</label>
-      <p class="fine">Your own note. This page can’t check or send a Form.</p>
-      <div class="schedule">${dates.length ? 'Review on ' + dates.map(fmt).join(' · ') : state.done[s.id] ? 'All three reviews are done.' : 'Review 2, 7 and 30 days after you finish.'}</div>` : ''}
-    ${markButton(s)}`}</div></aside>`;
+function unavailable() { main.innerHTML = `<section class="jk-card reader"><h1>Not open yet</h1>${back('term','This term')}</section>`; }
+function go(to) {
+  if (location.hash === '#'+to) render();
+  else location.hash = to;
 }
 function markButton(s) {
-  return state.done[s.id] && !due.includes(s) ?
-    `<p class="finished">${icon('check')}Done · ${fmt(state.done[s.id])}</p>` :
-    `<button class="soft wide" id="finish">${icon('check')}Mark done</button>`;
+  return gameState(s,games)?.finished ? '<strong>Finished in the game</strong>' :
+    `<button id="finish" class="jk-btn jk-soft">${state.done[s.id]?'Undo my tick':'Mark done'} ${icon('done')}</button>`;
 }
-function duePage() {
-  const pending = all.filter(s => schedule(state,s).length && !due.includes(s));
-  main.innerHTML = `<div class="toolbar">${fromMap}${fromUnit}</div>
-    <section class="reader panel pad"><span class="eyebrow">Review · ${fmt(today)}</span>
-    <h1>${due.length === 1 ? '1 check due' : due.length + ' checks due'}</h1>
-    <p>Recall what you learned before opening each Form. Tick it off after you practise.</p>
-    <div class="rows">${due.map(row).join('')}</div>
-    <h2>Coming up</h2>${pending.map(s => `<a class="pair review" href="${itemLink(s)}">${s.title}<strong>${fmt(schedule(state,s)[0])}</strong></a>`).join('') || '<p>No other reviews scheduled.</p>'}
-    <p class="fine">Each check comes back 2, 7 and 30 days after you first finish it.</p></section>`;
+function bindMark(s) {
+  if (!$('#finish')) return;
+  $('#finish').onclick = () => {
+    if (state.done[s.id]) delete state.done[s.id];
+    else state.done[s.id] = currentDate();
+    persist();
+    go('route/'+s.route);
+  };
 }
-
-// The writing and its timer live only in this open page, even when visiting the map.
-const room = {minutes: 20, end: 0, draft: ''};
-const cues = [
-  ['Mechanism', 'How does the network carry the video?', t => /\b(bandwidth|capacity|congestion|packets?|priority queue|queuing|router|traffic shaping|prioriti[sz]ation)\b/.test(t)],
-  ['Evidence', 'Use a figure from the school trial.', t => /\b(12|3|4|9|twelve|three|four|nine)\b/.test(t)],
-  ['Stakeholders', 'Which two groups are affected?', t => [/students?|pupils?|learners?/,/teachers?|educators?/,/parents?|families/,/staff|technicians?|administrators?/].filter(re => re.test(t)).length >= 2],
-  ['Impact', 'Who feels a change right away?', t => /\b(freez\w*|froze|stall\w*|wait\w*|delay\w*|slow\w*|miss\w*|interrupt\w*|faster|longer|less often)\b/.test(t)],
-  ['Implication', 'What could change over time?', t => /\b(over time|long term|eventually|in future|in the future|could lead|may lead|might lead|inequality|widen\w*|across a term|in the long run)\b/.test(t)],
-  ['Justified judgement', 'Weigh the trade-off. When is it worth it?', t => /\b(should|justified|worth|on balance|to a \w+ extent|recommend)\b/.test(t) && /\b(because|provided|only if|as long as|since|outweigh\w*)\b/.test(t)]
-];
-function coach() {
-  const t = room.draft.toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
-  $('#nudges').innerHTML = cues.map(([title, tip, match]) => {
-    const found = match(t);
-    return `<li class="${found ? 'found' : ''}"><span>${found ? icon('check') : ''}</span>
-      <div><strong>${title}</strong>${found ? '<small>Word cue found</small>' : ''}<p>${tip}</p></div></li>`;
+const crumb = s => back('route/'+s.route, heading(s.route));
+function stopPage(s) {
+  if (!s || s.locked) return unavailable();
+  if (s.quiz) return quizPage(s);
+  if (s.writing) return writePage(s);
+  const g = gameState(s,games);
+  const live = !!s.href;
+  const action = {Watch:'Watch on YouTube',Lab:'Open lab',Game:'Play game',Check:'Open lesson Form',Case:'Open case',Learn:'Open resource',Write:'Open practice','Show it':'Open assignment'}[s.type];
+  const lesson = s.lesson ? lessons[s.lesson].map(([title,text])=>`<section><h2>${title}</h2><p>${text}</p></section>`).join('') : '';
+  main.innerHTML = `<div class="reader">${crumb(s)}<article class="jk-panel"><div class="pair">${JKIcons.badge(s.type.split(' ')[0].toLowerCase(),true)}<span class="row-end">${status(s)}</span></div>
+    <h1>${esc(s.title)}</h1>${lesson}${s.note?'<p>'+esc(s.note)+'</p>':''}
+    ${g?.detail?'<p class="jk-ican">'+esc(g.detail)+'</p>':''}
+    ${live ? `<div class="actions"><a class="jk-btn jk-primary" href="${esc(s.href)}" target="_blank" rel="noopener noreferrer">${s.pdf?'Open workbook':action}${icon('external')}</a>
+    ${s.pdf?`<a href="${esc(s.pdf)}" target="_blank" rel="noopener noreferrer">Print PDF</a>`:''}</div>
+    <p class="fine">Opens in a new tab. Return here when you finish. Your own tick stays separate from the activity’s save.</p>` : ''}
+    ${s.type==='Check' ? `<label><input type="checkbox" id="sent" ${state.sent[s.id]?'checked':''}> I submitted the lesson Form in Google</label><p class="fine">Your own note. Google holds the receipt.</p>` : ''}
+    <div class="actions finish">${markButton(s)}${done(s) ? link('route/'+s.route,'Back to route '+icon('right')):''}</div>
+    </article></div>`;
+  if ($('#sent')) $('#sent').onchange = e => {
+    if (e.target.checked) state.sent[s.id] = currentDate();
+    else delete state.sent[s.id];
+    persist();
+  };
+  bindMark(s);
+}
+const quizNames = {education:'Education',health:'Health',ai:'AI',networks:'Networks'};
+function reviewDates(s) {
+  return [...new Set(bank[s.quiz].flatMap(q => schedule(state.cards[q.id])))].sort();
+}
+function checksPage() {
+  const quizzes = all.filter(s=>s.quiz).sort((a,b)=>dueFor(b).length-dueFor(a).length);
+  main.innerHTML = `<section class="reader jk-panel"><span class="jk-kicker">Retrieval practice · ${fmt(today)}</span>
+    <h1>${due.length ? due.length+' question'+(due.length===1?'':'s')+' due' : 'No checks due today'}</h1>
+    <p>Practice only. Never a mark. Each question returns after 2, 7 and 30 days. Miss one and it comes back tomorrow, too.</p>
+    ${quizzes.map(s=>{
+      const n = dueFor(s).length;
+      const dates = reviewDates(s);
+      const count = bank[s.quiz].filter(q => state.cards[q.id]).length;
+      const label = n ? n+' due' : count ? 'Practise' : 'Start';
+      const text = `${badge('Check')}<span class="topic">${quizNames[s.quiz]}<small>${count} of 8 tried</small>
+      ${!s.locked && dates.length ? '<small>Review · '+dates.map(fmt).join(' · ')+'</small>':''}</span><span class="row-end">${s.locked ? closed : label+icon('chevron')}</span>`;
+      return s.locked ? '<div class="stop">'+text+'</div>' : link(stopLink(s),text,'stop'+(n?' active':''));
+    }).join('')}</section>`;
+}
+function quizPage(s) {
+  const pending = dueFor(s).map(x=>x.question);
+  const remaining = bank[s.quiz].filter(q => !state.cards[q.id]);
+  const questions = pending.length ? pending : remaining.length ? remaining : bank[s.quiz];
+  let i = 0;
+  function show() {
+    const q = questions[i];
+    main.innerHTML = `<div class="reader">${crumb(s)}
+      <article class="jk-panel quiz"><div class="pair">${JKIcons.badge('check',true)}
+      <span class="jk-kicker">${pending.length?'Review due · ':''}${quizNames[s.quiz]} · ${i+1} of ${questions.length}</span></div>
+      <progress value="${i+1}" max="${questions.length}" aria-label="Question number"></progress>
+      <h1 tabindex="-1">${esc(q.ask)}</h1><div class="choices">${q.choices.map((a,j)=>`<button class="jk-choice" data-choice="${j}"><b>${'ABC'[j]}</b>${esc(a)}</button>`).join('')}</div>
+      <div id="why" role="status"></div><div id="continue"></div>
+      <p class="fine">Practice only. Never a mark. Reviews come back at 2, 7 and 30 days. Missed questions return tomorrow.</p></article></div>`;
+    if (i) $('h1').focus();
+    const choices = [...main.querySelectorAll('[data-choice]')];
+    choices.forEach((button,j) => button.onclick = () => {
+      const right = q.right === j;
+      answer(state,q.id,right,currentDate());
+      if (done(s)) state.done[s.id] ||= currentDate();
+      persist();
+      refresh();
+      navigation('checks');
+      choices.forEach((b,k)=>{
+        b.disabled = true;
+        if (k === q.right) { b.classList.add('correct'); b.insertAdjacentHTML('beforeend',icon('done')+' Correct'); }
+        if (k === j && !right) { b.classList.add('miss'); b.insertAdjacentHTML('beforeend',' · Your choice'); }
+      });
+      const again = schedule(state.cards[q.id])[0];
+      $('#why').innerHTML = `<p class="jk-fb ${right?'ok':'no'}"><strong>${right?'That’s right.':'Try this again tomorrow.'}</strong> ${esc(q.why)}</p>`;
+      $('#continue').innerHTML = `<div class="pair"><small>${again ? 'Next review · '+fmt(again) : 'Scheduled reviews complete'}</small>
+        <button class="jk-btn jk-primary" id="continue-quiz">${i+1<questions.length?'Next question':'Finish check'} ${icon('right')}</button></div>`;
+      $('#continue-quiz').onclick = () => {
+        if (++i<questions.length) show();
+        else go(pending.length?'checks':'route/'+s.route);
+      };
+      $('#continue-quiz').focus({preventScroll:true});
+      $('#continue-quiz').scrollIntoView({block:'nearest'});
+    });
+  }
+  show();
+}
+function coach(p, text) {
+  const prompts = [
+    ['Mechanism',p.mechanism,/link|bandwidth|model|train|label|queue|video|internet|device|recording|priorit|broadband/],
+    ['Evidence',p.evidence,/\d|source [a-d]|survey|report|pilot/],
+    ['Stakeholders','Name the people who gain or lose.',/famil|household|patient|clinic|nurse|staff|student|worker|applicant|teacher|union|plant/],
+    ['Impact','Who feels the first change? How?',/wait|help|miss|los[et]|lost|save|faster|fail|delay|reach|reject|exclude|access/],
+    ...(p.comparison ? [
+      ['Similarity','Connect a shared finding to both sources.',/both|similarly|agree|in common/],
+      ['Difference','Why might their methods give different results?',/whereas|unlike|however|differ|contrast|while/]
+    ] : [
+      ['Implication','What could change over time?',/over time|long.term|later|future|could lead|eventually|next year|across a term/],
+      ['Judgement','Weigh a trade-off and justify a condition.',/because|only if|provided|unless|outweigh|as long as/]
+    ])
+  ];
+  $('#nudges').innerHTML = prompts.map(([title,note,re]) => {
+    const found = re.test(text.toLowerCase());
+    return `<li><b>${title}</b>${found ? '<small> · Word cue found</small>' : ''}<p>${note}</p></li>`;
   }).join('');
 }
 function tick() {
-  if (!$('#time')) return;
-  const secs = room.end ? Math.max(0, Math.ceil((room.end - Date.now()) / 1000)) : room.minutes * 60;
-  $('#time').textContent = pad(Math.floor(secs / 60)) + ':' + pad(secs % 60);
+  const room = rooms[$('#draft')?.dataset.room];
+  if (!room) return;
+  const secs = room.end ? Math.max(0,Math.ceil((room.end-Date.now())/1000)) : room.minutes*60;
+  $('#time').textContent = pad(Math.floor(secs/60))+':'+pad(secs%60);
   if (room.end && !secs && !$('#draft').readOnly) {
     $('#draft').readOnly = true;
-    $('#clock-note').textContent = 'Time’s up. Read your work or start another round to keep writing.';
-    $('#start').textContent = 'New round';
+    $('#evidence').disabled = true;
+    $('#clock-note').textContent = 'Time’s up. Start another round to keep writing.';
+    $('#timer').textContent = 'New round';
   }
 }
-function writePage() {
-  main.innerHTML = `<div class="toolbar">${fromUnit}<span class="eyebrow">Writing room · Paper 1 practice</span><span class="alignment">ALIGNMENT PENDING</span></div>
-    <div class="writing"><section class="panel pad">
-      <h1>Who gets the bandwidth?</h1>
-      <p>In a school trial, the router gave live lessons first use of a busy link. Video freezes fell from 12 to 3 per class. Average file upload time rose from 4 to 9 minutes.</p>
-      <p class="prompt"><strong>Evaluate</strong> the extent to which the school should give live lessons priority over other network traffic.</p>
-      <div class="timer"><output id="time" role="timer" aria-label="Time remaining"></output>
-        <div class="switch" aria-label="Minutes" role="group">${[10,20,40].map(m => `<button data-min="${m}" aria-pressed="${m===room.minutes}" ${room.end ? 'disabled' : ''}>${m} min</button>`).join('')}</div>
-        <button class="primary" id="start">${room.end ? 'Reset timer' : 'Start timer'}</button></div>
-      <span id="clock-note" role="status"></span>
-      <label class="sr" for="draft">Your practice response</label>
-      <textarea id="draft" placeholder="Write your response here…" rows="7" autocomplete="off" spellcheck="false"></textarea>
-      <p class="fine">Made-up school trial. Your draft clears when you reload or leave this page.</p>
-      <div class="actions"><button id="form-preview" class="primary" aria-expanded="false" aria-controls="form-panel">Send to my teacher ${icon('chevron')}</button>${markButton(selected)}</div>
-      <section id="form-panel" hidden tabindex="-1"><span class="eyebrow">Google Forms · Preview</span>
-        <h2>Form to be made: Paper 1 practice log</h2><p>Sending is off in this sketch. Your writing stays here.</p>
-        <button class="primary" disabled>Send to my teacher</button></section>
-    </section><aside class="panel pad coach"><span class="eyebrow">${icon('Write')} Live coaching</span>
-      <h2>Check your argument</h2><p class="fine">These hints spot words. You decide if your reasoning works.</p><ul id="nudges"></ul></aside></div>`;
-  $('#draft').value = room.draft;
-  $('#draft').oninput = e => { room.draft = e.target.value; coach(); };
+function writePage(s) {
+  const p = prompts[s.writing];
+  const room = rooms[s.id] ||= {minutes:p.minutes,end:0,draft:''};
+  const role = roleOf(p.job);
+  const quote = role?.finished && role.line;
+  main.innerHTML = `${crumb(s)}<div class="columns writing"><article class="jk-panel">
+    <span class="jk-kicker">Writing room · ${p.format}</span><h1>${p.title}</h1>
+    <p><strong>Fictional practice.</strong> ${p.context}</p>
+    ${p.sources ? '<div class="sources">'+p.sources.map((v,i)=>'<p><b>Source '+'ABCD'[i]+'</b> · '+v+'</p>').join('')+'</div>':''}
+    <p class="jk-question">${p.ask}</p>
+    <div class="actions timer"><output id="time" role="timer" aria-label="Time remaining"></output>
+    <div class="mins" role="group" aria-label="Minutes">${[10,20,40].map(n=>`<button data-min="${n}" aria-pressed="${n===room.minutes}" ${room.end?'disabled':''}>${n} min</button>`).join('')}</div>
+    <button class="jk-btn jk-primary" id="timer">${room.end?'Reset timer':'Start timer'}</button></div>
+    <div id="clock-note" role="status"></div>
+    <label for="draft">Your response</label><textarea id="draft" data-room="${s.id}" rows="7" autocomplete="off" spellcheck="false" placeholder="Write here. Leave out names and personal details."></textarea>
+    <div class="actions"><button class="jk-btn jk-soft" id="evidence" ${quote?'':'disabled'}>Use your game evidence</button>
+      <button class="jk-btn jk-soft" id="copy">Copy draft</button><span id="copied" role="status"></span></div>
+    <p class="fine">${quote ? 'Use your simulation as an example. Distinguish it from the source evidence.' : esc(role.goal)+' Then you can insert your own result.'} Copy before leaving. Reloading clears your draft.</p>
+    <div class="actions"><button class="jk-btn jk-primary" disabled>Send to my teacher</button>${markButton(s)}</div>
+    <small>The writing Form isn’t open. Nothing is sent.</small></article>
+    <aside class="jk-card coach"><div class="mentor">${portrait('mags')}<h2>Check your argument</h2></div>
+    <p>These hints look for words. You decide whether your reasoning works. No marks.</p>
+    <ul id="nudges"></ul></aside></div>`;
+  const draft = $('#draft');
+  draft.value = room.draft;
+  draft.oninput = () => { room.draft = draft.value; coach(p,room.draft); };
+  $('#evidence').onclick = () => {
+    const pos = draft.selectionEnd;
+    draft.setRangeText((pos ? '\n' : '')+'Bellwater simulation · '+quote+'\n',pos,pos,'end');
+    draft.oninput();
+    draft.focus();
+  };
+  $('#copy').onclick = async () => {
+    try { await navigator.clipboard.writeText(draft.value); $('#copied').textContent='Draft copied.'; }
+    catch { draft.select(); $('#copied').textContent='Press Ctrl+C or Command+C.'; }
+  };
   for (const b of main.querySelectorAll('[data-min]')) b.onclick = () => {
     room.minutes = Number(b.dataset.min);
-    for (const other of main.querySelectorAll('[data-min]')) other.setAttribute('aria-pressed', other === b);
+    main.querySelectorAll('[data-min]').forEach(other => other.setAttribute('aria-pressed',other===b));
     tick();
   };
-  $('#start').onclick = () => {
-    const running = room.end > Date.now();
-    room.end = running ? 0 : Date.now() + room.minutes * 60000;
-    writePage();
-    $(running ? '#start' : '#draft').focus();
+  $('#timer').onclick = () => {
+    room.end = room.end>Date.now() ? 0 : Date.now()+room.minutes*60000;
+    writePage(s);
+    $(room.end?'#draft':'#timer').focus();
   };
-  $('#form-preview').onclick = e => {
-    const panel = $('#form-panel');
-    panel.hidden = !panel.hidden;
-    e.currentTarget.setAttribute('aria-expanded', !panel.hidden);
-    if (!panel.hidden) { panel.focus(); panel.scrollIntoView({block:'nearest'}); }
-  };
-  coach();
+  coach(p,room.draft);
+  bindMark(s);
   tick();
 }
-setInterval(tick, 500);
-
-function journal() {
-  const done = all.filter(s => state.done[s.id]);
-  const sent = all.filter(s => state.sent[s.id]);
-  const links = (set, dates) => set.map(s => `<a class="pair review" href="${itemLink(s)}"><span>${s.group} · ${esc(s.title)}</span><small>${fmt(dates[s.id])}</small></a>`).join('');
-  log.innerHTML = `<div class="pair"><h2 id="journal-title">My journey</h2><button class="soft" id="close" aria-label="Close my journey">${icon('close')}</button></div>
-    <p class="fine">Your own record in this browser. Progress is never a mark.</p>
-    <h3>Due again · ${due.length}</h3>${due.map(row).join('') || '<p>No checks due today.</p>'}
-    <a class="review" href="#due">See review dates ${icon('right')}</a>
-    <h3>Sent to my teacher</h3>${links(sent, state.sent) || '<p>No lesson Forms marked as sent.</p>'}
-    ${city?.sent ? '<p>' + city.sent + ' city job logs marked as sent.</p>' : ''}
-    <p class="fine">Self-reported only. Google Forms holds the answers.</p>
-    <h3>Stops done · ${done.length}</h3><p data-city>${cityText()}</p>
-    ${links(done, state.done)}
-    <button class="soft reset" id="reset">Reset journey</button>`;
-  $('#close').onclick = () => log.close();
+function careerPage() {
+  main.innerHTML = `<div class="titlebar"><h1>My career</h1>${back('term','This term')}</div>
+    <div class="columns"><section class="jk-card records"><h2>Bellwater jobs</h2><p>Finish a simulation here to collect a line you can use in your writing.</p>
+    ${roles.map(r=>{
+      const target = all.find(s=>s.game===r.id&&!s.locked&&!done(s)) || all.find(s=>s.game===r.id&&!s.locked);
+      const status = r.finished?'Finished':r.started?'Started':r.id==='robot-works'?'Coming':'Not started';
+      return `<article class="role">${portrait(r.portrait)}<div><div class="pair"><h3>${r.title}</h3><small>${status}</small></div>
+        ${r.line?'<blockquote>“'+esc(r.line)+'”</blockquote>':'<p>'+r.goal+'</p>'}
+        ${r.detail?'<small>'+esc(r.detail)+'</small>':''}
+        ${target?link(stopLink(target),r.finished?'Revisit':'Open stop','back'):closed}</div></article>`;
+    }).join('')}</section><aside class="stack"><div class="jk-card"><div id="crew" class="scenery"></div>
+    <h2>Your field notes</h2><p>These lines come from game saves in this browser. They describe a simulation. Use real sources for claims about the world.</p>
+    <p class="fine">Only Google Forms holds your hand-in. City logs marked as sent are your own confirmations.</p></div>
+    <div class="jk-card"><h2>My Journey</h2><p>${all.filter(s=>!s.locked && done(s)).length} open stops finished · ${due.length} questions due</p>
+    <button id="reset" class="jk-btn jk-soft">Reset Journey progress</button><small>Game saves and Google Forms stay as they are.</small></div></aside></div>`;
   $('#reset').onclick = () => {
-    if (!confirm('Clear your Journey ticks, reviews, streak and open draft? Lantern Line and Google Forms will stay as they are.')) return;
-    try { localStorage.removeItem(SAVE_KEY); memoryOnly = false; $('#warning').textContent = ''; } catch { storageWarning(); }
+    if (!confirm('Clear Journey ticks, review dates and open practice drafts on this device? Game saves and Forms stay as they are.')) return;
     state = fresh();
-    Object.assign(room, {draft:'', end:0, minutes:20});
-    lastUnit = 4;
-    log.close();
-    go('#map');
+    for (const k of Object.keys(rooms)) delete rooms[k];
+    persist(); render();
   };
-  log.showModal();
-}
-function go(hash) {
-  if (location.hash === hash) render();
-  else location.hash = hash;
+  import('./crew.js').then(m=>m.showCrew($('#crew'))).catch(()=>{}); // Scenic fallback on devices without WebGL.
 }
 function render() {
-  if (log.open) log.close();
-  const hash = location.hash;
-  selected = all.find(s => itemLink(s) === hash);
-  current = course.find(s => unitLink(s.number) === hash || s.number === selected?.unit);
-  header();
-  if (current) lastUnit = current.number;
-  if (hash === '#due') duePage();
-  else if (!current) mapPage(hash === '#list');
-  else if (selected?.id === 'write') writePage();
-  else if (current === sprint) unitPage(sprint);
-  else if (!selected) previewPage(current);
-  else main.innerHTML = `<div class="toolbar"><a class="back" href="${unitLink(current.number)}">${icon('left')}Sprint ${pad(current.number)}</a>${fromMap}</div><div class="reader">${stopPanel(selected)}</div>`;
-  document.title = (selected?.title || main.querySelector('h1')?.textContent || 'Digital Society') + ' · Digital Society';
-  window.scrollTo(0,0);
-  const focus = $('.detail') || main;
-  focus.focus({preventScroll:true});
-  if (selected && current === sprint && selected.id !== 'write') {
-    const anchor = matchMedia('(max-width: 860px)').matches ? focus : $('.stop[aria-current]');
-    anchor?.scrollIntoView({block:'nearest'});
-  }
+  refresh();
+  const [key,arg] = location.hash.slice(1).split('/');
+  const stop = byID.get(arg);
+  let tab = key || 'term';
+  if (key==='stop') tab = stop?.quiz?'checks': 'term';
+  if (key==='route') tab = /^s\d\d$/.test(arg) || arg==='networks' ? 'map':'term';
+  navigation(tab);
+  if (key==='map' || key==='list') mapPage();
+  else if (key==='career') careerPage();
+  else if (key==='checks'||key==='due') checksPage();
+  else if (key==='route') routePage(arg);
+  else if (key==='stop') stopPage(stop);
+  else if (/^s\d\d$/.test(key)) {
+    const s = course[Number(key.slice(1))-1];
+    if (!s?.open) unavailable();
+    else if (s.routes.length===1) routePage(key);
+    else main.innerHTML = `<section class="reader jk-panel">${back('map','Course map')}<h1>${esc(s.title)}</h1>${s.routes.map(k=>link('route/'+k,heading(k)+' '+icon('right'),'stop')).join('')}</section>`;
+  } else termPage();
+  document.title = ($('h1')?.textContent || 'This term')+' · Digital Society';
+  if (key==='content') main.focus();
+  else { main.focus({preventScroll:true}); window.scrollTo(0,0); }
 }
-function refreshDay() {
-  if (today !== classDay(location.search)) {
-    if (selected?.id === 'write') header();
-    else render();
-  }
-  updateCity();
+function sync() {
+  // Never replace a draft, interrupt feedback or steal focus from a returning player.
+  if ($('#draft') || $('.quiz')) return;
+  const before = JSON.stringify(games);
+  if (today !== currentDate() || before !== JSON.stringify(readGames(storage))) render();
 }
-async function init() {
-  const data = await Promise.all(files.map(async f => {
-    const response = await fetch(f);
-    if (!response.ok) throw new Error(f);
-    return response.json();
-  }));
-  course = buildCourse(...data);
-  sprint = course.find(s => s.number === 4);
-  all = course.flatMap(s => s.stops);
-  try { state = readSave(localStorage, all); } catch { state = fresh(); storageWarning(); }
-  updateCity();
-  $('#next').onclick = () => next ? go(itemLink(next)) : journal();
-  $('#journal').onclick = journal;
-  $('#connections').innerHTML = icon('links') + 'How it connects';
-  $('.skip').onclick = e => { e.preventDefault(); main.focus(); };
-  log.addEventListener('click', e => {
-    const a = e.target.closest('a');
-    if (a) { e.preventDefault(); log.close(); go(a.hash); }
-  });
-  main.addEventListener('click', e => {
-    if (e.target.closest('#finish')) {
-      complete(state, selected, classDay(location.search));
-      persist();
-      render();
-      if (selected.id === 'write') $('.finished').scrollIntoView({block:'nearest'});
-    }
-    if (e.target.id === 'sent') {
-      if (e.target.checked) state.sent[selected.id] = classDay(location.search);
-      else delete state.sent[selected.id];
-      persist();
-    }
-  });
-  window.addEventListener('hashchange', render);
-  window.addEventListener('focus', refreshDay);
-  window.addEventListener('storage', e => { if (e.key === CITY_KEY) updateCity(); });
-  setInterval(refreshDay, 60000);
-  render();
-}
-init().catch(() => {
-  main.innerHTML = '<h1>The course map could not open.</h1><p>Open the Journey from the course server and reload the page.</p>';
+window.addEventListener('hashchange',render);
+window.addEventListener('focus',sync);
+window.addEventListener('pageshow',e => { if (e.persisted) sync(); });
+window.addEventListener('storage',e => {
+  if (e.key === SAVE_KEY) state = readSave(storage,all,bank);
+  if (!$('#draft') && !$('.quiz')) render();
 });
+setInterval(tick,500);
+setInterval(()=>{ if (today!==currentDate()) sync(); },60000);
+if (robotReader) await enableRobots();
+render();

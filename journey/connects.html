@@ -2,85 +2,45 @@
 <html lang="en-CA">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; form-action 'none'; base-uri 'none'; frame-src 'none'">
-<title>How it connects · Digital Society</title>
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'; frame-src 'none'">
+<title>Teacher view · Digital Society</title>
 <link rel="icon" href="art/compass.svg">
+<link rel="stylesheet" href="../shared/kit/tokens.css">
+<link rel="stylesheet" href="../shared/kit/components.css">
 <link rel="stylesheet" href="journey.css">
+<script defer src="data.js"></script>
+<script type="module" src="teacher.js"></script>
 </head>
-<body class="teacher">
-<header class="mast"><div class="wrap mast-inner">
-  <a class="brand" href="./"><img src="art/compass.svg" width="49" height="49" alt=""><span>Digital Society<small>Teacher view</small></span></a>
-  <span>Sketch · not live</span><a class="ghost" href="./">← World map</a>
-</div></header>
+<body class="jk-page teacher">
+<header class="mast"><div class="wrap"><a class="brand" href="./"><img src="art/compass.svg" width="45" height="45" alt="">Digital Society</a><a id="return" class="lightlink" href="./">← This term</a></div></header>
 <main class="wrap">
-  <div class="intro"><span class="eyebrow">ClassBoard · Journey · Teacher OS</span>
-  <h1>How it connects</h1><p>Students start in ClassBoard. One card takes them to the whole course. You still review the work and decide what counts.</p></div>
-  <section class="flow panel pad" aria-labelledby="flow-heading">
-    <div class="pair"><h2 id="flow-heading">From classwork to feedback</h2><span class="tag">Proposed route</span></div>
-    <ol>
-      <li><strong>Student</strong>Starts the week with a school account.</li>
-      <li><strong>ClassBoard</strong>The front door for this week’s cards, what’s missing, the blog and Show Me.</li>
-      <li><strong>Enter Digital Society</strong>One link on a ClassBoard card opens the course.</li>
-      <li><strong>Journey map</strong>Public lessons, videos, labs, games and writing. No login or student data on the site.</li>
-      <li><strong>Google Forms</strong>“Send to my teacher” opens a Form. Students sign in at school and submit there.</li>
-      <li class="bridge"><strong>Teacher OS / Evidence Map</strong>Chad reviews Observation, Conversation and Product (O/C/P) evidence and releases feedback.</li>
-      <li><strong>ClassBoard / Student OS</strong>Students see released feedback and what’s still missing.</li>
-      <li><strong>PowerSchool</strong>Chad enters marks by hand. Nothing writes to the gradebook automatically.</li>
-    </ol>
-    <p class="fine">The dashed step needs a decision. Form answers do not flow into the TES Evidence_Log from this sketch.</p>
-  </section>
-  <div class="systems">
-    <section class="panel pad">
-      <h2>Who owns what</h2>
-      <table><thead><tr><th>Owner</th><th>Responsibility</th></tr></thead>
-      <tbody>
-        <tr><th>Journey</th><td>The route and the student’s place in this browser only. A tick is never evidence.</td></tr>
-        <tr><th>Google Forms</th><td>The answers the student submits.</td></tr>
-        <tr><th>ClassBoard</th><td>The weekly front door and what’s missing.</td></tr>
-        <tr><th>TES Evidence_Log and Teacher OS</th><td>The official evidence record, teacher review and release of feedback.</td></tr>
-      </tbody></table>
-      <p class="fine">Nothing else keeps a copy. The writing room holds text only while the page is open.</p>
-    </section>
-    <section class="panel pad">
-      <h2>Chad’s week with the Journey</h2>
-      <table><thead><tr><th>When</th><th>Once connected</th></tr></thead>
-      <tbody>
-        <tr><th>Weekend</th><td>Release the week’s stops in Teacher OS.</td></tr>
-        <tr><th>In class</th><td>Students follow “Next stop” from their own browser.</td></tr>
-        <tr><th>Friday</th><td>Responses are in Forms. The Evidence Map shows who has shown what for review.</td></tr>
-        <tr><th>Monday</th><td>ClassBoard shows what’s missing. Plan the next round of practice.</td></tr>
-      </tbody></table>
-      <p class="fine">Until a connection exists, review responses in Forms and check due dates in the Journey.</p>
-    </section>
-  </div>
-  <section class="panel pad handoffs">
-    <h2>What’s live today</h2>
-    <p>Live means the link pattern works today. The Journey itself is still a local sketch.</p>
-    <table><thead><tr><th>Handoff</th><th>Status</th><th>What it takes</th></tr></thead>
-    <tbody>
-      <tr><th>ClassBoard card → Journey</th><td><span class="live">Live</span></td><td>One card link. No card has been posted for this sketch.</td></tr>
-      <tr><th>Journey → Forms</th><td><span class="live">Live</span></td><td>Lantern Line already opens a prefilled Form inside the page. The writing room needs its own Form.</td></tr>
-      <tr><th>Forms → Evidence Map / TES Evidence_Log</th><td><span class="needs">Needs a connection</span> <span class="decision">Chad’s decision</span></td><td>An Apps Script could copy responses into the evidence record using the exact school email and course. Hold unmatched records for review. This one-way step touches student data and requires Chad’s approval.</td></tr>
-      <tr><th>Reviews → ClassBoard “what’s missing”</th><td><span class="needs">Needs a connection</span></td><td>Optional. Journey shows due checks on its own. A browser reminder alone cannot tell ClassBoard someone missed an assignment.</td></tr>
-      <tr><th>Teacher OS planning → Journey</th><td><span class="needs">Needs a connection</span></td><td>Chad chooses the week’s stops. The controls below only illustrate that choice.</td></tr>
-    </tbody></table>
-  </section>
-  <section class="panel pad release">
-    <div><span class="eyebrow">Teacher-only concept · Sprint 04</span><h2>Release this week’s stops</h2>
-    <p>Try the switches. Nothing is saved, published or sent. They don’t change the student map.</p></div>
-    <form autocomplete="off">
-      <label>Watch · Networks by size<input type="checkbox" role="switch" checked></label>
-      <label>Learn · L1 workbook<input type="checkbox" role="switch" checked></label>
-      <label>Game · Packet Race<input type="checkbox" role="switch" checked></label>
-      <label>Check · L1 check<input type="checkbox" role="switch"></label>
-      <label>Write · Networks in education<input type="checkbox" role="switch"></label>
-      <button class="soft" type="reset">Restore preview</button>
-    </form>
-  </section>
+<div class="titlebar"><h1>Teacher view</h1><strong id="week"></strong></div>
+<section class="jk-card"><h2>Chad’s week</h2>
+<p id="today" class="jk-ican"></p>
+<table><tbody>
+<tr><th scope="row">Weekend</th><td>Check the release table and rebuild the Journey data after any switch changes. Preview the route before posting one “Enter Digital Society” card in ClassBoard.</td></tr>
+<tr><th scope="row">In class</th><td>Students use Next stop. Ask one student to trace a decision from the game to a person affected by it.</td></tr>
+<tr><th scope="row">Friday</th><td>Check receipts in Google Forms. Review the work in Teacher OS and the Evidence Map. Record only what you can confirm.</td></tr>
+<tr><th scope="row">Monday</th><td>Use ClassBoard for missing work. Students check their own local review dates. Pick a misconception to revisit together.</td></tr>
+</tbody></table>
+</section>
+<div class="teacher-grid">
+<div>
+<section class="jk-card"><h2>Google Forms</h2><p id="summary"></p>
+<table><thead><tr><th scope="col">Activity</th><th scope="col">Hand-in</th></tr></thead><tbody id="forms"></tbody></table>
+<p class="fine">Live means a responder link is configured in the activity. Access and receipt still need a check in Google. Copy only means students need a Form posted separately. The writing room has no Form.</p></section>
+<section class="jk-card"><h2>What travels between systems?</h2>
+<p>ClassBoard opens the course. Students review their answers and press Submit in Google. A local tick or a game’s sent flag cannot verify a receipt.</p>
+<p>Journey reads saves on this device. It sends nothing to Teacher OS, the Evidence Map, ClassBoard or PowerSchool. Review and grade entry stay with the teacher.</p></section>
+</div>
+<section class="jk-card"><h2>Course releases</h2>
+<p class="fine">Read-only snapshot of course-release.json. Visibility controls navigation. It does not make a resource private.</p>
+<table><thead><tr><th scope="col">Section, game or lab</th><th scope="col">Switch</th></tr></thead><tbody id="switches"></tbody></table>
+<p class="fine" id="extra"></p></section>
+</div>
 </main>
-<footer class="wrap"><span>Sketch · not live</span><a href="./">Back to the world map →</a></footer>
 </body>
 </html>

@@ -2,34 +2,30 @@
 <html lang="en-CA">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; form-action 'none'; base-uri 'none'; frame-src 'none'">
-<title>World map · Digital Society</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'none'; style-src 'self' 'unsafe-inline'; form-action 'none'; base-uri 'none'; frame-src 'none'; object-src 'none'">
+<title>This term · Digital Society</title>
 <link rel="icon" href="art/compass.svg">
+<link rel="stylesheet" href="../shared/kit/tokens.css">
+<link rel="stylesheet" href="../shared/kit/components.css">
 <link rel="stylesheet" href="journey.css">
+<script src="../shared/kit/icons.js" defer></script>
+<script src="data.js" defer></script>
 <script type="module" src="journey.js"></script>
 </head>
-<body>
-<a class="skip" href="#content">Skip to the route</a>
-<header class="mast">
-  <div class="wrap mast-inner">
-    <a class="brand" href="#map"><img src="art/compass.svg" alt="" width="49" height="49"><span>Digital Society<small id="rank">IB Standard Level</small></span></a>
-    <div id="stats"></div>
-    <nav aria-label="Journey controls">
-      <button class="ghost" id="journal">My journey</button>
-      <button class="gold" id="next">Next stop</button>
-    </nav>
-  </div>
-</header>
+<body class="jk-page">
+<a class="skip" href="#content">Skip to content</a>
+<header class="mast"><div class="wrap">
+<a href="#term" class="brand"><img src="art/compass.svg" width="45" height="45" alt=""><span>Digital Society<small>IB Standard Level</small></span></a>
+<nav id="nav" aria-label="Journey"></nav>
+</div></header>
 <div class="wrap">
-  <div id="warning" role="status"></div>
-  <div id="banner"></div>
-  <main id="content" tabindex="-1"><h1>Opening the map…</h1></main>
-  <footer><span>Sketch · not live</span><span id="privacy">Progress stays in this browser. It’s never a mark.</span><a href="connects.html" id="connections">How it connects</a></footer>
+<div id="warning" role="status"></div>
+<main id="content" tabindex="-1"><h1>Opening your route…</h1></main>
+<noscript>Turn on JavaScript to see your route.</noscript>
+<footer><span>Progress stays in this browser. A tick is never a mark.</span><a href="connects.html" id="teacher">Teacher view</a></footer>
 </div>
-<dialog id="log" aria-labelledby="journal-title"></dialog>
-<noscript>Turn on JavaScript to open the map.</noscript>
 </body>
 </html>
