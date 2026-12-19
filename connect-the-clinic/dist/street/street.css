@@ -138,3 +138,17 @@ td small{margin-top:3px}
   .diagram{gap:5px}.diagram span{font-size:12px}
   td,th{padding:7px 3px;font-size:12px}td small{font-size:12px}
 }
+.actions #graphics{width:auto;padding:7px;margin:0}
+.actions #sound{padding:8px}
+.actions #sound[aria-pressed=true]{background:var(--ink);color:white}
+kbd{font:700 12px system-ui;border:1px solid #ffffff99;border-radius:5px;padding:1px 6px}
+.inspect-actions{position:sticky;bottom:-2px;background:var(--paper);padding:9px 0}
+@media(max-width:1050px){
+  .actions{gap:8px}.actions button,.actions label{font-size:12px}
+  .actions button{padding:8px}.brand .kicker{font-size:10px;letter-spacing:1px}
+}
+@media(max-width:850px){
+  .actions{flex-wrap:wrap}.brand{min-width:280px}
+  #walk{padding:0 12px}
+}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}

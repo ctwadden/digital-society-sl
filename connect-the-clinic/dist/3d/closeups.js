@@ -17,7 +17,7 @@ function button(text,fn,key=text) {
 export function createCloseups({getView,getError=()=>'',addressFeedback=()=>false,incidentNote,networkCard,send,batch,room,host,reduced}) {
   const panel=node('section',undefined,'closeup');
   panel.hidden=true;panel.setAttribute('aria-label','Equipment close-up');host.append(panel);
-  let active=null,mode='back',origin,originKey,timer,keys,lcd,marks,bubble,corner=false;
+  let active=null,mode='back',origin,originKey,keys,lcd,marks,bubble,corner=false;
   let projected=new Map(),cleared=false,testSource='reception',selectedCheck=null;
   const drafts=new Map();
   const lead=()=>getView().visit.id==='visit.3';
@@ -37,7 +37,7 @@ export function createCloseups({getView,getError=()=>'',addressFeedback=()=>fals
 
   function close() {
     if(!active)return;
-    clearInterval(timer);panel.hidden=true;active=null;room()?.leaveCloseup();
+    panel.hidden=true;active=null;room()?.leaveCloseup();
     const source=origin?.isConnected&&!origin.closest?.('dialog') ? origin :
       [...document.querySelectorAll('[data-focus]')].find(b=>b.dataset.focus===originKey);
     if(source?.closest?.('details'))source.closest('details').open=true;
@@ -110,24 +110,16 @@ export function createCloseups({getView,getError=()=>'',addressFeedback=()=>fals
 
   function testerButton(index) {
     if(active!=='tester')return;
-    clearInterval(timer);
     const v=getView(),latest=readout(v);
     if(index===0) {
       corner=cleared=false;
       const result=send(runTest(testSource));
       if(!result?.accepted)return;
-      if(testSource==='nurse'&&getView().latestTest.pass&&!reduced()){
-        corner=true;
-        room()?.animateTest(getView().latestTest,false);
-      }
-      const text=route(),screen=lcd.querySelector('pre');
-      if(!reduced()&&!corner&&testSource!=='access'){
-        screen.textContent='';let i=0;
-        timer=setInterval(()=>{
-          screen.textContent=reduced()?text:text.slice(0,++i);
-          if(screen.textContent===text)clearInterval(timer);
-        },15);
-      }
+      // Show the full reading immediately, alongside the short route replay.
+      const reading=readout(getView());
+      corner=!!reading&&!reduced();
+      lcd.querySelector('pre').textContent=route();
+      room()?.animateTest(reading,reduced());
     } else if(index===1) {
       cleared=false;corner=!!latest&&!latest.stale&&!reduced();
       if(testSource==='access')render();
@@ -268,7 +260,7 @@ export function createCloseups({getView,getError=()=>'',addressFeedback=()=>fals
     const sw=d?.kind.startsWith('switch'),isTablet=mode==='tablet',screen=mode==='settings'||mode==='bookings'||isTablet;
     const access=mode==='access'&&d?.roleId==='role.records'&&lead();
     const extras=[];
-    clearInterval(timer);projected=new Map();
+    projected=new Map();
     marks=node('div',undefined,'face-marks');lcd=null;
     bubble=node('div',undefined,'mags-bubble');bubble.hidden=true;bubble.setAttribute('role','status');
     panel.className='closeup'+(tester?' tester':'')+(corner?' corner':'')+(room()?'':' fallback');
@@ -353,5 +345,5 @@ export function createCloseups({getView,getError=()=>'',addressFeedback=()=>fals
     if(e.shiftKey&&document.activeElement===list[0]){e.preventDefault();list.at(-1).focus();}
     else if(!e.shiftKey&&document.activeElement===list.at(-1)){e.preventDefault();list[0].focus();}
   });
-  return {open,close,resetDraft(){drafts.clear();},render,project,feedback,select,drop,testerButton,isOpen:()=>!!active};
+  return {open,close,startTest,resetDraft(){drafts.clear();},render,project,feedback,select,drop,testerButton,isOpen:()=>!!active};
 }

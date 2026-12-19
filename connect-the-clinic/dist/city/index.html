@@ -21,8 +21,15 @@
     <div><h1>Lantern Line</h1><span>City network technician</span></div>
   </div>
   <div class="stats" id="stats" aria-label="Career"></div>
-  <button class="amber" id="shop">Tool shop</button>
+  <button class="amber" id="next"></button>
+  <div class="controls">
+    <button id="sound"></button>
+    <button id="settings" aria-label="Settings" title="Settings">
+      <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 6h6m4 0h8M3 17h10m4 0h4"/><circle cx="11" cy="6" r="2.5"/><circle cx="15" cy="17" r="2.5"/></svg>
+    </button>
+  </div>
 </header>
+<div class="sr" id="alert" role="status"></div>
 <div id="warning" role="alert" hidden></div>
 <main>
   <section class="map" aria-label="Bellwater Harbour city map">
@@ -34,10 +41,11 @@
     <section class="mentor" aria-label="Your next step">
       <span class="portrait picture" aria-hidden="true"></span>
       <div><strong>Mags <span>· Mentor</span></strong><p id="tip"></p></div>
-      <button id="next" class="primary"></button>
+      <button id="phone" class="primary" aria-haspopup="dialog"></button>
     </section>
   </section>
   <aside aria-label="City dispatch">
+    <nav class="quick" aria-label="Technician"><button id="career">My career</button><button id="shop">Tool shop</button></nav>
     <section id="panel"></section>
     <footer>
       <span id="stored" role="status">Saved on this browser</span>

@@ -14,6 +14,8 @@
     <a id="exit" href="../../../games/index.html">Games</a>
     <div class="brand"><span class="kicker">Lantern Line · Residential street</span><h1 id="title"></h1></div>
     <div class="actions">
+      <button id="sound"></button>
+      <label>Graphics <select id="graphics"><option>Auto</option><option>Fast</option><option>Pretty</option></select></label>
       <label><input id="motion" type="checkbox"> Reduce motion</label>
       <button id="restart">Restart job</button>
     </div>
@@ -25,7 +27,7 @@
       <div id="scene" tabindex="0" aria-label="Walk with WASD or arrows. Use E or Space at a numbered stop. All stops are also in the site panel."></div>
       <div class="location"><span id="place"></span><button id="reset">Reset view</button></div>
       <div id="prompt"></div>
-      <div id="walk">Click to walk · WASD or arrows · E or Space to inspect</div>
+      <div id="walk">Click to walk · WASD or arrows · E to inspect · Number keys for stops · T for tester</div>
     </section>
     <aside aria-label="Site controls">
       <span class="kicker">On site</span>
@@ -35,7 +37,7 @@
       <div class="tools">
         <button id="bag"></button><button id="mags">Ask Mags</button>
       </div>
-      <button id="tester" class="primary"></button>
+      <button id="tester" aria-keyshortcuts="T" class="primary"></button>
       <button id="finish" class="primary" hidden>Review completed job →</button>
       <button id="review">Review field guide</button>
       <small id="saved"></small>

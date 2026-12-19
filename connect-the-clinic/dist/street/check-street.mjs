@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
-import {act,fresh,encode,decode,saveKey,balance,complete,checks,tally,options,ispStatus,
+import {streetLook} from '../city/look.js';
+import {act,fresh,restart,cardsDone,reviewedPrediction,encode,decode,saveKey,balance,complete,checks,tally,options,ispStatus,
   routerMAC,printerMAC} from './rules.js';
 import {visits} from './jobs.js';
 
@@ -106,3 +107,31 @@ assert.equal(decode(6,encode(saved)).config.note,note);
 assert.equal(complete(act(saved,'protocol','vendor')),false);
 console.log('PASS · 6 · P2P away failure with recorded limit, NAS, protocols, printer reservation, Bluetooth, verbatim note');
 console.log('PASS · 4–6 · prediction gates, free hints, baseline, stale results, round-trips, damaged saves and cross-job rejection');
+
+// Frozen v1 event logs from before the replay and comparison actions.
+for(const [id,hash] of [[4,1105866336],[5,1367807055],[6,1257914438]]){
+  const record=[1,id,[['look',1],...Array(id===4?5:4).fill(['step',true]),['predict','Yes']],hash];
+  const old=decode(id,JSON.stringify(record));
+  assert.equal(old.look,1);
+  assert.equal(old.prediction,'Yes');
+  assert.equal(cardsDone(old),true);
+  const again=decode(id,encode(restart(old)));
+  assert.equal(again.look,1);
+  assert.equal(again.prediction,'');
+  assert.throws(()=>act(again,'test'));
+  const onsite=act(again,'predict','No');
+  assert.equal(onsite.observedBeforeFix,false);
+  assert.equal(complete(onsite),false);
+  assert.throws(()=>act(onsite,'compare','2026-12-17T12:00:00Z'));
+  assert.equal(cardsDone(restart(act(fresh(id),'step'))),false);
+  assert.equal(cardsDone(restart(fresh(id),0,true)),true);
+}
+assert.deepEqual([0,1,2].map(streetLook),[0,2,1]);
+const time='2026-12-17T12:00:00Z',r={...tally(fixed),completedAt:time};
+const storage={getItem:k=>k===saveKey(4)?encode(act(fixed,'compare',time)):null};
+assert.ok(reviewedPrediction(storage,r));
+assert.ok(!reviewedPrediction(storage,{...r,completedAt:time+'x'}));
+assert.ok(!reviewedPrediction(storage,{...r,cablesUsed:0}));
+assert.ok(!reviewedPrediction({getItem:()=>encode(fixed)},r));
+assert.ok(!reviewedPrediction({getItem:()=>'{bad'},r));
+console.log('PASS · old v1 logs, avatar mapping, optional cards after completion, new prediction and matching review required');

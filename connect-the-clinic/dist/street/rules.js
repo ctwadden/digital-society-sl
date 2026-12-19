@@ -25,6 +25,14 @@ export function fresh(id) {
   return {id,step:0,look:0,prediction:'',config:{...initial[id]},parts:[],hint:0,
     tested:false,observedBeforeFix:false,failedTests:0,randomChanges:0,changed:[],history:[]};
 }
+export const cardsDone=s=>s.step===cardCount(s.id)+1;
+// Restart only the practical attempt. Never fabricate a baseline, prediction
+// or completion from the fact that someone already read the cards.
+export function restart(s,look=s.look,paid=false){
+  let next=act(fresh(s.id),'look',look);
+  if(cardsDone(s)||paid)next=act(next,'review');
+  return next;
+}
 export const balance=s=>budgets[s.id]-s.parts.reduce((total,key)=>total+prices[key],0);
 export const ispStatus=c=>c.line!=='modem'?'No modem signal':c.port!=='WAN'?'No router on WAN':
   c.register===routerMAC?'Device registered':'Unknown device · MAC not registered';
@@ -109,6 +117,9 @@ export function act(s,key,value=true) {
   if(key==='look'){
     requireMove([0,1,2].includes(value) && !s.prediction);
     next.look=value;
+  }else if(key==='review'){
+    requireMove(!s.step && value===true);
+    next.step=cardCount(id)+1;
   }else if(key==='step'){
     requireMove(value===true && !s.prediction && s.step<=cardCount(id));
     next.step++;
@@ -125,6 +136,8 @@ export function act(s,key,value=true) {
         next.failedTests++;
         next.observedBeforeFix=true; // No physical change is possible before the baseline.
       }
+    }else if(key==='compare'){
+      requireMove(complete(s) && typeof value==='string' && Number.isFinite(Date.parse(value)));
     }else if(key==='hint'){
       requireMove(value===true && s.hint<3);
       next.hint++;
@@ -181,4 +194,17 @@ export function decode(id,raw) {
     requireMove(Array.isArray(entry) && entry.length===2 && typeof entry[0]==='string');
     return act(s,...entry);
   },fresh(id));
+}
+
+// A review can only accompany its own return. Losing this optional local
+// detail never prevents settlement of a valid result in the shared format.
+export function reviewedPrediction(storage,result){
+  const id=Number(result?.visitId);
+  if(![4,5,6].includes(id))return false;
+  try{
+    const s=decode(id,storage.getItem(saveKey(id)));
+    const [key,time]=s.history.at(-1)??[];
+    return key==='compare' && time===result.completedAt && complete(s) &&
+      Object.entries(tally(s)).every(([k,v])=>v===result[k]);
+  }catch{return false;}
 }

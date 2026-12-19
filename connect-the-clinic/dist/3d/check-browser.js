@@ -120,7 +120,8 @@ async function start(){
     click('[data-focus^="install-"]');click('#card .choice');
   }
   const controls=selector=>[...frame.contentDocument.querySelectorAll(selector)];
-  for(const power of [0,1,2])controls('[data-focus^="power-"]')[power].click();
+  click('[data-tool="power"]');click('[data-focus^="powerport-"]');
+  for(const power of [1,2])controls('[data-focus^="power-"]')[power].click();
   for(const [a,b] of [[0,1],[5,2]]){
     click('[data-tool="ethernet"]');
     for(const i of [a,b])controls('[data-focus^="port-"]')[i].click();
@@ -137,4 +138,4 @@ document.querySelector('#narrow').onclick=()=>{resize(1024);measure();};
 window.onresize=()=>resize();
 resize();
 frame.addEventListener('load',()=>start().catch(e=>status.textContent=e.message),{once:true});
-frame.src='./front-desk.html'+(second||third?'?visit='+visit+'&preview':'');
+frame.src='./front-desk.html?visit='+(visit||1)+'&preview';

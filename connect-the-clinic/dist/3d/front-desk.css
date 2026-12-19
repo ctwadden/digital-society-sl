@@ -248,3 +248,34 @@ canvas:focus-visible{outline:3px solid var(--orange);outline-offset:-4px}
   .visit-three .tester .mags-bubble{top:3px;left:4px;font-size:12px;padding:6px}
   .visit-three .bench-strip{align-content:flex-start;overflow:auto}
 }
+
+/* Travel and the connection tray stay in the same reading order at both widths. */
+#jump{padding:10px 0 12px;border-top:1px solid var(--line)}
+#jump .eyebrow{text-transform:uppercase;color:var(--teal);margin-bottom:6px}
+#destinations,.socket-choices{display:flex;flex-wrap:wrap;gap:5px}
+#destinations button,.socket-choices button,.install-now{
+  font-weight:600;font-size:13px;line-height:1.3;min-height:34px;padding:6px 9px
+}
+#destinations button{color:#104e49;background:#e8f3eb;border-color:#aecbc0}
+#destinations button:hover,#destinations button:focus-visible{background:#c8e6da}
+#canvas-host.travelling{opacity:.08;transition:opacity 150ms ease-in}
+#socket-tray{border-radius:12px;padding:10px 12px;background:#e5f2eb;margin-bottom:12px}
+#socket-tray p{margin:2px 0 6px;font-size:13px}
+#socket-tray h3{font-size:13px;margin:8px 0 3px}
+#socket-tray .mistake{color:#7f3213;margin:6px 0}
+.socket-choices [aria-pressed=true]{background:#124e4a}
+#device-panel>p,.device-row p{font-size:13px;margin:4px 0 8px}
+.device-row .install-now{margin-left:0}
+#status-bar{display:flex;align-items:center;background:var(--ink)}
+#notice{flex:1;min-width:0}
+#retest,.card-retest{background:#ffe6af;color:#3e3018;border:1px solid #efb450;font-size:13px;font-weight:750;padding:5px 10px;margin:4px 16px 4px 0}
+#retest:hover,.card-retest:hover{background:#ffce74}
+#retest:focus-visible{outline-color:#fff;outline-offset:1px}
+.graphics{display:block;margin:12px 0}
+.graphics select{border:1px solid var(--teal);background:var(--paper);border-radius:6px;padding:5px}
+select:focus-visible{outline:3px solid var(--orange);outline-offset:3px}
+@media(max-width:760px){
+  #status-bar{align-items:stretch;flex-direction:column}
+  #retest{margin:0 10px 8px}
+}
+@media(prefers-reduced-motion:reduce){#canvas-host.travelling{transition:none;opacity:1}}

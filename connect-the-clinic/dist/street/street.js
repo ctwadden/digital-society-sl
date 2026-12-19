@@ -1,6 +1,10 @@
+import {bindGraphics} from '../city/graphics.js';
+import {bindSound,sound} from '../city/sfx.js';
+import {readLook,rememberLook,streetLook} from '../city/look.js';
+import {loadCareer} from '../city/career.js';
 import {jobs} from '../city/work.js';
 import {reportJob,cityReturnUrl} from '../city/job-result.js';
-import {fresh,saveKey,encode,decode,act,complete,tally,checks,options,prices,budgets,balance,
+import {fresh,restart,cardsDone,saveKey,encode,decode,act,complete,tally,checks,options,prices,budgets,balance,
   routerMAC,printerMAC,ispStatus,noteReady} from './rules.js';
 import {visits} from './jobs.js';
 import {createScene} from './scene.js';
@@ -23,6 +27,8 @@ const icon=k=>`<svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24
 $('title').textContent='Job '+id+' · '+job.title;document.title=$('title').textContent+' | Lantern Line';
 $('exit').innerHTML=icon('back')+(city?'City':'Games');
 if(city)$('exit').href='../city/index.html';
+bindSound($('sound'));
+bindGraphics($('graphics'));
 $('motion').checked=motion.matches;
 motion.addEventListener('change',()=>{$('motion').checked=motion.matches;});
 function warn(message){
@@ -32,13 +38,30 @@ function warn(message){
 }
 try{raw=localStorage.getItem(key);s=decode(id,raw);}
 catch{warn('Couldn’t read this job. The original was left untouched. Play without saving or restart this job to clear it.');}
+// A city practice run has its own slot. Leave the paid installation and its
+// verbatim studio note intact. Reload resumes an unfinished practice attempt.
+let slot=key;
+if(!paused){
+  let paid=false;
+  try{paid=!!loadCareer(localStorage).paid[id];}catch{}
+  const practice=city && params.has('replay') && paid;
+  if(practice){
+    slot=key+'.practice';
+    try{raw=localStorage.getItem(slot);s=decode(id,raw);}
+    catch{warn('Couldn’t read this practice run. Restart to clear only this practice attempt.');}
+  }
+  const look=streetLook(readLook())??s.look;
+  if(!paused && ((practice && complete(s)) || (!s.prediction && !s.step && (paid||raw===null)))){
+    s=restart(s,look,paid);
+  }
+}
 function changed(){warn('This job changed in another tab. Copy any open note, then reload. Saving is paused.');}
-addEventListener('storage',e=>{if(e.key===key||e.key===null)changed();});
+addEventListener('storage',e=>{if(e.key===slot||e.key===null)changed();});
 function save(){
   if(paused)return;
   try{
-    if(localStorage.getItem(key)!==raw)return changed();
-    const data=encode(s);localStorage.setItem(key,data);raw=data;
+    if(localStorage.getItem(slot)!==raw)return changed();
+    const data=encode(s);localStorage.setItem(slot,data);raw=data;
     $('saved').textContent='Saved in this browser only';
   }catch{warn('Progress is in this tab only. Browser storage is unavailable. Keep the tab open.');}
 }
@@ -64,12 +87,14 @@ function briefing(){
     $('mags').innerHTML=icon('phone')+'Ask Mags';
     $('stops').innerHTML=v.points.map(([point,name,detail],i)=>
       button(point,`<b>${i+1}</b><span>${name}<small>${detail}</small></span><i>›</i>`,'stop')).join('');
+    document.querySelectorAll('.stop').forEach((b,i)=>b.setAttribute('aria-keyshortcuts',String(i+1)));
     refresh();
     try{room=createScene($('scene'),s,v.points,open,()=>$('motion').checked);}
     catch{
       $('scene').innerHTML='<p class="fallback">3D unavailable. Every inspection, setting and test is available in the site panel.</p>';
       $('reset').hidden=$('walk').hidden=true;
     }
+    bindGraphics($('graphics'),room);
     if(room)$('scene').focus({preventScroll:true});else $('goal').focus();
     return;
   }
@@ -86,11 +111,11 @@ function briefing(){
         question?`<h2 tabindex="-1">${v.question}</h2><p>Choose what you expect to happen. Compare it with your test at the end.</p>
         <div class="choices">${button('yes','Yes · Go on site','primary')}${button('no','No · Go on site','primary')}</div>`:
         card(i)+button('step',i===v.cards.length-1?'Make a prediction →':'Next card →','primary')}
-      ${ticket?'':button('review','Review field guide','plain')}
+      ${ticket?'':button('review',question?'Review cards (optional)':'Review field guide','plain')}
     </div></section>`;
   brief.querySelector('h2').focus({preventScroll:true});
 }
-$('brief').onchange=e=>{if(e.target.name==='look')send('look',Number(e.target.value));};
+$('brief').onchange=e=>{if(e.target.name==='look'&&send('look',Number(e.target.value)))rememberLook(streetLook(s.look));};
 function refresh(){
   const proof=tally(s),done=complete(s);
   $('goal').textContent=done?'Job checks met':!s.observedBeforeFix?'Find the fault':s.tested?
@@ -99,7 +124,7 @@ function refresh(){
     'Run a test before changing anything. Use the numbered stops here or in the room.':
     s.tested?'Inspect the failed checks. Choose a stop to make a repair.':'The previous result is out of date. Retest to prove what changed.';
   $('bag').innerHTML=icon('bag')+'Tool bag · '+money(balance(s));
-  $('tester').innerHTML=icon('test')+(s.tested?'Tester · View results':'Open tester');
+  $('tester').innerHTML=icon('test')+(s.tested?'Tester · View results':'Open tester')+' <kbd>T</kbd>';
   $('finish').hidden=!done;
   if(!paused)$('saved').textContent='Saved in this browser only';
   $('live').textContent=$('goal').textContent+'. '+$('tip').textContent;
@@ -128,6 +153,17 @@ $('tester').onclick=()=>open('test');
 $('finish').onclick=()=>open('finish');
 $('bag').onclick=()=>open('bag');
 $('review').onclick=()=>open('review');
+document.addEventListener('keydown',e=>{
+  const switching=dialog.open && (active==='test'||v.points.some(([id])=>id===active));
+  if($('game').hidden||(dialog.open&&!switching)||e.repeat||e.altKey||e.metaKey||e.ctrlKey||e.shiftKey||
+    e.target.closest('input,textarea,select,[contenteditable]'))return;
+  const stop=e.key.toLowerCase()==='t'?$('tester'):/^[1-4]$/.test(e.key)?$('stops').children[Number(e.key)-1]:null;
+  if(stop){
+    e.preventDefault();
+    if(switching)open(stop===$('tester')?'test':stop.dataset.action);
+    else {stop.focus({preventScroll:true});stop.click();}
+  }
+});
 const cta=(a,b)=>button(a,b,'primary');
 function select(field,title,labels=options[id][field]){
   return `<label class="setting">${title}<select data-setting="${field}">${options[id][field].map((val,i)=>
@@ -226,13 +262,20 @@ function open(action){
   const [title,html]=inspect(action);
   show(action,'Inspect · '+v.place,title,`<fieldset ${s.observedBeforeFix?'':'disabled'}>${html}</fieldset>
     ${!s.observedBeforeFix?'<p>Run the first test to unlock repairs.</p>':''}
-    <div class="choices">${cta('test','Open tester')}${button('cancel','Back to site')}</div>`);
+    <div class="choices inspect-actions">${cta('test','Open tester')}${button('cancel','Back to site')}</div>`);
+  retestButton();
   if($('note')){
     $('note').value=s.config.note;
     $('note').oninput=e=>{
-      send('note',e.target.value);
+      send('note',e.target.value);retestButton();
       $('note-status').textContent=noteReady(s.config)?(paused?'Reason held in this tab only.':'Reason recorded.'):'Write at least four words.';
     };
+  }
+}
+function retestButton(){
+  const b=body.querySelector('.inspect-actions .primary');
+  if(b && s.observedBeforeFix && !s.tested){
+    b.dataset.action='run';b.textContent='Retest';
   }
 }
 function configure(field,value,el){
@@ -245,6 +288,7 @@ function configure(field,value,el){
       open('ports');
       body.querySelector('[data-setting="line"]').focus();
     }
+    retestButton();
     $('feedback').textContent=paused?$('warning').textContent:'Setting applied. Retest when ready.';
   }else{
     const kind=active;open(kind);
@@ -262,18 +306,27 @@ document.addEventListener('click',e=>{
   if(el.dataset.set)return configure(el.dataset.set,el.dataset.value,el);
   const a=el.dataset.action;
   if(!a)return;
-  if(a==='step'){if(send('step'))briefing();}
+  if(a==='step'){
+    if(send('step')){if(s.step===1)rememberLook(streetLook(s.look));briefing();}
+  }
   else if(a==='yes'||a==='no'){if(send('predict',a==='yes'?'Yes':'No'))briefing();}
   else if(a==='cancel')dialog.close();
   else if(a==='erase'){
-    try{localStorage.removeItem(key);location.reload();}
+    try{
+      if(localStorage.getItem(slot)!==raw)return changed();
+      if(cardsDone(s))localStorage.setItem(slot,encode(restart(s,streetLook(readLook())??s.look)));
+      else localStorage.removeItem(slot);
+      location.reload();
+    }
     catch{$('feedback').textContent='Could not clear this job. Check browser storage.';}
-  }else if(a==='run'){if(send('test'))showTester();}
+  }else if(a==='run'){if(send('test')){sound(complete(s)?'pass':'fail');showTester();}}
   else if(a==='hint'){if(send('hint'))open('mags');}
   else if(a.startsWith('buy-')){if(send('buy',a.slice(4)))open('bag');}
   else if(a==='collect' && complete(s)){
     try{
-      reportJob({...tally(s),completedAt:new Date().toISOString()});
+      const completedAt=new Date().toISOString();
+      if(!send('compare',completedAt))return;
+      reportJob({...tally(s),completedAt});
       location.assign(cityReturnUrl());
     }catch{$('feedback').textContent='Your pay could not be saved on this browser. Keep this tab open and try again.';}
   }else open(a);

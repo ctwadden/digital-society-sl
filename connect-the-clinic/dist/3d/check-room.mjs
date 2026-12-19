@@ -43,7 +43,7 @@ for(const width of [1056,744]){host.clientWidth=width;host.clientHeight=563;resi
 // Click the visible monitor and route its actual hit to the service tester.
 let screen;scene.traverse(o=>{if(o.userData.type==='test')screen=o;});assert(screen,'bookings monitor is present');assert(screen.parent.rotation.y<0,'monitor faces Theo on the left');
 // Fail packet reaches its endpoint, shows its result, then cleans up all sprites.
-const test={pathIds:[desk.id],pass:false};room.animateTest(test,false);queue.shift()(performance.now()+2600);assert(scene.children.some(o=>o.isSprite&&o.visible),'failed packet result remains visible');queue.shift()(performance.now()+5000);assert(!scene.children.some(o=>o.isSprite),'packet and trails are removed');flush();
+const test={pathIds:[desk.id],pass:false};room.animateTest(test,false);queue.shift()(performance.now()+740);assert(scene.children.some(o=>o.isSprite&&o.visible),'failed packet result remains visible');queue.shift()(performance.now()+1200);assert(!scene.children.some(o=>o.isSprite),'packet and trails are removed');flush();
 room.animateTest(test,true);flush();assert(!scene.children.some(o=>o.isSprite),'reduced motion skips packet');
 room.update({...deriveApprenticeship(state),devices:[],cables:[]});flush();const labels=nodes.filter(n=>n.className==='install-label'&&!n.removed);assert.equal(labels.length,3);assert(labels.every(n=>n.style.transform&&!n.style.transform.includes('NaN')),'installation labels are projected');
 console.log('PASS: 90% room framing at both canvas widths, monitor orientation, fail-packet cleanup, reduced packet motion, three projected install labels.');
@@ -220,7 +220,7 @@ for(const width of [1056,744]){
    checkFeet();frames++;
    if(Math.abs(you().x-1.1)<.1)crossed=true;
  });
- assert(crossed&&frames>140,'tap crosses the doorway at a walking pace');
+ assert(crossed&&frames>85&&frames<145,'tap crosses the doorway at a walking pace');
  assert(distance(you(),{x:2.8,z:-.71})<.01);
  assert(distance(you(),mags())<1.21,'mentor stops within talking distance');
  assert.notDeepEqual(pose(),origin,'camera follows the walk');
@@ -232,6 +232,19 @@ for(const width of [1056,744]){
  assert.equal(queue.length,0);
  console.log('PASS: '+width+' × 563 floor tap, doorway, collision, follow, E, Space, T and second prompt.');
 }
+// Raycast both sprint gestures at the same distant floor tile as ordinary walking.
+for(const gesture of ['shift','double']){
+ room.restart();flush();
+ const p=new THREE.Vector3(2.8,.09,-.71).project(camera);
+ const tap={button:0,pointerId:31,clientX:(p.x+1)*host.clientWidth/2,clientY:(1-p.y)*host.clientHeight/2,shiftKey:gesture==='shift'};
+ handlers.pointerdown(tap);handlers.pointerup(tap);
+ if(gesture==='double')handlers.dblclick(tap);
+ queue.shift()(performance.now());
+ assert(Math.abs(distance(you(),entrance)-5/60)<.001,gesture+' starts at sprint speed');
+ flush(checkFeet);
+ assert(distance(you(),{x:2.8,z:-.71})<.01&&distance(you(),mags())<reach);
+}
+console.log('PASS: Shift-click and double-click raycasts sprint through the doorway with Mags.');
 room.restart();flush();
 const far=location(eight.ports[0].id);
 room.setTool('power');handlers.pointerdown(far);handlers.pointerup(far);
@@ -283,6 +296,38 @@ assert.equal(deriveApprenticeship(state).cables.length,1);
 assert.equal(lead.children.length,0);assert(!scene.getObjectByName('held-ethernet'));
 console.log('PASS: first PLUG, trailing cable to hand, second PLUG in switch close-up, cleanup.');
 
+// Graphics transitions use real renderer settings with a simulated frame clock.
+{
+ const {createQuality,graphicsProfile}=await import('./quality.js');
+ const levels=[],q=createQuality(n=>levels.push(n));
+ const sample=(dt,n)=>{for(let i=0;i<n;i++)q.sample(dt);};
+ sample(22,46);sample(30,30);q.sample(0);sample(25,39);assert.equal(q.level,0);
+ q.sample(25);assert.equal(q.level,1);sample(16,70);assert.equal(q.level,1);
+ sample(25,40);sample(27,38);sample(99,40);assert.deepEqual(levels,[1,2,3]);
+ q.set('auto');assert.equal(q.level,3);q.set('pretty');sample(28,50);assert.equal(q.level,0);
+ q.set('fast');sample(16,70);assert.equal(q.level,3);
+ assert.deepEqual([0,1,2,3].map(n=>graphicsProfile(n,2)),[
+   {ratio:1.5,simple:false,shadowSize:128},{ratio:1,simple:false,shadowSize:128},
+   {ratio:1,simple:true,shadowSize:128},{ratio:1,simple:true,shadowSize:32}]);
+ room.setGraphics('fast');flush();assert.equal(+host.dataset.shadowSize,32);
+ room.setGraphics('pretty');flush();assert.equal(+host.dataset.shadowSize,128);
+ console.log('PASS: graphics threshold, idle reset, single steps, Fast, Pretty, no automatic upgrade and real contact texture sizes.');
+}
+for(const [sprint,speed] of [[false,3.2],[true,5]]){
+ const w=createWalk();w.go({x:0,z:3.1},null,sprint);w.tick(.1,0);
+ assert(Math.abs(distance(w.player,entrance)-speed*.1)<1e-6);
+}
+for(const lead of [false,true]){
+ const w=createWalk(true,lead);
+ for(const point of [{x:-1.8,z:.72},{x:2.86,z:-1.65},{x:5.18,z:.04},{x:6.39,z:-2.68},{x:6.39,z:1.66},...(lead?[managerPoint]:[])]){
+   w.go(entrance,{type:'cancelled'},true);w.jump(point);
+   assert(clinic.walkable(w.player)&&clinic.walkable(w.mags));
+   assert(distance(w.player,point)<=reach&&distance(w.mags,w.player)>.64);
+   assert(lead?distance(w.mags,mentorDoor)<.001:distance(w.mags,w.player)<=reach);
+   assert(!w.tick(.05,0).active);
+ }
+}
+console.log('PASS: 3.2 m/s walk, 5 m/s sprint, five reachable jump destinations, queue cancellation and mentor placement.');
 // Pairwise destination reversals catch a follower pinned in a tight aisle.
 // Start each pair at the entrance. Test normal and longer frame intervals.
 const stops=[{x:-1.8,z:.72},{x:2.86,z:-1.65},{x:3.54,z:-1.65},
@@ -417,15 +462,23 @@ console.log('PASS: Visit 2 closet to A and back, closet to B and back, room reve
   act(joinWifi(tablet.id,ap.id));act(runTest('nurse'));flush();
   const result=current().latestTest;assert(result.pass);
   const budget=geometryBudget();assert(budget.calls<90);
-  wing.animateTest(result,false);queue.shift()(performance.now()+225);
+  wing.animateTest(result,false);queue.shift()(performance.now()+180);
   assert(scene.getObjectByName('test-packet').position.y>2.6,'packet arcs above the AP');
   assert(geometryBudget().calls<90);
-  wing.animateTest(null,true);flush();assert(!scene.getObjectByName('test-packet'));
+  queue.shift()(performance.now()+1150);flush();assert(!scene.getObjectByName('test-packet'),'pass finishes within 1.2 seconds');
   reduced=false;wing.setReduced(false);
   const initial=ring.scale.x;queue.shift()(performance.now()+200);
   assert.notEqual(ring.scale.x,initial,'coverage pulses when motion is enabled');
   reduced=true;wing.setReduced(true);flush();assert.equal(ring.scale.x,initial);
-  console.log('PASS: AP power and switch rack drags, coverage, wireless packet and cleanup. Geometry only',budget);
+  const uplink=device('infra.ap').ports.find(p=>p.medium==='ethernet');
+  act({type:'NETWORK_ACTION',action:{type:'DISCONNECT_CABLE',cableId:uplink.cableId}});
+  act(runTest('nurse'));flush();
+  const failed=current().latestTest;
+  assert.equal(failed.code,'PORT_DISCONNECTED');assert.deepEqual(failed.pathIds,[]);
+  wing.animateTest(failed,false);queue.shift()(performance.now()+720);
+  assert(distance(scene.getObjectByName('test-packet').position,{x:5.18,z:-.56})<.001);
+  wing.setReduced(true);flush();assert(!scene.getObjectByName('test-packet'));
+  console.log('PASS: AP power and switch rack drags, coverage, wireless packet, disconnected AP stop and cleanup. Geometry only',budget);
 }
 
 // Visit 3 reuses the wing. The two stationary staff are part of the
@@ -485,7 +538,7 @@ console.log('PASS: Visit 3 routes reach both staff, both exam rooms, card, entra
     use('Access point',ap.id);use('Ana’s tablet',byRole('role.nurse').id);
   }
   act(runTest('nurse'));settle();
-  game.animateTest(v().latestTest,false);queue.shift()(performance.now()+2600);
+  game.animateTest(v().latestTest,false);queue.shift()(performance.now()+740);
   const stopped=scene.getObjectByName('test-packet').position;
   assert(distance(stopped,{x:5.18,z:-.56})<.001,'failure stops at AP');
   game.animateTest(null,true);settle();
@@ -550,13 +603,16 @@ globalThis.document={
  createElement(tag){return tag==='canvas'?sceneDocument.createElement(tag):new Element(tag);},
  addEventListener(name,fn){docEvents[name]=fn;},
  querySelectorAll(query){
-   if(query==='[data-focus]')return field('devices').querySelectorAll('button');
+   if(query==='[data-focus]')return [...field('devices').querySelectorAll('button'),...field('socket-tray').querySelectorAll('button')];
    return [];
  },
  querySelector(query){return field('tools').children.find(b=>query==='[data-tool="'+b.dataset.tool+'"]');}
 };
 globalThis.window={addEventListener(){}};
 globalThis.matchMedia=()=>({matches:true,addEventListener(){}});
+const cityStore=new Map();
+globalThis.localStorage={getItem:key=>cityStore.get(key)??null,setItem:(k,v)=>cityStore.set(k,v)};
+globalThis.location={search:'?visit=1&from=city'};
 await import('./front-desk.js');
 flush();
 assert(canvasHost.children.some(n=>n.className==='you-label'),'3D scene initialised');
@@ -569,17 +625,40 @@ for(let i=0;i<3;i++){
  activate(controls('install-')[0]);assert(field('card').open);
  activate(field('card-body').children.find(b=>b.className==='choice'));
 }
-for(let i=0;i<3;i++)activate(controls('power-')[i]);
+assert(controls('power-').every(b=>b.textContent==='Take power cord'));
+const tray=()=>field('socket-tray').querySelectorAll('button');
+const tool=id=>field('tools').children.find(b=>b.dataset.tool===id);
+activate(tool('power'));activate(tray().find(b=>b.textContent==='Power'));
+assert.equal(controls('power-')[1].textContent,'Plug in power');
+activate(controls('power-')[1]);activate(controls('power-')[2]);
+activate(tool('phone'));activate(tray()[0]);assert(field('mags').textContent.includes('RJ11'));
+assert(field('notice').textContent.includes('RJ11'));assert(field('complete').hidden);
+
 for(const [a,b] of [[0,1],[5,2]]){
  activate(field('tools').children.find(b=>b.dataset.tool==='ethernet'));
- activate(controls('port-')[a]);activate(controls('port-')[b]);
+ const sockets=()=>tray().filter(b=>!b.textContent.startsWith('Power'));
+ activate(sockets()[a]);assert(field('held').textContent.includes('One end'));
+ activate(sockets()[b]);assert(field('socket-tray').hidden);
 }
-activate(controls('test-bookings')[0]);
+assert(!field('retest').hidden);activate(field('retest'));assert(field('retest').hidden);
 assert.equal(field('complete').hidden,false);
 assert.equal(field('checks').children.length,6);
 assert(field('checks').children.every(n=>n.className==='met'));
 assert.equal(field('walk-hint').hidden,false);
 console.log('PASS: real front-desk panel controls completed Visit 1 with the technician at the entrance.');
+
+field('destinations').children.find(b=>b.dataset.focus==='jump-infra.switch').click();flush();
+assert(distance(you(),{x:2.86,z:-1.65})<=reach);
+assert(field('next-visit').hidden&&!field('collect-pay').hidden);
+await field('collect-pay').onclick();
+const paid=JSON.parse(cityStore.get('lanternline.city.v1.pending'));
+assert(Number.isFinite(Date.parse(paid.completedAt)));
+assert.deepEqual(paid,{visitId:'visit.1',checksMet:6,checksTotal:6,cablesUsed:6,
+  failedTests:0,randomChanges:0,observedBeforeFix:false,completedAt:paid.completedAt});
+assert.equal(globalThis.location.href,'../city/index.html?return=1');
+assert.equal(cityStore.get('lanternline.3d.completed.visit1.v1'),'1');
+delete globalThis.localStorage;
+console.log('PASS: actual city pay callback, intact eight fields, zero random changes after a jump and the return URL.');
 
 // Validate actual page handlers as well as the separate geometry and engine
 // checks. The minimal DOM does not simulate real Tab order or CSS.

@@ -1,3 +1,4 @@
+import {createQuality,graphicsProfile} from './quality.js';
 import {createFloor} from './floor.js';
 import {createPeople} from './people.js';
 import {coverage} from './exam-wing.js';
@@ -7,11 +8,11 @@ import {morning,linear,roundedBox,createFinishes,batchPaint} from './finishes.js
 import {furnish} from './clinic.js';
 import {displayPath,looseUplink,panelPorts} from './closeup-view.js';
 const T=globalThis.THREE;
-export function createRoom(host,callbacks){
+export function createRoom(host,callbacks,qualityController=createQuality){
  if(!T)throw Error('Three.js did not load');
  const visit2=!!callbacks.visit2;
  const scene=new T.Scene();
- const renderer=new T.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(globalThis.devicePixelRatio||1,1.5));renderer.outputEncoding=T.sRGBEncoding;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.05;host.append(renderer.domElement);
+ const renderer=new T.WebGLRenderer({antialias:true});renderer.outputEncoding=T.sRGBEncoding;renderer.toneMappingExposure=1.05;host.append(renderer.domElement);
  renderer.domElement.tabIndex=0;
  renderer.domElement.setAttribute?.('aria-label','Walk the clinic. Use WASD or arrows, E to use, T for the service tester.');
  const camera=new T.OrthographicCamera();const target=new T.Vector3(visit2?3.1:0,.4,visit2?-1:0);
@@ -39,8 +40,27 @@ export function createRoom(host,callbacks){
  const bevel=roundedBox(),edge=roundedBox(.019);
  function rounded(g,c,p,s,data){return mesh(g,Math.max(...s)>2.2?edge:bevel,c,p,s,data);}
  const outlets=[new T.Vector3(-4.65,1.1,.4),new T.Vector3(4.7,.8,-1)];
- const shadowCanvas=document.createElement('canvas');shadowCanvas.width=shadowCanvas.height=128;const sc=shadowCanvas.getContext('2d');const grad=sc.createRadialGradient(64,64,3,64,64,64);grad.addColorStop(0,'rgba(20,35,28,.48)');grad.addColorStop(1,'rgba(20,35,28,0)');sc.fillStyle=grad;sc.fillRect(0,0,128,128);
- const shadowMat=new T.MeshBasicMaterial({map:new T.CanvasTexture(shadowCanvas),transparent:true,depthWrite:false,toneMapped:false});
+ // The clinic uses instanced contact shadows, not a shadow-map pass.
+ // Change the texture they actually sample, keeping one shared material.
+ const shadowMat=new T.MeshBasicMaterial({transparent:true,depthWrite:false,toneMapped:false});
+ function applyQuality(level){
+   const {ratio,simple,shadowSize:size}=graphicsProfile(level,globalThis.devicePixelRatio||1);
+   renderer.setPixelRatio(ratio);
+   renderer.toneMapping=simple?T.LinearToneMapping:T.ACESFilmicToneMapping;
+   if(shadowMat.map?.image.width!==size||shadowMat.map.generateMipmaps===simple){
+     const c=document.createElement('canvas');c.width=c.height=size;
+     const sc=c.getContext('2d'),mid=size/2,grad=sc.createRadialGradient(mid,mid,0,mid,mid,mid);
+     grad.addColorStop(0,'rgba(20,35,28,.48)');grad.addColorStop(1,'rgba(20,35,28,0)');
+     sc.fillStyle=grad;sc.fillRect(0,0,size,size);
+     shadowMat.map?.dispose();
+     const texture=new T.CanvasTexture(c);
+     if(simple){texture.generateMipmaps=false;texture.minFilter=T.LinearFilter;}
+     shadowMat.map=texture;shadowMat.needsUpdate=true;
+   }
+   Object.assign(host.dataset,{qualityLevel:level,pixelRatio:ratio,shadowSize:size});
+ }
+ applyQuality(0);
+ const graphics=qualityController(applyQuality);
  const shadowGeo=new T.PlaneGeometry(1,1);
  function shadow(group,x,y,z,w,d){
    const m=new T.Mesh(shadowGeo,shadowMat);
@@ -69,6 +89,7 @@ export function createRoom(host,callbacks){
      {type:'network',label:'Read the network card'});
    pick.material=new T.MeshBasicMaterial({visible:false});pickers.push(pick);
  }
+ let pulseUntil=0;
  let view,portPositions=new Map(),devicePositions=new Map(),curves=new Map(),hitObjects=[...pickers],portMeshes=[],packet=null,drag=null,down=null,frame=0,selectedTool=null;
  const spotMeshes=[];let hoverDevice=null,working=false,cheerStart=-10000,reducedMotion=false;
  const motion=()=>reducedMotion||globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
@@ -87,7 +108,7 @@ export function createRoom(host,callbacks){
  const keyMat=new T.MeshStandardMaterial({map:keyMap,roughness:.69,envMapIntensity:.24});
  function spriteTexture(text,fail=false){const c=document.createElement('canvas');c.width=256;c.height=128;const x=c.getContext('2d');x.fillStyle=fail?'#c0432f':'#e07a3a';x.strokeStyle='white';x.lineWidth=9;x.shadowColor=x.fillStyle;x.shadowBlur=16;x.beginPath();x.roundRect(12,20,232,88,14);x.fill();x.stroke();x.shadowBlur=0;if(text){x.font='bold 34px system-ui';x.textAlign='center';x.fillStyle='white';x.fillText(text,128,78);}else{x.beginPath();x.moveTo(16,25);x.lineTo(128,83);x.lineTo(240,25);x.stroke();}return new T.CanvasTexture(c);}
  const envelopeMat=new T.SpriteMaterial({map:spriteTexture(''),transparent:true,depthTest:false,toneMapped:false});
- const failMat=new T.SpriteMaterial({map:spriteTexture('✕ no link',true),transparent:true,depthTest:false,toneMapped:false});
+ const failMat=new T.SpriteMaterial({map:spriteTexture('✕ Check',true),transparent:true,depthTest:false,toneMapped:false});
  const hoverGlow=new T.Mesh(bevel,new T.MeshBasicMaterial({color:'#73e9cd',transparent:true,opacity:.16,depthWrite:false,side:T.BackSide}));hoverGlow.visible=false;scene.add(hoverGlow);
  let closeDevice=null,flight=null,clickTimer=null,closeMode='back',roomPose=null;
  const detail=new T.Group(),equipment=createEquipment(detail,art),bodies=new Map(),hidden=[];
@@ -194,7 +215,9 @@ export function createRoom(host,callbacks){
  shade.visible=false;shade.renderOrder=-1;scene.add(shade);
  const ray=new T.Raycaster(),pointer=new T.Vector2(),plane=new T.Plane(new T.Vector3(0,1,0),-1.4);
  function dirty(){if(!frame)frame=requestAnimationFrame(draw);}
- function draw(now){frame=0;if(document.hidden)return;
+ function draw(now){frame=0;
+ if(document.hidden){lastFrame=0;graphics.sample(0);return;}
+ graphics.sample(lastFrame?now-lastFrame:0);
  const dt=lastFrame?T.MathUtils.clamp((now-lastFrame)/1000,1/120,.08):1/60;
  lastFrame=now;
  let arrived;
@@ -208,17 +231,40 @@ export function createRoom(host,callbacks){
  }
  const moving=!motion()&&!closeDevice,pulse=moving?.65+.35*Math.sin(now/480):1;
  if(wifi?.visible){
-   const radius=7.32+(moving?.29*Math.sin(now/720):0);
+   const pulseWifi=moving&&now<pulseUntil;
+   const radius=7.32+(pulseWifi?.29*Math.sin(now/720):0);
    wifi.scale.set(radius,radius,1);
-   wifi.material.opacity=moving?.79+.18*Math.sin(now/720):.87;
-   if(moving)dirty();
+   wifi.material.opacity=pulseWifi?.79+.18*Math.sin(now/720):.87;
+   if(pulseWifi)dirty();
  }
  for(const m of spotMeshes)m.material.opacity=.45+.3*pulse;
  for(const p of portMeshes)if(drag?.type==='ethernet'&&!p.port.cableId&&p.device.id!==drag.from?.deviceId){p.mesh.visible=true;p.mesh.material=mat('#7cd6a3',true);p.mesh.scale.y=.16*(1+.15*pulse);}
  if(closeMode==='bookings'&&closeDevice&&!working&&!motion())paintScreen(now);
- if(packet){const elapsed=Math.max(0,now-packet.start)/1000;const duration=2.5;let t=Math.min(elapsed/duration,1);if(packet.pass)t=t<=.5?t*2:(1-t)*2;const f=t*(packet.points.length-1),a=Math.floor(f),b=Math.min(a+1,packet.points.length-1);packet.mesh.position.copy(packet.points[a]).lerp(packet.points[b],f-a);packet.trail.forEach((m,i)=>{const f2=Math.max(0,f-(i+1)*.7),a2=Math.floor(f2);m.position.copy(packet.points[a2]).lerp(packet.points[Math.min(a2+1,packet.points.length-1)],f2-a2);m.material.opacity=(1-i/4)*.32;});
- if(!packet.pass&&elapsed>=duration){packet.mesh.material=failMat;packet.mesh.scale.set(1.05,.53,1);packet.mesh.position.y+=.25;packet.trail.forEach(m=>m.visible=false);packet.burst.visible=true;packet.burst.position.copy(packet.points.at(-1));packet.burst.scale.setScalar(.12+(elapsed-duration)*.45);packet.burst.material.opacity=Math.max(0,1-(elapsed-duration)/2);}
- if(elapsed>duration+(packet.pass?0:2)){disposePacket();}else dirty();}
+ if(packet){
+   const elapsed=Math.max(0,now-packet.start);
+   const duration=packet.pass?1100:540;
+   const progress=Math.min(1,elapsed/duration);
+   // One trip along the sampled cable curves. A brief, single pulse marks
+   // the last confirmed hop, including a denial at a reachable server.
+   const at=progress*(packet.points.length-1);
+   function position(sprite,index){
+     const a=Math.floor(index),b=Math.min(a+1,packet.points.length-1);
+     sprite.position.copy(packet.points[a]).lerp(packet.points[b],index-a);
+   }
+   position(packet.mesh,at);
+   packet.trail.forEach((m,i)=>{
+     position(m,Math.max(0,at-(i+1)*.98));m.material.opacity=(1-i/4)*.52;
+   });
+   if(!packet.pass&&elapsed>=duration){
+     const phase=(elapsed-duration)/640;
+     packet.mesh.material=failMat;packet.mesh.scale.set(1.16,.63,1);
+     packet.mesh.position.y+=.38;packet.trail.forEach(m=>m.visible=false);
+     packet.burst.visible=true;packet.burst.position.copy(packet.points.at(-1));
+     packet.burst.scale.setScalar(.23+phase*.59);
+     packet.burst.material.opacity=Math.max(0,1-phase);
+   }
+   if(elapsed>=(packet.pass?duration:1180))disposePacket();else dirty();
+ }
  if(flight){
    const t=motion()?1:T.MathUtils.clamp((now-flight.start)/600,0,1),e=t*t*(3-2*t);
    const {from,to}=flight;
@@ -259,7 +305,7 @@ export function createRoom(host,callbacks){
    if(closeDevice!=='tester')camera.copy(equipment.fit(camera,w,h));
  }
  dirty();}
- document.addEventListener('visibilitychange',()=>{if(document.hidden)cancel();else dirty();});
+ document.addEventListener('visibilitychange',()=>{if(document.hidden){lastFrame=0;graphics.sample(0);cancel();}else dirty();});
  new ResizeObserver(resize).observe(host);
  function clear(group){for(const o of[...group.children]){o.traverse(m=>{if(!m.isSprite&&m.geometry&&![boxGeo,sphereGeo,cylGeo,bevel,edge,shadowGeo].includes(m.geometry))m.geometry.dispose();});o.removeFromParent();}}
  function tube(group,start,end,color,radius=.033){const mid=start.clone().lerp(end,.5);mid.y=Math.min(start.y,end.y)-.55;const curve=new T.CatmullRomCurve3([start,start.clone().lerp(mid,.45),mid,mid.clone().lerp(end,.55),end]);const geo=new T.TubeGeometry(curve,24,radius,5,false);const m=new T.Mesh(geo,mat(color));group.add(m);return curve;}
@@ -284,7 +330,9 @@ export function createRoom(host,callbacks){
    }
    moveNurse(0,!!closeDevice||!v.lastResult||v.lastResult.kind==='test');
    bodies.set(tabletId,{body:people.ana.case,screen:people.ana.screen});
-   wifi.visible=v.devices.find(d=>d.roleId==='infra.ap').powered;
+   const powered=v.devices.find(d=>d.roleId==='infra.ap').powered;
+   if(powered&&!wifi.visible)pulseUntil=performance.now()+2000;
+   wifi.visible=powered;
  }
  const lights=[];
  for(const[roleId,pos]of Object.entries(positions)){
@@ -380,7 +428,7 @@ export function createRoom(host,callbacks){
  renderer.domElement.addEventListener('dblclick',e=>{
    if(closeDevice)return;
    clearTimeout(clickTimer);const h=hit(e);
-   if(h?.deviceId)floor.click(h,true);
+   if(h)floor.click(h,true);
  });
  renderer.domElement.addEventListener('pointerdown',e=>{
    if(e.button!==0||flight||down)return;
@@ -419,9 +467,9 @@ export function createRoom(host,callbacks){
      else if(h.type==='testerButton')callbacks.testerButton?.(h.index);
      else if(h.socketId)callbacks.closeupPort?.(h.deviceId,h.socketId,h.key);
    }else if(h){
-     if(!selectedTool&&h.deviceId&&h.type!=='test'){
+     if(!e.shiftKey&&!selectedTool&&h.deviceId&&h.type!=='test'){
        clickTimer=setTimeout(()=>floor.click(h),245);
-     }else floor.click(h);
+     }else floor.click(h,false,e.shiftKey);
    }
  });
  renderer.domElement.addEventListener('pointercancel',()=>{
@@ -430,16 +478,40 @@ export function createRoom(host,callbacks){
  });
  renderer.domElement.addEventListener('pointerleave',()=>{callbacks.hover('');hoverGlow.visible=false;dirty();});
  function disposePacket(){if(!packet)return;packet.mesh.removeFromParent();for(const m of packet.trail){m.removeFromParent();m.material.dispose();}packet.burst.removeFromParent();packet.burst.material.dispose();packet=null;}
- function animateTest(test,reduced){disposePacket();if(!test||reduced){dirty();return;}const points=[],pathIds=displayPath(view,test);for(let i=0;i<pathIds.length;i++){const id=pathIds[i];const wireless=visit2&&view.devices.find(d=>d.id===test.sourceDeviceId)?.ports.some(p=>p.medium==='wifi'&&p.id===id);
+ function animateTest(test,reduced){disposePacket();if(!test||test.stale||reduced){dirty();return;}
+ const points=[];
+ let pathIds=displayPath(view,test);
+ if(!test.pass){
+   const byRole=role=>view.devices.find(d=>d.roleId===role);
+   const source=view.devices.find(d=>d.id===test.sourceDeviceId);
+   let stop;
+   if(test.code?.startsWith('ADDRESS_'))stop=source;
+   if(test.code==='SWITCH_OFF')stop=byRole('infra.switch');
+   if(test.code==='AP_OFF')stop=byRole('infra.ap');
+   if(test.code==='DEVICE_OFF')stop=source?.powered?byRole('role.records'):source;
+   // An incomplete path has no recorded cable route. Mark a known empty
+   // endpoint without drawing a trip across the missing link.
+   if(test.code==='PORT_DISCONNECTED'&&!pathIds.length){
+     const end=view.devices.find(d=>d.id===source?.wifiApId)||source;
+     const host=byRole('role.records');
+     const wired=d=>d?.ports.some(p=>p.medium==='ethernet'&&p.cableId);
+     stop=wired(end)&&!wired(host)?host:end;
+   }
+   if(stop)pathIds=[stop.id];
+   if(test.code==='DEVICE_MISSING'){
+     const missing=Object.keys(positions).find(role=>!byRole(role));
+     if(missing)points.push(positions[missing]);
+   }
+ }
+ for(let i=0;i<pathIds.length;i++){const id=pathIds[i];const wireless=visit2&&view.devices.find(d=>d.id===test.sourceDeviceId)?.ports.some(p=>p.medium==='wifi'&&p.id===id);
  if(wireless){
    const source=devicePositions.get(test.sourceDeviceId),ap=devicePositions.get(pathIds[i+1]);
    if(source&&ap){
      const mid=source.clone().lerp(ap,.5);mid.y=Math.max(source.y,ap.y)+1.94;
      points.push(...new T.QuadraticBezierCurve3(source,mid,ap).getPoints(26));
    }
- }else if(curves.has(id)){const cable=view.cables.find(c=>c.id===id);const path=curves.get(id).getPoints(20);if(cable.fromDeviceId!==pathIds[i-1])path.reverse();points.push(...path);}else if(devicePositions.has(id))points.push(devicePositions.get(id).clone());}if(!points.length){const d=view.devices.find(d=>d.roleId==='role.reception');points.push(devicePositions.get(test.sourceDeviceId)||devicePositions.get(d?.id)||positions['role.reception']);}const m=new T.Sprite(envelopeMat);m.name='test-packet';m.scale.set(.62,.38,1);m.renderOrder=10;scene.add(m);const trail=Array.from({length:4},()=>{const n=new T.Sprite(envelopeMat.clone());n.scale.set(.4,.24,1);scene.add(n);return n;});const burst=new T.Mesh(sphereGeo,new T.MeshBasicMaterial({color:'#ff4d32',wireframe:true,transparent:true,opacity:1,depthTest:false}));burst.visible=false;scene.add(burst);// A role can fail the policy check even though the server replied.
- const reply=callbacks.leadMode&&['ACCESS_DENIED','SERVICE_AVAILABLE'].includes(test.code);
- packet={mesh:m,trail,burst,points,pass:test.pass||reply,start:performance.now()};dirty();}
+ }else if(curves.has(id)){const cable=view.cables.find(c=>c.id===id);const path=curves.get(id).getPoints(20);if(cable.fromDeviceId!==pathIds[i-1])path.reverse();points.push(...path);}else if(devicePositions.has(id))points.push(devicePositions.get(id).clone());}if(!points.length){const d=view.devices.find(d=>d.roleId==='role.reception');points.push(devicePositions.get(test.sourceDeviceId)||devicePositions.get(d?.id)||positions['role.reception']);}const m=new T.Sprite(envelopeMat);m.name='test-packet';m.scale.set(visit2?1.14:.96,visit2?.66:.56,1);m.renderOrder=10;scene.add(m);const trail=Array.from({length:4},()=>{const n=new T.Sprite(envelopeMat.clone());n.scale.set(.54,.33,1);n.renderOrder=9;scene.add(n);return n;});const burst=new T.Mesh(sphereGeo,new T.MeshBasicMaterial({color:'#ff4d32',wireframe:true,transparent:true,opacity:1,depthTest:false}));burst.visible=false;scene.add(burst);
+ packet={mesh:m,trail,burst,points,pass:test.pass,start:performance.now()};dirty();}
  function restoreVisibility(){
    for(const node of hidden)node.visible=true;
    hidden.length=0;
@@ -496,22 +568,18 @@ export function createRoom(host,callbacks){
    e.preventDefault();const h=hit(e);
    if(h?.socketId)callbacks.closeupDrop?.(e.dataTransfer.getData('text/plain'),h.deviceId,h.socketId,h.key);
  });
- let audio;
  function plugFeedback(result,id,socket,type,key){
-   if(!closeDevice||closeDevice!==id)return;
+   if(closeDevice!==id)return;
    equipment.feedback(result,socket,type,key);dirty();
-   if(result.accepted&&['POWERED','FIRST_END','CABLE_CONNECTED'].includes(result.code)&&globalThis.AudioContext){
-     try{
-       audio??=new AudioContext();
-       const osc=audio.createOscillator(),gain=audio.createGain();
-       osc.type='square';osc.frequency.value=180;gain.gain.value=.018;
-       osc.connect(gain);gain.connect(audio.destination);osc.start();osc.stop(audio.currentTime+.025);
-     }catch{/* A click is optional. The socket and engine message stay visible. */}
-   }
  }
  return {update,animateTest,plugFeedback,closeup,leaveCloseup,
    testerPress(index,corner){equipment.corner(corner);equipment.press(index);dirty();},
-   setReduced(value){reducedMotion=value;if(value)disposePacket();dirty();},
+   setReduced(value){
+     if(reducedMotion&&!value)pulseUntil=performance.now()+2000;
+     reducedMotion=value;if(value)disposePacket();dirty();
+   },
+   setGraphics(mode){graphics.set(mode);dirty();},
+   jump(id){cancel();floor.jump(id);following=true;follow(0,true);dirty();},
    setTool(type){selectedTool=type;},cancel,
    keyDown(key,focused){
      if(closeDevice||drag)return false;

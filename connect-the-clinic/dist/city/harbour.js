@@ -1,3 +1,4 @@
+import {graphics} from './graphics.js';
 // One batched, vertex-painted mesh per neighbourhood. Coordinates here are
 // miniature model units. X runs along the quayside and +Z points out to sea.
 const T = globalThis.THREE;
@@ -310,12 +311,12 @@ export function createHarbour(host,pins,select,highlight) {
   if(!context) return null;
   const renderer=new T.WebGLRenderer({canvas,context,...options});
   renderer.outputEncoding=T.sRGBEncoding;
-  renderer.setPixelRatio(Math.min(devicePixelRatio,1.75));
   renderer.shadowMap.enabled=true;
   renderer.shadowMap.type=T.PCFSoftShadowMap;
   renderer.shadowMap.autoUpdate=false;
   renderer.shadowMap.needsUpdate=true;
   renderer.info.autoReset=false;
+  const quality=graphics(renderer,host,draw);
   const scene=new T.Scene(), camera=new T.OrthographicCamera(-18,18,12,-12,.1,130);
   scene.background=colour('#41b9ac');
   const sun=new T.DirectionalLight(0xffe2b5,1.25);
@@ -431,7 +432,7 @@ export function createHarbour(host,pins,select,highlight) {
     draw();
   });
   return {
-    update,
+    update,graphics:quality,
     light(id) {
       if(lit===id) return;
       lit=id;
@@ -443,11 +444,17 @@ export function createHarbour(host,pins,select,highlight) {
       return new Promise(resolve=>{
         // A hidden window can suspend animation frames. The trip has its own
         // deadline, so returning to the tab never leaves the controls frozen.
-        const duration=2450, start=performance.now();
+        const duration=1080, start=performance.now();
         let frame;
         const deadline=setTimeout(arrive,duration);
         reduced.addEventListener('change',arrive);
-        function arrive() {
+        window.addEventListener('click',arrive,true);
+        window.addEventListener('keydown',arrive,true);
+        function arrive(e) {
+          e?.preventDefault();
+          window.removeEventListener('click',arrive,true);
+          window.removeEventListener('keydown',arrive,true);
+          quality.pause();
           clearTimeout(deadline);
           cancelAnimationFrame(frame);
           reduced.removeEventListener('change',arrive);
@@ -458,13 +465,17 @@ export function createHarbour(host,pins,select,highlight) {
         function tick(now) {
           const t=Math.max(0,(now-start)/duration);
           if(t>=1)return arrive();
-          park(.117+.405*(t*t*(3-2*t)));
+          quality.tick(now);
+          const ease=t*t*(3-2*t);
+          camera.zoom=1+.12*ease;
+          camera.updateProjectionMatrix();
+          park(.117+.405*ease);
           draw();
           frame=requestAnimationFrame(tick);
         }
         frame=requestAnimationFrame(tick);
       });
     },
-    home() {park(.117);draw();}
+    home() {camera.zoom=1;camera.updateProjectionMatrix();park(.117);draw();}
   };
 }

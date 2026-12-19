@@ -128,16 +128,26 @@ export function createWalk(visit2=false,leadMode=false) {
   const start=leadMode?mentorDoor:mentorStart;
   const player={...entrance},mags={...start};
   const keys=new Set();
-  let path=[],pending=null,following=false,trail=[],tracked=null;
+  let path=[],pending=null,following=false,trail=[],tracked=null,sprint=false;
   function stop(){
-    keys.clear();path=[];pending=null;
+    keys.clear();path=[];pending=null;sprint=false;
   }
   function reset(){
     stop();following=false;tracked=null;trail=[];
     Object.assign(player,entrance);Object.assign(mags,start);
   }
-  function go(point,action=null){
-    stop();path=route(player,point);
+  function jump(point){
+    stop();following=false;tracked=null;trail=[];
+    Object.assign(player,nearestFloor(point));
+    if(leadMode)return;
+    // Choose a clear spot beside the apprentice, never inside a wall.
+    for(let i=0;i<16;i++){
+      const a=i*Math.PI/8,p={x:player.x+Math.cos(a),z:player.z+Math.sin(a)};
+      if(walkable(p)&&clear(player,p)){Object.assign(mags,p);return;}
+    }
+  }
+  function go(point,action=null,fast=false){
+    stop();sprint=fast;path=route(player,point);
     if(path.length)pending=action;
   }
   // On a reversal in a single-file aisle the mentor must round the NEXT
@@ -210,7 +220,7 @@ export function createWalk(visit2=false,leadMode=false) {
     const before={...player},oldMags={...mags},direction=relativeStep(keys,yaw);
     // Small steps for collision response and sliding while holding a key.
     for(let t=seconds;t>1e-7;t-=.02){
-      const dt=Math.min(t,.02),step=2*dt;
+      const dt=Math.min(t,.02),step=2*(sprint?2.5:1.6)*dt;
       if(keys.size){
         const x=player.x+direction.x*step,z=player.z+direction.z*step;
         if(!move({x,z})){
@@ -227,10 +237,10 @@ export function createWalk(visit2=false,leadMode=false) {
         else if(distance(player,path[0])<1e-6)path.shift();
         if(!path.length){action=pending;pending=null;}
       }
-      catchingUp=!leadMode&&follow(2.18*dt);
+      catchingUp=!leadMode&&follow(1.09*step);
     }
     return {before,oldMags,action,active:!!path.length||catchingUp||
       (keys.size>0&&distance(before,player)>0)};
   }
-  return {player,mags,keys,tick,go,stop,reset};
+  return {player,mags,keys,tick,go,jump,stop,reset};
 }

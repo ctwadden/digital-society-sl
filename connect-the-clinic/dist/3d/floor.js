@@ -42,19 +42,19 @@ export function createFloor(host,callbacks,dirty) {
     else if(kind==='card')callbacks.device(hit.deviceId,hit.type==='port'?hit.socketId:null);
     else callbacks.closeup(target.device.id);
   }
-  function visit(id,kind,hit) {
+  function visit(id,kind,hit,fast=false) {
     const target=targets.get(id);if(!target)return;
     cancel();callbacks.begin?.();face=null;
     kind??=target.kind;
     if(distance(player,target.at)<=reach)perform(target,kind,hit);
-    else walk.go(target.at,{target,kind,hit});
+    else walk.go(target.at,{target,kind,hit},fast);
     dirty();
   }
   function add(id,at,anchor,kind,text,device) {
     const node=overlay('button',kind==='install'?'install-label':'use-prompt','');
     const t={id,at,anchor,kind,text,node,device};
     targets.set(id,t);
-    node.onclick=()=>visit(id);
+    node.onclick=e=>visit(id,kind,undefined,!!e?.shiftKey||e?.detail===2);
   }
   function update(v,positions,names,outlets) {
     view=v;
@@ -145,19 +145,26 @@ export function createFloor(host,callbacks,dirty) {
       if(t&&!t.node.hidden)place(t.node,t.anchor);
     }
   }
-  function click(hit,twice=false){
+  function jump(id){
+    const target=targets.get(id);
+    if(!target)return;
+    cancel();walk.jump(target.at);face=target.at;started=true;
+    callbacks.moved?.();callbacks.hover('');refresh();dirty();
+  }
+  function click(hit,twice=false,fast=twice){
+    const travel=id=>visit(id,undefined,hit,fast);
     if(hit.type==='floor'){
-      cancel();face=null;callbacks.begin?.();walk.go(hit.point);return;
+      cancel();face=null;callbacks.begin?.();walk.go(hit.point,null,fast);return;
     }
-    if(hit.type==='network')visit('card');
-    else if(hit.loose&&!view.held)visit('drop');
-    else if(hit.type==='person')visit(hit.name==='Ana'?'role.nurse':hit.name);
-    else if(hit.type==='spot')visit(hit.roleId);
-    else if(hit.type==='outlet')visit('outlet'+hit.index);
+    if(hit.type==='network')travel('card');
+    else if(hit.loose&&!view.held)travel('drop');
+    else if(hit.type==='person')travel(hit.name==='Ana'?'role.nurse':hit.name);
+    else if(hit.type==='spot')travel(hit.roleId);
+    else if(hit.type==='outlet')travel('outlet'+hit.index);
     else if(hit.deviceId) {
       const d=view.devices.find(d=>d.id===hit.deviceId);
       const bookings=hit.type==='test'&&!view.held&&!callbacks.inspecting?.();
-      if(d)visit(d.roleId,twice?'closeup':bookings?'test':'card',hit);
+      if(d)visit(d.roleId,twice&&!view.held?'closeup':bookings?'test':'card',hit,fast);
     }
   }
   function keyDown(key,focused) {
@@ -185,7 +192,7 @@ export function createFloor(host,callbacks,dirty) {
   function reset(){
     cancel();walk.reset();face=null;
   }
-  return {walk,update,tick,arrive,project,click,keyDown,cancel,reset,
+  return {walk,update,tick,arrive,project,click,jump,keyDown,cancel,reset,
     placeAna(p){targets.get('role.nurse')?.anchor.set(p.x,2.18,p.z);},
     keyUp(key){if(walk.keys.delete(key))dirty();},
     get speaking(){return speaking;}};

@@ -1,3 +1,4 @@
+import {graphics} from '../city/graphics.js';
 import {build} from './models.js';
 import {relativeStep,advance,distance} from '../3d/walking.js';
 
@@ -44,10 +45,10 @@ export function createScene(host,state,points,open,reduced) {
   const start=performance.now(),T=globalThis.THREE;
   if(!T)throw Error('3D unavailable');
   const renderer=new T.WebGLRenderer({antialias:true,alpha:true});
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio,1.75));
   renderer.outputEncoding=T.sRGBEncoding;
   renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;
   renderer.info.autoReset=false;
+  const quality=graphics(renderer,host,draw);
   const canvas=renderer.domElement;
   canvas.setAttribute('aria-hidden','true');host.append(canvas);
   const scene=new T.Scene(), camera=new T.OrthographicCamera(-7,7,5,-5,.1,60);
@@ -100,7 +101,7 @@ export function createScene(host,state,points,open,reduced) {
     draw();
   }
   function stop(){
-    keys.clear();path=[];target=null;
+    quality.pause();keys.clear();path=[];target=null;
     for(const limb of player.limbs)limb.rotation.x=0;
     if(frame)cancelAnimationFrame(frame);
     frame=0;
@@ -114,6 +115,7 @@ export function createScene(host,state,points,open,reduced) {
   }
   function tick(now){
     frame=0;
+    quality.tick(now);
     const dt=Math.max(0,Math.min(.066,(now-last)/1000));last=now;
     const a=point(),dir=relativeStep(keys,yaw);
     if(keys.size){
@@ -129,7 +131,7 @@ export function createScene(host,state,points,open,reduced) {
     player.limbs.forEach((l,i)=>l.rotation.x=active && !reduced()?Math.sin(stride)*[.45,-.34,-.45,.34][i]:0);
     draw();
     if(active)frame=requestAnimationFrame(tick);
-    else if(target){const id=target.id;target=null;open(id);}
+    else {quality.pause();if(target){const id=target.id;target=null;open(id);}}
   }
   function begin(){if(!frame){last=performance.now();frame=requestAnimationFrame(tick);}}
   function go(p,pin=null){
@@ -162,5 +164,5 @@ export function createScene(host,state,points,open,reduced) {
   host.addEventListener('focusout',stop);
   const observer=new ResizeObserver(resize);
   observer.observe(host);resize();
-  return {reset,stop,update(s){update(s);draw();}};
+  return {reset,stop,graphics:quality,update(s){update(s);draw();}};
 }

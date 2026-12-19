@@ -169,3 +169,68 @@ assert.equal(routeText(view()),'Out of date: test again');console.log('PASS: clo
   connect();act(runTest('nurse'));assert(check('fault.repaired'));
   console.log('PASS: Repair without evidence gets no credit. AP inspection before repair also works.');
 }
+
+// Presentation flags must not change a practice log or supply any evidence.
+{
+  const {preferences,soundKey,lookKey,seenKey,retestSource}=await import('./pace.js');
+  const {hold,plug,runTest,permissions}=await import('./actions.js');
+  const local=new Map(),tab=new Map();
+  const prefs=(n=1,city=false,preview=false)=>preferences(n,city,preview,name=>{
+    const store=name==='sessionStorage'?tab:local;
+    return {getItem:k=>store.get(k)??null,setItem:(k,v)=>store.set(k,v)};
+  });
+  assert.equal(prefs().look,null);assert(!prefs().skip&&!prefs(1,true).skip);
+  prefs().seen();assert(local.has(seenKey));assert(prefs(3,true).skip&&!prefs(3).skip);
+  prefs().complete();assert(prefs().skip&&!prefs(2).skip);
+  for(const index of [0,1,2]){
+    local.set(lookKey,String(index));assert.equal(prefs().look,index);
+  }
+  for(const bad of ['','3','-1','1.0','bun']){local.set(lookKey,bad);assert.equal(prefs().look,null);}
+  prefs().setSound(false);assert.equal(local.get(soundKey),'off');assert(!prefs().sound);
+  prefs().setSound(true);assert(prefs().sound);assert.equal(local.get(soundKey),'on');
+  const isolated=prefs(2,true,true);isolated.complete();assert(!isolated.skip&&!prefs(2).skip);
+  assert(!preferences(2,true,false,()=>{throw Error('storage unavailable');}).skip);
+  const p=prefs();assert(!p.quickPower);
+  let state=arrive(1);
+  const v=()=>deriveApprenticeship(state);
+  function apply(a){const r=dispatchApprenticeship(state,a);assert(r.accepted,r.message);state=r.state;return r;}
+  apply(choose('role.reception','desktop'));apply(choose('infra.switch','switch4'));
+  const [desk,sw]=v().devices;
+  apply(hold('power'));assert.equal(apply(plug(desk.id,desk.id+'.power')).code,'POWERED');
+  p.manualPower();assert(prefs(2).quickPower);assert(!isolated.quickPower);
+  const quick=cableActions('power',null,{deviceId:sw.id,socketId:sw.id+'.power'});
+  assert.deepEqual(quick,[hold('power'),plug(sw.id,sw.id+'.power')]);quick.forEach(apply);
+  assert.equal(v().history.filter(e=>e.type==='POWER_DEVICE').length,2);
+  const revision=v().technicalRevision;
+  apply(hold('phone'));assert.equal(apply(plug(desk.id,desk.ports[0].id)).code,'MISTAKE');
+  assert.equal(v().technicalRevision,revision);assert.equal(v().lastResult.code,'PHONE_CORD_IN_RJ45');
+  apply(hold('ethernet'));apply(plug(desk.id,desk.ports[0].id));
+  assert.equal(v().technicalRevision,revision);assert.equal(v().pendingEnd.deviceId,desk.id);
+  apply(plug(sw.id,sw.ports[0].id));assert.equal(v().technicalRevision,revision+1);
+  assert.equal(v().history.at(-1).type,'CONNECT_PORTS');assert(!v().canFinish);
+  state=arrive(3);apply(runTest('nurse'));
+  assert.equal(retestSource(v(),plug('','')),'nurse');
+  assert.equal(retestSource(v(),permissions(v().policy.id)),'access');
+  assert(!v().canFinish);assert(!v().explanation.submitted);
+  console.log('PASS: replay/city flags, stored looks, mute, session power, engine plug history, rejected phone cord and retest choices.');
+}
+
+// No real audio device is involved. Verify gesture gating and envelopes.
+{
+  const {createSounds}=await import('./pace.js');
+  const starts=[];
+  let contexts=0;
+  globalThis.AudioContext=class{
+    constructor(){contexts++;this.currentTime=0;}
+    createGain(){return {connect(){},gain:{setValueAtTime(){},linearRampToValueAtTime(){},exponentialRampToValueAtTime(){}}};}
+    createOscillator(){return {frequency:{},connect(){},start(t){starts.push(t);},stop(){}};}
+  };
+  const sounds=createSounds(true);
+  sounds.unlock({isTrusted:false});sounds.play('click');assert.equal(contexts,0);
+  sounds.unlock({isTrusted:true});
+  for(const kind of ['click','plug','pass','fail'])sounds.play(kind);
+  assert.equal(contexts,1);assert.equal(starts.length,8);
+  sounds.setEnabled(false);sounds.play('pass');assert.equal(starts.length,8);
+  delete globalThis.AudioContext;
+  console.log('PASS: Web Audio gesture gate, four synthesized cues and mute (stub context).');
+}

@@ -28,6 +28,24 @@ export function payslip(result, practice = false) {
   return {id, practice, base, parts, clean, evidence, total:practice ? 0 : base-parts+clean+evidence, result};
 }
 
+// A cable count includes power leads in the clinic and all purchased parts
+// on the street. Only a connected NAS (five required studio checks) is needed.
+export function rating(receipt) {
+  const slip=payslip(receipt?.result);
+  if(!slip)return null;
+  const {id,result}=slip;
+  const allowance=[0,5,2,1,0,0,result.checksTotal===5?1:0][id];
+  const criteria=[
+    ['All required checks passed',true],
+    ['Evidence first',result.observedBeforeFix],
+    ['Clean work',!!slip.clean],
+    ['No wasted parts',result.cablesUsed<=allowance],
+    ['Prediction revisited',receipt.comparison==='reviewed' ||
+      (id<=3 && ['matched','different'].includes(receipt.comparison))]
+  ];
+  return {criteria,stars:criteria.filter(([,earned])=>earned).length};
+}
+
 // Money, time, stars and rank all come from the same first-completion receipts.
 export function summary(state) {
   const receipts = Object.values(state.paid);
@@ -38,7 +56,7 @@ export function summary(state) {
   const done = [1,2,3,4,5,6].filter(submitted).length;
   // Module 3 is not built yet. Senior Technician requires both live districts.
   const rank = done === 6 ? 2 : [1,2,3].every(submitted) ? 1 : 0;
-  return {wallet, done, rank, title:ranks[rank], stars:slips.filter(s => s.clean).length, day:1+slips.length};
+  return {wallet, done, rank, title:ranks[rank], stars:receipts.reduce((n,r)=>n+rating(r).stars,0), day:1+slips.length};
 }
 
 export function shopReason(state, id) {
@@ -60,17 +78,43 @@ export function canStart(state, job) {
     (job.id <= 3 || (job.id <= 6 && summary(state).rank >= 1));
 }
 
-export function settle(state, result) {
+export function nextJob(state){
+  const live=jobs.filter(j=>j.id<=6);
+  const start=live.find(j=>!state.paid[j.id] && canStart(state,j));
+  if(start)return {action:'start',job:start};
+  const due=live.find(j=>state.paid[j.id] && !ready(state.paid[j.id].submitted));
+  if(due)return {action:'debrief',job:due};
+  const locked=live.find(j=>!state.paid[j.id]);
+  return locked?{action:'shop',job:locked}:{action:'practice',job:null};
+}
+export function goals(state){
+  const goals=[],needed=new Set();
+  for(const j of jobs.slice(0,6)){
+    const paid=state.paid[j.id];
+    if(ready(paid?.submitted))continue;
+    if(!paid && !state.owned.includes(j.tool) && !needed.has(j.tool)){
+      goals.push('Buy the '+tools[j.tool].name.toLowerCase()+'.');
+      needed.add(j.tool);
+    }
+    goals.push((paid?'Finish the debrief for ':'Complete and debrief ')+'Job '+j.id+' · '+j.title+'.');
+  }
+  return [...goals,'Copy your finished debriefs into your teacher’s Google Form.',
+    'Practise a different sharing plan at the studio.','Compare the two away tests with a partner.'].slice(0,3);
+}
+
+export function settle(state, result, reviewed=false) {
   const slip = payslip(result, !!state.paid[visitNumber(result?.visitId)]);
   if (!slip || slip.practice) return {state, slip};
   if (slip.id >= 4 && !canStart(state,jobs.find(j=>j.id===slip.id))) return {state, slip:null};
   const receipt = {result, draft:['','',''], submitted:null};
+  if(slip.id>=4 && reviewed===true)receipt.comparison='reviewed';
   return {state:{...state, paid:{...state.paid,[slip.id]:receipt}}, slip};
 }
-export function writeDebrief(state, id, draft, finish=false) {
+export function writeDebrief(state, id, draft, finish=false, comparison) {
   const receipt = state.paid[id];
   if (!receipt || !answers(draft) || (finish && !ready(draft))) return state;
   const updated = {...receipt, draft:[...draft], submitted:finish ? [...draft] : receipt.submitted};
+  if(id<=3 && finish && ['matched','different'].includes(comparison))updated.comparison=comparison;
   return {...state, paid:{...state.paid,[id]:updated}};
 }
 
@@ -94,13 +138,13 @@ export function saveCareer(storage, state) {
 
 // Read the latest ledger, commit it before clearing the handoff. A reload or
 // interrupted removal can produce a practice slip but never a second payment.
-export function collectReturn(storage) {
+export function collectReturn(storage,reviewed=()=>false) {
   const raw = storage.getItem(PENDING_KEY);
   const state = loadCareer(storage);
   if (raw === null) return {state, slip:null, message:'There is no new payslip. Check Harbour Street for saved debriefs.'};
   let result;
   try { result = JSON.parse(raw); } catch { result = null; }
-  const next = settle(state,result);
+  const next = settle(state,result,reviewed(storage,result));
   if (next.state !== state) saveCareer(storage,next.state);
   storage.removeItem(PENDING_KEY);
   return {...next, message:next.slip ? '' : 'No payment. Check the job’s rank, tools and test results.'};

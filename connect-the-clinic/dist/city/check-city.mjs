@@ -1,7 +1,9 @@
 import assert from 'node:assert/strict';
 import {jobs,tools,ranks,districts,questions} from './work.js';
 import {CITY_KEY,PENDING_KEY,reportJob,cityReturnUrl} from './job-result.js';
-import {freshCareer,summary,settle,payslip,buy,canStart,shopReason,writeDebrief,
+import {messages} from './messages.js';
+import {frameMeter} from './graphics.js';
+import {freshCareer,rating,nextJob,goals,summary,settle,payslip,buy,canStart,shopReason,writeDebrief,
   saveCareer,loadCareer,collectReturn} from './career.js';
 
 const memory=new Map();
@@ -32,6 +34,12 @@ for(const job of jobs) {
 }
 console.log('PASS · 19 job cards, seven boards, seven destinations and 18 debrief prompts');
 
+assert.equal(nextJob(state).action,'shop');
+assert.equal(nextJob(state).job.tool,'tester');
+assert.equal(goals(state).length,3);
+const offers=s=>messages(s).filter(m=>m.kind==='Offer').map(m=>m.job);
+assert.deepEqual(offers(state),[1,2,3]);
+assert.equal(messages(state)[0].id,'mags-0');
 assert.equal(summary(state).wallet,150);
 assert.equal(summary(state).day,1);
 assert.equal(summary(state).title,'Apprentice');
@@ -39,6 +47,8 @@ assert.equal(canStart(state,jobs[0]),false);
 assert.equal(buy(state,'wifi'),state);
 assert.equal(buy(state,'other'),state);
 state=buy(state,'tester');
+assert.equal(nextJob(state).job.id,1);
+assert.equal(nextJob(state).action,'start');
 assert.equal(summary(state).wallet,50);
 assert.equal(buy(state,'tester'),state);
 assert.ok(canStart(state,jobs[0]));
@@ -69,7 +79,7 @@ const first=collectReturn(storage);
 assert.equal(storage.getItem(PENDING_KEY),null);
 assert.equal(first.slip.total,360);
 state=first.state;
-assert.deepEqual(summary(state),{wallet:410,rank:0,title:'Apprentice',stars:1,done:0,day:2});
+assert.deepEqual(summary(state),{wallet:410,rank:0,title:'Apprentice',stars:4,done:0,day:2});
 assert.equal(collectReturn(storage).slip,null);
 reportJob({...result,visitId:1,cablesUsed:1,completedAt:12345});
 const replay=collectReturn(storage);
@@ -80,7 +90,7 @@ assert.equal(storage.getItem(PENDING_KEY),null);
 storage.setItem(PENDING_KEY,'{');
 assert.equal(collectReturn(storage).slip,null);
 assert.deepEqual(loadCareer(storage),state);
-console.log('PASS · reportJob → payslip, commit before clearing, $410 wallet, replay $0, one star, Day 2');
+console.log('PASS · reportJob → payslip, commit before clearing, $410 wallet, replay $0, four stars, Day 2');
 
 assert.ok(shopReason(state,'paint'));
 state=buy(state,'wifi');
@@ -100,7 +110,9 @@ const visit3=settle(state,{...result,visitId:'visit.3',checksMet:5,checksTotal:5
 assert.equal(visit3.slip.total,580);
 state=visit3.state;
 assert.equal(summary(state).rank,0);
-assert.equal(summary(state).stars,2);
+assert.equal(summary(state).stars,9);
+assert.equal(nextJob(state).action,'debrief');
+assert.equal(nextJob(state).job.id,3);
 assert.equal(summary(state).day,4);
 assert.equal(writeDebrief(state,3,['a',' ','c'],true),state);
 state=writeDebrief(state,3,answer,true);
@@ -108,7 +120,7 @@ assert.equal(summary(state).title,'Technician');
 assert.deepEqual(ranks,['Apprentice','Technician','Senior Technician','Network Lead']);
 const practice=settle(state,{...result,visitId:2});
 assert.equal(practice.slip.total,0);
-assert.equal(summary(practice.state).stars,2);
+assert.equal(summary(practice.state).stars,9);
 console.log('PASS · all three paid jobs plus completed debriefs required for Technician, no replay stars');
 
 state=buy(state,'paint');
@@ -129,6 +141,22 @@ assert.equal(summary(state).wallet,150+360+420+580-100-250-175);
 const apprentice=structuredClone(state);
 apprentice.paid[2].submitted=null;
 const before=summary(state);
+assert.equal(nextJob(state).job.id,4);
+assert.deepEqual(offers(state),[4,5,6]);
+assert.equal(messages(state)[0].id,'mags-1');
+assert.equal(nextJob({...state,owned:['wifi']}).job.id,5);
+assert.equal(nextJob({...state,owned:[]}).job.tool,'tester');
+assert.equal(rating(state.paid[1]).stars,4);
+assert.equal(rating(writeDebrief(state,1,answer,true,'different').paid[1]).stars,5);
+assert.equal(rating({result:{...result,checksMet:3}}),null);
+assert.equal(rating({result:{...result,observedBeforeFix:false,cablesUsed:6,randomChanges:1}}).stars,1);
+const grade=(r,comparison='reviewed')=>rating({result:{...result,visitId:4,cablesUsed:0,...r},comparison}).stars;
+assert.equal(grade({}),5);
+for(const loss of [{failedTests:2},{randomChanges:1},{cablesUsed:1},{observedBeforeFix:false}])assert.equal(grade(loss),4);
+assert.equal(grade({},null),4);
+assert.equal(grade({visitId:6,checksMet:5,checksTotal:5,cablesUsed:1}),5);
+assert.equal(grade({visitId:6,checksMet:4,checksTotal:4,cablesUsed:1}),4);
+console.log('PASS · five rating criteria, v1 missing comparison, connected NAS vs unused NAS, picker gates');
 for(const id of [4,5,6]) {
   const job=jobs[id-1], r={...result,visitId:id,cablesUsed:id===5?0:1};
   assert.equal(canStart(apprentice,job),false);
@@ -146,8 +174,28 @@ for(const id of [4,5,6]) {
   assert.equal(summary(state).rank,id===6?2:1);
   saveCareer(storage,state);
 }
-assert.deepEqual(summary(loadCareer(storage)),{wallet:before.wallet+1870,stars:5,day:7,done:6,rank:2,title:'Senior Technician'});
+assert.deepEqual(summary(loadCareer(storage)),{wallet:before.wallet+1870,stars:19,day:7,done:6,rank:2,title:'Senior Technician'});
 assert.equal(canStart(state,jobs[6]),false);
 assert.equal(payslip({...result,visitId:7}),null);
 assert.deepEqual(loadCareer(storage).paid[6].submitted,answer);
-console.log('PASS · v1 wallet, tool and rank gates, residential pay +$1870, Day 7, five stars and six submitted debriefs for Senior Technician');
+console.log('PASS · v1 wallet, tool and rank gates, residential pay +$1870, Day 7, 19 stars and six submitted debriefs for Senior Technician');
+
+assert.equal(nextJob(state).action,'practice');
+assert.equal(goals(state).length,3);
+assert.deepEqual(offers(state),[]);
+assert.equal(messages(state)[0].id,'mags-2');
+for(const kind of ['Thanks','Review'])assert.equal(messages(state).filter(m=>m.kind===kind).length,6);
+assert.equal(new Set(messages(state).map(m=>m.id)).size,messages(state).length);
+console.log('PASS · Apprentice, Technician and Senior Technician messages, one review and thank-you per receipt');
+const levels=[];
+const meter=frameMeter(0,true,(level,avg,next)=>levels.push([level,avg,next]));
+meter.tick(0);
+for(let i=1;i<=20;i++)meter.tick(25*i);
+meter.pause();
+meter.tick(5500);
+for(let i=1;i<=60;i++)meter.tick(5500+25*i);
+assert.deepEqual(levels,[[0,25,1],[1,25,2]]);
+const stable=frameMeter(0,true,(_l,_a,n)=>assert.equal(n,0));
+const pretty=frameMeter(0,false,(_l,_a,n)=>assert.equal(n,0));
+for(let i=0;i<=50;i++){stable.tick(20*i);pretty.tick(40*i);}
+console.log('PASS · slow windows step down independently, idle gaps excluded, smooth Auto and manual Pretty stay put');
