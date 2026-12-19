@@ -45,7 +45,7 @@ globalThis.JOURNEY_DATA = {
       "brief": "How can a technical failure become a public-service failure?",
       "product": "Network simulation, a source-based outage explanation and changed-service transfer.",
       "new_learning": "Computer components, evolution, protocols, routing, web services, security and recovery trade-offs.",
-      "open": false,
+      "open": true,
       "routes": [
         "networks",
         "education"
@@ -201,7 +201,7 @@ globalThis.JOURNEY_DATA = {
     "networks": {
       "title": "Networks · 3.4",
       "sprint": 4,
-      "open": false,
+      "open": true,
       "stops": [
         {
           "id": "ibds-26-s04-d06-eDuCAx_-k_Q",
@@ -209,7 +209,7 @@ globalThis.JOURNEY_DATA = {
           "title": "Video 1A: Networks by size (about 5 min)",
           "note": "I can classify network reach and explain links, cloud access, data sharing, and failure risks.",
           "group": "L1 · Types of computing networks",
-          "locked": true
+          "href": "https://www.youtube.com/watch?v=eDuCAx_-k_Q"
         },
         {
           "id": "ibds-26-s04-d06-VmECut7TIDE",
@@ -217,7 +217,7 @@ globalThis.JOURNEY_DATA = {
           "title": "Video 1B: Who holds the data? (about 5 min)",
           "note": "I can classify network reach and explain links, cloud access, data sharing, and failure risks.",
           "group": "L1 · Types of computing networks",
-          "locked": true
+          "href": "https://www.youtube.com/watch?v=VmECut7TIDE"
         },
         {
           "id": "ibds-26-s04-d06-learn",
@@ -225,7 +225,8 @@ globalThis.JOURNEY_DATA = {
           "title": "L1 workbook",
           "note": "I can classify network reach and explain links, cloud access, data sharing, and failure risks.",
           "group": "L1 · Types of computing networks",
-          "locked": true
+          "href": "../sprints/computers-networks-education/lessons/ibds-26-s04-d06/L1_Workbook.html",
+          "pdf": "../sprints/computers-networks-education/lessons/ibds-26-s04-d06/L1_Workbook_print.pdf"
         },
         {
           "id": "ibds-26-s04-d06-game-packet-race",
@@ -234,7 +235,7 @@ globalThis.JOURNEY_DATA = {
           "note": "A review race for 3.4 Networks. Each right answer moves your packet along a real route to a web server. Play on your own or in a class race.",
           "game": "packet-race",
           "group": "L1 · Types of computing networks",
-          "locked": true
+          "href": "../games/packet-race/"
         },
         {
           "id": "ibds-26-s04-d06-check",
@@ -242,7 +243,7 @@ globalThis.JOURNEY_DATA = {
           "title": "L1 lesson Form",
           "note": "Recall the idea first. Submit in Google only when your teacher asks.",
           "group": "L1 · Types of computing networks",
-          "locked": true
+          "href": "https://docs.google.com/forms/d/1Npu1gY_nDziFFMdN2bHjFXKrtTiONVrRXcWtMUyrfEU/viewform"
         },
         {
           "id": "ibds-26-s04-d07-learn",
@@ -259,7 +260,7 @@ globalThis.JOURNEY_DATA = {
           "note": "Train as a network technician. Earn your training cards, fix a clinic with your mentor Mags, then go solo on a night shift at a hospital.",
           "game": "opening-shift",
           "group": "L2 · Components of computing networks",
-          "locked": true
+          "href": "../connect-the-clinic/dist/opening-shift.html"
         },
         {
           "id": "ibds-26-s04-d07-game-lantern-city",
@@ -268,7 +269,7 @@ globalThis.JOURNEY_DATA = {
           "note": "Work as a network technician in Bellwater Harbour. Buy your tools, take jobs, fix networks in 3D, get paid and earn your next rank. Start with three jobs at Harbour Street Clinic, then three home and small-business jobs on Residential street.",
           "game": "lantern-city",
           "group": "L2 · Components of computing networks",
-          "locked": true
+          "href": "../connect-the-clinic/dist/city/index.html"
         },
         {
           "id": "ibds-26-s04-d07-game-clinic-3d",
@@ -277,7 +278,7 @@ globalThis.JOURNEY_DATA = {
           "note": "Play the three clinic visits in 3D without the city: set up the front desk, fix addresses and Wi-Fi, then lead a repair and decide who gets access.",
           "game": "clinic-3d",
           "group": "L2 · Components of computing networks",
-          "locked": true
+          "href": "../connect-the-clinic/dist/3d/front-desk.html"
         },
         {
           "id": "ibds-26-s04-d08-XLYvVjGIaOc",
@@ -285,7 +286,7 @@ globalThis.JOURNEY_DATA = {
           "title": "Characteristics of computing networks",
           "note": "I can explain how a network delivers data and judge a proposed change using evidence.",
           "group": "L3 · Characteristics of computing networks",
-          "locked": true
+          "href": "https://www.youtube.com/watch?v=XLYvVjGIaOc"
         },
         {
           "id": "ibds-26-s04-d08-AYdF7b3nMto",
@@ -293,7 +294,7 @@ globalThis.JOURNEY_DATA = {
           "title": "Code.org · Packets, routing and reliability",
           "note": "I can explain how a network delivers data and judge a proposed change using evidence.",
           "group": "L3 · Characteristics of computing networks",
-          "locked": true
+          "href": "https://www.youtube.com/watch?v=AYdF7b3nMto"
         },
         {
           "id": "ibds-26-s04-d08-t3Csg_ik9-Y",
@@ -301,7 +302,7 @@ globalThis.JOURNEY_DATA = {
           "title": "Part B · Layers, addresses and fair access",
           "note": "I can explain how a network delivers data and judge a proposed change using evidence.",
           "group": "L3 · Characteristics of computing networks",
-          "locked": true
+          "href": "https://www.youtube.com/watch?v=t3Csg_ik9-Y"
         },
         {
           "id": "ibds-26-s04-d08-learn",
@@ -309,7 +310,8 @@ globalThis.JOURNEY_DATA = {
           "title": "L3 workbook",
           "note": "I can explain how a network delivers data and judge a proposed change using evidence.",
           "group": "L3 · Characteristics of computing networks",
-          "locked": true
+          "href": "../sprints/computers-networks-education/lessons/ibds-26-s04-d08/L3_Workbook.html",
+          "pdf": "../sprints/computers-networks-education/lessons/ibds-26-s04-d08/L3_Workbook_print.pdf"
         },
         {
           "id": "ibds-26-s04-d08-game-packet-race",
@@ -318,7 +320,7 @@ globalThis.JOURNEY_DATA = {
           "note": "A review race for 3.4 Networks. Each right answer moves your packet along a real route to a web server. Play on your own or in a class race.",
           "game": "packet-race",
           "group": "L3 · Characteristics of computing networks",
-          "locked": true
+          "href": "../games/packet-race/"
         },
         {
           "id": "ibds-26-s04-d08-sim-device-to-internet",
@@ -327,7 +329,7 @@ globalThis.JOURNEY_DATA = {
           "note": "Watch a one-minute animated journey from your Chromebook to a web page, then slow each step down: MAC and IP addresses, DHCP, DNS, the gateway, how TCP resends lost data, and where school policy steps in. Finish by writing it like a 7.",
           "game": "device-to-internet",
           "group": "L3 · Characteristics of computing networks",
-          "locked": true
+          "href": "../simulations/device-to-internet/"
         },
         {
           "id": "ibds-26-s04-d08-sim-fast-lane",
@@ -336,7 +338,7 @@ globalThis.JOURNEY_DATA = {
           "note": "Should an internet provider sell faster access to some companies? Run peak time under different rules, see who waits, then write the rule as the regulator.",
           "game": "fast-lane",
           "group": "L3 · Characteristics of computing networks",
-          "locked": true
+          "href": "../simulations/fast-lane/"
         },
         {
           "id": "ibds-26-s04-d08-check",
@@ -344,7 +346,7 @@ globalThis.JOURNEY_DATA = {
           "title": "L3 lesson Form",
           "note": "Recall the idea first. Submit in Google only when your teacher asks.",
           "group": "L3 · Characteristics of computing networks",
-          "locked": true
+          "href": "https://docs.google.com/forms/d/1YyLJRgNJWFCd7DuDmoDRkT2J54DaR8EFyLGiUKJt01M/viewform"
         },
         {
           "id": "ibds-26-s04-d09-A5_iUJ-3acA",
@@ -352,7 +354,7 @@ globalThis.JOURNEY_DATA = {
           "title": "Services, the Web and Follow the message",
           "note": "I can trace a service journey and distinguish its protocols from its policies.",
           "group": "L4 · Network services and the World Wide Web",
-          "locked": true
+          "href": "https://www.youtube.com/watch?v=A5_iUJ-3acA"
         },
         {
           "id": "ibds-26-s04-d09-learn",
@@ -360,7 +362,8 @@ globalThis.JOURNEY_DATA = {
           "title": "L4 workbook",
           "note": "I can trace a service journey and distinguish its protocols from its policies.",
           "group": "L4 · Network services and the World Wide Web",
-          "locked": true
+          "href": "../sprints/computers-networks-education/lessons/ibds-26-s04-d09/L4_Workbook.html",
+          "pdf": "../sprints/computers-networks-education/lessons/ibds-26-s04-d09/L4_Workbook_print.pdf"
         },
         {
           "id": "ibds-26-s04-d09-game-packet-run",
@@ -369,7 +372,7 @@ globalThis.JOURNEY_DATA = {
           "note": "You are the message. Build the route, unlock each gate, and stop hackers with the right defender. Then try the Boss run, where you play the hacker too.",
           "game": "packet-run",
           "group": "L4 · Network services and the World Wide Web",
-          "locked": true
+          "href": "../games/packet-run/"
         },
         {
           "id": "ibds-26-s04-d09-check",
@@ -377,7 +380,7 @@ globalThis.JOURNEY_DATA = {
           "title": "L4 lesson Form",
           "note": "Recall the idea first. Submit in Google only when your teacher asks.",
           "group": "L4 · Network services and the World Wide Web",
-          "locked": true
+          "href": "https://docs.google.com/forms/d/1vr5mnP9epu5MwuWFwyaCqDc5prgw_qqv7amp4l9ER8Q/viewform"
         },
         {
           "id": "ibds-26-s04-d10-xGYwisEcd1k",
@@ -385,7 +388,7 @@ globalThis.JOURNEY_DATA = {
           "title": "Evolution of the internet and the web",
           "note": "I can trace data and judge how changes in the web shift control.",
           "group": "L5 · Evolution of the internet and the web",
-          "locked": true
+          "href": "https://www.youtube.com/watch?v=xGYwisEcd1k"
         },
         {
           "id": "ibds-26-s04-d10-learn",
@@ -393,7 +396,8 @@ globalThis.JOURNEY_DATA = {
           "title": "L5 workbook",
           "note": "I can trace data and judge how changes in the web shift control.",
           "group": "L5 · Evolution of the internet and the web",
-          "locked": true
+          "href": "../sprints/computers-networks-education/lessons/ibds-26-s04-d10/L5_Workbook.html",
+          "pdf": "../sprints/computers-networks-education/lessons/ibds-26-s04-d10/L5_Workbook_print.pdf"
         },
         {
           "id": "ibds-26-s04-d10-check",
@@ -401,7 +405,7 @@ globalThis.JOURNEY_DATA = {
           "title": "L5 lesson Form",
           "note": "Recall the idea first. Submit in Google only when your teacher asks.",
           "group": "L5 · Evolution of the internet and the web",
-          "locked": true
+          "href": "https://docs.google.com/forms/d/17gG4tzM4_xIysTtbjPTQI3HAq2AgxxCYe0MjFo1UU1M/viewform"
         },
         {
           "id": "ibds-26-s04-d11-SZmrtkmJacc",
@@ -409,7 +413,7 @@ globalThis.JOURNEY_DATA = {
           "title": "Internet dilemmas and security",
           "note": "I can locate a network attack and justify a defence, its limit and its effect on people.",
           "group": "L6 · Internet dilemmas",
-          "locked": true
+          "href": "https://www.youtube.com/watch?v=SZmrtkmJacc"
         },
         {
           "id": "ibds-26-s04-d11-learn",
@@ -417,7 +421,8 @@ globalThis.JOURNEY_DATA = {
           "title": "L6 workbook",
           "note": "I can locate a network attack and justify a defence, its limit and its effect on people.",
           "group": "L6 · Internet dilemmas",
-          "locked": true
+          "href": "../sprints/computers-networks-education/lessons/ibds-26-s04-d11/L6_Workbook.html",
+          "pdf": "../sprints/computers-networks-education/lessons/ibds-26-s04-d11/L6_Workbook_print.pdf"
         },
         {
           "id": "ibds-26-s04-d11-game-packet-run",
@@ -426,7 +431,7 @@ globalThis.JOURNEY_DATA = {
           "note": "You are the message. Build the route, unlock each gate, and stop hackers with the right defender. Then try the Boss run, where you play the hacker too.",
           "game": "packet-run",
           "group": "L6 · Internet dilemmas",
-          "locked": true
+          "href": "../games/packet-run/"
         },
         {
           "id": "ibds-26-s04-d11-game-house-rules",
@@ -435,7 +440,7 @@ globalThis.JOURNEY_DATA = {
           "note": "Run a family's home router: priority, schedules, guest Wi-Fi, security and monitoring. Watch the day play out, then defend a decision about a teenager's privacy.",
           "game": "house-rules",
           "group": "L6 · Internet dilemmas",
-          "locked": true
+          "href": "../games/house-rules/"
         },
         {
           "id": "ibds-26-s04-d11-lab-mfa-door",
@@ -444,7 +449,7 @@ globalThis.JOURNEY_DATA = {
           "note": "Security lab 1. Someone has stolen a password. Find out why multi-factor authentication still keeps them out, and two ways attackers get around it anyway.",
           "game": "mfa-door",
           "group": "L6 · Internet dilemmas",
-          "locked": true
+          "href": "../simulations/mfa-door/"
         },
         {
           "id": "ibds-26-s04-d11-lab-attack-route",
@@ -453,7 +458,7 @@ globalThis.JOURNEY_DATA = {
           "note": "Security lab 2. Every attack goes after something. Watch attacks on a made-up sports club, name the five targets, and sort the attacks again at the end.",
           "game": "attack-route",
           "group": "L6 · Internet dilemmas",
-          "locked": true
+          "href": "../simulations/attack-route/"
         },
         {
           "id": "ibds-26-s04-d11-lab-defence-layers",
@@ -462,7 +467,7 @@ globalThis.JOURNEY_DATA = {
           "note": "Security lab 3. Put a defence on each of the five targets, name its layer, and say what it can't stop.",
           "game": "defence-layers",
           "group": "L6 · Internet dilemmas",
-          "locked": true
+          "href": "../simulations/defence-layers/"
         },
         {
           "id": "ibds-26-s04-d11-lab-encryption",
@@ -471,7 +476,7 @@ globalThis.JOURNEY_DATA = {
           "note": "The mailroom encryption lab. Watch the Snoop copy a shared key and open the box, then see why a public padlock keeps the message safe.",
           "game": "lab-encryption",
           "group": "L6 · Internet dilemmas",
-          "locked": true
+          "href": "../simulations/lab-encryption/"
         },
         {
           "id": "ibds-26-s04-d11-check",
@@ -479,7 +484,7 @@ globalThis.JOURNEY_DATA = {
           "title": "L6 lesson Form",
           "note": "Recall the idea first. Submit in Google only when your teacher asks.",
           "group": "L6 · Internet dilemmas",
-          "locked": true
+          "href": "https://docs.google.com/forms/d/1lHcvzXziAPcaxPmGLbvE9pSAC7HopZpDhzy0O7RutRw/viewform"
         },
         {
           "id": "case",
@@ -487,7 +492,7 @@ globalThis.JOURNEY_DATA = {
           "title": "The British Library outage",
           "note": "Which service would you restore first? Explain who would benefit.",
           "group": "Fieldwork",
-          "locked": true
+          "href": "../case-brief.txt"
         },
         {
           "id": "write",
@@ -495,8 +500,7 @@ globalThis.JOURNEY_DATA = {
           "title": "Who gets the bandwidth?",
           "note": "",
           "writing": "networks",
-          "group": "Fieldwork",
-          "locked": true
+          "group": "Fieldwork"
         },
         {
           "id": "show",
@@ -504,7 +508,7 @@ globalThis.JOURNEY_DATA = {
           "title": "British Library source-lens dossier",
           "note": "Build and defend your judgement. Follow the hand-in instructions in class.",
           "group": "Fieldwork",
-          "locked": true
+          "href": "../assessment/assignment.html"
         },
         {
           "id": "computers-sim-floor-shift",
@@ -513,7 +517,7 @@ globalThis.JOURNEY_DATA = {
           "note": "Interview customers, compare computers and their full cost, explain your advice, then adapt when the brief changes.",
           "game": "floor-shift",
           "group": "Computer practice",
-          "locked": true
+          "href": "../simulations/floor-shift/"
         },
         {
           "id": "computers-sim-cpu-bench",
@@ -522,7 +526,7 @@ globalThis.JOURNEY_DATA = {
           "note": "Which upgrade actually helps? Test cores, clock speed and cache on different jobs and see what changes.",
           "game": "cpu-bench",
           "group": "Computer practice",
-          "locked": true
+          "href": "../simulations/cpu-bench/"
         },
         {
           "id": "outage",
@@ -530,7 +534,7 @@ globalThis.JOURNEY_DATA = {
           "title": "When the service goes offline",
           "note": "",
           "group": "Computer practice",
-          "locked": true
+          "href": "../sprints/service-offline/"
         }
       ]
     },
@@ -686,15 +690,14 @@ globalThis.JOURNEY_DATA = {
     "education": {
       "title": "Education · 4.5A",
       "sprint": 4,
-      "open": false,
+      "open": true,
       "stops": [
         {
           "id": "education-learn",
           "type": "Learn",
           "title": "Who can join the lesson?",
           "note": "",
-          "lesson": "education",
-          "locked": true
+          "lesson": "education"
         },
         {
           "id": "school-plan",
@@ -702,44 +705,42 @@ globalThis.JOURNEY_DATA = {
           "title": "School Tech Plan",
           "note": "Plan four terms with $120,000. Compare the busiest minute with the capacity of both links. Keep one change you can defend.",
           "game": "school-tech-plan",
-          "locked": true
+          "href": "../simulations/school-tech-plan/"
         },
         {
           "id": "education-check",
           "type": "Check",
           "title": "Eight quick questions",
           "note": "",
-          "quiz": "education",
-          "locked": true
+          "quiz": "education"
         },
         {
           "id": "education-write",
           "type": "Write",
           "title": "Paper 1 · Part (c)",
           "note": "",
-          "writing": "education",
-          "locked": true
+          "writing": "education"
         },
         {
           "id": "education-panel",
           "type": "Show it",
           "title": "Pitch to the advisory panel",
-          "note": "In class, pitch one change in 60 seconds. Use one figure from your plan. Explain who benefits and who might lose out. Ask the panel for a challenge, then adapt your plan.",
-          "locked": true
+          "note": "In class, pitch one change in 60 seconds. Use one figure from your plan. Explain who benefits and who might lose out. Ask the panel for a challenge, then adapt your plan."
         }
       ]
     },
     "health": {
       "title": "Health · 4.4",
       "sprint": null,
-      "open": true,
+      "open": false,
       "stops": [
         {
           "id": "health-learn",
           "type": "Learn",
           "title": "Where does a reading go?",
           "note": "",
-          "lesson": "health"
+          "lesson": "health",
+          "locked": true
         },
         {
           "id": "hospital-plan",
@@ -747,28 +748,30 @@ globalThis.JOURNEY_DATA = {
           "title": "Hospital · Who feels it?",
           "note": "Run four quarters. Compare wait time and rural reach. Find someone who gains and someone who carries a new burden.",
           "game": "hospital-tech",
-          "href": "../simulations/hospital-tech/"
+          "locked": true
         },
         {
           "id": "health-watch",
           "type": "Case",
           "title": "Your watch is snitching",
           "note": "In Thread, choose “Your watch is snitching” in Practice set. Trace a step count from watch to insurer. Who can say no?",
-          "href": "../thread/"
+          "locked": true
         },
         {
           "id": "health-check",
           "type": "Check",
           "title": "Eight quick questions",
           "note": "",
-          "quiz": "health"
+          "quiz": "health",
+          "locked": true
         },
         {
           "id": "health-write",
           "type": "Write",
           "title": "Paper 2 · Q3 comparison",
           "note": "",
-          "writing": "health"
+          "writing": "health",
+          "locked": true
         }
       ]
     },
@@ -1522,7 +1525,7 @@ globalThis.JOURNEY_DATA = {
     {
       "id": "ibds-26-s04",
       "title": "Sprint 04 · Computers, networks and privacy",
-      "visible": false
+      "visible": true
     },
     {
       "id": "ibds-26-s05",
@@ -1653,6 +1656,11 @@ globalThis.JOURNEY_DATA = {
       "id": "lab-encryption",
       "title": "Who can read it?",
       "visible": true
+    },
+    {
+      "id": "journey-health",
+      "title": "Journey · Health 4.4 route (Course Map sprint pending)",
+      "visible": false
     }
   ],
   "flags": {
@@ -1663,7 +1671,7 @@ globalThis.JOURNEY_DATA = {
     "ibds-26-s01": false,
     "ibds-26-s02": true,
     "ibds-26-s03": true,
-    "ibds-26-s04": false,
+    "ibds-26-s04": true,
     "ibds-26-s05": false,
     "ibds-26-s06": false,
     "ibds-26-s07": false,
@@ -1689,6 +1697,7 @@ globalThis.JOURNEY_DATA = {
     "lab-mfa-door": true,
     "lab-attack-route": true,
     "lab-defence-layers": true,
-    "lab-encryption": true
+    "lab-encryption": true,
+    "journey-health": false
   }
 };

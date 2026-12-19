@@ -74,7 +74,7 @@ def build(config):
     sprints = load(HOME / 'sprints.json')['sprints']
     lessons = load(HOME / 'sprint04.json')['lessons']
     games = load(HOME / 'games.json')['games']
-    switches = config['sections'] + config['games'] + config.get('labs', [])
+    switches = config['sections'] + config['games'] + config.get('labs', []) + config.get('journey', [])
     flags = {s['id']: s['visible'] for s in switches}
     require(len(flags) == len(switches) and all(type(v) is bool for v in flags.values()), 'Bad release switches')
     require(len(sprints) == 16 and [s['number'] for s in sprints] == list(range(1, 17)), 'Expected 16 sprints')
@@ -196,7 +196,7 @@ def build(config):
             game('review', code, 'review-'+code, group='Labs' if code in labs else 'Games')
 
     route('education', 'Education · 4.5A', 4)
-    route('health', 'Health · 4.4', gate='practice-library')
+    route('health', 'Health · 4.4', gate='journey-health')
     route('ai', 'AI · 3.6', 5)
     route('robots', 'Robots · 3.7', 5)
     for key, title in [('education', 'Who can join the lesson?'), ('health', 'Where does a reading go?'), ('ai', 'What did the model learn?')]:

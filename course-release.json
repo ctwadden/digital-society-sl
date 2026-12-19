@@ -40,7 +40,7 @@
     {
       "id": "ibds-26-s04",
       "title": "Sprint 04 \u00b7 Computers, networks and privacy",
-      "visible": false
+      "visible": true
     },
     {
       "id": "ibds-26-s05",
@@ -173,6 +173,13 @@
       "id": "lab-encryption",
       "title": "Who can read it?",
       "visible": true
+    }
+  ],
+  "journey": [
+    {
+      "id": "journey-health",
+      "title": "Journey \u00b7 Health 4.4 route (Course Map sprint pending)",
+      "visible": false
     }
   ]
 }

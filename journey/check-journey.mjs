@@ -33,7 +33,7 @@ export function compile(flags) {
 }
 export function released() {
   const c=structuredClone(config);
-  for (const row of [...c.sections,...c.games]) row.visible=true;
+  for (const row of [...c.sections,...c.games,...(c.journey||[])]) row.visible=true;
   return c;
 }
 
@@ -146,7 +146,7 @@ function checkManifest() {
       if(s.locked) assert(!s.href && !s.pdf,s.id);
     }
     const shut=released();
-    for (const s of [...shut.sections,...shut.games]) s.visible=false;
+    for (const s of [...shut.sections,...shut.games,...(shut.journey||[])]) s.visible=false;
     assert(all(compile(shut)).every(s=>s.locked&&!s.href&&!s.pdf));
     const mix=released();
     for (const g of mix.games) g.visible=false;
@@ -155,6 +155,9 @@ function checkManifest() {
     const disabled=new Set([...gameList.map(g=>'../'+g.url),'../simulations/school-tech-plan/','../simulations/lab-policy/']);
     for (const s of all(mixed)) if(disabled.has(stops.find(o=>o.id===s.id)?.href)) assert(s.locked&&!s.href,s.id);
     assert(mixed.routes.health.stops.find(s=>s.game).href);
+    // Health has its own switch (journey-health); it follows course-release.json.
+    const healthOn=(config.journey||[]).find(j=>j.id==='journey-health')?.visible;
+    if(healthOn===false) assert(data.routes.health.stops.every(s=>s.locked&&!s.href));
   });
   check('Halifax midnight in winter and summer, invalid overrides, term edges and IA date',()=>{
     assert.equal(classDay('',new Date('2027-01-12T03:59:59Z')),'2027-01-11');
