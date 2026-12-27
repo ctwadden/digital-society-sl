@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<!-- StudyDock and its privacy policy are made up. Original practice material, not IB-issued. -->
+<html lang="en-CA">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Where does the data go?</title>
+<style>
+:root{--teal:#0f766e;--ink:#1f2937;--pale:#e6f4f1;--amber:#d97706;--red:#b91c1c;--grey:#6b7280;--line:#d1d5db;--ok:#047857}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;font-family:Arial,Helvetica,sans-serif;color:var(--ink);background:#f8fafc;font-size:18px}
+header{display:flex;align-items:center;gap:16px;padding:10px 24px;background:#fff;border-bottom:1px solid var(--line)}
+header h1{font-size:22px;margin:0;color:var(--teal)}
+header .tag{font-size:14px;color:var(--grey)}
+.bar{flex:1;height:10px;background:#e5e7eb;border-radius:6px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--teal);transition:width .3s}
+.teacherpill{font-size:13px;background:#fde68a;padding:3px 8px;border-radius:10px}
+main{height:calc(100vh - 128px);overflow:hidden;padding:18px 32px}
+.step{display:none;height:100%}
+.step.on{display:grid;grid-template-columns:1fr 1.15fr;gap:28px}
+.step.on>div{overflow:auto;min-height:0}
+.step h2{font-size:28px;margin:0 0 6px;color:var(--teal)}
+.icanl{font-size:15px;color:var(--grey);margin:0 0 12px}
+p{line-height:1.4;margin:0 0 10px}
+.panel{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px 18px;overflow:auto}
+footer{display:flex;justify-content:space-between;align-items:center;padding:10px 32px;background:#fff;border-top:1px solid var(--line);height:64px}
+button{font:inherit;font-size:17px;border-radius:10px;border:2px solid var(--teal);background:#fff;color:var(--teal);padding:8px 16px;cursor:pointer}
+button.primary{background:var(--teal);color:#fff}
+button:disabled{opacity:.4;cursor:not-allowed}
+button:focus-visible,select:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+.hint{font-size:15px;color:var(--grey)}
+/* lifecycle diagram */
+.cycle{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:8px 0 12px}
+.stage{border:2px solid var(--line);border-radius:12px;padding:10px 8px;background:#fff;text-align:center;min-height:118px;display:flex;flex-direction:column;gap:6px;justify-content:flex-start;cursor:pointer}
+.stage b{font-size:17px}
+.stage .ico{font-size:30px}
+.stage .val{font-size:14px;line-height:1.3}
+.stage.lit{border-color:var(--teal);background:var(--pale)}
+.stage.out{border-color:var(--amber);background:#fef3c7}
+.stage.ns{border-style:dashed;border-color:var(--grey);color:var(--grey)}
+.stage.seen{border-color:var(--teal)}
+.arrowrow{display:none;grid-template-columns:repeat(5,1fr);font-size:13px;color:var(--grey);text-align:center;margin-top:-6px}
+.caption{min-height:62px;background:var(--pale);border-radius:10px;padding:10px 14px;font-size:17px}
+.trap{border-left:6px solid var(--amber);background:#fffbeb;padding:8px 12px;border-radius:6px;margin:8px 0;font-size:16px}
+.ex{border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin-bottom:10px;background:#fff}
+.ex h3{margin:0 0 4px;font-size:18px}
+.ex .because{background:var(--pale);border-radius:8px;padding:6px 10px;margin-top:6px;font-size:16px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 10px}
+.chip{border-radius:20px;padding:6px 14px}
+.chip[aria-pressed="true"]{background:var(--teal);color:#fff}
+.prompt{border:2px solid var(--teal);border-radius:12px;padding:12px 14px;margin-bottom:10px;background:#fff}
+.prompt.done{border-color:var(--ok);background:#ecfdf5}
+.opts{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.fb{margin-top:8px;font-size:16px;min-height:20px}
+.fb.good{color:var(--ok)} .fb.bad{color:var(--red)}
+.q{margin-bottom:12px}
+.q .opts button{font-size:15px;padding:6px 12px}
+.policy{font-family:Georgia,serif;font-size:16px;line-height:1.45}
+.policy h3{font-family:Arial;margin:0 0 4px}
+.policy .meta{font-family:Arial;font-size:13px;color:var(--grey);margin-bottom:8px}
+.policy li{margin-bottom:5px}
+.policy li::marker{font-family:Arial;font-weight:bold;color:var(--teal)}
+table.map{width:100%;border-collapse:collapse;font-size:16px}
+table.map td,table.map th{border-bottom:1px solid var(--line);padding:6px;text-align:left;vertical-align:middle}
+select{font:inherit;font-size:15px;padding:4px 6px;border-radius:8px;border:1px solid var(--grey);max-width:100%}
+.mark{font-weight:bold;width:28px}
+.card{border:2px solid var(--teal);border-radius:12px;padding:10px 14px;margin-bottom:10px;background:#fff;font-size:15px;white-space:pre-line}
+.goalbox{background:#fffbeb;border-radius:10px;padding:8px 12px;margin-bottom:8px}
+.sr{position:absolute;left:-9999px}
+.key{display:none;font-size:14px;color:#92400e;background:#fef3c7;border-radius:6px;padding:4px 8px;margin-top:6px}
+body.teacher .key{display:block}
+@media (max-height:800px){html,body{font-size:16px}.stage{min-height:96px}.stage .ico{font-size:24px}.step h2{font-size:24px}.policy{font-size:15px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Where does the data go?</h1>
+  <span class="tag">Education 4.5A · StudyDock is a made-up app</span>
+  <div class="bar" aria-hidden="true"><i id="prog"></i></div>
+  <span id="stepno" class="tag" aria-live="polite"></span>
+  <span id="tpill" class="teacherpill" hidden>Teacher mode</span>
+</header>
+<main>
+
+<!-- 1. WHAT IT IS -->
+<section class="step" id="s1" aria-labelledby="h1">
+  <div>
+    <h2 id="h1">1 · What it is: the data lifecycle</h2>
+    <p class="icanl">I can follow one piece of data through a school app, and say where it goes.</p>
+    <p>Every time you use a school app, it makes <b>data</b> about you. That data goes through five stages. This is the <b>data lifecycle</b>: <b>collect → store → use → share → keep or delete</b>.</p>
+    <p>Think of a letter. Someone writes it down, files it in a cabinet, reads it, maybe photocopies it for someone else, and one day keeps it or shreds it. At every stage, someone new might see it.</p>
+    <div class="trap"><b>Trap 1:</b> encrypted is not the same as private. <b>HTTPS</b> locks data on the way (in transit). At the company's server, the company can read what it stores.</div>
+    <div class="trap"><b>Trap 2:</b> deleted from your screen does not mean deleted from the server. Look for how long data is <b>kept</b>.</div>
+    <p class="hint">Click each of the five stages to see what it means. Next unlocks when you've seen all five.</p>
+  </div>
+  <div class="panel">
+    <div class="cycle" id="cyc1" role="group" aria-label="The five stages of the data lifecycle"></div>
+    <div class="arrowrow" aria-hidden="true"><span>→</span><span>→</span><span>→</span><span>→</span><span></span></div>
+    <div class="caption" id="cap1" aria-live="polite">Click a stage.</div>
+    <svg id="journey" viewBox="0 0 1000 300" role="img" aria-label="Picture: a quiz answer leaves a phone, goes into a company server, is processed, is copied to another company, and is finally kept or shredded." style="width:100%;margin-top:12px">
+      <style>.jg{opacity:.35;transition:opacity .3s}.jg.on{opacity:1}.jl{font:600 20px Arial;fill:#1f2937}</style>
+      <path d="M95 150 H905" stroke="#0f766e" stroke-width="6" stroke-dasharray="14 10" fill="none"/>
+      <g class="jg" id="j0"><rect x="45" y="60" width="100" height="170" rx="16" fill="#1f2937"/><rect x="55" y="80" width="80" height="120" fill="#e6f4f1"/><rect x="65" y="95" width="60" height="10" fill="#0f766e"/><rect x="65" y="115" width="45" height="10" fill="#9ca3af"/><rect x="65" y="135" width="55" height="10" fill="#9ca3af"/><circle cx="95" cy="215" r="7" fill="#9ca3af"/><text class="jl" x="95" y="275" text-anchor="middle">Your answer</text></g>
+      <g class="jg" id="j1"><rect x="235" y="60" width="130" height="170" rx="10" fill="#374151"/><rect x="250" y="80" width="100" height="26" rx="4" fill="#0f766e"/><rect x="250" y="116" width="100" height="26" rx="4" fill="#0f766e"/><rect x="250" y="152" width="100" height="26" rx="4" fill="#0f766e"/><circle cx="338" cy="93" r="5" fill="#34d399"/><circle cx="338" cy="129" r="5" fill="#34d399"/><path d="M300 40 l12 -16 l12 16 z" fill="#b91c1c"/><text class="jl" x="300" y="275" text-anchor="middle">Stored on a server</text></g>
+      <g class="jg" id="j2"><circle cx="500" cy="145" r="58" fill="#fbbf24"/><circle cx="500" cy="145" r="24" fill="#fff"/><g fill="#fbbf24"><rect x="490" y="70" width="20" height="25"/><rect x="490" y="195" width="20" height="25"/><rect x="425" y="135" width="25" height="20"/><rect x="550" y="135" width="25" height="20"/></g><text class="jl" x="500" y="275" text-anchor="middle">Used by the app</text></g>
+      <g class="jg" id="j3"><rect x="640" y="70" width="80" height="105" fill="#fff" stroke="#1f2937" stroke-width="3"/><rect x="665" y="95" width="80" height="105" fill="#fff" stroke="#d97706" stroke-width="3"/><path d="M750 150 h40" stroke="#d97706" stroke-width="6" marker-end="url(#ah)"/><text class="jl" x="705" y="275" text-anchor="middle">A copy shared</text></g>
+      <g class="jg" id="j4"><rect x="845" y="70" width="110" height="70" rx="8" fill="#6b7280"/><g stroke="#e5e7eb" stroke-width="5"><path d="M860 140 v70"/><path d="M880 140 v60"/><path d="M900 140 v75"/><path d="M920 140 v55"/><path d="M940 140 v68"/></g><text class="jl" x="900" y="275" text-anchor="middle">Kept or shredded</text></g>
+      <defs><marker id="ah" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#d97706"/></marker></defs>
+    </svg>
+  </div>
+</section>
+
+<!-- 2. SEE IT USED -->
+<section class="step" id="s2" aria-labelledby="h2">
+  <div>
+    <h2 id="h2">2 · See it used: three audits</h2>
+    <p class="icanl">Three made-up school apps. Each auditor followed one piece of data, then made a call.</p>
+    <p>Notice how the auditor's <b>because</b> always points at a <b>stage</b>: where the data went, who got it, or how long it stays.</p>
+    <p>Read all three. Then answer the question underneath to go on.</p>
+    <div class="prompt" id="p2">
+      <b>Which stage made the auditor flag the cafeteria app?</b>
+      <div class="opts" id="o2"></div>
+      <div class="fb" id="f2" aria-live="polite"></div>
+      <div class="key">Key: Keep or delete (7 years, by a company outside the school).</div>
+    </div>
+  </div>
+  <div class="panel" id="examples"></div>
+</section>
+
+<!-- 3. NOTICE -->
+<section class="step" id="s3" aria-labelledby="h3">
+  <div>
+    <h2 id="h3">3 · Notice what happens</h2>
+    <p class="icanl">Same app, StudyDock. Only one thing changes: <b>which piece of data</b> you follow.</p>
+    <p>Pick a piece of data. The map shows its five stages. <span style="background:#fef3c7;padding:0 4px">Amber</span> = it leaves StudyDock. Dashed = the policy doesn't say.</p>
+    <div class="chips" id="chips" role="group" aria-label="Which piece of data to follow"></div>
+    <div id="prompts"></div>
+  </div>
+  <div class="panel">
+    <h3 id="maptitle" style="margin:0 0 6px">Pick a piece of data</h3>
+    <div class="cycle" id="cyc3" aria-live="polite"></div>
+    <div class="arrowrow" aria-hidden="true"><span>→</span><span>→</span><span>→</span><span>→</span><span></span></div>
+    <div class="caption" id="cap3" aria-live="polite">Pick a piece of data above.</div>
+  </div>
+</section>
+
+<!-- 4. CHECK -->
+<section class="step" id="s4" aria-labelledby="h4">
+  <div>
+    <h2 id="h4">4 · Check yourself</h2>
+    <p class="icanl">From memory. The teaching is hidden. A wrong answer can be tried again.</p>
+    <p>Answer all five to go on.</p>
+    <p class="hint">Original practice material, not IB-issued.</p>
+  </div>
+  <div class="panel" id="quiz"></div>
+</section>
+
+<!-- 5. APPLY -->
+<section class="step" id="s5" aria-labelledby="h5">
+  <div class="panel policy" aria-label="StudyDock privacy policy (made up)">
+    <h3>StudyDock Privacy Policy</h3>
+    <div class="meta">Made-up policy for practice · Last updated: September 2026</div>
+    <ol id="policy"></ol>
+  </div>
+  <div>
+    <h2 id="h5">5 · Your turn: audit the policy</h2>
+    <div class="goalbox" id="goal"></div>
+    <p class="hint">For each stage, choose the sentence that tells you, or "Not stated". Then answer the Canada question. Press Check.</p>
+    <table class="map" aria-label="Data map">
+      <thead><tr><th>Stage</th><th>Policy sentence</th><th class="mark"></th></tr></thead>
+      <tbody id="maprows"></tbody>
+    </table>
+    <p style="margin-top:10px"><b>Is this data stored in Canada?</b>
+      <select id="canada" aria-label="Stored in Canada?"><option value="">Choose…</option><option>Yes</option><option>No</option><option>Not stated</option></select></p>
+    <button class="primary" id="checkmap">Check my map</button>
+    <div class="fb" id="fmap" aria-live="polite"></div>
+    <div class="key" id="mapkey"></div>
+  </div>
+</section>
+
+<!-- 6. PORTFOLIO -->
+<section class="step" id="s6" aria-labelledby="h6">
+  <div>
+    <h2 id="h6">6 · Portfolio and hand-in</h2>
+    <p class="icanl">Your two data maps, saved automatically.</p>
+    <p><b>Your call:</b> would you keep StudyDock's AI helper switched on at a Nova Scotia school?</p>
+    <div class="chips" id="call" role="group" aria-label="Your call"></div>
+    <p><b>Hand it in:</b></p>
+    <ol>
+      <li>Press <b>Copy my card</b>.</li>
+      <li>Open today's Google Form, <b>page 3</b>, and paste it.</li>
+      <li>In the Form, add one sentence: would you keep the AI helper, <b>because…</b>? Point at a stage.</li>
+    </ol>
+    <p><button class="primary" id="copy">Copy my card</button> <button id="png">Download card (PNG)</button></p>
+    <div class="fb" id="fcopy" aria-live="polite"></div>
+  </div>
+  <div class="panel" id="cards"></div>
+</section>
+
+</main>
+<footer>
+  <button id="back">← Back</button>
+  <span class="hint" id="why"></span>
+  <button class="primary" id="next">Next →</button>
+</footer>
+
+<script>
+'use strict';
+const TEACHER = /[?&]teacher=1\b/.test(location.search);
+if (TEACHER) { document.body.classList.add('teacher'); document.getElementById('tpill').hidden = false; }
+const STAGES = [
+  ['Collect', '✍', 'Collect: the app records the data. When, and how? (Typed by you, or gathered automatically.)'],
+  ['Store', '🗄', 'Store: where the data is kept. Whose servers, in which country? That decides which laws apply (data residency).'],
+  ['Use', '⚙', 'Use: what the app does with it. Choosing your next question, keeping your account safe, "improving the app".'],
+  ['Share', '↗', 'Share: who else gets a copy. Your teacher? A third party, such as an AI company or an analytics company?'],
+  ['Keep or delete', '⏳', 'Keep or delete: how long it stays before it is deleted (data retention). Collecting only what\'s needed is data minimization.']
+];
+// StudyDock, a made-up app. Each value matches a sentence in the made-up policy below.
+const DATA = {
+  quiz: { name: 'Quiz answers', v: ['When you submit an answer', 'StudyDock servers, Montréal, Canada', 'Chooses your next practice question', 'Your teacher sees your results', 'Until 30 days after your course ends'], out: [], ns: [] },
+  chat: { name: 'Messages to the AI helper', v: ['Every message you type', 'AI partner\'s servers, United States', 'The AI helper writes its replies', 'Sent to the AI partner company; your teacher sees a summary', 'AI partner keeps them up to 30 days'], out: [1, 3, 4], ns: [] },
+  device: { name: 'Device identifier', v: ['Automatically, at every login', 'Not stated', 'Account security; "improving StudyDock"', 'Not stated', 'Not stated'], out: [], ns: [1, 3, 4] }
+};
+const POLICY = [
+  'When you use StudyDock, we collect your quiz answers, how long you take on each question, and the messages you send to the AI helper.',
+  'We also collect a device identifier and the times you log in, to keep your account secure.',
+  'Quiz answers and account records are stored on servers in Montréal, Canada.',
+  'Messages to the AI helper are sent to our AI partner, which processes and stores them on servers in the United States.',
+  'The AI helper uses your messages to write its replies.',
+  'We use your answers to choose your next practice question.',
+  'Your teacher can see your quiz results and a summary of your AI helper messages.',
+  'We use device identifiers to help us improve StudyDock.',
+  'Our AI partner may keep messages for up to 30 days to check for misuse.',
+  'We keep quiz answers until 30 days after your course ends, then delete them.',
+  'We do not sell your personal information.',
+  'Questions? Contact privacy@studydock.example.'
+];
+// Apply goals: correct sentence number per stage (0 = Not stated); canada answer.
+const GOALS = [
+  { id: 'A', item: 'chat', title: 'Goal A: map "Messages to the AI helper"', key: [1, 4, 5, 4, 9], canada: 'No',
+    why: ['Sentence 1 names the messages you send.', 'Sentence 4: processed on servers in the United States.', 'Sentence 5: the helper uses them to write replies.', 'Sentence 4: they are sent to the AI partner, a third party. (Sentence 7 adds a summary for your teacher.)', 'Sentence 9: kept up to 30 days by the partner.'] },
+  { id: 'B', item: 'device', title: 'Goal B: map "Device identifier"', key: [2, 0, 8, 0, 0], canada: 'Not stated',
+    why: ['Sentence 2 says it is collected.', 'No sentence says where device identifiers are stored. Sentence 3 is about quiz answers and account records: don\'t guess.', 'Sentence 8: "to help us improve StudyDock" (and sentence 2: security).', 'No sentence says who device identifiers are shared with. Sentence 11 is about selling, not sharing.', 'No sentence says how long they are kept.'] }
+];
+const EXAMPLES = [
+  ['Library e-book app', 'Reading position (which page you are on)', ['Each page you turn', 'The public library\'s own server', 'Opens the book where you stopped', 'Nobody', 'Deleted when you return the book'], 'The auditor rated it <b>low risk</b> because the data stays with the library and is <b>deleted</b> when the loan ends.'],
+  ['Cafeteria card app', 'Every purchase', ['Each time you tap your card', 'The payment company\'s servers', 'Shows your balance', 'The school, for monthly reports', 'Kept 7 years'], 'The auditor <b>flagged</b> it because purchases are <b>kept for seven years</b> by a company outside the school.'],
+  ['Class step challenge app', 'Daily step counts', ['From your phone\'s sensor, automatically', 'The app company\'s cloud', 'The class leaderboard', 'An advertising partner', 'Not stated'], 'The auditor said <b>drop it</b> because step counts are <b>shared</b> with an advertising partner the school never chose, and retention is not stated.']
+];
+const QUIZ = [
+  ['Which stage is "how long data stays before it is deleted"?', ['Collect', 'Share', 'Keep or delete', 'Use'], 2, 'Keep or delete: data retention.'],
+  ['What does HTTPS protect?', ['Data stored on the server', 'Data from the company itself', 'Data on the way to the server', 'Data after it is deleted'], 2, 'HTTPS protects data in transit. At the destination, the company can read what it stores.'],
+  ['A policy does not say where device identifiers are stored. What does the auditor write?', ['Canada', 'Not stated', 'United States', 'Nothing'], 1, '"Not stated" is a finding. Never guess.'],
+  ['StudyDock sends chat messages to an AI partner company. That company is a…', ['school board', 'web server', 'cloud backup', 'third party'], 3, 'A third party: not you and not the school, but it receives data.'],
+  ['"I deleted my chat from the screen, so it\'s gone." Is this true for StudyDock?', ['Yes, deleting removes it everywhere', 'Not necessarily: the AI partner may keep it up to 30 days', 'Yes, because it is encrypted', 'No, chats are never deleted'], 1, 'Deleted from your screen does not mean deleted from the partner\'s server (sentence 9).']
+];
+const STORE = 'edu-data-lab-v1';
+const st = Object.assign({ step: 0, seen1: [], ex: false, notice: [false, false, false], quiz: [null, null, null, null, null], maps: {}, call: '' }, JSON.parse(localStorage.getItem(STORE) || '{}'));
+const save = () => localStorage.setItem(STORE, JSON.stringify(st));
+const $ = id => document.getElementById(id);
+const el = (tag, attrs = {}, html = '') => { const e = document.createElement(tag); Object.entries(attrs).forEach(([k, v]) => e.setAttribute(k, v)); e.innerHTML = html; return e; };
+
+function drawCycle(box, item, seen, onclick) {
+  box.innerHTML = '';
+  STAGES.forEach(([n, ico], i) => {
+    const d = DATA[item];
+    const b = el('button', { class: 'stage', type: 'button', 'aria-label': n + (d ? ': ' + d.v[i] : '') });
+    b.innerHTML = `<span class="ico" aria-hidden="true">${ico}</span><b>${n}</b>` + (d ? `<span class="val">${d.v[i]}</span>` : '');
+    if (d) b.classList.add(d.ns.includes(i) ? 'ns' : d.out.includes(i) ? 'out' : 'lit');
+    if (seen && seen.includes(i)) b.classList.add('lit');
+    if (onclick) b.onclick = () => onclick(i);
+    box.appendChild(b);
+  });
+}
+
+// Step 1
+function s1() {
+  drawCycle($('cyc1'), null, st.seen1, i => { if (!st.seen1.includes(i)) st.seen1.push(i); $('cap1').textContent = STAGES[i][2]; save(); s1(); nav(); document.querySelectorAll('#journey .jg').forEach((g, k) => g.classList.toggle('on', k === i)); });
+}
+// Step 2
+function s2() {
+  const box = $('examples'); box.innerHTML = '';
+  EXAMPLES.forEach(([app, item, v, because]) => {
+    const e = el('div', { class: 'ex' });
+    e.innerHTML = `<h3>${app} <span class="hint">(made up)</span></h3><div class="hint">Following: ${item}</div>` +
+      STAGES.map((s, i) => `<div><b>${s[0]}:</b> ${v[i]}</div>`).join('') + `<div class="because">${because}</div>`;
+    box.appendChild(e);
+  });
+  const o = $('o2'); o.innerHTML = '';
+  STAGES.forEach(([n], i) => { const b = el('button', { type: 'button' }, n); b.onclick = () => {
+    const good = i === 4; $('f2').className = 'fb ' + (good ? 'good' : 'bad');
+    $('f2').textContent = good ? 'Yes: purchases are kept for seven years by a company outside the school. The "because" points at that stage.' : 'Not that one. Reread the cafeteria auditor\'s "because": which stage does it name?';
+    if (good) { st.ex = true; save(); nav(); } }; o.appendChild(b); });
+  if (st.ex) { $('f2').className = 'fb good'; $('f2').textContent = 'Done: Keep or delete.'; }
+}
+// Step 3
+const PROMPTS = [
+  { ask: 'Pick <b>Quiz answers</b>. Which country are they stored in?', need: 'quiz', opts: ['Canada', 'United States', 'Not stated'], right: 0,
+    yes: 'Canada (Montréal). Quiz answers stay with StudyDock: no amber anywhere on the map.' },
+  { ask: 'Now pick <b>Messages to the AI helper</b>. Who stores them, and in which country?', need: 'chat', opts: ['StudyDock, in Canada', 'The AI partner, in the United States', 'Your school, in Canada', 'Not stated'], right: 1,
+    yes: 'The AI partner, a third party, stores them in the United States: that is why Store, Share and Keep are amber. For a Nova Scotia school, that raises the PIIDPA question: stored and accessed only in Canada, unless an exception applies.' },
+  { ask: 'Pick <b>Device identifier</b>. How many stages does the policy leave unexplained?', need: 'device', opts: ['None', 'One', 'Three', 'Five'], right: 2,
+    yes: 'Three: where it\'s stored, who it\'s shared with, how long it\'s kept. "Not stated" is a finding for your audit, not a gap to fill with a guess.' }
+];
+let cur = null;
+function s3() {
+  const c = $('chips'); c.innerHTML = '';
+  Object.entries(DATA).forEach(([k, d]) => { const b = el('button', { class: 'chip', type: 'button', 'aria-pressed': String(cur === k) }, d.name); b.onclick = () => { cur = k; s3(); }; c.appendChild(b); });
+  if (cur) { drawCycle($('cyc3'), cur); $('maptitle').textContent = 'Following: ' + DATA[cur].name;
+    const d = DATA[cur]; $('cap3').textContent = d.out.length ? 'Amber stages: the data leaves StudyDock.' : d.ns.length ? 'Dashed stages: the policy doesn\'t say.' : 'Every stage stays with StudyDock and your teacher.'; }
+  else drawCycle($('cyc3'), null);
+  const box = $('prompts'); box.innerHTML = '';
+  PROMPTS.forEach((p, i) => {
+    if (i > 0 && !st.notice[i - 1]) return;
+    const d = el('div', { class: 'prompt' + (st.notice[i] ? ' done' : '') });
+    d.innerHTML = `<div>${p.ask}</div>`;
+    const o = el('div', { class: 'opts' }); const f = el('div', { class: 'fb', 'aria-live': 'polite' });
+    p.opts.forEach((t, k) => { const b = el('button', { type: 'button' }, t); b.onclick = () => {
+      if (cur !== p.need) { f.className = 'fb bad'; f.textContent = 'First pick "' + DATA[p.need].name + '" above, and look at the map.'; return; }
+      if (k === p.right) { st.notice[i] = true; save(); s3(); nav(); } else { f.className = 'fb bad'; f.textContent = 'Look at the map again: ' + (i === 2 ? 'count the dashed stages.' : 'read the Store stage.'); } };
+      o.appendChild(b); });
+    if (st.notice[i]) f.className = 'fb good', f.textContent = p.yes;
+    d.appendChild(o); d.appendChild(f);
+    d.appendChild(el('div', { class: 'key' }, 'Key: ' + p.opts[p.right]));
+    box.appendChild(d);
+  });
+}
+// Step 4
+function s4() {
+  const box = $('quiz'); box.innerHTML = '';
+  QUIZ.forEach(([q, opts, right, why], i) => {
+    const d = el('div', { class: 'q' }); d.innerHTML = `<b>${i + 1}. ${q}</b>`;
+    const o = el('div', { class: 'opts' }); const f = el('div', { class: 'fb', 'aria-live': 'polite' });
+    opts.forEach((t, k) => { const b = el('button', { type: 'button' }, t); b.onclick = () => {
+      if (k === right) { st.quiz[i] = true; f.className = 'fb good'; f.textContent = 'Yes. ' + why; }
+      else { if (st.quiz[i] !== true) st.quiz[i] = false; f.className = 'fb bad'; f.textContent = 'Not quite. Try again.'; }
+      save(); nav(); }; o.appendChild(b); });
+    if (st.quiz[i] === true) { f.className = 'fb good'; f.textContent = 'Yes. ' + why; }
+    d.appendChild(o); d.appendChild(f); d.appendChild(el('div', { class: 'key' }, 'Key: ' + opts[right]));
+    box.appendChild(d);
+  });
+}
+// Step 5
+function goalNow() { return GOALS.find(g => !st.maps[g.id]) || null; }
+function s5() {
+  const pol = $('policy'); pol.innerHTML = POLICY.map(s => `<li>${s}</li>`).join('');
+  const g = goalNow();
+  if (!g) { $('goal').innerHTML = '<b>Both maps done.</b> They are in your portfolio. Press Next.'; $('maprows').innerHTML = ''; $('checkmap').disabled = true; $('canada').disabled = true; return; }
+  $('checkmap').disabled = false; $('canada').disabled = false; $('canada').value = '';
+  $('goal').innerHTML = `<b>${g.title}</b><br><span class="hint">You are the school's auditor. Use only what the policy says.</span>`;
+  const rows = $('maprows'); rows.innerHTML = '';
+  STAGES.forEach(([n], i) => {
+    const tr = el('tr'); tr.innerHTML = `<td><b>${n}</b></td>`;
+    const td = el('td'); const sel = el('select', { 'aria-label': n + ' sentence', id: 'sel' + i });
+    sel.innerHTML = '<option value="">Choose…</option><option value="0">Not stated</option>' + POLICY.map((s, k) => `<option value="${k + 1}">${k + 1}. ${s.slice(0, 48)}${s.length > 48 ? '…' : ''}</option>`).join('');
+    td.appendChild(sel); tr.appendChild(td); tr.appendChild(el('td', { class: 'mark', id: 'mk' + i })); rows.appendChild(tr);
+  });
+  $('fmap').textContent = '';
+  $('mapkey').textContent = 'Key: ' + g.key.map((k, i) => STAGES[i][0] + ' ' + (k || 'Not stated')).join(' · ') + ' · Canada: ' + g.canada;
+}
+$('checkmap').onclick = () => {
+  const g = goalNow(); if (!g) return;
+  let right = 0; const notes = [];
+  g.key.forEach((k, i) => { const v = $('sel' + i).value; const ok = v !== '' && Number(v) === k;
+    // Share for chat: accept sentence 7 too (teacher sees a summary) but the third party is sentence 4.
+    // Use for device: sentence 2 (security) is also a stated use, so accept it alongside 8.
+    const alt = (g.id === 'A' && i === 3 && Number(v) === 7) || (g.id === 'B' && i === 2 && Number(v) === 2);
+    $('mk' + i).textContent = ok || alt ? '✔' : '✘'; $('mk' + i).style.color = ok || alt ? 'var(--ok)' : 'var(--red)';
+    if (ok || alt) right++; else notes.push(STAGES[i][0] + ': ' + g.why[i]); });
+  const cOk = $('canada').value === g.canada;
+  if (!cOk) notes.push('Canada: ' + (g.canada === 'No' ? 'sentence 4 says the United States.' : 'the policy never says where device identifiers are stored.'));
+  if (right === 5 && cOk) {
+    st.maps[g.id] = { item: g.item, canada: g.canada, at: new Date().toLocaleString('en-CA') }; save();
+    $('fmap').className = 'fb good'; $('fmap').textContent = 'Map complete. Saved to your portfolio.';
+    setTimeout(() => { s5(); nav(); }, 900);
+  } else { $('fmap').className = 'fb bad'; $('fmap').innerHTML = `${right}/5 stages right${cOk ? '' : ', Canada answer not yet'}. Fix the ✘ rows:<br>` + notes.slice(0, 2).join('<br>'); }
+};
+// Step 6
+function cardText(id) {
+  const m = st.maps[id]; if (!m) return '';
+  const d = DATA[m.item];
+  return `DATA MAP · StudyDock (made-up app) · ${d.name}\n` + STAGES.map((s, i) => `${s[0]}: ${d.v[i]}`).join('\n') + `\nStored in Canada? ${m.canada}\nNot stated: ${d.ns.length ? d.ns.map(i => STAGES[i][0]).join(', ') : 'none'}\nLeaves StudyDock at: ${d.out.length ? d.out.map(i => STAGES[i][0]).join(', ') : d.ns.length ? "can't tell: the policy doesn't say" : 'never, as far as the policy says'}`;
+}
+function allCards() { return ['A', 'B'].map(cardText).filter(Boolean).join('\n\n') + (st.call ? `\n\nMy call on the AI helper: ${st.call}` : ''); }
+function s6() {
+  const c = $('cards'); c.innerHTML = '';
+  ['A', 'B'].forEach(id => { const t = cardText(id); if (t) c.appendChild(el('div', { class: 'card' }, t.replace(/</g, '&lt;'))); });
+  if (!c.children.length) c.innerHTML = '<p class="hint">Your maps appear here after step 5.</p>';
+  const call = $('call'); call.innerHTML = '';
+  ['Keep it on', 'Change it (with a condition)', 'Switch it off'].forEach(t => { const b = el('button', { class: 'chip', type: 'button', 'aria-pressed': String(st.call === t) }, t); b.onclick = () => { st.call = t; save(); s6(); nav(); }; call.appendChild(b); });
+}
+$('copy').onclick = async () => {
+  const t = allCards();
+  try { await navigator.clipboard.writeText(t); $('fcopy').className = 'fb good'; $('fcopy').textContent = 'Copied. Paste it into page 3 of today\'s Form.'; }
+  catch (e) { const ta = el('textarea'); ta.value = t; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove(); $('fcopy').className = 'fb good'; $('fcopy').textContent = 'Copied. Paste it into page 3 of today\'s Form.'; }
+};
+$('png').onclick = () => {
+  const lines = allCards().split('\n'); const cv = document.createElement('canvas'); cv.width = 1000; cv.height = 60 + lines.length * 30;
+  const x = cv.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, cv.width, cv.height); x.fillStyle = '#0f766e'; x.fillRect(0, 0, cv.width, 10);
+  x.font = '20px Arial'; lines.forEach((l, i) => { x.fillStyle = /^DATA MAP|^My call/.test(l) ? '#0f766e' : '#1f2937'; x.fillText(l, 24, 46 + i * 30); });
+  const a = document.createElement('a'); a.download = 'studydock-data-map.png'; a.href = cv.toDataURL('image/png'); a.click();
+};
+
+// Navigation: a step can't be skipped until its prompts are answered (Teacher mode can jump).
+const STEPS = ['s1', 's2', 's3', 's4', 's5', 's6'];
+const DONE = [() => st.seen1.length === 5, () => st.ex, () => st.notice.every(Boolean), () => st.quiz.every(q => q === true), () => !goalNow(), () => true];
+const WHY = ['Click all five stages.', 'Answer the question on the left.', 'Answer all three prompts.', 'Get all five right.', 'Finish Goals A and B.', ''];
+const RENDER = [s1, s2, s3, s4, s5, s6];
+function nav() {
+  const i = st.step;
+  STEPS.forEach((s, k) => $(s).classList.toggle('on', k === i));
+  $('prog').style.width = ((i + 1) / STEPS.length * 100) + '%';
+  $('stepno').textContent = `Step ${i + 1} of ${STEPS.length}`;
+  $('back').disabled = i === 0;
+  const can = TEACHER || DONE[i]();
+  $('next').disabled = i === STEPS.length - 1 || !can;
+  $('why').textContent = can || i === STEPS.length - 1 ? (i === STEPS.length - 1 ? 'Copy your card into the Form.' : '') : WHY[i];
+}
+function go(i) { st.step = Math.max(0, Math.min(STEPS.length - 1, i)); save(); RENDER[st.step](); nav(); $(STEPS[st.step]).querySelector('h2').focus?.(); }
+$('next').onclick = () => go(st.step + 1);
+$('back').onclick = () => go(st.step - 1);
+document.addEventListener('keydown', e => { if (TEACHER && e.altKey && /^[1-6]$/.test(e.key)) go(Number(e.key) - 1); });
+STEPS.forEach(s => $(s).querySelector('h2').setAttribute('tabindex', '-1'));
+go(st.step || 0);
+window.__lab = { st, go, DATA, GOALS, POLICY };  // for the automated check only
+</script>
+</body>
+</html>
