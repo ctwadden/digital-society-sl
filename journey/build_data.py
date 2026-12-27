@@ -203,6 +203,8 @@ def build(config):
         stop(key, key+'-learn', 'Learn', title, lesson=key)
         if key == 'education':
             game(key, 'school-tech-plan', 'school-plan', note='Plan four terms with $120,000. Compare the busiest minute with the capacity of both links. Keep one change you can defend.')
+            stop(key, 'education-data', 'Lab', 'Where does the data go?', 'simulations/where-does-the-data-go/',
+                 'Follow one piece of data through a made-up school app, then audit its privacy policy. Copy your card into the class Form.')
         if key == 'health':
             game(key, 'hospital-tech', 'hospital-plan', note='Run four quarters. Compare wait time and rural reach. Find someone who gains and someone who carries a new burden.')
             thread = read(ROOT / 'thread/index.html')
@@ -219,7 +221,7 @@ def build(config):
                      (' Then explore Hiring at the Harbour.' if i == 5 else ''))
         stop(key, key+'-check', 'Check', 'Eight quick questions', quiz=key)
         stop(key, key+'-write', 'Write', {'education':'Paper 1 · Part (c)', 'health':'Paper 2 · Q3 comparison', 'ai':'Paper 2 · Q4 synthesis'}[key], writing=key)
-    stop('education', 'education-panel', 'Show it', 'Pitch to the advisory panel', note='In class, pitch one change in 60 seconds. Use one figure from your plan. Explain who benefits and who might lose out. Ask the panel for a challenge, then adapt your plan.')
+    stop('education', 'education-panel', 'Show it', 'Pitch to the advisory panel', note='In class on Fri 22 Jan, your team pitches its app audit in 2 minutes. Cite one figure and one real case. Name who gains and who pays. Answer two panel challenges, then adapt your condition.')
     game('robots', 'robot-works', 'robot-works', coming=True, note='Test a robot at the harbour. Explain how one sensor changes its next move.')
 
     def story(key, number):

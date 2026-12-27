@@ -86,7 +86,7 @@ function checkManifest() {
     assert.equal(open.routes.education.sprint,4);
     assert.equal(open.routes.ai.sprint,5);
     assert.deepEqual(open.routes.ai.stops.filter(s=>s.mission).map(s=>s.mission),[1,2,3,4,5]);
-    assert.deepEqual(open.routes.education.stops.map(s=>s.type),['Learn','Game','Check','Write','Show it']);
+    assert.deepEqual(open.routes.education.stops.map(s=>s.type),['Learn','Game','Lab','Check','Write','Show it']);
     assert(open.routes.health.stops.some(s=>s.href==='../thread/'));
     assert.equal(Object.keys(prompts).length,4);
     assert.equal(open.forms.length,13);
@@ -206,10 +206,12 @@ function checkManifest() {
     assert.equal(nextStop(edu,st,{},bank,[]),edu[1]);
     const games={'school-tech-plan':{finished:true}};
     assert.equal(nextStop(edu,st,games,bank,[]),edu[2]);
-    assert.equal(nextStop([{locked:true},edu[3]],st,{},bank,[]),edu[3]);
-    bank.education.forEach(q=>answer(st,q.id,true,date));
-    assert(finished(edu[2],st,games,bank));
+    st.done[edu[2].id]=date;
     assert.equal(nextStop(edu,st,games,bank,[]),edu[3]);
+    assert.equal(nextStop([{locked:true},edu[4]],st,{},bank,[]),edu[4]);
+    bank.education.forEach(q=>answer(st,q.id,true,date));
+    assert(finished(edu[3],st,games,bank));
+    assert.equal(nextStop(edu,st,games,bank,[]),edu[4]);
     answer(st,bank.networks[0].id,false,date);
     const due=dueChecks(stops,st,bank,'2027-02-03');
     assert.equal(nextStop(open.routes.health.stops,st,games,bank,due).quiz,'networks');

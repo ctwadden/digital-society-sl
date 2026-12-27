@@ -708,6 +708,13 @@ globalThis.JOURNEY_DATA = {
           "href": "../simulations/school-tech-plan/"
         },
         {
+          "id": "education-data",
+          "type": "Lab",
+          "title": "Where does the data go?",
+          "note": "Follow one piece of data through a made-up school app, then audit its privacy policy. Copy your card into the class Form.",
+          "href": "../simulations/where-does-the-data-go/"
+        },
+        {
           "id": "education-check",
           "type": "Check",
           "title": "Eight quick questions",
@@ -725,7 +732,7 @@ globalThis.JOURNEY_DATA = {
           "id": "education-panel",
           "type": "Show it",
           "title": "Pitch to the advisory panel",
-          "note": "In class, pitch one change in 60 seconds. Use one figure from your plan. Explain who benefits and who might lose out. Ask the panel for a challenge, then adapt your plan."
+          "note": "In class on Fri 22 Jan, your team pitches its app audit in 2 minutes. Cite one figure and one real case. Name who gains and who pays. Answer two panel challenges, then adapt your condition."
         }
       ]
     },
