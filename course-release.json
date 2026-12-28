@@ -145,6 +145,11 @@
       "visible": true
     },
     {
+      "id": "game-bellwater-gazette",
+      "title": "Bellwater Gazette",
+      "visible": true
+    },
+    {
       "id": "sim-floor-shift",
       "title": "Floor Shift \u00b7 computer adviser",
       "visible": true

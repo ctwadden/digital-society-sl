@@ -102,6 +102,20 @@
       "learn_first": "How two marks work, on three short screens. Leave case 10 until after the April media lesson"
     },
     {
+      "id": "game-bellwater-gazette",
+      "category": "quick",
+      "title": "Bellwater Gazette",
+      "description": "You are the editor of the town paper. Check four sources, sort the evidence by theme, then write the lead story and print it.",
+      "url": "games/bellwater-gazette/",
+      "topics": [
+        "Paper 2",
+        "Working with sources"
+      ],
+      "play": "On your own",
+      "time": "20 minutes an edition, 3 editions",
+      "learn_first": "How Paper 2 works, on three short screens. Leave edition 2 until the AI unit has started"
+    },
+    {
       "id": "sim-floor-shift",
       "category": "lab",
       "title": "Floor Shift · computer adviser",

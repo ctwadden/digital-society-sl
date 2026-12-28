@@ -623,6 +623,15 @@ globalThis.JOURNEY_DATA = {
           "href": "../games/case-run/"
         },
         {
+          "id": "review-bellwater-gazette",
+          "type": "Game",
+          "title": "Bellwater Gazette",
+          "note": "You are the editor of the town paper. Check four sources, sort the evidence by theme, then write the lead story and print it.",
+          "game": "bellwater-gazette",
+          "group": "Games",
+          "href": "../games/bellwater-gazette/"
+        },
+        {
           "id": "review-floor-shift",
           "type": "Lab",
           "title": "Floor Shift · computer adviser",
@@ -981,6 +990,14 @@ globalThis.JOURNEY_DATA = {
           "note": "Ten short cases for Paper 1 short answers. Work out what the question wants, mark a sample answer, find the second mark, then write your own.",
           "game": "case-run",
           "href": "../games/case-run/"
+        },
+        {
+          "id": "exam-bellwater-gazette",
+          "type": "Game",
+          "title": "Bellwater Gazette",
+          "note": "You are the editor of the town paper. Check four sources, sort the evidence by theme, then write the lead story and print it.",
+          "game": "bellwater-gazette",
+          "href": "../games/bellwater-gazette/"
         }
       ]
     },
@@ -1454,6 +1471,14 @@ globalThis.JOURNEY_DATA = {
           "locked": true
         },
         {
+          "id": "s16-bellwater-gazette",
+          "type": "Game",
+          "title": "Bellwater Gazette",
+          "note": "You are the editor of the town paper. Check four sources, sort the evidence by theme, then write the lead story and print it.",
+          "game": "bellwater-gazette",
+          "locked": true
+        },
+        {
           "id": "s16-show",
           "type": "Show it",
           "title": "Share your work in class",
@@ -1685,6 +1710,11 @@ globalThis.JOURNEY_DATA = {
       "visible": true
     },
     {
+      "id": "game-bellwater-gazette",
+      "title": "Bellwater Gazette",
+      "visible": true
+    },
+    {
       "id": "sim-floor-shift",
       "title": "Floor Shift · computer adviser",
       "visible": true
@@ -1759,6 +1789,7 @@ globalThis.JOURNEY_DATA = {
     "game-packet-run": true,
     "game-city-tour": true,
     "game-case-run": true,
+    "game-bellwater-gazette": true,
     "sim-floor-shift": true,
     "sim-cpu-bench": true,
     "sim-device-to-internet": true,

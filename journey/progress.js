@@ -103,7 +103,7 @@ const readers = {
   'school-tech-plan':schoolPlan, 'hospital-tech':hospitalPlan, 'ai-lab':lab, 'robot-works':robots,
   'lantern-city':city, 'device-to-internet':device, 'floor-shift':floor, 'clinic-3d':clinic,
   'opening-shift':opening, 'packet-run':packets, 'house-rules':lesson('hr-lesson-done'),
-  'packet-race':lesson('pr-lesson-networks-done'), 'city-tour':cityTour, 'case-run':caseRun
+  'packet-race':lesson('pr-lesson-networks-done'), 'city-tour':cityTour, 'case-run':caseRun, 'bellwater-gazette':gazette
 };
 function cityTour(store) {
   const stops = Object.values(parse(store, 'ds-city-tour-v1')?.stops || {});
@@ -114,6 +114,11 @@ function caseRun(store) {
   const cases = Object.values(parse(store, 'ds-case-run-v1')?.cases || {});
   const run = cases.filter(c => c?.done === true).length;
   return result(cases.length, run === 10, run + '/10 cases');
+}
+function gazette(store) {
+  const editions = Object.values(parse(store, 'ds-gazette-v1')?.ed || {});
+  const printed = editions.filter(e => e?.done === true).length;
+  return result(editions.length, printed === 3, printed + '/3 editions');
 }
 export function readGames(storage) {
   const progress = {};
