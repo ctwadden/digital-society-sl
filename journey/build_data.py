@@ -241,6 +241,7 @@ def build(config):
     route('exams', 'Exams', gate='practice-library')
     stop('exams', 'exam-recall', 'Learn', 'Recall before you reread', note='Close your notes. Sketch one system, trace the data and name two people affected. Then check one weak link against your notes.')
     game('exams', 'city-tour', 'exam-city-tour')
+    game('exams', 'case-run', 'exam-case-run')
     # Keep overview-only sprints useful without manufacturing course workbooks.
     resources = {
         1: [('Learn','Enter the Inquiry','enter-the-inquiry.html'), ('Case','Who owns your face?', 'case-file-01/')],
@@ -274,6 +275,7 @@ def build(config):
             stop(key, key+'-'+str(i), kind, title, url, active=flags[gate] and (n != 10 or course[2]['open']))
         if n == 16:
             game(key, 'city-tour', 's16-city-tour')
+            game(key, 'case-run', 's16-case-run')
         if n in (6, 7):
             for number in ([6] if n == 6 else [16, 5]):
                 story(key, number)

@@ -88,6 +88,20 @@
       "learn_first": "Choose stops you have covered in class. Each one has a short recap"
     },
     {
+      "id": "game-case-run",
+      "category": "quick",
+      "title": "Case Run",
+      "description": "Ten short cases for Paper 1 short answers. Work out what the question wants, mark a sample answer, find the second mark, then write your own.",
+      "url": "games/case-run/",
+      "topics": [
+        "Paper 1",
+        "Short answers"
+      ],
+      "play": "On your own",
+      "time": "6 minutes a case, 10 cases",
+      "learn_first": "How two marks work, on three short screens. Leave case 10 until after the April media lesson"
+    },
+    {
       "id": "sim-floor-shift",
       "category": "lab",
       "title": "Floor Shift · computer adviser",

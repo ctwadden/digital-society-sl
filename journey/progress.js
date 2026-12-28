@@ -103,12 +103,17 @@ const readers = {
   'school-tech-plan':schoolPlan, 'hospital-tech':hospitalPlan, 'ai-lab':lab, 'robot-works':robots,
   'lantern-city':city, 'device-to-internet':device, 'floor-shift':floor, 'clinic-3d':clinic,
   'opening-shift':opening, 'packet-run':packets, 'house-rules':lesson('hr-lesson-done'),
-  'packet-race':lesson('pr-lesson-networks-done'), 'city-tour':cityTour
+  'packet-race':lesson('pr-lesson-networks-done'), 'city-tour':cityTour, 'case-run':caseRun
 };
 function cityTour(store) {
   const stops = Object.values(parse(store, 'ds-city-tour-v1')?.stops || {});
   const lit = stops.filter(s => s?.done === true).length;
   return result(stops.length, lit === 15, lit + '/15 lamps');
+}
+function caseRun(store) {
+  const cases = Object.values(parse(store, 'ds-case-run-v1')?.cases || {});
+  const run = cases.filter(c => c?.done === true).length;
+  return result(cases.length, run === 10, run + '/10 cases');
 }
 export function readGames(storage) {
   const progress = {};

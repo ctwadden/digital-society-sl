@@ -614,6 +614,15 @@ globalThis.JOURNEY_DATA = {
           "href": "../games/city-tour/"
         },
         {
+          "id": "review-case-run",
+          "type": "Game",
+          "title": "Case Run",
+          "note": "Ten short cases for Paper 1 short answers. Work out what the question wants, mark a sample answer, find the second mark, then write your own.",
+          "game": "case-run",
+          "group": "Games",
+          "href": "../games/case-run/"
+        },
+        {
           "id": "review-floor-shift",
           "type": "Lab",
           "title": "Floor Shift · computer adviser",
@@ -964,6 +973,14 @@ globalThis.JOURNEY_DATA = {
           "note": "Bellwater has gone dark. Explain how each place's digital system works to light its lamp again. A review of every course topic, one stop at a time.",
           "game": "city-tour",
           "href": "../games/city-tour/"
+        },
+        {
+          "id": "exam-case-run",
+          "type": "Game",
+          "title": "Case Run",
+          "note": "Ten short cases for Paper 1 short answers. Work out what the question wants, mark a sample answer, find the second mark, then write your own.",
+          "game": "case-run",
+          "href": "../games/case-run/"
         }
       ]
     },
@@ -1429,6 +1446,14 @@ globalThis.JOURNEY_DATA = {
           "locked": true
         },
         {
+          "id": "s16-case-run",
+          "type": "Game",
+          "title": "Case Run",
+          "note": "Ten short cases for Paper 1 short answers. Work out what the question wants, mark a sample answer, find the second mark, then write your own.",
+          "game": "case-run",
+          "locked": true
+        },
+        {
           "id": "s16-show",
           "type": "Show it",
           "title": "Share your work in class",
@@ -1655,6 +1680,11 @@ globalThis.JOURNEY_DATA = {
       "visible": true
     },
     {
+      "id": "game-case-run",
+      "title": "Case Run",
+      "visible": true
+    },
+    {
       "id": "sim-floor-shift",
       "title": "Floor Shift · computer adviser",
       "visible": true
@@ -1728,6 +1758,7 @@ globalThis.JOURNEY_DATA = {
     "game-packet-race": true,
     "game-packet-run": true,
     "game-city-tour": true,
+    "game-case-run": true,
     "sim-floor-shift": true,
     "sim-cpu-bench": true,
     "sim-device-to-internet": true,

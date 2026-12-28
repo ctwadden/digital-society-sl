@@ -57,7 +57,8 @@ export function fixtures() {
     'd2i-progress-v2':{stage:8,finished:[0,1,2,3,4,5,6,7,8],transportRuns:['TCP','UDP']},
     'riverbend.clinic.opening.v1.snapshot':{format:'riverbend-save-envelope-v1',state:{revision:1,field:{client:{settlement:{completedAt:iso}}}}},
     'packetRun.best.v1':{boss:{score:120,stars:2}},'pr-lesson-networks-done':1,'hr-lesson-done':1,
-    'ds-city-tour-v1':{q:{},stops:Object.fromEntries(Array.from({length:15},(_,i)=>['s'+i,{done:true}]))}
+    'ds-city-tour-v1':{q:{},stops:Object.fromEntries(Array.from({length:15},(_,i)=>['s'+i,{done:true}]))},
+    'ds-case-run-v1':{q:{},cases:Object.fromEntries(Array.from({length:10},(_,i)=>['c'+i,{done:true}]))}
   };
   for (let i=1;i<=3;i++) saves['lanternline.3d.completed.visit'+i+'.v1']=1;
   if (data.robotReader) {
@@ -130,8 +131,8 @@ function checkManifest() {
     assert.deepEqual(net.filter(s=>s.locked).map(s=>s.id),['ibds-26-s04-d07-learn']);
     assert.equal(new Set(net.map(s=>s.type)).size,8);
     assert.equal(open.routes.review.stops.filter(s=>s.type==='Lab').length,9);
-    // City Tour covers the whole course, so it sits with the exam review, not in Networks.
-    for (const game of gameList) assert((game.id==='game-city-tour'?open.routes.exams.stops:net).some(s=>s.href==='../'+game.url),game.id);
+    // City Tour and Case Run cover the whole course, so they sit with the exam review, not in Networks.
+    for (const game of gameList) assert((['game-city-tour','game-case-run'].includes(game.id)?open.routes.exams.stops:net).some(s=>s.href==='../'+game.url),game.id);
     for (const lesson of json('course-home/sprint04.json').lessons.filter(l=>l.block==='networks'&&l.visible)) {
       const body=htmlForLesson(lesson.id);
       const real=[...body.matchAll(/<a\b[^>]*href="([^"]+)"/g)].map(m=>new URL(m[1],new URL('../sprints/computers-networks-education/',base)).href);
@@ -235,7 +236,7 @@ function checkManifest() {
     assert.match(roles[3].line,/56\.3%.*93\.8%/);
     if(data.robotReader) assert.match(roles[4].line,/Camera.*W/);
     assert(games['ai-lab'].missions.every(m=>m.finished));
-    for(const id of ['opening-shift','clinic-3d','packet-run','device-to-internet','city-tour']) assert(games[id].finished,id);
+    for(const id of ['opening-shift','clinic-3d','packet-run','device-to-internet','city-tour','case-run']) assert(games[id].finished,id);
     for(const id of ['packet-race','house-rules','floor-shift']) assert(games[id].started&&!games[id].finished,id);
     example['d2i-progress-v1']=example['d2i-progress-v2']; delete example['d2i-progress-v2'];
     example['d2i-progress-v1'].transportRuns=['UDP'];

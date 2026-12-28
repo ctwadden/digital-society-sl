@@ -140,6 +140,11 @@
       "visible": true
     },
     {
+      "id": "game-case-run",
+      "title": "Case Run",
+      "visible": true
+    },
+    {
       "id": "sim-floor-shift",
       "title": "Floor Shift \u00b7 computer adviser",
       "visible": true
