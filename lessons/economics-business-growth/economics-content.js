@@ -92,7 +92,7 @@ export const economicsSlides=[
     "id": "local-econ-08",
     "title": "Vertical: own another stage.",
     "kicker": "SAME CHAIN · DIFFERENT CONTROL",
-    "content": "Northstar buys a delivery operation. It gains control over delivery timing and may reduce an external fee. It also takes on vehicles, driver hours and fixed costs. Lower cost per delivery does not guarantee higher total surplus.",
+    "content": "Northstar buys a delivery operation. It gains control over delivery timing and may reduce an external fee. It also takes on vehicles, driver hours and fixed costs (costs that stay the same however many orders there are). Lower cost per delivery does not guarantee a higher total surplus (the money left after costs).",
     "prompt": "Which responsibility moves from the outside supplier into Northstar?",
     "visual": "vertical",
     "goals": [
@@ -150,14 +150,14 @@ export const economicsSlides=[
     "activity": {
       "type": "simulation",
       "model": "business-growth",
-      "alternative": "Use the printed Northstar before/after cards and model table; classify the move and defend a conditional decision."
+      "alternative": "Open the Assignment PDF (link at the top of the page) and use the section “If the simulation is blocked”; classify the move and defend a conditional decision."
     }
   },
   {
     "id": "local-econ-13",
     "title": "A disruption tests the recommendation—not your memory.",
     "kicker": "DEBRIEF · COMPARE ROUND 1 WITH ROUND 2",
-    "content": "Separate orders completed, orders unfilled, operating surplus and first-round cash. Explain the bottleneck and the new responsibility. The model calculates a bounded set of fictional values; it cannot establish safety, fairness, loyalty or long-term demand.",
+    "content": "Separate orders completed, orders unfilled, operating surplus (sales money left after running costs) and first-round cash (that surplus minus the one-time setup cost). Explain the bottleneck (the slowest step, which limits all the others) and the new responsibility. The model calculates a bounded set of fictional values; it cannot establish safety, fairness, loyalty or long-term demand.",
     "prompt": "Use the stem: “In this model, under these assumptions…” Then state the fact that could reverse your judgment.",
     "visual": "debrief",
     "goals": [
@@ -179,7 +179,7 @@ export const economicsSlides=[
     "source": {
       "title": "Amazon (2023) and US DOL (2024); primary sources, checked 15 October 2026",
       "url": "https://content.govdelivery.com/accounts/USDOL/bulletins/3c851a6",
-      "note": "Company performance claim is not an independent evaluation. Settlement does not isolate robots as a cause of injury.",
+      "note": "A settlement is an agreement that ends a legal dispute. Ergonomic measures fit the work to the body to prevent injury. The link opens the US DOL (Department of Labor) release. Amazon’s announcement is at aboutamazon.com/news/operations/amazon-introduces-new-robotics-solutions (checked 28 December 2026). Company performance claim is not an independent evaluation. Settlement does not isolate robots as a cause of injury.",
       "status": "primary-pages-read"
     }
   },
@@ -204,7 +204,7 @@ export const economicsSlides=[
     "id": "local-econ-16",
     "title": "Control can grow across several connected markets.",
     "kicker": "POWER · SELLERS, CUSTOMERS AND WORKERS",
-    "content": "A platform may connect discovery, selling, payment and fulfillment. Convenience can rise while sellers depend on its rules. Diversification is a growth description; market power is a separate evidence question. In 2023 the FTC alleged unlawful monopoly maintenance in two defined markets; an allegation is not a finding of liability.",
+    "content": "A platform may connect discovery, selling, payment and fulfillment. Convenience can rise while sellers depend on its rules. Diversification is a growth description; market power is a separate evidence question. In 2023 the FTC (the US Federal Trade Commission, which protects competition) claimed that Amazon broke the law to keep a monopoly in two markets. A monopoly means one seller has so much control that buyers have few real choices. A claim is not a court decision.",
     "prompt": "What alternatives could a seller realistically use? Which rule or dependency would you investigate?",
     "visual": "power",
     "goals": [
@@ -259,7 +259,7 @@ export const economicsSlides=[
     "id": "local-econ-20",
     "title": "What can you explain when the labels disappear?",
     "kicker": "EXIT · INDEPENDENT TRANSFER · 5 MIN",
-    "content": "An unfamiliar music service buys a ticket-delivery business. Explain a plausible growth classification, one new dependency and one stakeholder trade-off. Identify one fact you would need before judging the decision. State any assumption about how the businesses connect.",
+    "content": "An unfamiliar music service buys a digital system that issues and delivers event tickets. Explain a plausible growth classification, one new dependency and one stakeholder trade-off. Identify one fact you would need before judging the decision. State any assumption about how the businesses connect.",
     "prompt": "Next lesson: reconstruct your input → decision → output chain without notes; then test a new disruption.",
     "visual": "exit",
     "goals": [

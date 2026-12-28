@@ -9,7 +9,7 @@ window.SPRINT03_EXPERIENCE = {
     sourceName: "S3 · Feed ranking lab (IBDS Sprint 3: Data, algorithms and recommendation)",
     status: "Ready. It works offline and collects no data.",
     href: "sim/tune-the-feed.html",
-    directions: "Open this only after completing the hand calculation. It must use the separate Snapcast dataset from AI_STUDIO_PROMPTS.md.",
+    directions: "Open this only after completing the hand calculation. It uses a different set of made-up clips, from an invented platform called Snapcast.",
     returnQuestion: "What moved when you changed the goal, and which term in the score caused that movement?"
   },
   hook: {

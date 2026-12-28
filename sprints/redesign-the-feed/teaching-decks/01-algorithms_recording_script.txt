@@ -24,7 +24,7 @@ Source: Bomfim et al., Digital Society for the IB Diploma, Hodder, 2022. Printed
 
 ## 4. Seven characteristics make the procedure usable
 
-Purpose: Defined input/output and language independence are part of the contract. Say: Name all seven rather than compressing away input, output or independence. An algorithm can have no external input yet still produce a defined result. Finite does not mean a particular small number of steps. Feasible depends on actual resources. Ask: A rule says “repeat until the best item appears”. Identify two missing characteristics and rewrite its stopping rule. Practice feedback: use the worked exhibit to check the distinction; keep the first attempt and append a correction. Secure: apply the distinction to a different venue. Partial: isolate the disputed operation and compare the two cases. Unclear: reconstruct the first worked example before retrying. Later return: next lesson, close notes and explain this distinction in a library or community-centre system. These are formative practice responses, not registered assessment items.
+There are seven characteristics, and a usable algorithm needs all of them. An algorithm can have no external input yet still produce a defined result. Finite means it stops; it does not mean a small number of steps. Feasible means it can be done with the time, people and equipment you actually have.
 
 Source: Textbook layer: Hodder 2022, supplied chapter pp. 81–82. Original classroom examples are fictional. 
 
@@ -66,7 +66,7 @@ Source: Bomfim et al., Digital Society for the IB Diploma, Hodder, 2022. Printed
 
 ## 11. PageRank is part of a larger search system
 
-Purpose: Link analysis differs from searching a list for an exact match. Say: The chapter’s PageRank example illustrates search but should not imply Google runs only one algorithm. Links can provide relevance signals; many systems and context signals contribute. Our score exercise is not an implementation of Google. Ask: Explain the difference between finding a matching record and ranking relevant pages. Name one limitation of the provider account. Practice feedback: use the worked exhibit to check the distinction; keep the first attempt and append a correction. Secure: apply the distinction to a different venue. Partial: isolate the disputed operation and compare the two cases. Unclear: reconstruct the first worked example before retrying. Later return: next lesson, close notes and explain this distinction in a library or community-centre system. These are formative practice responses, not registered assessment items.
+PageRank is a method Google used to rank web pages by looking at the links between them. A page linked to by many important pages counted as more important. Google does not run only one algorithm: links are one signal, and many other systems and signals contribute. Our score exercise is not a copy of Google’s system.
 
 Source: Textbook layer: Hodder 2022, supplied chapter pp. 84–85. Original classroom examples are fictional. Current primary source checked 11 Oct 2026: https://developers.google.com/search/docs/appearance/ranking-systems-guide
 
@@ -114,7 +114,7 @@ Source: Bomfim et al., Digital Society for the IB Diploma, Hodder, 2022. Printed
 
 ## 19. An association rule has a denominator
 
-Purpose: Count co-occurrence before claiming a useful relationship. Say: The denominator is baskets containing bread, not every customer. Association can inform a display or further test, but a small or selected sample limits generalization. Support/confidence calculations are enrichment; the core chapter requires explaining the association and its use. Ask: Calculate the share of bread baskets containing soup. Explain why it cannot show that bread makes people buy soup. Practice feedback: use the worked exhibit to check the distinction; keep the first attempt and append a correction. Secure: apply the distinction to a different venue. Partial: isolate the disputed operation and compare the two cases. Unclear: reconstruct the first worked example before retrying. Later return: next lesson, close notes and explain this distinction in a library or community-centre system. These are formative practice responses, not registered assessment items.
+The bottom number of the fraction (the denominator) is the number of baskets that contain bread, not every customer. An association can help a shop plan a display or a further test. A small or hand-picked sample limits what you can say about all shoppers.
 
 Source: Textbook layer: Hodder 2022, supplied chapter pp. 85. Original classroom examples are fictional. 
 

@@ -54,7 +54,7 @@ Source: Bomfim et al., Digital Society for the IB Diploma, Hodder, 2022. Printed
 
 ## 9. Psychometric surveys measure selected traits
 
-Purpose: A score needs evidence of validity for its intended hiring use. Say: Psychometric describes a measurement purpose, not proof of an accurate instrument. Ask whether it measures the relevant job skill, works for affected groups and allows accommodation or review. Expression, power and values connect through what the system treats as employability. Ask: What evidence would an employer need before using a survey score to reject an applicant? Name a candidate safeguard. Practice feedback: use the worked exhibit to check the distinction; keep the first attempt and append a correction. Secure: apply the distinction to a different venue. Partial: isolate the disputed operation and compare the two cases. Unclear: reconstruct the first worked example before retrying. Later return: next lesson, close notes and explain this distinction in a library or community-centre system. These are formative practice responses, not registered assessment items.
+A psychometric test tries to measure a person’s abilities or personality. The name describes its purpose; it does not prove the test is accurate. Ask three questions. Does it measure a skill the job needs? Does it work for different groups of people? Can someone ask for an accommodation or a review? Whoever chooses the test decides what counts as a good worker, so this is also a question of power and values.
 
 Source: Textbook layer: Hodder 2022, supplied chapter pp. 215–217. Original classroom examples are fictional. 
 
@@ -114,13 +114,13 @@ Source: ILO, 23 February 2021, historical research summary. https://www.ilo.org/
 
 ## 19. An impact becomes an implication through a reasoned link
 
-Consider our invented museum feed. A discovery weight increases exposure for an unfamiliar topic. A possible immediate impact is that a new creator gains opportunities to be seen. A possible implication is a broader range of creators sustaining an audience, but that requires continued exposure and suitable income opportunities. The implication is not simply a more dramatic synonym for the impact. State the time horizon, the affected group and the conditions linking them. Your Friday response uses real evidence and must retain the limits of those sources.
+Consider our invented museum feed. A discovery weight increases exposure for an unfamiliar topic. A possible immediate impact is that a new creator gains opportunities to be seen. A possible implication is a broader range of creators sustaining an audience, but that requires continued exposure and suitable income opportunities. The implication is not simply a more dramatic synonym for the impact. State the time horizon, the affected group and the conditions linking them.
 
 Source: Bomfim et al., Digital Society for the IB Diploma, Hodder, 2022. Printed pages cited per slide. Original paraphrase. Textbook connection: pp. 213–219.
 
 ## 20. Pause: explain the first business arc
 
-Pause before the second teaching arc. Ask each learner for one mechanism and one precise distinction from the first arc. Keep this response as a first attempt. If the learner treats revenue as profit, return to the specified payment base. If work arrangements are confused, contrast where work happens with how tasks are contracted. The next arc teaches the remaining assigned reading rather than assuming students acquire it from a quiz. Split this long deck across two encounters and retrieve earlier ideas at the start of the second.
+This is the halfway point. Write one mechanism and one exact distinction from the first half without your notes, and keep it as your first attempt. If you mixed up revenue and profit, go back to slide 17 and check what the percentage is a share of. If you mixed up kinds of work, separate two questions: where the work happens, and how the worker is hired or paid. The second half covers pp. 220–227.
 
 Source: Bomfim et al., Digital Society for the IB Diploma, Hodder, 2022. Printed pages cited per slide. Original paraphrase. Textbook connection: pp. 213–227.
 
@@ -138,7 +138,7 @@ Source: Hodder 2022, printed pp. 220–221. Original teaching paraphrase; synthe
 
 ## 23. Gamification changes the incentive around a task
 
-Purpose: A points system can reward speed while overlooking another outcome. Say: Game-like scoring can give feedback and motivation. A narrow speed target may discourage breaks or quality checks. Evaluate workload, task difficulty and safety evidence as well as throughput; do not infer actual injury rates from the demonstration. Ask: Explain a possible benefit and risk of a speed leaderboard. Propose a measurable safeguard that does not assume workers are at fault. Practice feedback: use the worked exhibit to check the distinction; keep the first attempt and append a correction. Secure: apply the distinction to a different venue. Partial: isolate the disputed operation and compare the two cases. Unclear: reconstruct the first worked example before retrying. Later return: next lesson, close notes and explain this distinction in a library or community-centre system. These are formative practice responses, not registered assessment items.
+Game-like scoring can give feedback and motivation. A narrow speed target may discourage breaks or quality checks. Evaluate workload, task difficulty and safety evidence as well as throughput; do not infer actual injury rates from the demonstration.
 
 Source: Textbook layer: Hodder 2022, supplied chapter pp. 220–221. Original classroom examples are fictional. 
 
@@ -150,25 +150,25 @@ Source: Hodder 2022, printed pp. 221–222. Original teaching paraphrase; synthe
 
 ## 25. E-trading changes the asset and the intermediary
 
-Purpose: Buying a share differs from buying a physical product. Say: E-trading is exchange of financial products through digital systems. A platform interface does not replace market execution, clearing and settlement. Separate access from guaranteed profit. Do not teach the 2021 report’s T+2 description as a current universal rule. Ask: Distinguish an online book purchase from an online share purchase. Explain one role the visible app does not perform by itself. Practice feedback: use the worked exhibit to check the distinction; keep the first attempt and append a correction. Secure: apply the distinction to a different venue. Partial: isolate the disputed operation and compare the two cases. Unclear: reconstruct the first worked example before retrying. Later return: next lesson, close notes and explain this distinction in a library or community-centre system. These are formative practice responses, not registered assessment items.
+E-trading is the online exchange of financial products, such as shares. A broker is a business that places the trade for you. Clearing checks what each side owes. Settlement is the final exchange of the money and the asset. An app does not replace these steps, and easy access does not mean a profit. The time allowed for settlement has changed since the textbook was written, so check a current source before you state it.
 
 Source: Textbook layer: Hodder 2022, supplied chapter pp. 221–225. Original classroom examples are fictional. 
 
 ## 26. Check: automate, trade, or pay?
 
-This is unscored practice. Ask everyone to select and justify a response. The correct classification follows the participants, not the platform’s presence. After the feedback, ask learners to classify an unfamiliar online repair-consultation sale. A secure learner can distinguish a service from a physical good. A partial learner should label buyer and seller first. If the response is unclear, draw two parties and a third marketplace intermediary before trying again. Return next lesson without the diagram.
+Classify the sale by looking at who is buying and who is selling, not at who runs the website. If you are stuck, draw the buyer, the seller and the marketplace between them, and label each one. Then try a new case: a person pays a repair expert for online advice. Is it a good or a service, and which category fits? This is unscored practice.
 
 Source: Hodder 2022, printed pp. 220–222. Original teaching paraphrase; synthetic examples unless a source is named.
 
 ## 27. Targeted marketing connects a signal to an audience
 
-Microtargeting uses data to tailor content or advertisements to a selected audience. A fictional store might infer cycling interest from visits to helmet pages and display a bicycle advert. The visit is observed; the interest is inferred. A relevant advert may help a buyer discover a product, while collecting or reusing data can affect privacy. A click supports the claim that an advert was clicked, not that it persuaded the buyer or improved their life. To evaluate success, ask what was measured, what was omitted, and whether the comparison supports a causal claim. Do not ask students to disclose personal advertising histories.
+Microtargeting uses data to tailor content or advertisements to a selected audience. A fictional store might infer cycling interest from visits to helmet pages and display a bicycle advert. The visit is observed; the interest is inferred. A relevant advert may help a buyer discover a product, while collecting or reusing data can affect privacy. A click supports the claim that an advert was clicked, not that it persuaded the buyer or improved their life. To evaluate success, ask what was measured, what was omitted, and whether the comparison supports a causal claim.
 
 Source: Hodder 2022, printed pp. 222. Original teaching paraphrase; synthetic examples unless a source is named.
 
 ## 28. Currency and payment are different layers
 
-An online sale can be priced in Canadian dollars and paid using a card or bank transfer. That does not make the currency a cryptocurrency. Money can function as a medium of exchange, a unit of account and a store of value; the Bank of Canada’s February 2026 explanation provides a current Canadian context. Cryptocurrency systems use cryptographic methods and distributed-ledger arrangements; their governance and rights vary. Do not repeat the textbook’s broad statement that all cryptocurrency is unregulated as a universal current fact. This lesson classifies systems; it is not an investment activity. No purchase, wallet or account is needed.
+An online sale can be priced in Canadian dollars and paid using a card or bank transfer. That does not make the currency a cryptocurrency. Money can function as a medium of exchange, a unit of account and a store of value; the Bank of Canada’s February 2026 explanation provides a current Canadian context. Cryptocurrency systems use cryptographic methods and distributed-ledger arrangements; their governance and rights vary. The textbook says all cryptocurrency is unregulated, but that is not true everywhere today. This lesson classifies systems; it is not an investment activity. No purchase, wallet or account is needed.
 
 Source: Hodder 2022, printed pp. 223. Original teaching paraphrase; synthetic examples unless a source is named. Current-context source checked 11 October 2026: https://www.bankofcanada.ca/2026/02/what-is-money/
 
@@ -180,13 +180,13 @@ Source: Hodder 2022, printed pp. 223. Original teaching paraphrase; synthetic ex
 
 ## 30. Check: identify what changed hands
 
-A frequent error is to call every digital payment a cryptocurrency or every token an ownership right in a work. Ask for a sentence distinguishing the layers. Give practice feedback, then ask about a ticket barcode used to enter a concert: the code may support an admission claim under the ticket rules, but does not confer copyright in the performance. This is a parallel example. A learner should explain the claim and the conditions, not merely memorize the name of a technology.
+Two mistakes are common. Not every digital payment is a cryptocurrency, and not every token gives you rights in a work. Write one sentence that separates the price, the payment method and the thing you receive. Then try a ticket barcode for a concert. The code can support your claim to enter under the ticket rules, but it does not give you copyright in the performance.
 
 Source: Hodder 2022, printed pp. 223. Original teaching paraphrase; synthetic examples unless a source is named.
 
 ## 31. Cashless convenience can create an access barrier
 
-Consider a fictional school community market that accepts only an app payment. A connected customer may pay quickly; another customer without the required account cannot buy. An outage can interrupt both groups. A cashless society is the stronger idea of all transactions being electronic, not merely increasing card use. Compare convenience, access, privacy and resilience using an explicit stakeholder. A defensible response might preserve a cash or assisted alternative, but test its costs and reliability. Do not treat old textbook global banking or Swedish payment percentages as current data.
+Consider a fictional school community market that accepts only an app payment. A connected customer may pay quickly; another customer without the required account cannot buy. An outage can interrupt both groups. A cashless society is the stronger idea of all transactions being electronic, not merely increasing card use. Compare convenience, access, privacy and resilience using an explicit stakeholder. A defensible response might preserve a cash or assisted alternative, but test its costs and reliability. The banking and Swedish payment percentages in the textbook are old, so do not use them as current data.
 
 Source: Hodder 2022, printed pp. 223. Original teaching paraphrase; synthetic examples unless a source is named. Current-context source checked 11 October 2026: https://www.bankofcanada.ca/2026/02/what-is-money/
 
@@ -204,13 +204,13 @@ Source: Hodder 2022, printed pp. 224. Original teaching paraphrase; synthetic ex
 
 ## 34. Check: a gain needs a comparison
 
-Ask for an individual check before globalization. A learner must separate a plausible advantage from an observed overall result. On a different case, a dental lab prints a trial model: a shorter lead time is possible, but actual reliability and material costs need evidence. Do not generalize every printing process from a plastic filament example. Use feedback to repair the missing link, then ask learners to explain a new fabrication scenario without copying the earlier paragraph.
+Separate a possible advantage from a result that someone measured. In a different case, a dental lab prints a trial model. It could take less time, but you would need evidence about how reliable it is and what the material costs. Do not judge every kind of printing from one plastic example. Add the missing link to your answer, then explain a new printed object without copying your earlier paragraph.
 
 Source: Hodder 2022, printed pp. 223–224. Original teaching paraphrase; synthetic examples unless a source is named.
 
 ## 35. GameStop: distinguish observation from a single-cause story
 
-Purpose: A regulator’s staff report qualifies the textbook’s feedback-loop account. Say: The textbook gives a simplified account centred on Reddit and short positions. The SEC staff report discusses interacting participation, sentiment, market structure and settlement risks. Use the difference to practise qualified explanation rather than turn the case into a formula for trading. Ask: What can this evidence establish about digital market participation? What would you need before blaming one mechanism for the entire rise? Practice feedback: use the worked exhibit to check the distinction; keep the first attempt and append a correction. Secure: apply the distinction to a different venue. Partial: isolate the disputed operation and compare the two cases. Unclear: reconstruct the first worked example before retrying. Later return: next lesson, close notes and explain this distinction in a library or community-centre system. These are formative practice responses, not registered assessment items.
+In January 2021 the price of GameStop shares rose very fast. Many small investors were discussing and buying the shares online, including on Reddit. Some large investors had short positions: they had sold borrowed shares, hoping to buy them back later at a lower price. When a price rises, short sellers may have to buy, which can push it higher. Staff at the SEC, the United States regulator for share trading, studied what happened. They found that short sellers did buy shares back, but that this did not keep the price high for weeks. Other buyers’ positive feeling about the shares did. Use the case to practise careful explanation, not as advice about trading.
 
 Source: Textbook layer: Hodder 2022, supplied chapter pp. 225. Original classroom examples are fictional. Historical primary source checked 11 Oct 2026: https://www.sec.gov/files/staff-report-equity-options-market-struction-conditions-early-2021.pdf
 
@@ -222,24 +222,24 @@ Source: Hodder 2022, printed pp. 225–226. Original teaching paraphrase; synthe
 
 ## 37. Location and organizational boundary are separate questions
 
-The textbook’s page 226 wording combines offshoring and outsourcing. Teach a more precise analytical distinction: offshoring concerns geography; outsourcing concerns the organizational boundary. A company-owned overseas support team is offshore but still in-house. A local contractor is outsourced but not offshore. An overseas contractor can be both. Returning operations from abroad is reshoring; moving a task back inside is insourcing. The chapter also uses inshoring for a return from abroad and nearsourcing for operations closer to end markets. State the meaning you use rather than merging location with ownership.
+The textbook’s page 226 wording combines offshoring and outsourcing, so use this clearer distinction. Offshoring is about place: the work moves to another country. Outsourcing is about who does it: another organization takes over the work. A company-owned support team overseas is offshore but still in-house. A local contractor is outsourced but not offshore. An overseas contractor is both. Bringing work back from abroad is reshoring, which the textbook also calls inshoring. Bringing a task back to your own staff is insourcing. Nearsourcing puts work closer to the customers.
 
 Source: Hodder 2022, printed pp. 226. Original teaching paraphrase; synthetic examples unless a source is named.
 
 ## 38. Sourcing: location and who does the work
 
-Purpose: Location and who performs the task must be tracked separately. Say: Returning location does not necessarily change the contractor. Internal delivery does not require returning across a border. Nearsourcing concerns closeness to the end market. Digital tools coordinate the work, while shipping, skills and regulations still constrain it. Ask: A company brings production home but retains an outside contractor. Explain what changed and what did not. Practice feedback: use the worked exhibit to check the distinction; keep the first attempt and append a correction. Secure: apply the distinction to a different venue. Partial: isolate the disputed operation and compare the two cases. Unclear: reconstruct the first worked example before retrying. Later return: next lesson, close notes and explain this distinction in a library or community-centre system. These are formative practice responses, not registered assessment items.
+Returning location does not necessarily change the contractor. Internal delivery does not require returning across a border. Nearsourcing concerns closeness to the end market. Digital tools coordinate the work, while shipping, skills and regulations still constrain it.
 
 Source: Textbook layer: Hodder 2022, supplied chapter pp. 226–227. Original classroom examples are fictional. 
 
 ## 39. A judgement compares whose costs and gains count
 
-Bring the chapter together through power, systems and change. A cheaper remote supplier may lower a firm’s immediate cost but create a dependency or change local employment. A longer-distance supplier is not automatically worse; compare the actual service, transport, labour conditions and alternatives. State an explicit criterion, a mechanism, evidence and a limitation before recommending a policy. The chapter’s reflection on page 227 returns to these trade-offs. For a P1-style explanation, show the intermediate operation. For P2-style preparation, compare what two sources support and synthesize a conditional answer; do not treat a single-source paragraph as a full Paper 2.
+Bring the chapter together through power, systems and change. A cheaper remote supplier may lower a firm’s immediate cost but create a dependency or change local employment. A longer-distance supplier is not automatically worse; compare the actual service, transport, labour conditions and alternatives. State an explicit criterion, a mechanism, evidence and a limitation before recommending a policy. The chapter’s reflection on page 227 returns to these trade-offs. For a P1-style explanation, show the intermediate operation. For P2-style preparation, compare what two sources support and synthesize a conditional answer; a paragraph about one source is not a full Paper 2 answer.
 
 Source: Hodder 2022, printed pp. 225–227. Original teaching paraphrase; synthetic examples unless a source is named.
 
 ## 40. Retrieve, submit, correct, revisit
 
-This final practice checkpoint samples one distinction; the chapter Form samples the taught sections more broadly. Use the original registered Week 7 quiz and source synthesis under their existing conditions. The added knowledge route is formative, with no new maximum or automatic IB grade. Students retain their first responses and refer to the receipt or local backup when correcting. At the next encounter, ask about a different organization’s sourcing decision without the table. If partial, identify the organizational boundary before discussing international effects. If unclear, return to an in-house versus contractor example.
+This last check covers one distinction. The chapter Form covers more of the chapter. Keep your first answer and add a correction under it. If you are stuck, ask two questions. Did the work change country? Did it change from another organization to the firm’s own staff? The Form is practice and does not give an IB grade.
 
 Source: Hodder 2022, printed pp. 226–227. Original teaching paraphrase; synthetic examples unless a source is named.
