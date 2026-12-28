@@ -74,6 +74,20 @@
       "learn_first": "A 3-minute animated explainer (Packet School) and 4 quick checks before your first run"
     },
     {
+      "id": "game-city-tour",
+      "category": "quick",
+      "title": "City Tour",
+      "description": "Bellwater has gone dark. Explain how each place's digital system works to light its lamp again. A review of every course topic, one stop at a time.",
+      "url": "games/city-tour/",
+      "topics": [
+        "All topics",
+        "Concepts and contexts"
+      ],
+      "play": "On your own",
+      "time": "4 minutes a stop, 15 stops",
+      "learn_first": "Choose stops you have covered in class. Each one has a short recap"
+    },
+    {
       "id": "sim-floor-shift",
       "category": "lab",
       "title": "Floor Shift · computer adviser",

@@ -240,6 +240,7 @@ def build(config):
     game('return', 'device-to-internet', 'return-lab')
     route('exams', 'Exams', gate='practice-library')
     stop('exams', 'exam-recall', 'Learn', 'Recall before you reread', note='Close your notes. Sketch one system, trace the data and name two people affected. Then check one weak link against your notes.')
+    game('exams', 'city-tour', 'exam-city-tour')
     # Keep overview-only sprints useful without manufacturing course workbooks.
     resources = {
         1: [('Learn','Enter the Inquiry','enter-the-inquiry.html'), ('Case','Who owns your face?', 'case-file-01/')],
@@ -271,6 +272,8 @@ def build(config):
         for i, (kind, title, url) in enumerate(resources.get(n, [])):
             gate = 'ia-workspace' if n == 11 else 'practice-library'
             stop(key, key+'-'+str(i), kind, title, url, active=flags[gate] and (n != 10 or course[2]['open']))
+        if n == 16:
+            game(key, 'city-tour', 's16-city-tour')
         if n in (6, 7):
             for number in ([6] if n == 6 else [16, 5]):
                 story(key, number)

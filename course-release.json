@@ -135,6 +135,11 @@
       "visible": true
     },
     {
+      "id": "game-city-tour",
+      "title": "City Tour",
+      "visible": true
+    },
+    {
       "id": "sim-floor-shift",
       "title": "Floor Shift \u00b7 computer adviser",
       "visible": true

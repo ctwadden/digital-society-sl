@@ -605,6 +605,15 @@ globalThis.JOURNEY_DATA = {
           "href": "../games/packet-run/"
         },
         {
+          "id": "review-city-tour",
+          "type": "Game",
+          "title": "City Tour",
+          "note": "Bellwater has gone dark. Explain how each place's digital system works to light its lamp again. A review of every course topic, one stop at a time.",
+          "game": "city-tour",
+          "group": "Games",
+          "href": "../games/city-tour/"
+        },
+        {
           "id": "review-floor-shift",
           "type": "Lab",
           "title": "Floor Shift · computer adviser",
@@ -947,6 +956,14 @@ globalThis.JOURNEY_DATA = {
           "type": "Learn",
           "title": "Recall before you reread",
           "note": "Close your notes. Sketch one system, trace the data and name two people affected. Then check one weak link against your notes."
+        },
+        {
+          "id": "exam-city-tour",
+          "type": "Game",
+          "title": "City Tour",
+          "note": "Bellwater has gone dark. Explain how each place's digital system works to light its lamp again. A review of every course topic, one stop at a time.",
+          "game": "city-tour",
+          "href": "../games/city-tour/"
         }
       ]
     },
@@ -1404,6 +1421,14 @@ globalThis.JOURNEY_DATA = {
           "locked": true
         },
         {
+          "id": "s16-city-tour",
+          "type": "Game",
+          "title": "City Tour",
+          "note": "Bellwater has gone dark. Explain how each place's digital system works to light its lamp again. A review of every course topic, one stop at a time.",
+          "game": "city-tour",
+          "locked": true
+        },
+        {
           "id": "s16-show",
           "type": "Show it",
           "title": "Share your work in class",
@@ -1625,6 +1650,11 @@ globalThis.JOURNEY_DATA = {
       "visible": true
     },
     {
+      "id": "game-city-tour",
+      "title": "City Tour",
+      "visible": true
+    },
+    {
       "id": "sim-floor-shift",
       "title": "Floor Shift · computer adviser",
       "visible": true
@@ -1697,6 +1727,7 @@ globalThis.JOURNEY_DATA = {
     "game-house-rules": true,
     "game-packet-race": true,
     "game-packet-run": true,
+    "game-city-tour": true,
     "sim-floor-shift": true,
     "sim-cpu-bench": true,
     "sim-device-to-internet": true,
