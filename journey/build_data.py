@@ -234,7 +234,7 @@ def build(config):
     route('ia', 'Inquiry project', gate='ia-workspace')
     stop('ia', 'ia-focus', 'Learn', 'Focus your question', 'ia-inquiry-question-starter/')
     stop('ia', 'ia-sources', 'Lab', 'Check your three sources', 'lessons/source-power-criterion-b/')
-    stop('ia', 'ia-final', 'Show it', 'IA final · 12 March', note='Check that your sources support each claim. Follow your teacher’s hand-in instructions for the final project.')
+    stop('ia', 'ia-final', 'Show it', 'IA final · 19 March', note='Check that your sources support each claim. Follow your teacher’s hand-in instructions for the final project.')
     route('return', 'Re-entry', gate='practice-library')
     stop('return', 'return-learn', 'Learn', 'Revisit a network journey', note='Sketch the route from a school laptop to a website. Mark where a name becomes an address. Check your route in Device to Internet.')
     game('return', 'device-to-internet', 'return-lab')

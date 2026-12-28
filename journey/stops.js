@@ -3,14 +3,14 @@ export const intervals = [2, 7, 30];
 export const plan = [
   ['return','Jan 4','01-04','01-04','Re-entry','Find your way back through Bellwater.'],
   ['education','Jan 11–22','01-11','01-22','Education · 4.5A','Who gets to learn when school moves online?'],
-  ['exams','Jan 25','01-25','01-25','Exams','Trace a system from memory before you check your notes.'],
-  ['health','Feb 1–19','02-01','02-19','Health · 4.4','Can a shorter wait leave patients further from care?'],
-  ['ai','Feb 22 – Mar 12','02-22','03-12','AI · 3.6','Would you trust a sorter trained on just one neighbourhood?'],
-  ['robots','Mar 22 – Apr 2','03-22','04-02','Robots · 3.7','Who takes responsibility when a delivery robot gets it wrong?'],
-  ['revision','Apr 5–22','04-05','04-22','Mocks and revision','Build an argument from sources, then repair one weak link.']
+  ['health','Jan 25 – Feb 19','01-25','02-19','Health · 4.4','Can a shorter wait leave patients further from care?'],
+  ['exams','Jan 26–29','01-26','01-29','Exams','Trace a system from memory before you check your notes.'],
+  ['ai','Feb 23 – Mar 15','02-23','03-15','AI · 3.6','Would you trust a sorter trained on just one neighbourhood?'],
+  ['robots','Mar 22 – Apr 5','03-22','04-05','Robots · 3.7','Who takes responsibility when a delivery robot gets it wrong?'],
+  ['revision','Apr 6 – May 13','04-06','05-13','Short lessons, mocks and revision','Build an argument from sources, then repair one weak link.']
 ].map(([key,dates,start,end,title,question]) => ({key,dates,start:'2027-'+start,end:'2027-'+end,title,question}));
-export const finalIA = '2027-03-12';
-export const activeTerm = day => plan.find(t => t.start <= day && day <= t.end);
+export const finalIA = '2027-03-19';
+export const activeTerm = day => plan.filter(t => t.start <= day && day <= t.end).pop();
 export const validDay = s => typeof s === 'string' && /^\d{4}-\d\d-\d\d$/.test(s)
   && Number.isFinite(Date.parse(s)) && new Date(s).toISOString().slice(0,10) === s;
 export function classDay(search='', now=new Date()) {

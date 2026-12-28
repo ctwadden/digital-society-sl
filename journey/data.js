@@ -910,7 +910,7 @@ globalThis.JOURNEY_DATA = {
         {
           "id": "ia-final",
           "type": "Show it",
-          "title": "IA final · 12 March",
+          "title": "IA final · 19 March",
           "note": "Check that your sources support each claim. Follow your teacher’s hand-in instructions for the final project.",
           "locked": true
         }

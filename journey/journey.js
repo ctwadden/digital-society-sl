@@ -112,7 +112,7 @@ function timelineRow(t) {
 function iaCard() {
   const days = Math.round((Date.parse(finalIA)-Date.parse(today))/86400000);
   return `<section class="jk-card ia"><div class="pair"><span class="jk-kicker">Alongside your route</span>${icon('revision')}</div>
-    <h2>Inquiry project <span>IA</span></h2><div class="pair"><strong>Final · 12 March</strong>
+    <h2>Inquiry project <span>IA</span></h2><div class="pair"><strong>Final · 19 March</strong>
     <small>${days>0 ? days+' days left' : days===0 ? 'Due today' : 'Date passed'}</small></div>
     ${open('ia') ? link('route/ia','Open IA track '+icon('chevron'),'back') : closed}</section>`;
 }

@@ -165,11 +165,12 @@ function checkManifest() {
     assert.equal(classDay('?today=2027-02-29',new Date('2027-04-01T02:59Z')),'2027-03-31');
     assert.equal(classDay('',new Date('2027-04-01T03:00Z')),'2027-04-01');
     assert.equal(classDay('?today=2028-02-29'),'2028-02-29');
-    assert.equal(finalIA,'2027-03-12');
-    assert.deepEqual(plan.map(t=>[t.start.slice(5),t.end.slice(5)]),[['01-04','01-04'],['01-11','01-22'],['01-25','01-25'],['02-01','02-19'],['02-22','03-12'],['03-22','04-02'],['04-05','04-22']]);
+    assert.equal(finalIA,'2027-03-19');
+    assert.deepEqual(plan.map(t=>[t.start.slice(5),t.end.slice(5)]),[['01-04','01-04'],['01-11','01-22'],['01-25','02-19'],['01-26','01-29'],['02-23','03-15'],['03-22','04-05'],['04-06','05-13']]);
     for(const t of plan) for (const d of [t.start,t.end]) assert.equal(activeTerm(d),t);
-    for(const d of ['2027-01-23','2027-03-15','2027-05-01']) assert.equal(activeTerm(d),undefined);
+    for(const d of ['2027-01-23','2027-03-16','2027-05-14']) assert.equal(activeTerm(d),undefined);
     assert.deepEqual([date,'2027-02-03','2027-03-01'].map(d=>activeTerm(d).key),['education','health','ai']);
+    assert.deepEqual(['2027-01-25','2027-01-27','2027-02-02'].map(d=>activeTerm(d).key),['health','exams','health']);
   });
   check('32 explained questions, +2/+7/+30, missed retry, late reviews, no repeated same-day debt',()=>{
     assert.equal(new Set(Object.values(bank).flat().map(q=>q.id)).size,32);
