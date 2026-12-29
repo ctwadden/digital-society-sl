@@ -985,6 +985,9 @@ function openSubmission(attemptId, trigger) {
         el('a', { href: formUrl.href, target: '_blank', rel: 'noopener noreferrer', id: 'open-student-form' }, 'Open Google Form (new tab)'),
         el('p', { class: 'muted' }, 'Look for the confirmation in Google to verify your submission.')),
     ),
+    el('div', { class: 'jkx-end' },
+      el('div', {}, el('b', {}, 'Last step: one exam question'), el('span', {}, 'Submit your Google Form first. This takes about 10 minutes.')),
+      el('button', { type: 'button', 'data-exam': 'floor-shift' }, 'Open the question')),
   );
   submissionDialog.showModal();
 }

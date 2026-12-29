@@ -253,7 +253,7 @@ function send(){
     <div class="row"><a target="_blank" rel="noopener noreferrer" href="${esc(url)}">Open in a new tab</a>${button('sent',"I've sent it",'primary')}</div>`:
     `<h3>Your teacher's Form is coming soon</h3><p>Copy your answers to keep a record. Nothing has been sent.</p>`
   dialog('Inquiry · Reflect and share','Send to my teacher',body+`<label class="copy">Your full response<textarea id="copyText" rows="7" readonly>${esc(copyText(s))}</textarea></label>
-    <div class="row">${button('copy',icon('copy')+' Copy','primary')}<span role="status" id="copied"></span></div>`)
+    <div class="row">${button('copy',icon('copy')+' Copy','primary')}<span role="status" id="copied"></span></div><div class="jkx-end"><div><b>Last step: one exam question</b><span>Submit your Google Form first. This takes about 10 minutes.</span></div><button type="button" data-exam="hospital-tech">Open the question</button></div>`)
 }
 async function copy(){
   const field=$('#copyText')

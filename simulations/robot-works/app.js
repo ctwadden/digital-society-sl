@@ -266,7 +266,7 @@
   function send(){
     return heading('Review your record','Ready to share?',btn('go:write','Edit notebook'))+
       `<p>Only tested builds appear below. Check your first idea, your final judgement and any missing answers before copying.</p>
-      <div id="send"></div><div class="row">${btn('go:hub','Edit first idea')}${btn('go:incident','Review incident')}${btn('go:web','Web check')}</div>`;
+      <div id="send"></div><div class="jkx-end"><div><b>Last step: one exam question</b><span>Submit your Google Form first. This takes about 10 minutes.</span></div><button type="button" data-exam="robot-works">Open the question</button></div><div class="row">${btn('go:hub','Edit first idea')}${btn('go:incident','Review incident')}${btn('go:web','Web check')}</div>`;
   }
 
   function render(restore='',autoplay=false){

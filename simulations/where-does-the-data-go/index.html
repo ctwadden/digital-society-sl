@@ -70,6 +70,7 @@ select{font:inherit;font-size:15px;padding:4px 6px;border-radius:8px;border:1px 
 .key{display:none;font-size:14px;color:#92400e;background:#fef3c7;border-radius:6px;padding:4px 8px;margin-top:6px}
 body.teacher .key{display:block}
 @media (max-height:800px){html,body{font-size:16px}.stage{min-height:96px}.stage .ico{font-size:24px}.step h2{font-size:24px}.policy{font-size:15px}}
+@media (max-width:700px){.step.on{display:block;height:auto}.step.on>div{overflow:visible;margin-bottom:18px}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -193,6 +194,7 @@ body.teacher .key{display:block}
       <li>In the Form, add one sentence: would you keep the AI helper, <b>because…</b>? Point at a stage.</li>
     </ol>
     <p><button class="primary" id="copy">Copy my card</button> <button id="png">Download card (PNG)</button></p>
+    <div class="jkx-end"><div><b>Last step: one exam question</b><span>Submit your Google Form first. This takes about 10 minutes.</span></div><button type="button" data-exam="where-does-the-data-go">Open the question</button></div>
     <div class="fb" id="fcopy" aria-live="polite"></div>
   </div>
   <div class="panel" id="cards"></div>
@@ -425,5 +427,6 @@ STEPS.forEach(s => $(s).querySelector('h2').setAttribute('tabindex', '-1'));
 go(st.step || 0);
 window.__lab = { st, go, DATA, GOALS, POLICY };  // for the automated check only
 </script>
+<script src="../../shared/kit/exam.js"></script>
 </body>
 </html>

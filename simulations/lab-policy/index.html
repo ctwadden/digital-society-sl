@@ -272,6 +272,7 @@ textarea.jk-strip:focus-visible { outline:3px solid var(--jk-focus); outline-off
 </svg></div><div id="content"></div>
 <footer><button id="back" class="jk-btn jk-soft">← Back</button><span class="note">Practice only · Saves nothing</span><button class="primary jk-btn jk-gold" id="next">Next →</button><p class="footer-label">Original practice material, not IB-issued. All people and organizations in the scenarios are made up, except where a real law is named.</p></footer></main>
 <script src="../../shared/kit/send.js"></script>
+<script src="../../shared/kit/exam.js"></script>
 <script>
 /* SEND CONFIG: paste the Form's pre-filled link codes here (see FORM_SPEC.md) */
 const SEND_FORM = { url: 'https://docs.google.com/forms/d/11j7T4RM2f6cOt4e3fM_l2IN9dH0GCXuG68OWdoxU87M/viewform', entries: {} };
@@ -563,7 +564,7 @@ function remember(){
  <h2 style="margin-top:22px">Ready for the Form?</h2><p>Five new made-up cases. Pick one answer each.</p>
  ${model.selfCheck.map((q,i)=>`<div class="q"><p class="jk-question">${i+1}. ${esc(q.q)}</p><div class="opts">${q.o.map((o,j)=>`<button data-act="ans" data-i="${i}" data-j="${j}" class="${ans[i]===undefined?'':j===q.a?'right':ans[i]===j?'wrong':''}" ${ans[i]!==undefined?'disabled':''}>${ans[i]!==undefined&&j===q.a?'✓ ':ans[i]===j?'✕ ':''}${esc(o)}</button>`).join('')}</div>${ans[i]!==undefined?`<p class="status jk-fb ${ans[i]===q.a?'':'warn'}" role="status">${ans[i]===q.a?'Correct.':'Not quite.'} ${esc(q.why)}</p>`:''}</div>`).join('')}
  ${n===5?`<p class="status jk-fb" role="status"><b>${score} of 5.</b> ${score>=4?'You’re ready.':'Look back at the parts that match the ones you missed.'}</p>`:''}
- <section data-hand-in></section>
+ <section data-hand-in></section><div class="jkx-end"><div><b>Last step: one exam question</b><span>Submit your Google Form first. This takes about 10 minutes.</span></div><button type="button" data-exam="lab-policy">Open the question</button></div>
  <p class="do">Now go back to your Form.</p>
  <details><summary>Everything on one page (summary)</summary><dl class="terms">${model.terms.map(t=>`<div><dt>${t[0]}</dt><dd>${t[1]}</dd></div>`).join('')}</dl><div class="pairs">${model.pairs.map(p=>`<article class="card jk-card"><h3>${p[0]}</h3><p>${p[1]}</p></article>`).join('')}</div>${bans(true)}</details>`;
 }

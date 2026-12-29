@@ -216,7 +216,7 @@ function send(){
   open('Send to my teacher',`<h3>${config.FORM?'Review your work':"Your teacher's Form is coming soon"}</h3>
   <p>Remove student names, emails and personal details before sharing. Copy saves all eight sections to your clipboard.</p>
   <textarea id="preview" aria-label="Work to copy" rows="10" readonly>${escape(copyText(s))}</textarea>
-  <div class="end">${button('copy',icon('copy')+' Copy','primary')}${config.FORM?button('prefill','No personal details · Open Form','amber'):''}</div><p id="sent" role="status"></p>`);
+  <div class="end">${button('copy',icon('copy')+' Copy','primary')}${config.FORM?button('prefill','No personal details · Open Form','amber'):''}</div><p id="sent" role="status"></p><div class="jkx-end"><div><b>Last step: one exam question</b><span>Submit your Google Form first. This takes about 10 minutes.</span></div><button type="button" data-exam="school-tech-plan">Open the question</button></div>`);
 }
 function prefill(){
   const data=fields(s),url=formUrl(data),embed=formUrl(data,config.FORM,true);

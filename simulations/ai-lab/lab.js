@@ -287,7 +287,8 @@
       <p>${Lab.config.FORM?'Review the prefilled Form before submitting.':'Your teacher&#39;s Form is coming soon. Copy your answers or save a copy on this device.'}</p>
       <div class="row">${btn('copy','Copy','primary',!s.after.trim())}${Lab.config.FORM?btn('form','Open teacher Form','gold',!s.after.trim()):''}</div>
       <div role="status" id="copied"></div><p class="small">Nothing is sent automatically. Leave names and personal details out of your answers.</p></section></div>
-      <details class="jk-card"><summary>Review all nine fields and predictions</summary><pre id="record">${esc(copyText(s))}</pre></details>`;
+      <details class="jk-card"><summary>Review all nine fields and predictions</summary><pre id="record">${esc(copyText(s))}</pre></details>
+      <div class="jkx-end"><div><b>Last step: one exam question</b><span>Submit your Google Form first. This takes about 10 minutes.</span></div><button type="button" data-exam="ai-lab">Open the question</button></div>`;
   }
   function render(focusAction,top=false){
     $('#bar').innerHTML=`<b>Bellwater AI Lab</b><span class="jk-trail">IB Digital Society SL · 3.6</span>
