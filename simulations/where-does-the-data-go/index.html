@@ -167,7 +167,7 @@ body.teacher .key{display:block}
   <div>
     <h2 id="h5">5 · Your turn: audit the policy</h2>
     <div class="goalbox" id="goal"></div>
-    <p class="hint">For each stage, choose the sentence that tells you, or "Not stated". Then answer the Canada question. Press Check.</p>
+    <p class="hint">For each stage, choose the sentence that tells you, or "Not stated". Then answer the Canada question. When every box is filled in, press Check.</p>
     <table class="map" aria-label="Data map">
       <thead><tr><th>Stage</th><th>Policy sentence</th><th class="mark"></th></tr></thead>
       <tbody id="maprows"></tbody>
@@ -241,9 +241,11 @@ const POLICY = [
 // Apply goals: correct sentence number per stage (0 = Not stated); canada answer.
 const GOALS = [
   { id: 'A', item: 'chat', title: 'Goal A: map "Messages to the AI helper"', key: [1, 4, 5, 4, 9], canada: 'No',
-    why: ['Sentence 1 names the messages you send.', 'Sentence 4: processed on servers in the United States.', 'Sentence 5: the helper uses them to write replies.', 'Sentence 4: they are sent to the AI partner, a third party. (Sentence 7 adds a summary for your teacher.)', 'Sentence 9: kept up to 30 days by the partner.'] },
+    why: ['Sentence 1 names the messages you send.', 'Sentence 4: processed on servers in the United States.', 'Sentence 5: the helper uses them to write replies.', 'Sentence 4: they are sent to the AI partner, a third party. (Sentence 7 adds a summary for your teacher.)', 'Sentence 9: kept up to 30 days by the partner.'],
+    hint: ['Which sentence lists what the app collects from you?', 'Which country is named for these messages? One storage sentence is about other data.', 'What does the AI helper do with your messages?', 'Who outside StudyDock gets your messages?', 'Look for a number of days. Check which data that sentence is about.', 'Where are the messages stored? The quiz answers are stored somewhere else.'] },
   { id: 'B', item: 'device', title: 'Goal B: map "Device identifier"', key: [2, 0, 8, 0, 0], canada: 'Not stated',
-    why: ['Sentence 2 says it is collected.', 'No sentence says where device identifiers are stored. Sentence 3 is about quiz answers and account records: don\'t guess.', 'Sentence 8: "to help us improve StudyDock" (and sentence 2: security).', 'No sentence says who device identifiers are shared with. Sentence 11 is about selling, not sharing.', 'No sentence says how long they are kept.'] }
+    why: ['Sentence 2 says it is collected.', 'No sentence says where device identifiers are stored. Sentence 3 is about quiz answers and account records: don\'t guess.', 'Sentence 8: "to help us improve StudyDock" (and sentence 2: security).', 'No sentence says who device identifiers are shared with. Sentence 11 is about selling, not sharing.', 'No sentence says how long they are kept.'],
+    hint: ['Look for the words "device identifier".', 'Which data is the storage sentence about? Does it name device identifiers?', 'What reason does the policy give for using device identifiers?', 'Does any sentence say who gets device identifiers? Selling is not the same as sharing.', 'Look for a number of days. Does that sentence name device identifiers?', 'Does any sentence say where device identifiers are stored?'] }
 ];
 const EXAMPLES = [
   ['Library e-book app', 'Reading position (which page you are on)', ['Each page you turn', 'The public library\'s own server', 'Opens the book where you stopped', 'Nobody', 'Deleted when you return the book'], 'The auditor rated it <b>low risk</b> because the data stays with the library and is <b>deleted</b> when the loan ends.'],
@@ -345,7 +347,9 @@ function s4() {
 }
 // Step 5
 function goalNow() { return GOALS.find(g => !st.maps[g.id]) || null; }
+let tries = {};  // wrong answers tried in each row: a hint first, the reason after a second different try
 function s5() {
+  tries = {};
   const pol = $('policy'); pol.innerHTML = POLICY.map(s => `<li>${s}</li>`).join('');
   const g = goalNow();
   if (!g) { $('goal').innerHTML = '<b>Both maps done.</b> They are in your portfolio. Press Next.'; $('maprows').innerHTML = ''; $('checkmap').disabled = true; $('canada').disabled = true; return; }
@@ -363,20 +367,27 @@ function s5() {
 }
 $('checkmap').onclick = () => {
   const g = goalNow(); if (!g) return;
+  const picks = g.key.map((k, i) => $('sel' + i).value).concat($('canada').value);
+  const empty = picks.filter(v => v === '').length;
+  if (empty) { $('fmap').className = 'fb bad'; $('fmap').textContent = `Fill in every box first. ${empty} still empty.`; return; }
   let right = 0; const notes = [];
-  g.key.forEach((k, i) => { const v = $('sel' + i).value; const ok = v !== '' && Number(v) === k;
+  const miss = (name, i, why) => {
+    const t = tries[i] = tries[i] || []; if (!t.includes(picks[i])) t.push(picks[i]);
+    notes.push(t.length > 1 ? name + ': ' + why : 'Hint for ' + name + ': ' + g.hint[i]);
+  };
+  g.key.forEach((k, i) => { const v = Number(picks[i]); const ok = v === k;
     // Share for chat: accept sentence 7 too (teacher sees a summary) but the third party is sentence 4.
     // Use for device: sentence 2 (security) is also a stated use, so accept it alongside 8.
-    const alt = (g.id === 'A' && i === 3 && Number(v) === 7) || (g.id === 'B' && i === 2 && Number(v) === 2);
+    const alt = (g.id === 'A' && i === 3 && v === 7) || (g.id === 'B' && i === 2 && v === 2);
     $('mk' + i).textContent = ok || alt ? '✔' : '✘'; $('mk' + i).style.color = ok || alt ? 'var(--ok)' : 'var(--red)';
-    if (ok || alt) right++; else notes.push(STAGES[i][0] + ': ' + g.why[i]); });
-  const cOk = $('canada').value === g.canada;
-  if (!cOk) notes.push('Canada: ' + (g.canada === 'No' ? 'sentence 4 says the United States.' : 'the policy never says where device identifiers are stored.'));
+    if (ok || alt) right++; else miss(STAGES[i][0], i, g.why[i]); });
+  const cOk = picks[5] === g.canada;
+  if (!cOk) miss('Canada', 5, g.canada === 'No' ? 'sentence 4 says the United States.' : 'the policy never says where device identifiers are stored.');
   if (right === 5 && cOk) {
     st.maps[g.id] = { item: g.item, canada: g.canada, at: new Date().toLocaleString('en-CA') }; save();
     $('fmap').className = 'fb good'; $('fmap').textContent = 'Map complete. Saved to your portfolio.';
     setTimeout(() => { s5(); nav(); }, 900);
-  } else { $('fmap').className = 'fb bad'; $('fmap').innerHTML = `${right}/5 stages right${cOk ? '' : ', Canada answer not yet'}. Fix the ✘ rows:<br>` + notes.slice(0, 2).join('<br>'); }
+  } else { $('fmap').className = 'fb bad'; $('fmap').innerHTML = `${right}/5 stages right${cOk ? '' : ', Canada answer not yet'}. Read the policy again, then change your answer:<br>` + notes.slice(0, 2).join('<br>'); }
 };
 // Step 6
 function cardText(id) {
