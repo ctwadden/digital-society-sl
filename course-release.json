@@ -200,6 +200,11 @@
       "id": "journey-ai",
       "title": "Journey \u00b7 AI 3.6 route",
       "visible": true
+    },
+    {
+      "id": "journey-robots",
+      "title": "Journey \u00b7 Robots 3.7 route",
+      "visible": true
     }
   ]
 }

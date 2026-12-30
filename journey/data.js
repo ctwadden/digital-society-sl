@@ -883,7 +883,7 @@ globalThis.JOURNEY_DATA = {
     "robots": {
       "title": "Robots · 3.7",
       "sprint": 5,
-      "open": false,
+      "open": true,
       "stops": [
         {
           "id": "robot-works",
@@ -891,22 +891,21 @@ globalThis.JOURNEY_DATA = {
           "title": "Harbour Robot Works",
           "note": "Test a robot at the harbour. Explain how one sensor changes its next move.",
           "game": "robot-works",
-          "coming": true,
-          "locked": true
+          "href": "../simulations/robot-works/"
         },
         {
           "id": "robots-story-11",
           "type": "Case",
           "title": "Uber, Nuro, and Lucid kick off fully driverless robotaxi testing",
           "note": "Find one claim. Which person would challenge it, and what evidence would help?",
-          "locked": true
+          "href": "../newsroom/#story-11"
         },
         {
           "id": "robots-story-18",
           "type": "Case",
           "title": "Canada advances work on robotics for the lunar surface",
           "note": "Find one claim. Which person would challenge it, and what evidence would help?",
-          "locked": true
+          "href": "../newsroom/#story-18"
         }
       ]
     },
@@ -1758,6 +1757,11 @@ globalThis.JOURNEY_DATA = {
       "id": "journey-ai",
       "title": "Journey · AI 3.6 route",
       "visible": true
+    },
+    {
+      "id": "journey-robots",
+      "title": "Journey · Robots 3.7 route",
+      "visible": true
     }
   ],
   "flags": {
@@ -1799,6 +1803,7 @@ globalThis.JOURNEY_DATA = {
     "lab-defence-layers": true,
     "lab-encryption": true,
     "journey-health": true,
-    "journey-ai": true
+    "journey-ai": true,
+    "journey-robots": true
   }
 };

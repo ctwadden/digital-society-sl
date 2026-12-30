@@ -201,7 +201,7 @@ def build(config):
     route('education', 'Education · 4.5A', 4)
     route('health', 'Health · 4.4', gate='journey-health')
     route('ai', 'AI · 3.6', 5, gate='journey-ai')
-    route('robots', 'Robots · 3.7', 5)
+    route('robots', 'Robots · 3.7', 5, gate='journey-robots')
     for key, title in [('education', 'Who can join the lesson?'), ('health', 'Where does a reading go?'), ('ai', 'What did the model learn?')]:
         if key == 'health':
             stop(key, 'health-learn', 'Learn', title, HEALTH_CHAPTER, 'Follow one step count through seven stages in the 3D chapter. Then answer the Form your teacher posts in Classroom.')
@@ -231,7 +231,7 @@ def build(config):
         stop(key, key+'-check', 'Check', 'Eight quick questions', quiz=key, active=key != 'health')
         stop(key, key+'-write', 'Write', {'education':'Paper 1 · Part (c)', 'health':'Paper 2 · Q3 comparison', 'ai':'Paper 2 · Q4 synthesis'}[key], writing=key)
     stop('education', 'education-panel', 'Show it', 'Pitch to the advisory panel', note='In class on Fri 22 Jan, your team pitches its app audit in 2 minutes. Cite one figure and one real case. Name who gains and who pays. Answer two panel challenges, then adapt your condition.')
-    game('robots', 'robot-works', 'robot-works', coming=True, note='Test a robot at the harbour. Explain how one sensor changes its next move.')
+    game('robots', 'robot-works', 'robot-works', note='Test a robot at the harbour. Explain how one sensor changes its next move.')
 
     def story(key, number):
         article = re.search(f'id="title-{number}"><a [^>]+>([^<]+)', read(ROOT / 'newsroom/index.html'))

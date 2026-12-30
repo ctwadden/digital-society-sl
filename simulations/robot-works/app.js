@@ -37,7 +37,7 @@
   function hub(){
     const count=jobs.filter((_,i)=>done(s,i)).length;
     const dates=[['1960s','Factory arms repeat heavy lifts.'],['1990s','Rovers explore distant terrain.'],['2000s','Robot vacuums clean floors at home.'],['Today','Cobots and people share tasks.']];
-    return heading('Sprint 4  ·  Robotics lab','Harbour Robot Works',
+    return heading('Robots 3.7  ·  Robotics lab','Harbour Robot Works',
       `<p class="motto">Build it, set it loose, decide who’s responsible.</p>`)+
       `<div class="hub grid">
         <div class="stack">
@@ -54,8 +54,8 @@
           ${jobs.map((j,i)=>`<button class="job job${i}" data-act="open:${i}">
             <span class="tile">${icon(i,i===3?{...Works.starter(3),options:['face']}:undefined)}</span>
             <span class="stack tight"><span class="jk-kicker">${done(s,i)?'✓ Checked':s.jobs[i].phase?'Resume':'Job 0'+(i+1)} · ${j.type}</span><strong>${j.name}</strong><small>${['Will it stop in the fog?','Can a packer reach in safely?','Who gets caught on camera?','Can a smile replace a visit?'][i]}</small></span><span class="arrow">→</span></button>`).join('')}
-          <div class="row shortcuts">${btn('go:incident',svg('case')+' Harbour Road','primary')}${btn('go:web',svg('check')+' Service call · 20 min')}</div>
-          <small>Two 40-minute sessions. Start with jobs 1–2, then try 3–4 and investigate the incident.</small>
+          <div class="row shortcuts">${btn('go:incident',svg('case')+' Harbour Road','primary')}${btn('go:web',svg('check')+' Service call')}</div>
+          <small>Two classes on the same device. Start with jobs 1–2, then try 3–4 and investigate the incident.</small>
         </section>
       </div>
       <section class="timeline"><h2>How robots changed</h2>${dates.map(([year,text])=>`<div><b>${year}</b>${text}</div>`).join('')}</section>`;
@@ -85,7 +85,7 @@
   }
   function scene(i,b,row,target){
     const label=[(b.options.includes('fog')?'Fog at dusk':'Clear at dusk')+' · 1 m per square',b.drive==='gentle'&&b.sensors.includes('force')?'Shared station':'Guarded station',
-      'Wharf → lighthouse · yards in columns 2–4','Seaview · private room'][i];
+      'Wharf → lighthouse · yards in columns 2–4','Gullview · private room'][i];
     return `<figure><div class="course">${course(i,b,row,target)}</div><figcaption>${jobs[i].place} · ${label}</figcaption></figure>`;
   }
   function effects(items){

@@ -27,7 +27,7 @@
     {name:'Sidewalk deliveries',type:'Service robot',place:'Harbour Road',sensors:['camera','lidar','sound','gps'],drives:['wheels','tread'],max:[415,19],options:['fog','slick']},
     {name:'The fish-plant line',type:'Industrial robot',place:'Packing station',sensors:['camera','force','sound','gps'],drives:['arm','gentle'],max:[370,18],options:[]},
     {name:'Lighthouse inspection',type:'Drone / UAV',place:'North Point',sensors:['camera','gps','lidar'],drives:['rotor','lift'],max:[422,21],options:['fence','private','notice']},
-    {name:'Seaview seniors’ home',type:'Social robot',place:'Mrs. Doucette’s room',sensors:['mic','camera','force'],drives:['voice','nod'],max:[315,15],options:['talk','meds','fall','face','consent','visits']}
+    {name:'Gullview seniors’ home',type:'Social robot',place:'Mrs. Doucette’s room',sensors:['mic','camera','force'],drives:['voice','nod'],max:[315,15],options:['talk','meds','fall','face','consent','visits']}
   ];
   const optionNames={fog:'Fog at dusk',slick:'Wet ramp',fence:'Geofence',private:'Record only at the roof',notice:'Notify residents',talk:'Conversation',meds:'Medication reminders',fall:'Fall-detection camera',face:'Friendly face',consent:'Permission for video',visits:'Keep human visits'};
   const roles=['Maker','Operator','Owner / town','Supervisor'];

@@ -95,7 +95,7 @@ function checkManifest() {
     assert.equal(Object.keys(prompts).length,4);
     assert.equal(open.forms.length,13);
     assert(open.forms.slice(0,4).every(f=>f.status.startsWith('Live')));
-    assert(open.routes.robots.stops[0].coming);
+    assert(stops.every(s=>!s.coming));
   });
   check('Real local files, anchors, dependencies, eight video IDs and five Form links from the sprint page',()=>{
     const targets=new Set();
@@ -166,11 +166,16 @@ function checkManifest() {
     // AI has its own switch (journey-ai), so it can open while Robots and the rest of sprint 05 stay closed.
     const aiOnly=released();
     aiOnly.sections.find(s=>s.id==='ibds-26-s05').visible=false;
+    aiOnly.journey.find(s=>s.id==='journey-robots').visible=false;
     const early=compile(aiOnly);
     assert(early.routes.ai.open && early.routes.ai.stops.every(s=>!s.locked));
     assert(!early.routes.robots.open && early.routes.robots.stops.every(s=>s.locked&&!s.href));
     aiOnly.journey.find(s=>s.id==='journey-ai').visible=false;
     assert(compile(aiOnly).routes.ai.stops.every(s=>s.locked&&!s.href));
+    // Robots has its own switch too (journey-robots). It opens without the sprint 05 card on the course home.
+    aiOnly.journey.find(s=>s.id==='journey-robots').visible=true;
+    const robots=compile(aiOnly).routes.robots;
+    assert(robots.open && robots.stops.every(s=>!s.locked&&s.href));
     // Health has its own switch (journey-health); it follows course-release.json.
     const healthOn=(config.journey||[]).find(j=>j.id==='journey-health')?.visible;
     if(healthOn===false) assert(data.routes.health.stops.every(s=>s.locked&&!s.href));

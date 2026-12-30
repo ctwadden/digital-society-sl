@@ -18,7 +18,7 @@ const live = forms.filter(f=>f.status.startsWith('Live')).length;
 $('summary').textContent = live+' of '+forms.length+' activities have a responder link. This is separate from release status.';
 for (const f of forms) row('forms',f.title,f.status,f.status.startsWith('Live'));
 for (const s of switches) row('switches',s.title,s.visible?'Open':'Not open yet',s.visible);
-$('extra').textContent = 'No individual switch for '+forms.filter(f=>!f.switch).map(f=>f.title).join(', ')+'. School follows sprint 04. AI has its own switch. Robots follows 05. The review library follows Practice library. Health has its own switch, and its Hospital game and quick questions stay locked until April.';
+$('extra').textContent = 'No individual switch for '+forms.filter(f=>!f.switch).map(f=>f.title).join(', ')+'. School follows sprint 04. AI and Robots each have their own switch. The review library follows Practice library. Health has its own switch, and its Hospital game and quick questions stay locked until April.';
 $('week').textContent = date(today)+' · Halifax';
 const isOpen = term?.key==='revision' ? ['s14','s15','s16'].some(k => routes[k].open) : routes[term?.key]?.open;
 $('today').textContent = (term ? term.title+' · '+term.dates+' · '+(isOpen?'Open':'Not open yet') : 'No sprint scheduled today')+

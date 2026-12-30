@@ -104,7 +104,7 @@ function timelineRow(t) {
   const here = current === t;
   const status = !open(t.key) ? closed : `<small>${progress(t.key)}</small>${icon('chevron')}`;
   const content = `<span class="pin">${icon(t.key)}</span><span class="date">${t.dates}</span>
-    <span class="topic">${t.title}${t.key==='robots' ? ' <small>Coming</small>':''}
+    <span class="topic">${t.title}
     ${mapping(t.key) ? '<small>'+mapping(t.key)+'</small>':''}</span>
     ${here ? '<b class="here">You are here</b>':''}<span class="row-end">${status}</span>`;
   const attrs = `class="term-row ${here?'active':''}" ${here?'aria-current="step"':''}`;
@@ -390,7 +390,7 @@ function careerPage() {
     <div class="columns"><section class="jk-card records"><h2>Bellwater jobs</h2><p>Finish a simulation here to collect a line you can use in your writing.</p>
     ${roles.map(r=>{
       const target = all.find(s=>s.game===r.id&&!s.locked&&!done(s)) || all.find(s=>s.game===r.id&&!s.locked);
-      const status = r.finished?'Finished':r.started?'Started':r.id==='robot-works'?'Coming':'Not started';
+      const status = r.finished?'Finished':r.started?'Started':'Not started';
       return `<article class="role">${portrait(r.portrait)}<div><div class="pair"><h3>${r.title}</h3><small>${status}</small></div>
         ${r.line?'<blockquote>“'+esc(r.line)+'”</blockquote>':'<p>'+r.goal+'</p>'}
         ${r.detail?'<small>'+esc(r.detail)+'</small>':''}
