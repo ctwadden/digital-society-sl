@@ -93,11 +93,36 @@ select:hover{border-color:var(--jk-teal)}
 
 /* Prediction and the two processors */
 .predict{display:grid;grid-template-columns:1fr minmax(210px,262px);align-items:center;gap:22px;padding:16px 20px;border-radius:var(--jk-r)}
-.predict strong{font:600 21px var(--jk-serif)}
+.predict h2{font:600 21px var(--jk-serif)}
 .predict p{margin-top:4px}
 .confirm{font-weight:650;font-size:15px;line-height:1.35;gap:10px;background:var(--jk-paper);padding:12px}
 .confirm input{width:21px;height:21px;margin:0;flex:none}
 .confirm:has(input:checked){background:var(--jk-paper)}
+.run-note{padding:10px var(--inset) 0;font-size:15px}
+#lab{padding-top:16px}
+.finish>h2{margin-bottom:12px}
+@media(min-width:1001px){
+  h1{font-size:36px}
+  .hero{margin:0 0 12px}.hero p{text-wrap:wrap}
+  .processor-art{width:92px}
+  .lesson,.bench{margin-block:0}
+  .lesson-heading{padding-top:14px}
+  .lesson-intro{margin:5px var(--inset) 10px}
+  .lesson-body{padding-block:14px}
+  .concept-board{padding-block:14px 16px}
+  .setup{display:flex;align-items:flex-end;padding-block:8px 12px}
+  .setup .controls{flex:1;padding:0 var(--inset) 0 0}
+  .setup .preset-line{padding-block:0;min-height:44px}
+  .bench .run-head{padding-block:10px}
+  .bench .deck{padding-block:12px}
+  .bench .deck-status{margin-top:10px}
+  .bench details{padding-block:8px}
+  #answers{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:26px}
+  .finish{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:0 20px;align-items:start}
+  .finish>h2{grid-column:1/-1}
+  .finish .jkx-end{margin-top:0}
+  .after-demo{margin-block:8px}
+}
 .run-head{padding-block:14px;border-bottom:1px solid var(--jk-line)}
 .run-key,.tick{color:var(--jk-deep);background:var(--jk-gold);border:0;padding:6px 12px;text-transform:uppercase;white-space:nowrap}
 .preset-line,.controls{padding:14px var(--inset);gap:10px}
@@ -139,7 +164,7 @@ details p,.after-demo p{margin:9px 0}
 .bench-answer{display:block;margin:12px 0 0;font-weight:650}
 .bench-answer textarea{display:block;width:100%;margin-top:5px;padding:10px;border:1px solid var(--jk-muted);border-radius:var(--jk-r-sm);background:var(--jk-paper);color:var(--jk-ink);font:400 16px/1.5 var(--jk-sans);resize:vertical}
 #teacher-send{margin-bottom:24px;overflow-wrap:anywhere}
-.resources{display:flex;flex-wrap:wrap;gap:10px 22px;border-top:1px solid var(--jk-line);padding:16px 0 30px;font-size:14px}
+.resources{display:flex;flex-wrap:wrap;gap:10px 22px;border-top:1px solid var(--jk-line);margin-top:12px;padding:12px 0 16px;font-size:14px}
 
 @media(max-width:1000px){
   main,.bar{width:calc(100% - 32px)}
@@ -235,8 +260,8 @@ details p,.after-demo p{margin:9px 0}
 }
 </style></head>
 <body class="jk-page">
-<header class="jk-topbar"><div class="bar"><span class="course"><svg class="chip-mark" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="5" y="5" width="14" height="14" rx="2"/><rect x="9" y="9" width="6" height="6"/><path d="M8 1v4m4-4v4m4-4v4M8 19v4m4-4v4m4-4v4M1 8h4m-4 4h4m-4 4h4m14-8h4m-4 4h4m-4 4h4"/></svg><b>IB Digital Society SL</b> <span class="jk-trail">· 3.3B Hardware</span></span><a href="#assignment">Student task ↓</a><span class="jk-badge lab" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3h8m-6 0v7L4 20q0 1 2 1h12q2 0 2-1l-6-10V3M8 14h8"/></svg></span></div></header>
-<main><div class="hero"><h1>CPU Bench: <em class="jk-question">Which Upgrade Helps?</em></h1><p>Open your individual Google Doc under Your work in Classroom. Keep it beside this simulation. Write and save every answer in that Doc.</p><svg class="processor-art" viewBox="0 0 200 145" aria-hidden="true" fill="none" stroke-linecap="round" stroke-linejoin="round">
+<header class="jk-topbar"><div class="bar"><span class="course"><svg class="chip-mark" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="5" y="5" width="14" height="14" rx="2"/><rect x="9" y="9" width="6" height="6"/><path d="M8 1v4m4-4v4m4-4v4M8 19v4m4-4v4m4-4v4M1 8h4m-4 4h4m-4 4h4m14-8h4m-4 4h4m-4 4h4"/></svg><b>IB Digital Society SL</b> <span class="jk-trail">· 3.3B Hardware</span></span><a href="#assignment">Student task →</a><span class="jk-badge lab" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3h8m-6 0v7L4 20q0 1 2 1h12q2 0 2-1l-6-10V3M8 14h8"/></svg></span></div></header>
+<main id="lab"><section class="jk-step" data-title="Guided example"><div class="hero"><h1>CPU Bench: <em class="jk-question">Which Upgrade Helps?</em></h1><p>Open your individual Google Doc under Your work in Classroom. Keep it beside this simulation. Write and save every answer in that Doc.</p><svg class="processor-art" viewBox="0 0 200 145" aria-hidden="true" fill="none" stroke-linecap="round" stroke-linejoin="round">
   <ellipse cx="104" cy="100" rx="83" ry="28" fill="var(--jk-line)" opacity=".65"/>
   <path d="m20 65 80-41 80 41v18q0 4-5 7l-69 36q-6 3-12 0L25 90q-5-3-5-7z" fill="var(--jk-deep)"/>
   <path d="m20 65 80 40v22L25 90q-5-3-5-7z" fill="var(--jk-teal-dark)"/>
@@ -255,7 +280,7 @@ details p,.after-demo p{margin:9px 0}
   <path d="m83 40 34 18m-34 0 34-18" stroke="var(--jk-teal-dark)" stroke-width="3"/>
   <path d="M29 17v16m-8-8h16m134-10v21m-10-10h20M9 46h6m-3-3v6" stroke="var(--jk-orange)" stroke-width="4"/>
 </svg></div>
-<section class="lesson jk-card" aria-labelledby="lesson-title"><div class="lesson-heading"><div><p class="eyebrow jk-kicker">Guided example</p><h2 id="lesson-title">Can readers see this scanned page?</h2></div><a href="#predict-title">Go to the experiment ↓</a></div>
+<section class="lesson jk-card" aria-labelledby="lesson-title"><div class="lesson-heading"><div><p class="eyebrow jk-kicker">Guided example</p><h2 id="lesson-title">Can readers see this scanned page?</h2></div><a href="#predict-title">Go to the experiment →</a></div>
 <p class="lesson-intro">Imagine your school library is digitising a yearbook. A dark scan hides detail in a class photo. Trace how a CPU core brightens one pixel, then test which jobs another core can help with.</p>
 <div class="lesson-tabs" role="group" aria-label="Choose a teaching example">
 <button type="button" class="jk-btn" data-lesson="4" aria-pressed="true">1 · Inside a core</button>
@@ -263,15 +288,17 @@ details p,.after-demo p{margin:9px 0}
 <button type="button" class="jk-btn" data-lesson="1" aria-pressed="false">3 · Ordered steps</button>
 <button type="button" class="jk-btn" data-lesson="2" aria-pressed="false">4 · Clock speed</button>
 <button type="button" class="jk-btn" data-lesson="3" aria-pressed="false">5 · Cache</button></div>
-<div class="lesson-body"><div class="lesson-narration"><h3 id="concept"></h3><p id="concept-copy"></p><div id="micro-choices" class="micro-choices"><label>Core 1 starting pixel<select id="pixel-source"><option value="40">40 (dark gray)</option><option value="72">72 (medium gray)</option></select></label><label>Core 2 input<select id="second-feed"><option value="independent">Another pixel (96)</option><option value="dependent">Core 1’s result</option></select></label></div><button type="button" id="try-example" class="primary jk-btn jk-primary"></button><p id="example-result" role="status" aria-atomic="true"></p></div><div class="concept-board" id="concept-board" aria-label="Worked example diagram"></div></div></section>
-<section class="predict jk-ican" aria-labelledby="predict-title"><div><strong id="predict-title">Predict before you run it</strong><p>For 12 independent jobs (jobs that do not need each other’s results), which finishes first: CPU A (4 cores at 2.3 GHz) or CPU B (6 cores at 3.4 GHz)? A core is one working unit inside the CPU. GHz means billions of clock cycles each second. Could that result tell you which upgrade helped? Write your prediction and reasoning in your own Classroom Doc.</p>
+<div class="lesson-body"><div class="lesson-narration"><h3 id="concept"></h3><p id="concept-copy"></p><div id="micro-choices" class="micro-choices"><label>Core 1 starting pixel<select id="pixel-source"><option value="40">40 (dark gray)</option><option value="72">72 (medium gray)</option></select></label><label>Core 2 input<select id="second-feed"><option value="independent">Another pixel (96)</option><option value="dependent">Core 1’s result</option></select></label></div><button type="button" id="try-example" class="primary jk-btn jk-primary"></button><p id="example-result" role="status" aria-atomic="true"></p></div><div class="concept-board" id="concept-board" aria-label="Worked example diagram"></div></div></section></section>
+<section class="jk-step predict jk-ican" data-title="Predict" aria-labelledby="predict-title"><div><h2 id="predict-title">Predict before you run it</h2><p>For 12 independent jobs (jobs that do not need each other’s results), which finishes first: CPU A (4 cores at 2.3 GHz) or CPU B (6 cores at 3.4 GHz)? A core is one working unit inside the CPU. GHz means billions of clock cycles each second. Could that result tell you which upgrade helped? Write your prediction and reasoning in your own Classroom Doc.</p>
 <label class="bench-answer">My prediction and reasoning<textarea id="bench-prediction" rows="3"></textarea></label>
 </div><label class="confirm jk-choice"><input id="prediction" type="checkbox" autocomplete="off">I’ve written my prediction in my Google Doc.</label></section>
-<section class="bench jk-card" aria-labelledby="bench-title"><div class="run-head"><h2 id="bench-title">Processor bench</h2><span class="run-key jk-chip" id="run-key">Run A</span></div>
-<div class="preset-line" role="group" aria-label="Load required runs"><span>Load a run</span><button class="preset jk-btn jk-soft" data-run="A">Run A</button><button class="preset jk-btn jk-soft" data-run="B">Run B</button><button class="preset jk-btn jk-soft" data-run="C">Run C</button></div><div class="controls"><label>Compare<select id="comparison"><option value="core">Cores only</option><option value="clock">Clock only</option><option value="both">Both specs change</option></select></label><label>Workload<select id="work"><option value="parallel">12 independent jobs</option><option value="serial">12 steps in order</option></select></label><div class="actions"><button id="step" class="primary jk-btn jk-primary" disabled>Next step</button><button class="jk-btn jk-gold" id="finish" disabled>Show finish</button><button class="jk-btn jk-soft" id="reset">Reset</button></div></div>
+<section class="jk-step" data-title="Processor bench"><section class="bench jk-card" aria-labelledby="bench-title"><div class="run-head"><h2 id="bench-title">Processor bench</h2><span class="run-key jk-chip" id="run-key">Run A</span></div>
+<p class="run-note">For each run, press <b>Next step</b> once, inspect the cores, then press <b>Show finish</b>. In your individual Google Doc, enter each CPU’s finish tick and the winner or tie.</p>
+<p class="run-note" id="need-prediction">Make your prediction first. <a href="#predict-title">Go to your prediction</a></p>
+<div class="setup"><div class="preset-line" role="group" aria-label="Load required runs"><span>Load a run</span><button class="preset jk-btn jk-soft" data-run="A">Run A</button><button class="preset jk-btn jk-soft" data-run="B">Run B</button><button class="preset jk-btn jk-soft" data-run="C">Run C</button></div><div class="controls"><label>Compare<select id="comparison"><option value="core">Cores only</option><option value="clock">Clock only</option><option value="both">Both specs change</option></select></label><label>Workload<select id="work"><option value="parallel">12 independent jobs</option><option value="serial">12 steps in order</option></select></label><div class="actions"><button id="step" class="primary jk-btn jk-primary" disabled>Next step</button><button class="jk-btn jk-gold" id="finish" disabled>Show finish</button><button class="jk-btn jk-soft" id="reset">Reset</button></div></div></div>
 <div class="deck"><div class="boards" id="boards"></div><div class="deck-status"><span class="tick" id="tick" aria-hidden="true">TICK 00</span><p id="status" role="status" aria-atomic="true">Write your prediction to start.</p></div></div>
-<div class="detail-row"><details id="dieview"><summary>Inspect the cores in 3D</summary><div id="scene" class="jk-stage"></div></details><details><summary>How to read the model</summary><div class="model"><p>A <b>CPU</b> runs instructions. Each <b>core</b> can work on a ready job. The core tiles tell you which job or step is ready, how many of its 34 units it has processed, and when the core is idle.</p><p>The queue numbers identify jobs or steps. A filled number is complete. An underlined number is assigned to a core. The remaining numbers are waiting.</p><p>Each working core receives 23 or 34 units per model tick. Unused capacity carries into the next job on that lane. These model ticks represent equal time intervals, not individual clock cycles or real benchmark times.</p><p><b>GHz</b> measures billions of clock cycles per second. Instructions can take multiple cycles, and a core can sometimes complete multiple instructions in one cycle. The model holds work per cycle constant and leaves out scheduling costs, heat and memory stalls. In real hardware a boost clock can rise above the base clock when conditions allow.</p><p><b>Software connection</b><br><span class="path">Application makes work ready → OS schedules it → cores execute it.</span><br>The <b>OS</b> (operating system) is the software that runs the computer. One of its jobs is to share the cores between programs.</p><p><b>Cache lookup</b><br><span class="path">Core → cache → hit: use the cached data.<br>Core → cache → miss: fetch from RAM.</span><br>This simplified path shows where data comes from. Cache timing is outside this simulation.</p></div></details></div></section>
-<section class="after-demo" id="assignment" aria-labelledby="task-title"><h2 id="task-title">Classroom assignment</h2>
+<div class="detail-row"><details id="dieview"><summary>Inspect the cores in 3D</summary><div id="scene" class="jk-stage"></div></details><details><summary>How to read the model</summary><div class="model"><p>A <b>CPU</b> runs instructions. Each <b>core</b> can work on a ready job. The core tiles tell you which job or step is ready, how many of its 34 units it has processed, and when the core is idle.</p><p>The queue numbers identify jobs or steps. A filled number is complete. An underlined number is assigned to a core. The remaining numbers are waiting.</p><p>Each working core receives 23 or 34 units per model tick. Unused capacity carries into the next job on that lane. These model ticks represent equal time intervals, not individual clock cycles or real benchmark times.</p><p><b>GHz</b> measures billions of clock cycles per second. Instructions can take multiple cycles, and a core can sometimes complete multiple instructions in one cycle. The model holds work per cycle constant and leaves out scheduling costs, heat and memory stalls. In real hardware a boost clock can rise above the base clock when conditions allow.</p><p><b>Software connection</b><br><span class="path">Application makes work ready → OS schedules it → cores execute it.</span><br>The <b>OS</b> (operating system) is the software that runs the computer. One of its jobs is to share the cores between programs.</p><p><b>Cache lookup</b><br><span class="path">Core → cache → hit: use the cached data.<br>Core → cache → miss: fetch from RAM.</span><br>This simplified path shows where data comes from. Cache timing is outside this simulation.</p></div></details></div></section></section>
+<section class="jk-step" data-title="Your answers" id="answers"><section class="after-demo" id="assignment" aria-labelledby="task-title"><h2 id="task-title">Classroom assignment</h2>
 <p>For each run, press <b>Next step</b> once, inspect the cores, then press <b>Show finish</b>. In your individual Google Doc, enter each CPU’s finish tick and the winner or tie.</p>
 <p>Return to your Doc to explain the workloads, read the article, and recommend hardware for a specific job. Name a real test you would run before buying. When your answers are saved, use <b>Turn in</b> in Classroom.</p>
 <p><a target="_blank" rel="noopener" href="https://docs.google.com/document/d/1d9wdXoxn9UtbAT43YGoXc1yIougiDrFNDaS5E1sLshQ/edit">Classroom assignment template ↗</a> · Open your personal copy from <b>Your work</b> to write.</p></section>
@@ -279,14 +306,16 @@ details p,.after-demo p{margin:9px 0}
   <label class="bench-answer">My hardware choice for a specific job<textarea id="bench-choice" rows="2"></textarea></label>
   <label class="bench-answer">My explanation of the workloads and my choice<textarea id="bench-explanation" rows="4"></textarea></label>
   <label class="bench-answer">Name a real test you would run before buying.<textarea id="bench-test" rows="2"></textarea></label>
-</section>
+</section></section>
+<section class="jk-step finish" data-title="Send and finish"><h2>Send your work and finish</h2>
 <section id="teacher-send"></section>
-<div class="jkx-end"><div><b>Last step: one exam question</b><span>Finish your Google Doc first. This takes about 10 minutes.</span></div><button type="button" data-exam="cpu-bench">Open the question</button></div>
+<div class="jkx-end"><div><b>Last step: one exam question</b><span>Finish your Google Doc first. This takes about 10 minutes.</span></div><button type="button" data-exam="cpu-bench">Open the question</button></div></section>
 <footer class="resources"><a href="https://drive.google.com/file/d/17ZJTcXjh7DM2SENjus8LWKNi-3zw5WaL/view" target="_blank" rel="noopener">Computing devices, pp. 96–97</a><a href="https://www.intel.com/content/www/us/en/gaming/resources/cpu-clock-speed.html" target="_blank" rel="noopener">Intel’s guide to clock speed</a></footer>
 <noscript>Enable JavaScript to step through the bench. Open the Classroom assignment in Google Docs to record your work.</noscript>
 </main>
 <script src="../../shared/kit/send.js"></script>
 <script src="../../shared/kit/exam.js"></script>
+<script src="../../shared/kit/steps.js"></script>
 <script>
 'use strict';
 /* SEND CONFIG: paste the Form's pre-filled link codes here (see FORM_SPEC.md) */
@@ -358,6 +387,7 @@ function update(){
   el('step').disabled=!predicted||tick>=max;
   el('finish').disabled=!predicted||tick===0||tick>=max;
   el('tick').textContent='TICK '+String(tick).padStart(2,'0');
+  el('need-prediction').hidden=predicted;
   let instruction='Inspect the cores. Continue with Next step or Show finish.';
   if(!predicted)instruction='Write your prediction and check the box to begin.';
   else if(!tick)instruction='Press Next step once to inspect the cores.';
@@ -385,7 +415,8 @@ el('work').addEventListener('change',reset);
 document.querySelectorAll('.preset').forEach(button=>button.addEventListener('click',()=>{
   const [comparison,work]=presets[button.dataset.run];
   el('comparison').value=comparison;el('work').value=work;reset();
-  (el('prediction').checked?el('step'):el('prediction')).focus();
+  if(el('prediction').checked)el('step').focus();
+  else parts.reveal(el('prediction'),true);
 }));
 el('dieview').addEventListener('toggle',()=>{
   if(el('dieview').open)update();
@@ -481,6 +512,7 @@ function drawInside(){
 for(const id of ['pixel-source','second-feed'])el(id).addEventListener('change',()=>{phase=0;drawExample()});
 drawExample();
 
+const parts=JKSteps.mount(el('lab'),{onShow:()=>handIn.refresh()});
 update();
 </script>
 <script>

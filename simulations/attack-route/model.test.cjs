@@ -13,13 +13,17 @@ test('three comparisons with valid answers and complete lanes',()=>{assert.equal
 test('all inline scripts parse, no external URLs or excluded terms',()=>{for(const s of html.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/g))new Function(s[1]);assert.doesNotMatch(html.replace(/https:\/\/docs\.google\.com\b/g,''),/https?:\/\//i);assert.doesNotMatch(html,new RegExp(['evil twin','DNS hijack','man-in-the-middle'].join('|'),'i'));assert.match(html,/connect-src 'none'/);assert.match(html,/src="vendor\/three.min.js"/);});
 let chromium;
 try{({chromium}=require('playwright'));}catch{try{({chromium}=require('/private/tmp/attack-route-check/node_modules/playwright'));}catch{}}
-test('headless: all runs, HTTPS, all comparisons, busy limit, sorts and render on demand',{skip:!(chromium&&fs.existsSync(chromium.executablePath()))?'Playwright browser not installed (lead checked in the browser pane instead)':false},async()=>{
- const browser=await chromium.launch({headless:true,executablePath:chromium.executablePath(),args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
+const executable=chromium&&[chromium.executablePath(),'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'].find(p=>fs.existsSync(p));
+test('headless: all runs, HTTPS, all comparisons, busy limit, sorts and render on demand',{skip:!executable?'Playwright or its browser is missing':false},async()=>{
+ const browser=await chromium.launch({headless:true,executablePath:executable,args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
  try{
  const page=await browser.newPage({viewport:{width:1366,height:768},reducedMotion:'reduce'}),errors=[],external=[];
  page.on('pageerror',e=>errors.push(e.message));page.on('request',r=>{if(/^https?:/.test(r.url()))external.push(r.url());});
  await page.goto('file://'+path.join(__dirname,'index.html'));await page.waitForFunction(()=>window.__sim);
+ // The lab shows one part at a time, so open the part that holds an element before using it.
+ const openPart=sel=>page.evaluate(sel=>{const el=document.querySelector(sel),part=el.closest('.jk-step'),box=part.closest('#lab,#more');for(let n=0;part.hidden&&n<30;n++){const parts=[...box.querySelectorAll('.jk-step')];box.querySelector('[data-step-go="'+(parts.findIndex(p=>!p.hidden)<parts.indexOf(part)?1:-1)+'"]').click();}if(part.hidden)throw Error('Could not open '+sel);},sel);
  assert.equal(await page.locator('#sceneNote').textContent(),'','real WebGL scene initialized');
+ await openPart('#stage');
  const result=await page.evaluate(()=>{
  const s=window.__sim;s.setMotion(false);let counts=[];function busy(){const n=s.getStageLabels();counts.push(n);if(n.base>6||n.extra>2)throw Error('Busy label limit');const visible=[...document.querySelectorAll('#stage .lbl,#stage .tag')].filter(e=>e.getBoundingClientRect().width);if(visible.length>8)throw Error('Visible label limit');}
  busy();if(s.getStageLabels().base!==6)throw Error('Must have five targets plus attacker');
@@ -31,17 +35,18 @@ test('headless: all runs, HTTPS, all comparisons, busy limit, sorts and render o
  const count=await page.evaluate(()=>__sim.getRenderCount());await page.waitForTimeout(120);assert.equal(await page.evaluate(()=>__sim.getRenderCount()),count,'no idle render loop');
  // Before/after keyboard click-to-place, no correctness feedback at baseline.
  for(const kind of ['before','after']){
+  await openPart('#'+kind+'Sort');
   for(const id of Array.from(m.BEFORE_AFTER)){const root=page.locator('#'+kind+'Sort');await root.locator('[data-card="'+id+'"]').click();await root.locator('[data-target="'+m.SORT_CARDS[id].target+'"]').click();assert.doesNotMatch(await root.locator('.feedback').textContent(),/correct|wrong|try again/i);}
   await page.locator(kind==='before'?'#finishBefore':'#finishAfter').click();
  }
  assert.equal(await page.locator('#scores').textContent(),'Before: 6/6 → After: 6/6');
- await page.locator('#practiceSort [data-card="trojan"]').click();await page.locator('#practiceSort [data-target="person"]').click();assert.match(await page.locator('#practiceSort .feedback').textContent(),/Try again/);await page.locator('#practiceSort [data-target="computer"]').click();assert.match(await page.locator('#practiceSort .feedback').textContent(),/disguised/);
+ await openPart('#practiceSort');await page.locator('#practiceSort [data-card="trojan"]').click();await page.locator('#practiceSort [data-target="person"]').click();assert.match(await page.locator('#practiceSort .feedback').textContent(),/Try again/);await page.locator('#practiceSort [data-target="computer"]').click();assert.match(await page.locator('#practiceSort .feedback').textContent(),/disguised/);
  // Native drag alternative uses the actual drop handler and DataTransfer.
  await page.evaluate(()=>{const data=new DataTransfer();data.setData('text/plain','spyware');document.querySelector('#practiceSort [data-target="computer"]').dispatchEvent(new DragEvent('drop',{bubbles:true,dataTransfer:data}));});assert.equal(await page.evaluate(()=>__sim.S.sort.spyware),'computer');
- assert.equal(await page.locator('textarea, #save, #copy').count(),0);
+ assert.equal(await page.locator('#save, #copy').count(),0); // writing boxes were added on 19 Dec 2026
  assert.equal(await page.evaluate(()=>typeof __sim.payload),'undefined');
  // Save resting and comparison screenshots outside the deliverable directory.
- await page.evaluate(()=>{__sim.startRun('sniffer',true);__sim.advance();__sim.advance();});await page.locator('#stage').screenshot({path:'/private/tmp/attack-route-lean-stage.png'});await page.locator('#comparisons').screenshot({path:'/private/tmp/attack-route-lean-comparisons.png'});
+ await page.evaluate(()=>{__sim.startRun('sniffer',true);__sim.advance();__sim.advance();});await openPart('#stage');await page.locator('#stage').screenshot({path:'/private/tmp/attack-route-lean-stage.png'});await openPart('#play-'+m.COMPARES[0].id);await page.locator('#comparisons').screenshot({path:'/private/tmp/attack-route-lean-comparisons.png'});
  assert.deepEqual(errors,[]);assert.deepEqual(external,[]);
  }finally{await browser.close();}
 });

@@ -4,7 +4,9 @@ import json
 import re
 from html.parser import HTMLParser
 from pathlib import Path
-from build_home import ROOT, build
+from datetime import date
+from build_home import ROOT, build, build_games as build_games_page
+from build_data import opening_dates
 from set_release import update
 
 config = json.loads((ROOT/'course-release.json').read_text())
@@ -19,6 +21,8 @@ try:
     raise RuntimeError('Unknown section accepted')
 except AssertionError:
     pass
+journey_data=json.loads((ROOT/'journey/data.js').read_text().split('globalThis.JOURNEY_DATA = ',1)[1].rstrip().rstrip(';'))
+ROUTES={'route/'+k for k in journey_data['routes']}|{f"s{s['number']:02}" for s in journey_data['course']}
 class Links(HTMLParser):
     def __init__(self):
         super().__init__(); self.ids=set(); self.anchors=[]
@@ -30,13 +34,50 @@ class Links(HTMLParser):
             value=a.get(key,'')
             if value.startswith('#'): self.anchors.append(value[1:])
             elif value and not value.startswith('https://'):
+                value,_,route=value.partition('#')
+                if route: assert route in ROUTES, route
                 path=ROOT/value
                 assert path.is_file() or (path/'index.html').is_file(), value
 all_on=copy.deepcopy(config)
-for x in all_on['sections']:x['visible']=True
+for x in all_on['sections']:x['visible']=True;x.pop('opens',None)
 parser=Links();parser.feed(build(all_on));assert all(a in parser.ids for a in parser.anchors)
 assert 'teacher/answer-key' not in build() and 'teacher-guide' not in build()
-assert '<script' not in build(), 'Home release visibility should not depend on JavaScript'
+# One script only: it adds dated links on their day. Which sections appear, and every undated link, still work without it.
+home_now=build()
+assert re.findall(r'<script[^>]*>',home_now)==['<script type="module" src="course-home/opens.js">'], 'Home release visibility should not depend on JavaScript'
+assert 'course-home/opens.js' not in build_games_page(), 'The games page needs no script'
+dated=re.findall(r'<p class="card-link" data-opens="(\d{4}-\d\d-\d\d)" data-href="([^"]+)" data-label="([^"]+)">(Opens [A-Z][a-z]{2} \d+ [A-Z][a-z]+)</p>',home_now)
+expected={x['id']:x['opens'] for x in config['sections'] if x['visible'] and x.get('opens')}
+assert sorted(d[0] for d in dated)==sorted(expected.values()) and expected.keys()<=opening_dates(config['sections']).keys(), 'A dated section lost its date'
+for day,href,_,text in dated:
+    assert f' href="{href}"' not in home_now, 'Clickable before its date: '+href
+    page_part,_,route=href.partition('#')
+    assert (ROOT/page_part/'index.html').is_file() and route in ROUTES, href
+    d=date.fromisoformat(day); assert text==f'Opens {d:%a} {d.day} {d:%B}'
+for section,day in expected.items():
+    part=home_now.split(f'<section class="section" id="{section}"')[1].split('</section>')[0]
+    assert f'data-opens="{day}"' in part, section
+shown_now=update(copy.deepcopy(config),'ia-workspace','show')
+assert 'opens' not in next(s for s in shown_now['sections'] if s['id']=='ia-workspace') and ' href="journey/#route/ia"' in build(shown_now), 'Show must open it now'
+hidden=update(copy.deepcopy(config),'ia-workspace','hide')
+assert 'route/ia' not in build(hidden), 'Hide must win over a date'
+# A missing or mistyped date stops the build. It never opens the section.
+for bad in ({'opens':''},{'opens':None},{'opens':'soon'},{'opens':'2027-4-6'},{'opens':'20270406'},{'opens':'2027-04-31'},{'opens':'2027-04-10'},{'opens':'2026-04-06'},{'open':'2027-04-06'}):
+    typo=copy.deepcopy(config); entry=next(s for s in typo['sections'] if s['id']=='ibds-26-s06')
+    entry.pop('opens',None); entry.update(visible=True,**bad)
+    try: build(typo)
+    except ValueError: continue
+    raise RuntimeError('Bad date accepted: '+repr(bad))
+# Every switch still builds after a show or hide, for the home and the Journey.
+import build_data
+for entry in config['sections']+config['journey']:
+    for visibility in ('show','hide'):
+        d=build_data.build(update(copy.deepcopy(config),entry['id'],visibility)); shown=visibility=='show'
+        assert d['flags'][entry['id']]==shown
+        for r in d['routes'].values():
+            if not r['open']: assert 'opens' not in r and all(s.get('locked') and 'href' not in s and 'opens' not in s for s in r['stops'])
+        if entry['id']=='ia-workspace': assert d['routes']['ia']['open']==shown and 'opens' not in d['routes']['ia']
+assert not re.search(r'being prepared|coming soon|in production|coming next|not ready|as they are ready',home_now,re.I), 'Empty promise on the home page'
 assert len([x for x in config['sections'] if x['id'].startswith('ibds-26-s')])==16
 home = build()
 assert 'id="current-sprint"' in home

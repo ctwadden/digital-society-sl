@@ -1,13 +1,12 @@
 /* The first sort has no layer glossary, so give its six cards and five targets room. */
 @media (min-width: 981px) {
-  #beforeSort .cards { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); align-items: stretch; margin: 22px 0 }
+  #beforeSort .cards { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); align-items: stretch; margin: 14px 0 }
   #beforeSort .jk-choice { min-height: 54px; gap: 10px; font-size: 15px }
-  #beforeSort .targets { grid-template-columns: repeat(6,minmax(0,1fr)); gap: 10px; margin-bottom: 22px }
-  #beforeSort .drop { grid-column: span 2; min-height: 106px; font-size: 15px }
+  #beforeSort .targets { grid-template-columns: repeat(6,minmax(0,1fr)); gap: 10px; margin-bottom: 14px }
+  #beforeSort .drop { grid-column: span 2; min-height: 84px; font-size: 15px }
   #beforeSort .drop:nth-child(n+4) { grid-column: span 3 }
-  #beforeSort .drop svg { width: 35px; height: 35px }
+  #beforeSort .drop svg { width: 30px; height: 30px }
 }
-#comparisons article { margin-top: 20px; border-top: 1px solid var(--jk-line); padding-top: 18px }
 .lanes { display: grid; gap: 14px; margin: 15px 0 }
 .lane { min-width: 0; padding: 14px; border-radius: var(--jk-r); background: var(--jk-ivory) }
 .lane > b { color: var(--jk-teal-dark) }

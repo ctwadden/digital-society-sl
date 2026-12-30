@@ -5,7 +5,7 @@ import {readFileSync,realpathSync,statSync} from 'node:fs';
 import {fileURLToPath} from 'node:url';
 import {sep} from 'node:path';
 import './data.js';
-import {plan,activeTerm,finalIA,classDay,plusDays,readSave,save,fresh,SAVE_KEY,
+import {plan,iaDays,activeTerm,openFor,waiting,closedText,dayName,finalIA,classDay,plusDays,readSave,save,fresh,SAVE_KEY,
   schedule,answer,dueChecks,finished,nextStop} from './stops.js';
 import {bank,prompts} from './practice.js';
 import {enableRobots,readGames,career} from './progress.js';
@@ -33,8 +33,19 @@ export function compile(flags) {
 }
 export function released() {
   const c=structuredClone(config);
-  for (const row of [...c.sections,...c.games,...(c.journey||[])]) row.visible=true;
+  // Everything open now: a date is a separate matter, tested below.
+  for (const row of [...c.sections,...c.games,...(c.journey||[])]) { row.visible=true; delete row.opens; }
   return c;
+}
+// The public calendar page is a second, separate record of class days and inquiry days.
+export function calendar() {
+  const days={}, months='January February March April May'.split(' ');
+  for (const [,name,body] of read('../calendar/index.html').matchAll(/<h2>(\w+) 2027<\/h2>(.*?)<\/section>/gs)) {
+    const month=String(months.indexOf(name)+1).padStart(2,'0');
+    for (const [,css,d,text] of body.matchAll(/<td class="([^"]*)"><span class="d">(\d+)<\/span>(.*?)<\/td>/g))
+      days[`2027-${month}-${d.padStart(2,'0')}`]={css,text:text.replace(/<[^>]+>/g,'').trim()};
+  }
+  return days;
 }
 
 export function fixtures() {
@@ -160,9 +171,14 @@ function checkManifest() {
     const mixed=compile(mix);
     const disabled=new Set([...gameList.map(g=>'../'+g.url),'../simulations/school-tech-plan/','../simulations/lab-policy/']);
     for (const s of all(mixed)) if(disabled.has(stops.find(o=>o.id===s.id)?.href)) assert(s.locked&&!s.href,s.id);
-    // The Hospital sim and its quiz stay locked until April, even with the Health route open.
-    assert.deepEqual(open.routes.health.stops.filter(s=>s.locked).map(s=>s.id),['hospital-plan','health-check']);
-    assert.deepEqual(open.routes.health.stops.filter(s=>!s.locked).map(s=>s.id),['health-learn','health-watch','health-write']);
+    // The Hospital sim and its quiz share one dated switch, separate from the rest of the Health route.
+    const heldBack=released();
+    heldBack.journey.find(s=>s.id==='sim-hospital-tech').visible=false;
+    const care=compile(heldBack).routes;
+    assert.deepEqual(care.health.stops.filter(s=>s.locked).map(s=>s.id),['hospital-plan','health-check']);
+    assert.deepEqual(care.health.stops.filter(s=>!s.locked).map(s=>s.id),['health-learn','health-watch','health-write']);
+    assert(care.april.stops.find(s=>s.id==='april-7-sim').locked);
+    assert.deepEqual(data.routes.health.stops.filter(s=>s.opens).map(s=>[s.id,s.opens]),[['hospital-plan','2027-04-14'],['health-check','2027-04-14']]);
     // AI has its own switch (journey-ai), so it can open while Robots and the rest of sprint 05 stay closed.
     const aiOnly=released();
     aiOnly.sections.find(s=>s.id==='ibds-26-s05').visible=false;
@@ -187,11 +203,92 @@ function checkManifest() {
     assert.equal(classDay('',new Date('2027-04-01T03:00Z')),'2027-04-01');
     assert.equal(classDay('?today=2028-02-29'),'2028-02-29');
     assert.equal(finalIA,'2027-03-19');
-    assert.deepEqual(plan.map(t=>[t.start.slice(5),t.end.slice(5)]),[['01-04','01-04'],['01-11','01-22'],['01-25','02-19'],['01-26','01-29'],['02-23','03-15'],['03-22','04-05'],['04-06','05-13']]);
-    for(const t of plan) for (const d of [t.start,t.end]) assert.equal(activeTerm(d),t);
-    for(const d of ['2027-01-23','2027-03-16','2027-05-14']) assert.equal(activeTerm(d),undefined);
-    assert.deepEqual([date,'2027-02-03','2027-03-01'].map(d=>activeTerm(d).key),['education','health','ai']);
+    assert.deepEqual(plan.map(t=>[t.start.slice(5),t.end.slice(5)]),[['01-04','01-08'],['01-05','03-19'],['01-11','01-22'],['01-25','02-16'],['01-26','01-29'],['02-23','03-15'],['03-22','04-05'],['04-06','04-19'],['04-20','05-17']]);
+    for(const t of plan) for (const d of [t.start,t.end]) assert.equal(activeTerm(d),iaDays.includes(d) ? plan.find(p=>p.key==='ia') : t);
+    for(const d of ['2027-01-23','2027-02-20','2027-03-20','2027-05-18']) assert.equal(activeTerm(d),undefined);
+    assert.deepEqual([date,'2027-02-03','2027-03-02','2027-03-01','2027-01-07','2027-05-14'].map(d=>activeTerm(d).key),['education','health','ai','ia','return','revision']);
     assert.deepEqual(['2027-01-25','2027-01-27','2027-02-02'].map(d=>activeTerm(d).key),['health','exams','health']);
+  });
+  check('Every opening date: shut the day before, open on the day, on a real class day, and never on a switched-off item',()=>{
+    const days=calendar();
+    const at=day=>{ const d=structuredClone(data); openFor(d.routes,d.course,day); return d; };
+    const dates=Object.fromEntries([...config.sections,...config.games,...config.journey].filter(s=>s.opens).map(s=>[s.id,s.opens]));
+    assert.deepEqual(dates,{'ia-workspace':'2027-01-05','ibds-26-s06':'2027-04-06','ibds-26-s07':'2027-04-08','ibds-26-s14':'2027-04-20',
+      'ibds-26-s15':'2027-04-22','ibds-26-s16':'2027-04-26','sim-hospital-tech':'2027-04-14','journey-april':'2027-04-06'});
+    const dated=all(data).filter(s=>s.opens);
+    assert(dated.length>40);
+    for (const s of dated) {
+      assert(!s.locked,s.id);
+      assert(days[s.opens].css!=='NO'&&days[s.opens].css!=='we',s.id+' opens on a day with no class');
+      const before=all(at(plusDays(s.opens,-1))).find(x=>x.id===s.id), on=all(at(s.opens)).find(x=>x.id===s.id);
+      assert(before.locked&&!on.locked&&!all(at('2027-06-01')).find(x=>x.id===s.id).locked,s.id);
+      assert.equal(closedText(before,plusDays(s.opens,-1)),'Opens '+dayName(s.opens));
+    }
+    assert.equal(closedText({opens:'2027-04-06'},'2027-04-05'),'Opens Tue 6 April');
+    assert.equal(waiting({opens:'2027-04-06'},classDay('',new Date('2027-04-06T02:59Z'))),true);
+    assert.equal(waiting({opens:'2027-04-06'},classDay('',new Date('2027-04-06T03:00Z'))),false);
+    // Off wins over a date.
+    const off=structuredClone(config);
+    off.sections.find(s=>s.id==='ia-workspace').visible=false;
+    const shut=compile(off).routes.ia;
+    assert(!shut.open&&!shut.opens&&shut.stops.every(s=>s.locked&&!s.opens&&!s.href));
+    // A bad date that reached the browser keeps the page shut, and shows no made-up day.
+    for (const bad of ['','soon','1/5/2027','2027-4-6','2027-02-30',null]) {
+      assert.equal(waiting({opens:bad},'2027-05-17'),true,String(bad));
+      assert.equal(closedText({opens:bad},'2027-05-17'),'Not open yet');
+    }
+    assert.equal(waiting({},'2027-01-04'),false);
+    for (const bad of ['2027-04-31','2027-4-6','2027-04-10','20270406','2026-04-06','2072-04-06','','soon',null]) {
+      const c=structuredClone(config); c.journey.at(-1).opens=bad;
+      assert.throws(()=>execFileSync('python3',['-B','-c','import build_data as b, json, sys; b.build(json.load(sys.stdin))'],{cwd:base,input:JSON.stringify(c),stdio:['pipe','pipe','ignore']}),bad);
+    }
+  });
+  check('Every day from 4 January to 17 May: the right route is here and open, with a next stop and no empty promise',()=>{
+    const days=calendar();
+    assert.deepEqual(Object.entries(days).filter(([,d])=>d.css==='IA').map(([d])=>d),iaDays);
+    assert.deepEqual(data.routes.ia.stops.filter(s=>s.day).map(s=>s.day),iaDays);
+    let classes=0;
+    for (let day='2027-01-04';day<='2027-05-17';day=plusDays(day,1)) {
+      const d=structuredClone(data);
+      openFor(d.routes,d.course,day);
+      const stopsFor=k=>k==='revision'?['s14','s15','s16'].flatMap(r=>d.routes[r].stops):d.routes[k].stops;
+      for (const s of all(d)) if (s.day && s.day>day && s.opens===s.day) assert(s.locked,s.id+' is early on '+day);
+      for (const r of Object.values(d.routes)) if (r.open) for (const s of r.stops) if (s.locked)
+        assert.notEqual(closedText(s,day),'Not open yet',s.id+' on '+day);
+      for (const s of d.course) if (!s.open&&!s.routes.some(k=>d.routes[k].open))
+        assert.notEqual(closedText(s.opens?s:d.routes[s.routes[0]].opens?d.routes[s.routes[0]]:s,day),'Not open yet',s.id+' on '+day);
+      const {css}=days[day];
+      const exam=['2027-05-14','2027-05-17'].includes(day);
+      if (css==='NO'||css==='we') continue;
+      if (!exam) classes++;
+      const term=activeTerm(day);
+      assert(term,'Nothing is here on '+day);
+      assert.equal(term.key==='ia',iaDays.includes(day),day);
+      const usable=stopsFor(term.key).filter(s=>!s.locked);
+      assert(usable.length,term.key+' has nothing open on '+day);
+      const next=nextStop(stopsFor(term.key),fresh(),{},bank,[],day);
+      assert(next&&!next.locked,day);
+      if (['ia','april'].includes(term.key)) assert.equal(next.day,day,'Next stop is not today’s class on '+day);
+    }
+    assert.equal(classes,79); // Class days in the final schedule, 4 January to 13 May.
+  });
+  check('Inquiry route: 18 classes, the rules, and nothing that writes the work',()=>{
+    const stops=data.routes.ia.stops, text=stops.map(s=>s.title+' '+s.note).join(' ');
+    assert.equal(stops.length,19);
+    assert(stops.every(s=>s.opens==='2027-01-05'));
+    assert.equal(stops.at(-1).day,finalIA);
+    for (const need of ['1,500 words','10 minutes at most','advice on one complete draft','next version you hand in is your final','AI must not write','never lose marks for asking','ask questions only'])
+      assert(text.includes(need),need);
+    assert(!/homework|second draft|send me|I will fix|example question/i.test(text));
+  });
+  check('April route: ten classes, public practice only, private Forms and slides never linked',()=>{
+    const stops=data.routes.april.stops;
+    assert.equal(stops.filter(s=>s.type==='Learn').length,10);
+    assert(stops.filter(s=>s.type==='Learn').every(s=>!s.href&&s.note.startsWith('In class on '+dayName(s.day))));
+    assert(!stops.some(s=>/docs\.google|drive\.google|script\.google/.test(s.href||'')));
+    const days=calendar();
+    const span=Object.keys(days).filter(d=>d>='2027-04-06'&&d<='2027-04-19'&&!['NO','we'].includes(days[d].css));
+    assert.deepEqual(stops.filter(s=>s.type==='Learn').map(s=>s.day),span);
   });
   check('32 explained questions, +2/+7/+30, missed retry, late reviews, no repeated same-day debt',()=>{
     assert.equal(new Set(Object.values(bank).flat().map(q=>q.id)).size,32);

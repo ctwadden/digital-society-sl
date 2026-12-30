@@ -7,13 +7,27 @@ Open [DS course release](https://github.com/ctwadden/digital-society-sl/actions/
 - `practice-library`: the three existing practice resources.
 - `assessment-guide`: Paper 1 / Paper 2 learning and feedback guidance.
 - `course-route`: the four-phase year overview.
-- `ia-workspace`: introductory IA workspace notice. Revised IA materials are not ready yet.
-- `ibds-26-s01` through `ibds-26-s16`: individual sprint overviews. New workbooks must still be produced and reviewed; a visible overview does not mean its workbook is ready.
+- `ia-workspace`: the inquiry project route in the Journey, and its section on the course home. Opens 5 January 2027.
+- `ibds-26-s01` through `ibds-26-s16`: individual sprint overviews. In 2026-27, sprints 8 to 10 are replaced by class work, and 11 to 13 are taught through the inquiry route.
 - `rebuild-only`: publish current settings without changing visibility.
 
 For several changes at once, [edit course-release.json](https://github.com/ctwadden/digital-society-sl/edit/main/course-release.json). Change only the chosen `visible` fields to `true` or `false` and commit. The same workflow validates and publishes the result. The configuration is the persistent source of truth; local browser storage is not used.
 
 Codex can also apply these changes when asked, for example “Show Sprint 2 and hide Sprint 1 on the DS home.” Each change remains in Git history. If publishing fails, the previous successful site remains live; inspect the failed workflow rather than assuming the switch reached students.
+
+## Opening dates
+
+An entry in `course-release.json` can carry `"opens": "YYYY-MM-DD"` next to `"visible": true`. The student's browser opens it on that day, Halifax time. No rebuild is needed. Before the day, students see "Opens Tue 6 April" and no link. The Journey's Teacher view lists every date. To check a day, add `?today=2027-04-06` to the course home or Journey address.
+
+- A mistyped or empty date, a weekend, a day outside 4 January to 17 May 2027, or a misspelled setting name stops publishing. The last good site stays up.
+- `"visible": false` always wins. A date can't open a hidden item.
+- Choosing **show** in the workflow opens the item now and removes its date. Each April lesson still waits for its own class day.
+- The workflow's list has the course sections and most games. For the Journey switches (such as `journey-april` and `sim-hospital-tech`), edit `course-release.json`.
+- `"closed"` is the short reason students see on something that stays shut.
+- To move a date, edit it in `course-release.json`, then commit. The workflow rebuilds and publishes the home and the Journey. The days for the 18 inquiry classes and the April lessons are in `journey/build_data.py` and `journey/stops.js`.
+- The workflow publishes fresh Journey data but doesn't commit it. Before working on a local copy, run `python3 tools/build_home.py`. It rebuilds the home, games page and Journey data.
+
+The date comes from the student's device. A device with the wrong date shows the wrong pages. A date is guidance, not security, for the same reason hiding is.
 
 ## Games and simulations
 

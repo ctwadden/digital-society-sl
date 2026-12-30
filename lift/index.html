@@ -4,8 +4,6 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Lift: fix the answer, earn the marks</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 /* Lift: 15-minute writing drills for Paper 1 and Paper 2. Original practice material, not IB-issued. */
 :root{color-scheme:light dark;
@@ -26,7 +24,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Inter,system-u
 button,textarea{font:inherit;color:inherit}
 button{cursor:pointer;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--bg);font-weight:600}
 button:hover{border-color:var(--ink)}
-button:focus-visible,textarea:focus-visible,[tabindex]:focus-visible,summary:focus-visible{outline:3px solid var(--co);outline-offset:2px}
+button:focus-visible,textarea:focus-visible,[tabindex="0"]:focus-visible,summary:focus-visible{outline:3px solid var(--co);outline-offset:2px}
 button.pri{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 button.ghost{border-color:transparent;background:transparent}
 button:disabled{opacity:.45;cursor:not-allowed}
@@ -68,6 +66,8 @@ header h1 span{color:var(--red)}
 .step h3 .n{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--red);color:#fff;font-size:16px;flex:none}
 .opts{display:flex;flex-direction:column;gap:8px}
 .opt{text-align:left;padding:10px 14px;height:auto;line-height:1.45;font-weight:500}
+.mark{font-weight:800}
+[tabindex="-1"]:focus{outline:0}
 .opt.right{background:var(--ok-bg);border-color:var(--ok)}
 .opt.wrong{background:var(--bad-bg);border-color:var(--red)}
 .fb{margin:8px 0 0;font-size:16px}
@@ -118,7 +118,7 @@ td,th{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left;vertic
   <ol>
    <li><b>1 min:</b> students open the session. Project the first drill if you want to do it together.</li>
    <li><b>Per drill, about 3 min:</b> diagnose (30 s), rewrite (90 s), compare and tick the checks (60 s).</li>
-   <li><b>Last 2 min:</b> "My summary" → <i>Copy for my teacher</i>, then paste it into the Classroom assignment.</li>
+   <li><b>Last 2 min:</b> "My summary" → <i>Copy for my teacher</i>, then paste it into today's Form or the Classroom assignment.</li>
   </ol>
   <p>Sessions follow the teaching order: short answers first (the cheapest marks), then part (c), then Paper 2. The rewrites are self-checked; read a sample from the pasted summaries to see whether the checks match the writing.</p>
   <table><tr><th>Session</th><th>Suggested date</th><th>Moves</th></tr><tbody id="plan"></tbody></table>
@@ -132,7 +132,7 @@ td,th{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left;vertic
   <span class="grow"></span>
   <div class="dots" id="dots" aria-label="Drills in this session"></div>
  </div>
- <article id="drill"></article>
+ <article id="drill" tabindex="-1" aria-label="Drill"></article>
 </section>
 
 <section id="v-moves" class="wrap" hidden>
@@ -162,7 +162,8 @@ const MV=Object.fromEntries(MOVES.map(m=>[m.id,m]));
 let st; try{st=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){st={}}
 st.a=st.a||{};
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
-const rec=id=>st.a[id]||(st.a[id]={pick:null,first:null,text:'',shown:false,checks:[]});
+// tried: wrong picks so far, so each one keeps its cross. Work saved before 30 Dec 2026 has no tried list.
+const rec=id=>st.a[id]||(st.a[id]={pick:null,first:null,tried:[],text:'',shown:false,checks:[]});
 const sessionDrills=s=>DRILLS.filter(d=>d.s===s);
 const isDone=d=>{const r=st.a[d.id];return !!(r&&r.shown&&r.pick!==null&&d.opts[r.pick][1])};
 let cur={s:1,i:0};
@@ -189,7 +190,8 @@ function home(){
  $('#plan').innerHTML=[1,2,3,4,5,6].map(s=>`<tr><td>${s}</td><td>${DATES[s-1]}</td><td>${[...new Set(sessionDrills(s).map(d=>d.move+' '+MV[d.move].name))].map(esc).join(', ')}</td></tr>`).join('');
 }
 
-function open(s,i){cur={s,i};view('drill');drill()}
+function open(s,i){cur={s,i};view('drill');go(i)}
+function go(i){cur.i=i;drill();$('#drill').focus({preventScroll:true});window.scrollTo(0,0)}
 $('#back').onclick=()=>view('home');
 
 function sources(d){
@@ -205,19 +207,22 @@ const words=t=>(t.trim().match(/\S+/g)||[]).length;
 function drill(){
  const ds=sessionDrills(cur.s),d=ds[cur.i],r=rec(d.id),mv=MV[d.move];
  $('#dots').innerHTML=ds.map((x,k)=>`<button class="${isDone(x)?'done':''}" aria-current="${k===cur.i}" aria-label="Drill ${k+1}${isDone(x)?', done':''}" data-k="${k}">${k+1}</button>`).join('');
- $('#dots').querySelectorAll('button').forEach(b=>b.onclick=()=>{cur.i=+b.dataset.k;drill();window.scrollTo(0,0)});
+ $('#dots').querySelectorAll('button').forEach(b=>b.onclick=()=>go(+b.dataset.k));
  const picked=r.pick!==null, right=picked&&d.opts[r.pick][1];
- let h=`<div class="row" style="margin:0"><span class="badge">${esc(mv.name)}</span><span class="badge soft">${esc(d.part)}</span><span class="small">Session ${cur.s} · drill ${cur.i+1} of ${ds.length}</span></div>
+ const tried=(r.tried||[]).concat(picked&&!right?[r.pick]:[]);
+ // The move's name gives the answer away, so it waits until the right pick.
+ let h=`<div class="row" style="margin:0">${right?`<span class="badge">${esc(mv.name)}</span>`:''}<span class="badge soft">${esc(d.part)}</span><span class="small">Session ${cur.s} · drill ${cur.i+1} of ${ds.length}</span></div>
   <p style="margin:12px 0 0">${esc(d.scen)}</p>${sources(d)}
   <div class="q">${esc(d.q)} <span class="m">[${d.marks}]</span></div>
   <div class="weak">${esc(d.weak)}</div>
   <div class="step"><h3><span class="n">1</span>What would lift this answer most?</h3><div class="opts" role="group" aria-label="Choose one">`;
- d.opts.forEach((o,k)=>{
-  const cls=!picked?'':(o[1]?'right':(k===r.pick?'wrong':''));
-  h+=`<button class="opt ${cls}" data-k="${k}" ${right?'disabled':''}>${esc(o[0])}</button>`;
+ const order=d.opts.map((o,k)=>k).filter(k=>!d.opts[k][1]);order.splice(d.at,0,d.opts.findIndex(o=>o[1]));
+ order.forEach(k=>{const o=d.opts[k];
+  const cls=o[1]?(right?'right':''):(tried.includes(k)?'wrong':''); // never mark the right one before it is picked
+  h+=`<button class="opt ${cls}" data-k="${k}" ${right?'disabled':''} ${k===r.pick?'aria-describedby="fb"':''}>${cls?`<span class="mark" aria-hidden="true">${o[1]?'✓':'✗'}</span> `:''}${esc(o[0])}</button>`;
  });
  h+=`</div>`;
- if(picked){const o=d.opts[r.pick];h+=`<p class="fb ${o[1]?'':'no'}" role="status"><b>${o[1]?'Right.':'Not quite.'}</b> ${esc(o[2])}${o[1]?'':' Try another.'}</p>`}
+ if(picked){const o=d.opts[r.pick];h+=`<p class="fb ${o[1]?'':'no'}" id="fb" role="status"><b>${o[1]?'Right.':'Not quite.'}</b> ${esc(o[2].replace(/^(Yes|No)\. /,''))}${o[1]?'':' Try another.'}</p>`}
  if(right)h+=`<div class="rule"><b>${esc(mv.id.replace('M','Move '))}: ${esc(mv.name)}.</b> ${esc(mv.rule)}<span class="fr">${esc(mv.frame)}</span></div>`;
  h+=`</div>`;
  if(right){
@@ -227,7 +232,7 @@ function drill(){
    <div class="row"><button class="pri" id="show" ${r.shown||words(r.text)>=8?'':'disabled'}>Compare with a stronger answer</button><span class="small" id="wc">${words(r.text)} words${r.shown?'':' (write at least 8 first)'}</span></div></div>`;
  }
  if(right&&r.shown){
-  h+=`<div class="step"><h3><span class="n">3</span>Compare and check</h3>
+  h+=`<div class="step"><h3 id="cmp" tabindex="-1"><span class="n">3</span>Compare and check</h3>
    <div class="cmp"><div><h4>Yours</h4><div class="mine">${esc(r.text)||'<span class="small">(empty)</span>'}</div></div>
    <div><h4>A stronger version</h4><div class="model">${segs(d)}</div>${legend(d)}</div></div>
    <p class="small">This is one strong answer, not the only one. Yours can make different points and still do the move.</p>
@@ -235,14 +240,17 @@ function drill(){
    <div class="row">${cur.i>0?'<button id="prev">← Previous</button>':''}${cur.i<ds.length-1?'<button class="pri" id="next">Next drill →</button>':'<button class="pri" id="fin">Finish session</button>'}</div></div>`;
  }
  $('#drill').innerHTML=h;
- $('#drill').querySelectorAll('.opt').forEach(b=>b.onclick=()=>{r.pick=+b.dataset.k;if(r.first===null)r.first=r.pick;save();drill();
-  const t=document.getElementById(d.opts[r.pick][1]?'rw':'drill');if(t&&t.id==='rw'){t.focus({preventScroll:true});t.scrollIntoView({block:'center',behavior:'smooth'})}});
+ $('#drill').querySelectorAll('.opt').forEach(b=>b.onclick=()=>{r.pick=+b.dataset.k;if(r.first===null)r.first=r.pick;
+  if(!d.opts[r.pick][1])r.tried=[...new Set([...(r.tried||[]),r.pick])];
+  save();drill();
+  if(d.opts[r.pick][1]){$('#rw').focus({preventScroll:true});$('#rw').scrollIntoView({block:'center',behavior:'smooth'})}
+  else $(`.opt[data-k="${r.pick}"]`).focus()});
  const rw=$('#rw');
  if(rw)rw.oninput=()=>{r.text=rw.value;save();const n=words(rw.value);$('#wc').textContent=n+' words'+(r.shown?'':' (write at least 8 first)');$('#show').disabled=!r.shown&&n<8};
- if($('#show'))$('#show').onclick=()=>{r.shown=true;save();drill();document.querySelector('.cmp').scrollIntoView({block:'start',behavior:'smooth'})};
+ if($('#show'))$('#show').onclick=()=>{r.shown=true;save();drill();$('#cmp').focus({preventScroll:true});$('.cmp').scrollIntoView({block:'start',behavior:'smooth'})};
  $('#drill').querySelectorAll('.checks input').forEach(c=>c.onchange=()=>{r.checks[+c.dataset.k]=c.checked;save()});
- if($('#next'))$('#next').onclick=()=>{cur.i++;drill();window.scrollTo(0,0)};
- if($('#prev'))$('#prev').onclick=()=>{cur.i--;drill();window.scrollTo(0,0)};
+ if($('#next'))$('#next').onclick=()=>go(cur.i+1);
+ if($('#prev'))$('#prev').onclick=()=>go(cur.i-1);
  if($('#fin'))$('#fin').onclick=()=>{toast('Session saved. Copy your summary to hand it in.');view('sum')};
 }
 
@@ -275,7 +283,7 @@ function summary(){
   ${weak.length?`<div class="card" style="margin-top:12px"><h3>Moves to practise again</h3><p class="small">Your rewrite didn't meet every check for:</p><ul>${weak.map(m=>`<li>${esc(m.name)}</li>`).join('')}</ul></div>`:''}
   <details class="t"><summary>Preview what gets copied</summary><pre style="white-space:pre-wrap;font-size:14px">${esc(summaryText())}</pre></details>`;
 }
-$('#copy').onclick=async()=>{const t=summaryText();try{await navigator.clipboard.writeText(t);toast('Copied. Paste it into Classroom.')}catch(e){const a=document.createElement('textarea');a.value=t;document.body.append(a);a.select();document.execCommand('copy');a.remove();toast('Copied.')}};
+$('#copy').onclick=async()=>{const t=summaryText();try{await navigator.clipboard.writeText(t);toast('Copied. Paste it where your teacher asked.')}catch(e){const a=document.createElement('textarea');a.value=t;document.body.append(a);a.select();document.execCommand('copy');a.remove();toast('Copied.')}};
 $('#reset').onclick=()=>{if(confirm('Clear all your Lift work in this browser? This cannot be undone.')){st={a:{}};save();summary();toast('Cleared.')}};
 
 home();

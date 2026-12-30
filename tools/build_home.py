@@ -1,11 +1,24 @@
-"""Build the student home from explicit, versioned release settings. No browser-only toggles."""
+"""Build the student home from explicit, versioned release settings.
+
+A section with an "opens" date shows that date and no link. course-home/opens.js adds the
+link on the day, with the Journey's own date logic. Everything else works without scripts.
+"""
+from datetime import date
 from pathlib import Path
 import html
 import json
 import re
+import sys
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / 'journey'))
+import build_data  # The Journey and the home share one set of date checks.
 esc = html.escape
+
+def dated_link(day, href, label):
+    d = date.fromisoformat(day)
+    return (f'<p class="card-link" data-opens="{esc(day)}" data-href="{esc(href)}" data-label="{esc(label)}">'
+            f'Opens {d:%a} {d.day} {d:%B}</p>')
 
 def released_games(config):
     """The games the teacher has switched on, in catalogue order. Validates the switches."""
@@ -57,7 +70,8 @@ def build(config=None):
     flags = {x['id']: x['visible'] for x in config['sections']}
     assert len(flags) == len(config['sections']) and set(flags) == expected, 'Unknown, missing or duplicate section'
     assert all(type(x) is bool for x in flags.values()), 'Visibility must be true or false'
-    nav = ['<a href="#start">Start here</a>', '<a href="#current-sprint">Current sprint</a>']
+    opens = build_data.opening_dates(config['sections'] + config.get('games', []) + config.get('journey', []))
+    nav = ['<a href="#start">Start here</a>', '<a href="#current-sprint">This term</a>']
     sections = []
 
     current = next(s for s in data['sprints'] if s['id'] == 'ibds-26-s04')
@@ -66,14 +80,18 @@ def build(config=None):
     assert (ROOT / current_url / 'index.html').is_file()
     sections.append(
         '<section class="section" id="current-sprint" aria-labelledby="current-sprint-title">'
-        '<p class="eyebrow">Current sprint</p>'
-        '<h2 id="current-sprint-title">Sprint 4 · Computers, networks and education</h2>'
-        '<p class="section-intro">Learn how computers and networks work, and how they shape learning.</p>'
+        '<p class="eyebrow">This term</p>'
+        '<h2 id="current-sprint-title">Find today’s stop</h2>'
+        '<p class="section-intro">The Journey follows the class calendar. It marks where you are and opens each route on its day.</p>'
+        '<div class="rubric-grid"><div class="card"><span class="tag">Journey</span>'
+        '<h3 id="now-title">See where you are today</h3>'
+        '<p id="now-note">Open the Journey to find today’s route and your next stop.</p>'
+        '<a class="card-link" href="journey/">Open the Journey <span aria-hidden="true">↗</span></a></div>'
         '<div class="card"><span class="tag">Sprint lessons</span>'
-        '<h3>Continue your current sprint</h3>'
-        '<p>Find your lesson, watch, read the workbook, practise and hand in your own work.</p>'
+        '<h3>Sprint 4 · Computers, networks and education</h3>'
+        '<p>Watch, read the workbook and practise. Use it to catch up or to review.</p>'
         f'<a class="card-link" href="{current_url}">Open Sprint 4 workbook <span aria-hidden="true">↗</span>'
-        '<span class="sr-label"> — Computers, networks and education</span></a></div></section>'
+        '<span class="sr-label"> — Computers, networks and education</span></a></div></div></section>'
     )
 
     _, games_shown = released_games(config)
@@ -100,7 +118,7 @@ def build(config=None):
         ('Who owns your face?', 'Investigate facial recognition, power and privacy. Build an evidence-supported response to a real-world issue.', 'case-file-01/', 'Case study · Paper 1-style practice'),
         ('Social media under 16', 'Compare perspectives on an age restriction and defend a judgment about its consequences.', 'case-file-02/', 'Case study · Argument practice'),
     ]
-    library = '<p class="section-intro">Older practice resources. Open the task your teacher assigns; these are separate from the current Sprint 4 workbook above.</p><div class="cards">'
+    library = '<p class="section-intro">Older practice resources. Open the task your teacher assigns; these are separate from the Sprint 4 workbook above.</p><div class="cards">'
     for title, description, url, tag in cards:
         assert (ROOT / url / 'index.html').is_file()
         library += f'<article class="card"><span class="tag">{esc(tag)}</span><h3>{esc(title)}</h3><p>{esc(description)}</p><a class="card-link" href="{url}">Open practice <span aria-hidden="true">↗</span><span class="sr-label"> — {esc(title)}</span></a></article>'
@@ -110,11 +128,12 @@ def build(config=None):
 <article class="card"><span class="tag">Paper 2 · Interpret, connect, synthesize</span><h3>Make the sources work together.</h3><ul><li>Interpret what a source supports and where it is limited.</li><li>Explain agreements or tensions across sources.</li><li>Combine source evidence and relevant knowledge into an argument organized by ideas.</li></ul><p>We start with a small source comparison and build toward sustained synthesis. A guided paragraph is practice, not a full-paper score.</p></article></div>
 <div class="notice"><strong>Your feedback loop:</strong> see the criteria → attempt the task → identify one important improvement → try a fresh question. Your teacher records achievement separately from the support you used. Follow each task’s AI and access conditions; independent assessments require your own reasoning.</div>'''
     add('assessment-guide', 'Know what strong work does', assessment)
-    route = '<p class="section-intro">A one-year SL pathway. Your teacher releases the detailed assignments as they are ready.</p>'
-    for label, title, detail in [('01–07','Build knowledge through cases','Mechanisms, data, networks, AI, media and the physical impacts of digital systems. Paper 1 and Paper 2 practice throughout.'),('08–10','Practise inquiry and test transfer','A practice inquiry followed by Paper 1 and Paper 2 diagnostics, feedback and repair.'),('11–13','Develop your own inquiry project','Protected research, analysis, production and permitted feedback time.'),('14–16','Demonstrate readiness','Fresh full papers, targeted repair and a focused final revision route.')]:
+    route = '<p class="section-intro">A one-year SL pathway. Dates follow the class calendar.</p>'
+    for label, title, detail in [('Sep–Jan','Build knowledge through cases','Mechanisms, data, networks and education. Paper 1 and Paper 2 practice throughout.'),('Jan–Mar','Develop your own inquiry project','18 inquiry classes, mixed in with the Education, Health and AI lessons. The final is due Fri 19 March.'),('Mar–Apr','Finish the course topics','Robots, then short lessons on culture, media, place, politics, access, and body and mind.'),('Apr–May','Get ready for the exams','Practice papers from 20 April, then repair and review. Paper 1 is Fri 14 May. Paper 2 is Mon 17 May. Your teacher will confirm both.')]:
         route += f'<div class="route-row"><span class="tag">{label}</span><div><h3>{title}</h3><p>{detail}</p></div></div>'
     add('course-route', 'The course pathway', route)
-    add('ia-workspace', 'Your inquiry project', '<p class="section-intro">Develop a focused inquiry that you own. Keep a research trail and explain your source and communication choices. Follow the current guidance and the checkpoints your teacher sets.</p><div class="notice">The revised IA workspace is being prepared. Your teacher will release its reviewed resources here. Use the class submission channel for current work.</div>')
+    add('ia-workspace', 'Your inquiry project', '<p class="section-intro">Develop a focused inquiry that you own. All the work is done in class.</p><div class="card"><h3>18 inquiry classes, 5 January to 19 March</h3><p>See what to finish in each class, which guide to use and what to show before you leave. Hand your work in through Classroom.</p>'
+        + (dated_link(opens['ia-workspace'], 'journey/#route/ia', 'Open the inquiry route') if 'ia-workspace' in opens else '<a class="card-link" href="journey/#route/ia">Open the inquiry route ↗</a>') + '</div>')
     for s in data['sprints']:
         if not flags[s['id']]:
             continue
@@ -124,9 +143,13 @@ def build(config=None):
             target = ROOT / url
             assert target.is_file() or (target / 'index.html').is_file(), 'Released workbook is missing'
         content = f'<p class="eyebrow">Sprint {s["number"]:02}</p><p class="section-intro">{esc(s["brief"])}</p><div class="card"><h3>What you will learn</h3><p>{esc(s["new_learning"])}</p><h3>What you will work toward</h3><p>{esc(s["product"])}</p>'
-        content += f'<a class="card-link" href="{esc(url)}">Open workbook ↗</a>' if url else '<p class="notice">Sprint overview. The new workbook and assessment are still being prepared; your teacher will provide the task when it is ready.</p>'
+        target, label = (url, 'Open workbook') if url else (f'journey/#s{s["number"]:02}', 'Open the route')
+        if s['id'] in opens:
+            content += dated_link(opens[s['id']], target, label)
+        else:
+            content += f'<a class="card-link" href="{esc(target)}">{label} ↗</a>'
         add(s['id'], f'Sprint {s["number"]:02} · {s["title"]}', content + '</div>')
-    page = '''<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="IB Digital Society SL — a focused course home for inquiry, evidence and independent thinking."><title>Digital Society SL · Learning Studio</title><link rel="stylesheet" href="course-home/home.css"></head><body><a class="skip" href="#start">Skip to course resources</a><header class="topbar"><div class="wrap"><span>Learning Studio</span><span>IBDS · Standard Level</span></div></header><main class="wrap"><section class="hero" aria-labelledby="course-title"><div><p class="eyebrow">Operation Get a 7</p><h1 id="course-title">Digital systems.<br>Human consequences.</h1><p class="intro">Understand how technology works. Test what the evidence supports. Explain what should happen next.</p><div style="display:flex;flex-wrap:wrap;gap:12px"><a class="button" href="journey/">Enter the Journey →</a><a class="button" href="#start">Find your next step ↓</a></div></div><img class="hero-graphic" src="course-home/inquiry.svg" alt="Trace the system, question the evidence, then defend a judgment." width="430" height="360"></section><nav class="course-nav" aria-label="Released course sections">'''
+    page = '''<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="IB Digital Society SL — a focused course home for inquiry, evidence and independent thinking."><title>Digital Society SL · Learning Studio</title><link rel="icon" href="journey/art/compass.svg"><link rel="stylesheet" href="course-home/home.css"><script type="module" src="course-home/opens.js"></script></head><body><a class="skip" href="#start">Skip to course resources</a><header class="topbar"><div class="wrap"><span>Learning Studio</span><span>IBDS · Standard Level</span></div></header><main class="wrap"><section class="hero" aria-labelledby="course-title"><div><p class="eyebrow">Operation Get a 7</p><h1 id="course-title">Digital systems.<br>Human consequences.</h1><p class="intro">Understand how technology works. Test what the evidence supports. Explain what should happen next.</p><div style="display:flex;flex-wrap:wrap;gap:12px"><a class="button" href="journey/">Enter the Journey →</a><a class="button" href="#start">Find your next step ↓</a></div></div><img class="hero-graphic" src="course-home/inquiry.svg" alt="Trace the system, question the evidence, then defend a judgment." width="430" height="360"></section><nav class="course-nav" aria-label="Released course sections">'''
     page += ''.join(nav) + '''</nav><section class="section" id="start" aria-labelledby="start-title"><p class="eyebrow">One task at a time</p><h2 id="start-title">Start with the task your teacher assigns.</h2><p class="section-intro">This page shows the resources currently released for the class. More sections will appear as the course progresses.</p><div class="start-grid"><article class="card"><span class="number">01</span><h3>Understand the target.</h3><p>Read the task and its criteria. Identify the knowledge and thinking you need to demonstrate.</p></article><article class="card"><span class="number">02</span><h3>Keep the evidence.</h3><p>Save source details, working notes and your decisions. Explain how you reached your answer.</p></article><article class="card"><span class="number">03</span><h3>Improve, then transfer.</h3><p>Act on feedback. Show the improvement on a different question or changed situation.</p></article></div></section>'''
     page += ''.join(sections)
     if not flags['practice-library'] and not any(flags[s['id']] for s in data['sprints']):
@@ -137,4 +160,5 @@ def build(config=None):
 if __name__ == '__main__':
     (ROOT / 'index.html').write_text(build())
     (ROOT / 'games/index.html').write_text(build_games())
-    print('Built DS home and games page from course-release.json')
+    build_data.write()  # So one show or hide reaches the Journey too.
+    print('Built DS home and games page and Journey data from course-release.json')

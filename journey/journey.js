@@ -1,4 +1,4 @@
-import {plan, finalIA, activeTerm, classDay, readSave, fresh, save, schedule, answer,
+import {plan, iaDays, finalIA, activeTerm, classDay, openFor, dayName, closedText, readSave, fresh, save, schedule, answer,
   dueChecks, finished, gameState, nextStop, SAVE_KEY} from './stops.js';
 import {readGames, career, enableRobots} from './progress.js';
 import {bank, lessons, prompts} from './practice.js';
@@ -21,13 +21,16 @@ const icons = {
   health:'M9 3h6v6h6v6h-6v6H9v-6H3V9h6Z',
   ai:'M6 6h12v12H6zM10 10h4v4h-4zM9 3v3m6-3v3m-6 12v3m6-3v3M3 9h3m-3 6h3m12-6h3m-3 6h3',
   robots:'M4 8h16v11H4zM12 8V4m-2 0h4M8 12v1m8-1v1m-7 3h6M2 12v4m20-4v4',
+  ia:'M5 3h10l4 4v14H5zM15 3v4h4M8 12h8m-8 4h5',
+  april:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18M3 12h18M12 3q-8 9 0 18m0-18q8 9 0 18',
   return:'M3 12a9 9 0 1 0 3-6L3 9M3 3v6h6m3-2v5l3 2',
   revision:'M5 22V3q4-2 8 0t8 0v11q-4 2-8 0t-8 0'
 };
 const icon = k => icons[k] ? `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${icons[k]}"/></svg>` : JKIcons.svg(k === 'exams' ? 'write' : k);
 const badge = type => JKIcons.badge(type.split(' ')[0].toLowerCase(),false);
 const portrait = id => `<img class="portrait" src="../shared/kit/characters/${id}.webp" width="52" height="52" alt="">`;
-const closed = `<span class="closed">${icon('lock')}Not open yet</span>`;
+// Every closed item says when it opens, or why it stays shut.
+const closed = item => `<span class="closed">${icon('lock')}${esc(closedText(item,today))}</span>`;
 const link = (hash, text, style='jk-btn jk-primary') => `<a class="${style}" href="#${hash}">${text}</a>`;
 const back = (key,title) => link(key,icon('left')+esc(title),'back');
 const stopLink = s => 'stop/'+s.id;
@@ -36,11 +39,15 @@ const byID = new Map(all.map(s => [s.id,s]));
 const revision = ['s14','s15','s16'].flatMap(k => routes[k].stops);
 const stopsOf = key => key === 'revision' ? revision : routes[key]?.stops || [];
 const open = key => key === 'revision' ? revision.some(s => !s.locked) : routes[key]?.open;
+const earliest = items => items.filter(i => i?.opens).sort((a,b) => a.opens.localeCompare(b.opens))[0];
+const gate = key => key === 'revision' ? earliest(revision) : routes[key];
+// A sprint's own date comes first, then the earliest date of a route it shares.
+const sprintGate = s => s.opens ? s : earliest(s.routes.map(k => routes[k])) || s;
 // A sprint shows as open on the map once any of its routes is open (AI opens before Robots).
 const live = s => s.open || s.routes.some(open);
-const routeLink = (k,label,css) => open(k) ? link('route/'+k,label+' '+icon('right'),css) : `<p>${heading(k)} ${closed}</p>`;
+const routeLink = (k,label,css) => open(k) ? link('route/'+k,label+' '+icon('right'),css) : `<p>${heading(k)} ${closed(gate(k))}</p>`;
 const available = key => stopsOf(key).filter(s => !s.locked);
-const heading = key => key === 'revision' ? 'Mocks and revision' : routes[key].title;
+const heading = key => key === 'revision' ? 'Exam practice' : routes[key].title;
 const roleOf = id => career(games).find(r => r.id === id);
 const dueFor = s => due.filter(x => x.stop === s);
 const done = s => finished(s,state,games,bank);
@@ -60,17 +67,18 @@ function persist() {
 }
 function refresh() {
   today = currentDate();
+  openFor(routes,course,today);
   current = activeTerm(today);
   games = readGames(storage);
   roles = career(games);
   due = dueChecks(all,state,bank,today);
-  next = nextStop(stopsOf(current?.key),state,games,bank,due);
+  next = nextStop(stopsOf(current?.key),state,games,bank,due,today);
   fallback = !next && routes.review.open && routes.review.stops.find(s => s.game && !s.locked && !done(s));
 }
 function navigation(key) {
   const items = [['term','This term','term'],['map','Course map','map'],['checks','Checks','check'],['career','My career','career']];
   $('#nav').innerHTML = items.map(([id,title,glyph]) => id === 'map' && !flags['course-route'] ?
-    '<span>Course map · Not open yet</span>' :
+    '<span>Course map · Closed</span>' :
     `<a href="#${id}" ${key === id ? 'aria-current="page"' : ''}>${icon(glyph)}${title}${id==='checks' && due.length ? '<b>'+due.length+'</b>':''}</a>`).join('');
   $('#teacher').href = 'connects.html' + (location.search.includes('today=') ? '?today='+today : '');
 }
@@ -82,18 +90,23 @@ function nextButton() {
   return link(target,`<span>Next stop<small>${esc(label)}</small></span>${icon('right')}`,'jk-btn jk-gold next');
 }
 function mapping(key) {
-  if (key === 'revision') return 'Sprints 14–16';
+  const shared = {april:'Sprints 6–7',ia:'Sprints 11–13',revision:'Sprints 14–16'}[key];
+  if (shared) return shared;
   const n = routes[key]?.sprint;
   return n ? 'Sprint '+pad(n) : '';
 }
 function hero() {
-  const upcoming = plan.find(t => t.start > today);
+  // Between units, the next thing can be an inquiry class (20 and 21 February).
+  const nextIA = iaDays.find(d => d > today);
+  let upcoming = plan.find(t => t.start > today);
+  if (!current && nextIA && upcoming && nextIA < upcoming.start) upcoming = {...plan.find(t => t.key === 'ia'), start:nextIA};
   const scene = current || upcoming || plan.at(-1);
   const label = current ? 'You are here' : upcoming ? 'Up next' : 'After the route';
   const title = current?.title || (upcoming ? upcoming.title : 'Course review');
-  const note = current ? scene.question : upcoming ? 'The next stop on your route starts '+fmt(upcoming.start)+'.' : 'Revisit your checks and use your game results to practise writing.';
+  const inquiry = current?.key === 'ia' && 'Class '+(iaDays.indexOf(today)+1)+' of 18 · '+(byID.get('ia-class-'+(iaDays.indexOf(today)+1))?.title.split(' · ')[1] || '');
+  const note = inquiry ? inquiry+'. '+scene.question : current ? scene.question : upcoming ? 'The next stop on your route starts '+fmt(upcoming.start)+'.' : 'Revisit your checks and use your game results to practise writing.';
   const locked = current && !open(current.key);
-  const sub = locked ? closed.replace('Not open yet', (mapping(scene.key) || 'Route')+' · Not open yet') : current && !next ? 'Route finished' : '';
+  const sub = locked ? closed(gate(current.key)) : current && !next ? 'Route finished' : '';
   return `<section class="hero ${scene.key}"><div class="hero-copy">
     <div class="eyeline">${icon('pin')}${label} <span>·</span> ${fmt(today)}</div>
     <h1>${title}</h1><p>${note}</p>
@@ -102,7 +115,7 @@ function hero() {
 }
 function timelineRow(t) {
   const here = current === t;
-  const status = !open(t.key) ? closed : `<small>${progress(t.key)}</small>${icon('chevron')}`;
+  const status = !open(t.key) ? closed(gate(t.key)) : `<small>${progress(t.key)}</small>${icon('chevron')}`;
   const content = `<span class="pin">${icon(t.key)}</span><span class="date">${t.dates}</span>
     <span class="topic">${t.title}
     ${mapping(t.key) ? '<small>'+mapping(t.key)+'</small>':''}</span>
@@ -112,10 +125,12 @@ function timelineRow(t) {
 }
 function iaCard() {
   const days = Math.round((Date.parse(finalIA)-Date.parse(today))/86400000);
-  return `<section class="jk-card ia"><div class="pair"><span class="jk-kicker">Alongside your route</span>${icon('revision')}</div>
-    <h2>Inquiry project <span>IA</span></h2><div class="pair"><strong>Final · 19 March</strong>
-    <small>${days>0 ? days+' days left' : days===0 ? 'Due today' : 'Date passed'}</small></div>
-    ${open('ia') ? link('route/ia','Open IA track '+icon('chevron'),'back') : closed}</section>`;
+  const coming = routes.ia.stops.find(s => s.day >= today);
+  return `<section class="jk-card ia-card"><div class="pair"><span class="jk-kicker">Alongside your route</span>${icon('revision')}</div>
+    <h2>Inquiry project <span>IA</span></h2><div class="pair"><strong>Final · ${dayName(finalIA)}</strong>
+    <small>${days>0 ? days+' days left' : days===0 ? 'Due today' : 'Hand-in day has passed'}</small></div>
+    ${coming ? '<p>'+(coming.day===today?'Today':'Next class · '+dayName(coming.day))+'<br>'+esc(coming.title)+'</p>' : ''}
+    ${open('ia') ? link('route/ia','Open the inquiry route '+icon('chevron'),'back') : closed(routes.ia)}</section>`;
 }
 function careerCard() {
   const earned = roles.filter(r => r.finished);
@@ -131,15 +146,15 @@ function termPage() {
     </section><aside class="stack">${iaCard()}${careerCard()}
     <section class="jk-card review-card"><div class="pair"><h2>Networks review</h2>${badge('Lab')}</div>
       <p>Revisit the labs, games and eight practice questions.</p>
-      <div class="actions">${open('review') ? link('route/review','Open review '+icon('right'),'back') : closed}
+      <div class="actions">${open('review') ? link('route/review','Open review '+icon('right'),'back') : closed(routes.review)}
       ${open('networks') ? link('route/networks','Lesson route','back') : ''}</div></section></aside></div>`;
 }
 const points = [[17,81],[29,70],[44,77],[62,73],[79,78],[90,61],[80,42],[62,46],[44,54],[27,47],[10,41],[22,21],[36,25],[51,17],[66,24],[83,12]];
 const labels = [['Foundations',22,92],['Content districts',65,90],['Practice inquiry',61,36],['Exam roads',36,40],['The IA mountain',19,10],['Exam roads',56,7],['Summit',91,22]];
 const trail = 'M170 486 Q195 429 290 420 T440 462 Q526 489 620 438 Q705 414 790 468 Q864 490 900 366 Q921 284 800 252 Q726 222 620 276 C555 310 508 329 440 324 S341 277 270 282 Q148 296 100 246 Q54 155 220 126 Q264 116 360 150 Q420 165 510 102 Q590 65 660 144 Q745 191 830 72';
 function mapPage() {
-  if (!flags['course-route']) return unavailable();
-  const caption = s => 'Sprint '+pad(s.number)+' · '+s.title+' · '+(live(s)?'Open':'Not open yet');
+  if (!flags['course-route']) return unavailable({closed:'The course map is closed'});
+  const caption = s => 'Sprint '+pad(s.number)+' · '+s.title+' · '+(live(s)?'Open':closedText(sprintGate(s),today));
   main.innerHTML = `<div class="titlebar"><h1>Course map</h1><small>16 sprints · Choose a pin to see the route</small></div>
     <div class="columns world"><div class="island">
     <img src="art/bellwater.webp" loading="lazy" width="1536" height="1024" alt="Bellwater, from the harbour to the summit">
@@ -148,7 +163,7 @@ function mapPage() {
     ${course.map((s,i)=>`<button class="node ${live(s)?'released':''}" style="left:${points[i][0]}%;top:${points[i][1]}%" aria-label="${esc(caption(s))}" data-pin="${s.number}">${pad(s.number)}${live(s)?'':icon('lock')}</button>`).join('')}
     </div><aside id="preview" class="jk-card" aria-live="polite"></aside></div>
     <h2 class="subhead">All sprints</h2><div class="catalogue">${course.map(s=>{
-      const label = '<b>'+pad(s.number)+'</b><span>'+esc(s.title)+'</span>'+(live(s)?icon('chevron'):closed);
+      const label = '<b>'+pad(s.number)+'</b><span>'+esc(s.title)+'</span>'+(live(s)?icon('chevron'):closed(sprintGate(s)));
       return live(s) ? link('s'+pad(s.number),label,'catalog-row') : '<div class="catalog-row">'+label+'</div>';
     }).join('')}</div>`;
   const pins = [...main.querySelectorAll('[data-pin]')];
@@ -157,31 +172,35 @@ function mapPage() {
     const s = course[n-1];
     pins.forEach(b => b.setAttribute('aria-pressed', Number(b.dataset.pin)===n));
     $('#preview').innerHTML = `<span class="jk-kicker">Sprint ${pad(n)} · ${s.id}</span><h2>${esc(s.title)}</h2><p>${esc(s.brief)}</p>
-      ${live(s) ? s.routes.map(k => routeLink(k,s.routes.length>1 ? heading(k) : 'Open sprint')).join('') : closed}`;
+      ${live(s) ? s.routes.map(k => routeLink(k,s.routes.length>1 ? heading(k) : 'Open sprint')).join('') : closed(sprintGate(s))}`;
   }
   pins.forEach(b => { b.onclick = () => preview(Number(b.dataset.pin)); b.onfocus = b.onclick; });
   preview(selectedMap);
 }
 function status(s) {
   const g = gameState(s,games);
-  if (s.locked) return closed;
+  if (s.locked) return closed(s);
   if (dueFor(s).length) return '<strong>Due again</strong>';
   if (done(s)) return icon('done')+(g?.finished ? 'Finished' : 'Done');
   if (g?.started) return 'Started';
-  if (s.coming) return 'Coming';
   return s === next ? 'Next '+icon('chevron') : icon('chevron');
 }
 function row(s) {
   const g = gameState(s,games);
-  const content = `${badge(s.type)}<span class="topic"><small>${s.type}${s.coming?' · Coming':''}</small>${esc(s.title)}
+  const content = `${badge(s.type)}<span class="topic"><small>${s.type}${s.route==='ia'&&s.day?' · '+dayName(s.day):''}</small>${esc(s.title)}
     ${!s.locked && g?.started && g.detail ? '<small>'+esc(g.detail)+'</small>' : ''}</span><span class="row-end">${status(s)}</span>`;
   return s.locked ? `<div class="stop">${content}</div>` : link(stopLink(s),content,'stop'+(s===next?' active':''));
 }
+function groupTitle(title,stops) {
+  const ready = stops.filter(s=>!s.locked);
+  return ready.length ? `${esc(title)} · ${ready.filter(done).length}/${ready.length}` :
+    esc(title.split(' · ')[0]+' · '+closedText(earliest(stops) || stops[0],today));
+}
 function routePage(key) {
-  if (!open(key)) return unavailable();
+  if (!open(key)) return unavailable(gate(key));
   const items = stopsOf(key);
   const groups = Object.groupBy(items,s => key==='revision' ? heading(s.route) : s.group || 'Route');
-  const focus = items.find(s => !s.locked && !done(s));
+  const focus = items.includes(next) ? next : items.find(s => !s.locked && !done(s));
   const n = routes[key]?.sprint;
   const here = current?.key === key;
   const summary = n ? course[n-1].brief : plan.find(t=>t.key===key)?.question;
@@ -192,7 +211,7 @@ function routePage(key) {
     <span class="jk-kicker">${here?'You are here · ':''}${mapping(key) || 'Bellwater'}${n?' · '+course[n-1].id:''}</span>
     <h1>${esc(heading(key))}</h1><div class="meter"><progress value="${available(key).filter(done).length}" max="${available(key).length || 1}" aria-label="Route progress"></progress>${progress(key)}</div></div>
     ${Object.entries(groups).map(([title,stops]) => title==='Route'?stops.map(row).join('') :
-       `<details ${stops.includes(focus)||stops.some(s=>dueFor(s).length)?'open':''}><summary>${esc(title)} · ${stops.filter(s=>!s.locked&&done(s)).length}/${stops.filter(s=>!s.locked).length}</summary>${stops.map(row).join('')}</details>`).join('')}
+       `<details ${stops.includes(focus)||stops.some(s=>dueFor(s).length)?'open':''}><summary>${groupTitle(title,stops)}</summary>${stops.map(row).join('')}</details>`).join('')}
     </section><aside class="stack"><section class="jk-card guide"><div class="scenery ${key}"></div><div class="inset">
     <div class="mentor">${portrait('mags')}<span><b>Mags</b><small>Field mentor</small></span></div><h2>${esc(guide)}</h2>
     ${nextButton()}${!here&&!due.length?'<small>Next stop follows this term’s calendar.</small>':''}</div></section>
@@ -200,7 +219,7 @@ function routePage(key) {
     ${key==='review'&&open('networks') ? link('route/networks','Open Networks lessons','jk-btn jk-soft'):''}
     ${careerCard()}</aside></div>`;
 }
-function unavailable() { main.innerHTML = `<section class="jk-card reader"><h1>Not open yet</h1>${back('term','This term')}</section>`; }
+function unavailable(item) { main.innerHTML = `<section class="jk-card reader"><h1>${esc(item ? closedText(item,today) : 'Page not found')}</h1>${back('term','This term')}</section>`; }
 function go(to) {
   if (location.hash === '#'+to) render();
   else location.hash = to;
@@ -220,7 +239,7 @@ function bindMark(s) {
 }
 const crumb = s => back('route/'+s.route, heading(s.route));
 function stopPage(s) {
-  if (!s || s.locked) return unavailable();
+  if (!s || s.locked) return unavailable(s);
   if (s.quiz) return quizPage(s);
   if (s.writing) return writePage(s);
   const g = gameState(s,games);
@@ -228,7 +247,7 @@ function stopPage(s) {
   const action = {Watch:'Watch on YouTube',Lab:'Open lab',Game:'Play game',Check:'Open lesson Form',Case:'Open case',Learn:'Open resource',Write:'Open practice','Show it':'Open assignment'}[s.type];
   const lesson = s.lesson ? lessons[s.lesson].map(([title,text])=>`<section><h2>${title}</h2><p>${text}</p></section>`).join('') : '';
   main.innerHTML = `<div class="reader">${crumb(s)}<article class="jk-panel"><div class="pair">${JKIcons.badge(s.type.split(' ')[0].toLowerCase(),true)}<span class="row-end">${status(s)}</span></div>
-    <h1>${esc(s.title)}</h1>${lesson}${s.note?'<p>'+esc(s.note)+'</p>':''}
+    <h1>${esc(s.title)}</h1>${lesson}${s.note?s.note.split('\n').map(line=>'<p>'+esc(line)+'</p>').join(''):''}
     ${g?.detail?'<p class="jk-ican">'+esc(g.detail)+'</p>':''}
     ${live ? `<div class="actions"><a class="jk-btn jk-primary" href="${esc(s.href)}" target="_blank" rel="noopener noreferrer">${s.pdf?'Open workbook':action}${icon('external')}</a>
     ${s.pdf?`<a href="${esc(s.pdf)}" target="_blank" rel="noopener noreferrer">Print PDF</a>`:''}</div>
@@ -258,7 +277,7 @@ function checksPage() {
       const count = bank[s.quiz].filter(q => state.cards[q.id]).length;
       const label = n ? n+' due' : count ? 'Practise' : 'Start';
       const text = `${badge('Check')}<span class="topic">${quizNames[s.quiz]}<small>${count} of 8 tried</small>
-      ${!s.locked && dates.length ? '<small>Review · '+dates.map(fmt).join(' · ')+'</small>':''}</span><span class="row-end">${s.locked ? closed : label+icon('chevron')}</span>`;
+      ${!s.locked && dates.length ? '<small>Review · '+dates.map(fmt).join(' · ')+'</small>':''}</span><span class="row-end">${s.locked ? closed(s) : label+icon('chevron')}</span>`;
       return s.locked ? '<div class="stop">'+text+'</div>' : link(stopLink(s),text,'stop'+(n?' active':''));
     }).join('')}</section>`;
 }
@@ -394,7 +413,7 @@ function careerPage() {
       return `<article class="role">${portrait(r.portrait)}<div><div class="pair"><h3>${r.title}</h3><small>${status}</small></div>
         ${r.line?'<blockquote>“'+esc(r.line)+'”</blockquote>':'<p>'+r.goal+'</p>'}
         ${r.detail?'<small>'+esc(r.detail)+'</small>':''}
-        ${target?link(stopLink(target),r.finished?'Revisit':'Open stop','back'):closed}</div></article>`;
+        ${target?link(stopLink(target),r.finished?'Revisit':'Open stop','back'):closed(earliest(all.filter(s=>s.game===r.id)))}</div></article>`;
     }).join('')}</section><aside class="stack"><div class="jk-card"><div id="crew" class="scenery"></div>
     <h2>Your field notes</h2><p>These lines come from game saves in this browser. They describe a simulation. Use real sources for claims about the world.</p>
     <p class="fine">Only Google Forms holds your hand-in. City logs marked as sent are your own confirmations.</p></div>
@@ -423,8 +442,8 @@ function render() {
   else if (key==='stop') stopPage(stop);
   else if (/^s\d\d$/.test(key)) {
     const s = course[Number(key.slice(1))-1];
-    if (!s || !live(s)) unavailable();
-    else if (s.routes.length===1) routePage(key);
+    if (!s || !live(s)) unavailable(s && sprintGate(s));
+    else if (s.routes.length===1) routePage(s.routes[0]);
     else main.innerHTML = `<section class="reader jk-panel">${back('map','Course map')}<h1>${esc(s.title)}</h1>${s.routes.map(k=>routeLink(k,heading(k),'stop')).join('')}</section>`;
   } else termPage();
   document.title = ($('h1')?.textContent || 'This term')+' · Digital Society';

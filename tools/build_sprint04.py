@@ -47,7 +47,8 @@ def build(data=None):
         page.append(f'<section class="section" id="{esc(block["id"])}" aria-labelledby="{esc(block["id"])}-title"><h2 id="{esc(block["id"])}-title">{esc(block["title"])}</h2>')
         shown = [lesson for lesson in data['lessons'] if lesson['block'] == block['id'] and lesson['visible']]
         if not shown:
-            page.append('<p>Education · coming next week</p>' if block['id'] == 'education' else '<p>Lessons: coming soon</p>')
+            page.append('<p>Education starts on Mon 11 January. Find each stop in <a href="../../journey/">the Journey</a>.</p>' if block['id'] == 'education' else
+                        '<p>These lessons were taught in class. Practise with <a href="../../simulations/floor-shift/">Floor Shift</a> or <a href="../../simulations/cpu-bench/">CPU Bench</a>.</p>')
         page.append('<div class="cards">')
         for lesson in shown:
             title = (f'L{lesson["number"]} · ' if lesson['number'] else '') + lesson['title']
@@ -68,7 +69,7 @@ def build(data=None):
             page.append('</p><p><b>Hand in:</b> ')
             page.append(f'<a href="{esc(lesson["student_url"])}">Open the hand-in Form</a>' if lesson['student_url'] else 'Your teacher will post the hand-in in Classroom')
             page.append('</p><p><b>Practise:</b> ')
-            page.append(' · '.join(f'<a href="{esc(game["url"])}">{esc(game["title"])}</a>' for game in lesson['games']) or 'Coming soon')
+            page.append(' · '.join(f'<a href="{esc(game["url"])}">{esc(game["title"])}</a>' for game in lesson['games']) or 'Use the questions in your workbook.')
             page.append('</p>')
             if lesson['note']:
                 page.append(f'<p>{esc(lesson["note"])}</p>')

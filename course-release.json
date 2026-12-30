@@ -1,6 +1,6 @@
 {
   "course_id": "IBDS",
-  "note": "Visibility controls course-home navigation, not access security. Existing URLs and public repository history remain accessible. New sprint packages must pass review before workbook URLs are added.",
+  "note": "Visibility controls course-home navigation, not access security. Existing URLs and public repository history remain accessible. New sprint packages must pass review before workbook URLs are added. \"opens\" (YYYY-MM-DD) opens a visible item on that school day, in the browser, with no rebuild. \"closed\" is the short reason students see on an item that stays shut.",
   "sections": [
     {
       "id": "practice-library",
@@ -20,12 +20,14 @@
     {
       "id": "ia-workspace",
       "title": "Inquiry project workspace",
-      "visible": false
+      "visible": true,
+      "opens": "2027-01-05"
     },
     {
       "id": "ibds-26-s01",
       "title": "Sprint 01 \u00b7 Mechanisms, evidence and power",
-      "visible": false
+      "visible": false,
+      "closed": "Taught in September"
     },
     {
       "id": "ibds-26-s02",
@@ -45,62 +47,74 @@
     {
       "id": "ibds-26-s05",
       "title": "Sprint 05 \u00b7 AI, robots and human oversight",
-      "visible": false
+      "visible": false,
+      "closed": "In the Journey: AI and Robots"
     },
     {
       "id": "ibds-26-s06",
       "title": "Sprint 06 \u00b7 Media, culture and political participation",
-      "visible": false
+      "visible": true,
+      "opens": "2027-04-06"
     },
     {
       "id": "ibds-26-s07",
       "title": "Sprint 07 \u00b7 Infrastructure, environment and inequality",
-      "visible": false
+      "visible": true,
+      "opens": "2027-04-08"
     },
     {
       "id": "ibds-26-s08",
       "title": "Sprint 08 \u00b7 Practice inquiry and evidence communication",
-      "visible": false
+      "visible": false,
+      "closed": "Replaced by your inquiry classes"
     },
     {
       "id": "ibds-26-s09",
       "title": "Sprint 09 \u00b7 Cumulative repair and Paper 1 diagnostic",
-      "visible": false
+      "visible": false,
+      "closed": "Replaced by Paper 1 practice in class"
     },
     {
       "id": "ibds-26-s10",
       "title": "Sprint 10 \u00b7 Unfamiliar sources and Paper 2 diagnostic",
-      "visible": false
+      "visible": false,
+      "closed": "Replaced by Paper 2 practice in class"
     },
     {
       "id": "ibds-26-s11",
       "title": "Sprint 11 \u00b7 IA inquiry and research",
-      "visible": false
+      "visible": false,
+      "closed": "In the Journey: Inquiry project"
     },
     {
       "id": "ibds-26-s12",
       "title": "Sprint 12 \u00b7 IA analysis and production",
-      "visible": false
+      "visible": false,
+      "closed": "In the Journey: Inquiry project"
     },
     {
       "id": "ibds-26-s13",
       "title": "Sprint 13 \u00b7 IA completion and exam transfer",
-      "visible": false
+      "visible": false,
+      "closed": "In the Journey: Inquiry project"
     },
     {
       "id": "ibds-26-s14",
-      "title": "Sprint 14 \u00b7 Paper 1 performance and Mock B",
-      "visible": false
+      "title": "Sprint 14 \u00b7 Paper 1 practice",
+      "visible": true,
+      "opens": "2027-04-20"
     },
     {
       "id": "ibds-26-s15",
-      "title": "Sprint 15 \u00b7 Paper 2 performance and Mock B",
-      "visible": false
+      "title": "Sprint 15 \u00b7 Paper 2 practice",
+      "visible": true,
+      "opens": "2027-04-22"
     },
     {
       "id": "ibds-26-s16",
       "title": "Sprint 16 \u00b7 Readiness and targeted final repair",
-      "visible": false
+      "visible": true,
+      "opens": "2027-04-26"
     }
   ],
   "games": [
@@ -205,6 +219,18 @@
       "id": "journey-robots",
       "title": "Journey \u00b7 Robots 3.7 route",
       "visible": true
+    },
+    {
+      "id": "sim-hospital-tech",
+      "title": "Journey \u00b7 Hospital simulation and Health questions",
+      "visible": true,
+      "opens": "2027-04-14"
+    },
+    {
+      "id": "journey-april",
+      "title": "Journey \u00b7 Short lessons route",
+      "visible": true,
+      "opens": "2027-04-06"
     }
   ]
 }

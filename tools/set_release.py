@@ -1,14 +1,19 @@
-"""Persist one teacher-selected visibility change; strict inputs, no arbitrary paths."""
+"""Persist one teacher-selected visibility change; strict inputs, no arbitrary paths.
+
+"show" means now, so it also clears an "opens" date. "hide" wins over any date.
+"""
 from pathlib import Path
 import json
 import sys
 
 def update(config, section, visibility):
     assert visibility in ('show', 'hide'), 'Choose show or hide'
-    # A course section or a single game (games list): both use the same show/hide switch.
-    matches = [s for s in config['sections'] + config.get('games', []) if s['id'] == section]
+    # A course section, a single game or a Journey route: all use the same show/hide switch.
+    matches = [s for s in config['sections'] + config.get('games', []) + config.get('journey', []) if s['id'] == section]
     assert len(matches) == 1, 'Unknown section'
     matches[0]['visible'] = visibility == 'show'
+    if visibility == 'show':
+        matches[0].pop('opens', None)
     return config
 
 if __name__ == '__main__':

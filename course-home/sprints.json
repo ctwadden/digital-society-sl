@@ -11,7 +11,7 @@
       "chapter_reading": "1.0\u20131.6 pp. 2\u201326; 2.0\u20132.7 pp. 28\u201352; 3.0\u20133.1 pp. 54\u201380; 3.2 pp. 81\u201391; 4.6 pp. 267\u2013284; 4.7 pp. 285\u2013298",
       "assessment_id": "ibds-26-s01-bundle",
       "workbook_url": null,
-      "release_status": "Overview only; new workbook in production"
+      "release_status": "Taught in September; overview only"
     },
     {
       "id": "ibds-26-s02",
@@ -61,31 +61,31 @@
       "chapter_reading": "3.6 pp. 146\u2013165; 3.7 pp. 166\u2013190; 4.2 pp. 213\u2013227; 4.4 pp. 245\u2013257; 7.1\u20137.2 pp. 380\u2013400",
       "assessment_id": "ibds-26-s05-bundle",
       "workbook_url": null,
-      "release_status": "Overview only; new workbook in production"
+      "release_status": "Taught through the AI and Robots routes in the Journey"
     },
     {
       "id": "ibds-26-s06",
       "number": 6,
       "title": "Media, culture and political participation",
       "brief": "Who should decide what remains visible on a platform?",
-      "new_learning": "Media forms/convergence, immersive media, source authenticity, policy enforcement and synthesis by theme.",
-      "product": "Moderation simulation, theme-based synthesis and changed-context policy analysis.",
+      "new_learning": "Kinds of media and what they can do, AR and VR, deepfakes, culture online, and election ads and rules.",
+      "product": "One 4-mark answer from each class: who makes culture, what you can trust, and who paid for a political post.",
       "chapter_reading": "3.5 pp. 127\u2013145; 4.1 pp. 195\u2013212; 4.5 pp. 258\u2013266; 4.6 pp. 267\u2013284; 2.0\u20132.7 pp. 28\u201352; 7.1\u20137.2 pp. 380\u2013400",
       "assessment_id": "ibds-26-s06-bundle",
       "workbook_url": null,
-      "release_status": "Overview only; new workbook in production"
+      "release_status": "Overview only; taught from class materials"
     },
     {
       "id": "ibds-26-s07",
       "number": 7,
       "title": "Infrastructure, environment and inequality",
-      "brief": "Under what conditions should a community support a new digital infrastructure project?",
-      "new_learning": "Energy/resource estimates, uncertainty, lifecycle impacts, geography, unequal access and scale.",
-      "product": "Transparent estimate, source synthesis and independent infrastructure recommendation.",
+      "brief": "When should a community say yes to a big new technology project?",
+      "new_learning": "How GPS and flood maps work, who gets left out when services move online, what happens to old devices, and farming with sensors.",
+      "product": "One 4-mark answer from each class: maps, access and who makes the rules.",
       "chapter_reading": "3.3 pp. 92\u2013105; 3.4 pp. 106\u2013126; 4.2 pp. 213\u2013227; 4.3 pp. 228\u2013244; 4.7 pp. 285\u2013298; 7.1\u20137.2 pp. 380\u2013400",
       "assessment_id": "ibds-26-s07-bundle",
       "workbook_url": null,
-      "release_status": "Overview only; new workbook in production"
+      "release_status": "Overview only; taught from class materials"
     },
     {
       "id": "ibds-26-s08",
@@ -97,7 +97,7 @@
       "chapter_reading": "1.0\u20131.6 pp. 2\u201326; 4.5 pp. 258\u2013266; 8.1\u20138.5 pp. 421\u2013447; 7.1\u20137.2 pp. 380\u2013400",
       "assessment_id": "ibds-26-s08-bundle",
       "workbook_url": null,
-      "release_status": "Overview only; new workbook in production"
+      "release_status": "Not used in 2026-27: replaced by the inquiry classes"
     },
     {
       "id": "ibds-26-s09",
@@ -109,7 +109,7 @@
       "chapter_reading": "3.0\u20133.1 pp. 54\u201380; 3.2 pp. 81\u201391; 3.3 pp. 92\u2013105; 3.4 pp. 106\u2013126; 3.5 pp. 127\u2013145; 3.6 pp. 146\u2013165; 3.7 pp. 166\u2013190; 7.1\u20137.2 pp. 380\u2013400",
       "assessment_id": "ibds-26-s09-bundle",
       "workbook_url": null,
-      "release_status": "Overview only; new workbook in production"
+      "release_status": "Not used in 2026-27: replaced by Paper 1 practice in class"
     },
     {
       "id": "ibds-26-s10",
@@ -121,7 +121,7 @@
       "chapter_reading": "7.1\u20137.2 pp. 380\u2013400; 4.1 pp. 195\u2013212; 4.2 pp. 213\u2013227; 4.3 pp. 228\u2013244; 4.4 pp. 245\u2013257; 4.5 pp. 258\u2013266; 4.6 pp. 267\u2013284; 4.7 pp. 285\u2013298",
       "assessment_id": "ibds-26-s10-bundle",
       "workbook_url": null,
-      "release_status": "Overview only; new workbook in production"
+      "release_status": "Not used in 2026-27: replaced by Paper 2 practice in class"
     },
     {
       "id": "ibds-26-s11",
@@ -133,7 +133,7 @@
       "chapter_reading": "8.1\u20138.5 pp. 421\u2013447",
       "assessment_id": "ibds-26-s11-bundle",
       "workbook_url": null,
-      "release_status": "Overview only; new workbook in production"
+      "release_status": "Taught through the Inquiry project route in the Journey"
     },
     {
       "id": "ibds-26-s12",
@@ -145,7 +145,7 @@
       "chapter_reading": "8.1\u20138.5 pp. 421\u2013447",
       "assessment_id": "ibds-26-s12-bundle",
       "workbook_url": null,
-      "release_status": "Overview only; new workbook in production"
+      "release_status": "Taught through the Inquiry project route in the Journey"
     },
     {
       "id": "ibds-26-s13",
@@ -157,43 +157,43 @@
       "chapter_reading": "8.1\u20138.5 pp. 421\u2013447; 7.1\u20137.2 pp. 380\u2013400",
       "assessment_id": "ibds-26-s13-bundle",
       "workbook_url": null,
-      "release_status": "Overview only; new workbook in production"
+      "release_status": "Taught through the Inquiry project route in the Journey"
     },
     {
       "id": "ibds-26-s14",
       "number": 14,
-      "title": "Paper 1 performance and Mock B",
-      "brief": "Can you explain, apply and evaluate within the structure and time of Paper 1?",
-      "new_learning": "Question selection, command terms, concise technical explanation and sustained evaluation under exam conditions.",
-      "product": "One complete Paper 1 Mock A and a short parallel repair, with sampled reasoning defence.",
+      "title": "Paper 1 practice",
+      "brief": "Can you answer all three parts of a Paper 1 question in the time you get?",
+      "new_learning": "How to choose your questions, what each command term asks for, how to explain a system in a few clear sentences, and how to reach a judgement in time.",
+      "product": "Practice Paper 1 in two parts, on 20 and 21 April. A second one follows on 3 and 4 May. Repair one answer after each.",
       "chapter_reading": "7.1\u20137.2 pp. 380\u2013400",
       "assessment_id": "ibds-26-s14-bundle",
       "workbook_url": null,
-      "release_status": "Overview only; new workbook in production"
+      "release_status": "Overview only; taught from class materials"
     },
     {
       "id": "ibds-26-s15",
       "number": 15,
-      "title": "Paper 2 performance and Mock B",
-      "brief": "Can you integrate sources into one argument under timed conditions?",
-      "new_learning": "Source relationships, purpose/method limits, thematic organization and precise use of own knowledge.",
-      "product": "One complete Paper 2 Mock A; April 20 is rehearsal, not a second mock.",
+      "title": "Paper 2 practice",
+      "brief": "Can you use all four sources in one answer before time runs out?",
+      "new_learning": "How sources agree or disagree, what each one can’t show, how to group your points by theme, and where your own knowledge fits.",
+      "product": "Practice Paper 2 in two parts, on 22 and 23 April. A second one follows on 5 and 6 May. Repair one answer after each.",
       "chapter_reading": "7.1\u20137.2 pp. 380\u2013400",
       "assessment_id": "ibds-26-s15-bundle",
       "workbook_url": null,
-      "release_status": "Overview only; new workbook in production"
+      "release_status": "Overview only; taught from class materials"
     },
     {
       "id": "ibds-26-s16",
       "number": 16,
       "title": "Readiness and targeted final repair",
-      "brief": "Is independent performance reliable across fresh papers?",
-      "new_learning": "Independent repair, self-monitoring and focused final revision.",
-      "product": "Parallel repair samples and a justified final study plan.",
+      "brief": "Can you do it on your own, with a question you have never seen?",
+      "new_learning": "How to fix your own answers, check your own work and choose what to review in class.",
+      "product": "One repaired answer, your finished case pages and a timed plan for exam day.",
       "chapter_reading": "7.1\u20137.2 pp. 380\u2013400",
       "assessment_id": "ibds-26-s16-bundle",
       "workbook_url": null,
-      "release_status": "Overview only; new workbook in production"
+      "release_status": "Overview only; taught from class materials"
     }
   ]
 }

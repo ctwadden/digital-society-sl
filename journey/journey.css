@@ -85,11 +85,11 @@ main>.back,.reader>.back { margin: -10px 0 10px }
 .row-end svg { width:17px; height:17px }
 a.term-row:hover,a.stop:hover,a.catalog-row:hover { background:var(--jk-teal-soft) }
 .timeline+.fine { margin:8px 26px }
-.ia { background:var(--jk-teal-soft); border-color:#b4cebc }
-.ia h2 { margin:6px 0 13px }
-.ia h2 span { font:800 13px var(--jk-sans); vertical-align:middle; padding:3px 6px; color:var(--leaf); border:1px solid #8fb29d; border-radius:6px }
-.ia .closed { margin-top:13px }
-.ia strong,.career-card strong { color:var(--ink); font-size:15px }
+.ia-card { background:var(--jk-teal-soft); border-color:#b4cebc }
+.ia-card h2 { margin:6px 0 13px }
+.ia-card h2 span { font:800 13px var(--jk-sans); vertical-align:middle; padding:3px 6px; color:var(--leaf); border:1px solid #8fb29d; border-radius:6px }
+.ia-card .closed { margin-top:13px }
+.ia-card strong,.career-card strong { color:var(--ink); font-size:15px }
 .career-card { display:block; color:var(--ink) }
 .career-card:hover { border-color:var(--leaf) }
 .career-card small { margin-top:3px }
@@ -176,6 +176,7 @@ thead { background:var(--jk-ivory) }
 td { color:var(--muted) }
 td.on { color:var(--leaf); font-weight:700 }
 #switches td:last-child { width:30% }
+#dates th { white-space:nowrap }
 .teacher .jk-card { margin-bottom:15px }
 .teacher h2 { margin-bottom:10px }
 .teacher .titlebar { margin-top:28px }

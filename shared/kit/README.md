@@ -17,6 +17,7 @@ Live demo of every piece: `examples/kit-demo.html`.
 | `characters.html`, `characters/` | The cast: Mags, the technician and the Lantern Line clients, with portraits, look values and alt text (`characters.json`). |
 | `kit3d.js` | `window.JK3D` for Three.js r149: renderer setup, backdrop, lights, clay materials, rounded blocks, batched scenery, trees, ground base, clay figures, adaptive quality. |
 | `send.js` | `window.JKSend`: the **Send to my teacher** card. Opens the lab's Google Form pre-filled with the student's answers (same code as Lantern Line City), with a copy fallback until the Form is linked. Demo: `examples/send-demo.html`. |
+| `steps.js` | `window.JKSteps`: shows a long lab one part at a time, with a progress line and Back / Next. How to use it is at the top of the file. Used by Attack Route, MFA Door, Defence Layers and CPU Bench. |
 | `AUDIT.md` | What differed across the site before the kit, and why. |
 
 ## Adopt the kit in a lab (about 30 minutes)

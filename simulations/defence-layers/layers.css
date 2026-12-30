@@ -24,7 +24,6 @@
 @media (min-width: 1151px) {
   .layerStrip { gap: 4px; margin-top: 10px }
   .layerStrip > div { padding-block: 5px }
-  .reading section { margin-top: 15px; padding-top: 14px }
   #beforeSort .drop { min-height: 82px }
   #beforeSort .cards { margin-block: 11px }
 }

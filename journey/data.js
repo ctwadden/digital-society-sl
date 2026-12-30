@@ -10,6 +10,7 @@ globalThis.JOURNEY_DATA = {
       "product": "A school-entry face-matching analysis with a small source synthesis and independent changed-threshold response.",
       "new_learning": "Data versus information, inputs/process/outputs, thresholds, false matches and evidence versus assertion.",
       "open": false,
+      "closed": "Taught in September",
       "routes": [
         "s01"
       ]
@@ -59,6 +60,7 @@ globalThis.JOURNEY_DATA = {
       "product": "Classifier/robot simulation, source synthesis and a justified oversight recommendation.",
       "new_learning": "AI types and development, learning versus inference, neural-network models, sensor/action loops and oversight.",
       "open": false,
+      "closed": "In the Journey: AI and Robots",
       "routes": [
         "ai",
         "robots"
@@ -69,9 +71,10 @@ globalThis.JOURNEY_DATA = {
       "number": 6,
       "title": "Media, culture and political participation",
       "brief": "Who should decide what remains visible on a platform?",
-      "product": "Moderation simulation, theme-based synthesis and changed-context policy analysis.",
-      "new_learning": "Media forms/convergence, immersive media, source authenticity, policy enforcement and synthesis by theme.",
-      "open": false,
+      "product": "One 4-mark answer from each class: who makes culture, what you can trust, and who paid for a political post.",
+      "new_learning": "Kinds of media and what they can do, AR and VR, deepfakes, culture online, and election ads and rules.",
+      "open": true,
+      "opens": "2027-04-06",
       "routes": [
         "s06"
       ]
@@ -80,10 +83,11 @@ globalThis.JOURNEY_DATA = {
       "id": "ibds-26-s07",
       "number": 7,
       "title": "Infrastructure, environment and inequality",
-      "brief": "Under what conditions should a community support a new digital infrastructure project?",
-      "product": "Transparent estimate, source synthesis and independent infrastructure recommendation.",
-      "new_learning": "Energy/resource estimates, uncertainty, lifecycle impacts, geography, unequal access and scale.",
-      "open": false,
+      "brief": "When should a community say yes to a big new technology project?",
+      "product": "One 4-mark answer from each class: maps, access and who makes the rules.",
+      "new_learning": "How GPS and flood maps work, who gets left out when services move online, what happens to old devices, and farming with sensors.",
+      "open": true,
+      "opens": "2027-04-08",
       "routes": [
         "s07"
       ]
@@ -96,6 +100,7 @@ globalThis.JOURNEY_DATA = {
       "product": "A short inquiry proposal, contrasting-source synthesis and feasibility defence.",
       "new_learning": "Specific inquiry focus, case boundaries, source feasibility, balanced perspectives and visual evidence.",
       "open": false,
+      "closed": "Replaced by your inquiry classes",
       "routes": [
         "s08"
       ]
@@ -108,6 +113,7 @@ globalThis.JOURNEY_DATA = {
       "product": "One changed-case response, one theme synthesis and a defended parallel repair.",
       "new_learning": "Selecting the right mechanism and evidence across cases, diagnosing weak links and transferring after feedback.",
       "open": false,
+      "closed": "Replaced by Paper 1 practice in class",
       "routes": [
         "s09"
       ]
@@ -120,6 +126,7 @@ globalThis.JOURNEY_DATA = {
       "product": "Two complementary timed samples: source synthesis and changed-scenario analysis, followed by a short defence.",
       "new_learning": "Rapid mechanism selection, source conflict, health/human-knowledge contexts and timed argument organization.",
       "open": false,
+      "closed": "Replaced by Paper 2 practice in class",
       "routes": [
         "s10"
       ]
@@ -132,8 +139,9 @@ globalThis.JOURNEY_DATA = {
       "product": "IA research checkpoint within the single inquiry project; do not create a second assessed IA.",
       "new_learning": "Sustained individual research, essential-source selection, counter-evidence and a feasible analytical structure.",
       "open": false,
+      "closed": "In the Journey: Inquiry project",
       "routes": [
-        "s11"
+        "ia"
       ]
     },
     {
@@ -144,8 +152,9 @@ globalThis.JOURNEY_DATA = {
       "product": "The inquiry draft and process evidence; formative checkpoints belong to the same IA.",
       "new_learning": "Sustained causal analysis, implications, researched future developments and purposeful multimedia communication.",
       "open": false,
+      "closed": "In the Journey: Inquiry project",
       "routes": [
-        "s12"
+        "ia"
       ]
     },
     {
@@ -156,18 +165,20 @@ globalThis.JOURNEY_DATA = {
       "product": "Final inquiry submission package and authenticity record; one project, not three IA grades.",
       "new_learning": "Independent revision, final technical checks, authenticity and separating inquiry ownership from exam rehearsal.",
       "open": false,
+      "closed": "In the Journey: Inquiry project",
       "routes": [
-        "s13"
+        "ia"
       ]
     },
     {
       "id": "ibds-26-s14",
       "number": 14,
-      "title": "Paper 1 performance and Mock B",
-      "brief": "Can you explain, apply and evaluate within the structure and time of Paper 1?",
-      "product": "One complete Paper 1 Mock A and a short parallel repair, with sampled reasoning defence.",
-      "new_learning": "Question selection, command terms, concise technical explanation and sustained evaluation under exam conditions.",
-      "open": false,
+      "title": "Paper 1 practice",
+      "brief": "Can you answer all three parts of a Paper 1 question in the time you get?",
+      "product": "Practice Paper 1 in two parts, on 20 and 21 April. A second one follows on 3 and 4 May. Repair one answer after each.",
+      "new_learning": "How to choose your questions, what each command term asks for, how to explain a system in a few clear sentences, and how to reach a judgement in time.",
+      "open": true,
+      "opens": "2027-04-20",
       "routes": [
         "s14"
       ]
@@ -175,11 +186,12 @@ globalThis.JOURNEY_DATA = {
     {
       "id": "ibds-26-s15",
       "number": 15,
-      "title": "Paper 2 performance and Mock B",
-      "brief": "Can you integrate sources into one argument under timed conditions?",
-      "product": "One complete Paper 2 Mock A; April 20 is rehearsal, not a second mock.",
-      "new_learning": "Source relationships, purpose/method limits, thematic organization and precise use of own knowledge.",
-      "open": false,
+      "title": "Paper 2 practice",
+      "brief": "Can you use all four sources in one answer before time runs out?",
+      "product": "Practice Paper 2 in two parts, on 22 and 23 April. A second one follows on 5 and 6 May. Repair one answer after each.",
+      "new_learning": "How sources agree or disagree, what each one can’t show, how to group your points by theme, and where your own knowledge fits.",
+      "open": true,
+      "opens": "2027-04-22",
       "routes": [
         "s15"
       ]
@@ -188,10 +200,11 @@ globalThis.JOURNEY_DATA = {
       "id": "ibds-26-s16",
       "number": 16,
       "title": "Readiness and targeted final repair",
-      "brief": "Is independent performance reliable across fresh papers?",
-      "product": "Parallel repair samples and a justified final study plan.",
-      "new_learning": "Independent repair, self-monitoring and focused final revision.",
-      "open": false,
+      "brief": "Can you do it on your own, with a question you have never seen?",
+      "product": "One repaired answer, your finished case pages and a timed plan for exam day.",
+      "new_learning": "How to fix your own answers, check your own work and choose what to review in class.",
+      "open": true,
+      "opens": "2027-04-26",
       "routes": [
         "s16"
       ]
@@ -251,7 +264,8 @@ globalThis.JOURNEY_DATA = {
           "title": "L2 workbook",
           "note": "",
           "group": "L2 · Components of computing networks",
-          "locked": true
+          "locked": true,
+          "closed": "Taught in class"
         },
         {
           "id": "ibds-26-s04-d07-game-opening-shift",
@@ -781,7 +795,8 @@ globalThis.JOURNEY_DATA = {
           "title": "Hospital · Who feels it?",
           "note": "Run four quarters. Compare wait time and rural reach. Find someone who gains and someone who carries a new burden.",
           "game": "hospital-tech",
-          "locked": true
+          "opens": "2027-04-14",
+          "href": "../simulations/hospital-tech/"
         },
         {
           "id": "health-watch",
@@ -796,7 +811,7 @@ globalThis.JOURNEY_DATA = {
           "title": "Eight quick questions",
           "note": "",
           "quiz": "health",
-          "locked": true
+          "opens": "2027-04-14"
         },
         {
           "id": "health-write",
@@ -912,30 +927,381 @@ globalThis.JOURNEY_DATA = {
     "ia": {
       "title": "Inquiry project",
       "sprint": null,
-      "open": false,
+      "open": true,
       "stops": [
         {
-          "id": "ia-focus",
+          "id": "ia-rules",
           "type": "Learn",
-          "title": "Focus your question",
-          "note": "",
-          "locked": true
+          "title": "The project on one page",
+          "note": "You hand in two things.\nThe document has two sections, Inquiry focus and Sources, and 1,500 words at most.\nThe recorded presentation is 10 minutes at most.\nAll work is done in class. Ask for help at any stage. You never lose marks for asking.\nYou don’t need an interview. If you want one, your teacher must first say yes to the person and the questions. Adults at school only. Use their role, not their name. Never ask about health, money, marks or family.\nYou get advice on one complete draft of each part. The document had its advice in October. The presentation gets it after Mon 22 February. The next version you hand in is your final.\nThe work must be yours: AI must not write your question, document, script or conclusion. List any AI tool you use.",
+          "group": "Start here",
+          "opens": "2027-01-05"
         },
         {
-          "id": "ia-sources",
+          "id": "ia-class-1",
+          "type": "Learn",
+          "title": "Class 1 · Inquiry focus",
+          "note": "In class on Tue 5 January.\nFinish: your inquiry focus, up to about 300 words, with each connection explained.\nUse: your October feedback, guides 1 and 2, and sheet 7 from Classroom. The button below opens the 3Cs check, to test each connection.\nShow before you leave: your inquiry focus and its word count.",
+          "day": "2027-01-05",
+          "group": "Build your draft · Classes 1 to 12",
+          "opens": "2027-01-05",
+          "href": "../ia-inquiry-question-starter/#three-cs"
+        },
+        {
+          "id": "ia-class-2",
           "type": "Lab",
-          "title": "Check your three sources",
-          "note": "",
-          "locked": true
+          "title": "Class 2 · Three sources",
+          "note": "In class on Wed 6 January.\nFinish: the analysis and the justification for each of your three sources.\nUse: your October feedback and guide 2. The button below opens a source check. Skip the TED talk part.\nShow before you leave: one source with both halves about the same length.",
+          "day": "2027-01-06",
+          "group": "Build your draft · Classes 1 to 12",
+          "opens": "2027-01-05",
+          "href": "../lessons/source-power-criterion-b/#sources"
         },
         {
-          "id": "ia-final",
+          "id": "ia-class-3",
+          "type": "Learn",
+          "title": "Class 3 · Research for impacts and trends",
+          "note": "In class on Fri 8 January.\nFinish: your research, with at least two new sources.\nUse: guide 2, parts 3 and 4. Want to interview someone? Ask your teacher first.\nShow before you leave: one line: “This lets me say …, but not …”",
+          "day": "2027-01-08",
+          "group": "Build your draft · Classes 1 to 12",
+          "opens": "2027-01-05"
+        },
+        {
+          "id": "ia-class-4",
+          "type": "Write",
+          "title": "Class 4 · How it works, and impact 1",
+          "note": "In class on Thu 14 January.\nFinish: how your system works, and the start of impact 1.\nUse: guide 3, steps 1 and 2.\nShow before you leave: your five steps and the first three links of impact 1.",
+          "day": "2027-01-14",
+          "group": "Build your draft · Classes 1 to 12",
+          "opens": "2027-01-05"
+        },
+        {
+          "id": "ia-class-5",
+          "type": "Write",
+          "title": "Class 5 · Finish impact 1",
+          "note": "In class on Wed 20 January.\nFinish: all six links of impact 1.\nUse: guide 3, steps 2 and 3.\nShow before you leave: impact 1, with a source for every claim.",
+          "day": "2027-01-20",
+          "group": "Build your draft · Classes 1 to 12",
+          "opens": "2027-01-05"
+        },
+        {
+          "id": "ia-class-6",
+          "type": "Write",
+          "title": "Class 6 · Impact 2",
+          "note": "In class on Thu 4 February.\nFinish: most of impact 2.\nUse: guide 3, steps 2 and 3.\nShow before you leave: the first four links of impact 2.",
+          "day": "2027-02-04",
+          "group": "Build your draft · Classes 1 to 12",
+          "opens": "2027-01-05"
+        },
+        {
+          "id": "ia-class-7",
+          "type": "Write",
+          "title": "Class 7 · Impact 2, conclusion, introduction",
+          "note": "In class on Mon 8 February.\nFinish: impact 2, your conclusion and your introduction.\nUse: guide 3, steps 2 to 6.\nShow before you leave: your evidence sentence and your conclusion sentence, side by side.",
+          "day": "2027-02-08",
+          "group": "Build your draft · Classes 1 to 12",
+          "opens": "2027-01-05"
+        },
+        {
+          "id": "ia-class-8",
+          "type": "Learn",
+          "title": "Class 8 · Trends",
+          "note": "In class on Wed 10 February.\nFinish: your trends section.\nUse: guide 4.\nShow before you leave: your trend, its source and what it adds to your answer.",
+          "day": "2027-02-10",
+          "group": "Build your draft · Classes 1 to 12",
+          "opens": "2027-01-05"
+        },
+        {
+          "id": "ia-class-9",
           "type": "Show it",
-          "title": "IA final · 19 March",
-          "note": "Check that your sources support each claim. Follow your teacher’s hand-in instructions for the final project.",
-          "locked": true
+          "title": "Class 9 · Screens",
+          "note": "In class on Wed 17 February.\nFinish: about 7 of your 16 main screens.\nUse: guide 5, parts 2 and 3.\nShow before you leave: your finished screens, with a credit under each picture.",
+          "day": "2027-02-17",
+          "group": "Build your draft · Classes 1 to 12",
+          "opens": "2027-01-05"
+        },
+        {
+          "id": "ia-class-10",
+          "type": "Show it",
+          "title": "Class 10 · Screens, image log, references",
+          "note": "In class on Thu 18 February.\nFinish: about 12 screens in total, your image log and your list of references.\nUse: guide 5, parts 2 and 3, and guide 2, part 4.\nShow before you leave: one finished screen, and your list in A to Z order.",
+          "day": "2027-02-18",
+          "group": "Build your draft · Classes 1 to 12",
+          "opens": "2027-01-05"
+        },
+        {
+          "id": "ia-class-11",
+          "type": "Show it",
+          "title": "Class 11 · Timed read, self and peer check",
+          "note": "In class on Fri 19 February.\nFinish: your timed read, self-check and peer check. In the peer check, ask questions only. Don’t suggest words, sources or answers.\nUse: sheet 6 and guide 5, part 1.\nShow before you leave: your time, and your next job from sheet 6.",
+          "day": "2027-02-19",
+          "group": "Build your draft · Classes 1 to 12",
+          "opens": "2027-01-05"
+        },
+        {
+          "id": "ia-class-12",
+          "type": "Show it",
+          "title": "Class 12 · Hand in your draft",
+          "note": "In class on Mon 22 February.\nFinish: your last screens and fixes. Hand in the presentation draft at the end of class.\nUse: sheet 6.\nShow before you leave: “Turned in” on your screen.",
+          "day": "2027-02-22",
+          "group": "Build your draft · Classes 1 to 12",
+          "opens": "2027-01-05"
+        },
+        {
+          "id": "ia-class-13",
+          "type": "Learn",
+          "title": "Class 13 · Feedback back",
+          "note": "In class on Mon 1 March.\nFinish: your fix list and your first fix.\nUse: your feedback, and the guide for that part.\nShow before you leave: your fix list, in your own words.",
+          "day": "2027-03-01",
+          "group": "Improve and record · Classes 13 to 18",
+          "opens": "2027-01-05"
+        },
+        {
+          "id": "ia-class-14",
+          "type": "Write",
+          "title": "Class 14 · Second fix and last timed read",
+          "note": "In class on Thu 4 March.\nFinish: your second fix, your document and your last timed read.\nUse: guide 3, step 6, and guide 5, part 1.\nShow before you leave: your time. Aim for 9:00 to 9:45.",
+          "day": "2027-03-04",
+          "group": "Improve and record · Classes 13 to 18",
+          "opens": "2027-01-05"
+        },
+        {
+          "id": "ia-class-15",
+          "type": "Show it",
+          "title": "Class 15 · Record",
+          "note": "In class on Tue 16 March.\nFinish: your first recording of every section.\nUse: guide 5, parts 4 and 5.\nShow before you leave: your clips, saved in two places.",
+          "day": "2027-03-16",
+          "group": "Improve and record · Classes 13 to 18",
+          "opens": "2027-01-05"
+        },
+        {
+          "id": "ia-class-16",
+          "type": "Show it",
+          "title": "Class 16 · Join your video, start captions",
+          "note": "In class on Wed 17 March.\nFinish: your joined video, and the start of your captions.\nUse: guide 5, parts 5 and 6.\nShow before you leave: one video, 10:00 or less.",
+          "day": "2027-03-17",
+          "group": "Improve and record · Classes 13 to 18",
+          "opens": "2027-01-05"
+        },
+        {
+          "id": "ia-class-17",
+          "type": "Show it",
+          "title": "Class 17 · Captions and file check",
+          "note": "In class on Thu 18 March.\nFinish: your captions, and a full play on a different device.\nUse: guide 5, parts 6 and 7.\nShow before you leave: your ticked final test.",
+          "day": "2027-03-18",
+          "group": "Improve and record · Classes 13 to 18",
+          "opens": "2027-01-05"
+        },
+        {
+          "id": "ia-class-18",
+          "type": "Show it",
+          "title": "Class 18 · Final hand-in",
+          "note": "In class on Fri 19 March.\nFinish: handing in your final document and video.\nUse: guide 1 and guide 5, part 7.\nShow before you leave: “Turned in” on your screen.",
+          "day": "2027-03-19",
+          "group": "Improve and record · Classes 13 to 18",
+          "opens": "2027-01-05"
         }
-      ]
+      ],
+      "opens": "2027-01-05"
+    },
+    "april": {
+      "title": "Short lessons",
+      "sprint": null,
+      "open": true,
+      "stops": [
+        {
+          "id": "april-1",
+          "type": "Learn",
+          "title": "Who makes culture now?",
+          "note": "In class on Tue 6 April. Your teacher shares the slides, the sheet and the Form in class. Were you away? Ask for the sheet, then try the practice stop below this one.",
+          "day": "2027-04-06",
+          "group": "Lesson 1 · Tue 6 Apr",
+          "opens": "2027-04-06"
+        },
+        {
+          "id": "april-1-practice",
+          "type": "Case",
+          "title": "Tidal bans AI-made music",
+          "note": "Read one news story. Who gains from the ban, and who might disagree? The full article may need a subscription; use the summary and questions if it does.",
+          "group": "Lesson 1 · Tue 6 Apr",
+          "opens": "2027-04-06",
+          "href": "../newsroom/#story-6"
+        },
+        {
+          "id": "april-2",
+          "type": "Learn",
+          "title": "Can you trust what you see?",
+          "note": "In class on Wed 7 April. Your teacher shares the slides, the sheet and the Form in class. Were you away? Ask for the sheet, then try the practice stop below this one.",
+          "day": "2027-04-07",
+          "group": "Lesson 2 · Wed 7 Apr",
+          "opens": "2027-04-07"
+        },
+        {
+          "id": "april-2-practice",
+          "type": "Game",
+          "title": "City Tour · Photo studio",
+          "note": "In City Tour, choose the Photo studio. Explain how a video reaches a viewer to light the lamp.",
+          "group": "Lesson 2 · Wed 7 Apr",
+          "opens": "2027-04-07",
+          "href": "../games/city-tour/"
+        },
+        {
+          "id": "april-3",
+          "type": "Learn",
+          "title": "Can a map decide where you live?",
+          "note": "In class on Thu 8 April. Your teacher shares the slides, the sheet and the Form in class. Were you away? Ask for the sheet, then try the practice stop below this one.",
+          "day": "2027-04-08",
+          "group": "Lesson 3 · Thu 8 Apr",
+          "opens": "2027-04-08"
+        },
+        {
+          "id": "april-3-practice",
+          "type": "Game",
+          "title": "City Tour · River station",
+          "note": "In City Tour, choose the River station. Explain how a flood warning reaches people.",
+          "group": "Lesson 3 · Thu 8 Apr",
+          "opens": "2027-04-08",
+          "href": "../games/city-tour/"
+        },
+        {
+          "id": "april-4",
+          "type": "Learn",
+          "title": "Who paid for the post that wants your vote?",
+          "note": "In class on Fri 9 April. Your teacher shares the slides, the sheet and the Form in class. Were you away? Ask for the sheet, then try the practice stop below this one.",
+          "day": "2027-04-09",
+          "group": "Lesson 4 · Fri 9 Apr",
+          "opens": "2027-04-09"
+        },
+        {
+          "id": "april-4-practice",
+          "type": "Game",
+          "title": "City Tour · Town hall",
+          "note": "In City Tour, choose the Town hall. Explain how one online vote gets counted. This is about how the system works, not who to support.",
+          "group": "Lesson 4 · Fri 9 Apr",
+          "opens": "2027-04-09",
+          "href": "../games/city-tour/"
+        },
+        {
+          "id": "april-5",
+          "type": "Learn",
+          "title": "Who gets left out when life goes online?",
+          "note": "In class on Mon 12 April. Your teacher shares the slides, the sheet and the Form in class. Were you away? Ask for the sheet, then try the practice stop below this one.",
+          "day": "2027-04-12",
+          "group": "Lesson 5 · Mon 12 Apr",
+          "opens": "2027-04-12"
+        },
+        {
+          "id": "april-5-practice",
+          "type": "Game",
+          "title": "Bellwater Gazette · The cash-free market",
+          "note": "In Bellwater Gazette, choose the cash-free market edition. Find who is left out, and which source shows it.",
+          "group": "Lesson 5 · Mon 12 Apr",
+          "opens": "2027-04-12",
+          "href": "../games/bellwater-gazette/"
+        },
+        {
+          "id": "april-6",
+          "type": "Learn",
+          "title": "Who controls tech that joins body and mind?",
+          "note": "In class on Tue 13 April. Your teacher shares the slides, the sheet and the Form in class. Were you away? Ask for the sheet, then try the practice stop below this one.",
+          "day": "2027-04-13",
+          "group": "Lesson 6 · Tue 13 Apr",
+          "opens": "2027-04-13"
+        },
+        {
+          "id": "april-6-practice",
+          "type": "Write",
+          "title": "Thread · Your watch is snitching",
+          "note": "In Thread, choose “Your watch is snitching” in Practice set. Plan one paragraph about who controls the data. Never use real health data.",
+          "group": "Lesson 6 · Tue 13 Apr",
+          "opens": "2027-04-13",
+          "href": "../thread/"
+        },
+        {
+          "id": "april-7",
+          "type": "Learn",
+          "title": "Who feels it? Run the year",
+          "note": "In class on Wed 14 April. Your teacher shares the slides, the sheet and the Form in class. Were you away? Ask for the sheet, then try the practice stop below this one.",
+          "day": "2027-04-14",
+          "group": "Hospital, class 1 · Wed 14 Apr",
+          "opens": "2027-04-14"
+        },
+        {
+          "id": "april-7-sim",
+          "type": "Game",
+          "title": "Hospital · Who feels it?",
+          "note": "Run four quarters. Compare wait time and rural reach. Find someone who gains and someone who carries a new burden. Bellwater is made up. Never enter real health data.",
+          "game": "hospital-tech",
+          "group": "Hospital, class 1 · Wed 14 Apr",
+          "opens": "2027-04-14",
+          "href": "../simulations/hospital-tech/"
+        },
+        {
+          "id": "april-8",
+          "type": "Learn",
+          "title": "Who feels it? Write the answer",
+          "note": "In class on Thu 15 April. Your teacher shares the slides, the sheet and the Form in class. Were you away? Ask for the sheet, then try the practice stop below this one.",
+          "day": "2027-04-15",
+          "group": "Hospital, class 2 · Thu 15 Apr",
+          "opens": "2027-04-15"
+        },
+        {
+          "id": "april-8-practice",
+          "type": "Write",
+          "title": "Lift · Repair one answer",
+          "note": "Choose one short-answer session. Find what loses marks, rewrite it, then compare.",
+          "group": "Hospital, class 2 · Thu 15 Apr",
+          "opens": "2027-04-15",
+          "href": "../lift/"
+        },
+        {
+          "id": "april-9",
+          "type": "Learn",
+          "title": "Who makes the rules when tech does harm?",
+          "note": "In class on Fri 16 April. Your teacher shares the slides, the sheet and the Form in class. Were you away? Ask for the sheet, then try the practice stop below this one.",
+          "day": "2027-04-16",
+          "group": "Lesson 7 · Fri 16 Apr",
+          "opens": "2027-04-16"
+        },
+        {
+          "id": "april-9-practice",
+          "type": "Case",
+          "title": "Google told to stop building a data centre",
+          "note": "Read one news story. Who could stop the work? What did they want to protect?",
+          "group": "Lesson 7 · Fri 16 Apr",
+          "opens": "2027-04-16",
+          "href": "../newsroom/#story-5"
+        },
+        {
+          "id": "april-10",
+          "type": "Learn",
+          "title": "Who decides what you get to see?",
+          "note": "In class on Mon 19 April. Your teacher shares the slides, the sheet and the Form in class. Were you away? Ask for the sheet, then try the practice stop below this one.",
+          "day": "2027-04-19",
+          "group": "Lesson 8 · Mon 19 Apr",
+          "opens": "2027-04-19"
+        },
+        {
+          "id": "april-10-practice",
+          "type": "Game",
+          "title": "City Tour · School",
+          "note": "In City Tour, choose the School. Explain how an app chooses the next question for a student.",
+          "group": "Lesson 8 · Mon 19 Apr",
+          "opens": "2027-04-19",
+          "href": "../games/city-tour/"
+        },
+        {
+          "id": "april-case-run",
+          "type": "Game",
+          "title": "Case Run",
+          "note": "Every short lesson ends in a 4-mark answer. Use two cases here to practise finding the second mark.",
+          "game": "case-run",
+          "group": "Writing practice",
+          "opens": "2027-04-06",
+          "href": "../games/case-run/"
+        }
+      ],
+      "opens": "2027-04-06"
     },
     "return": {
       "title": "Re-entry",
@@ -1028,7 +1394,8 @@ globalThis.JOURNEY_DATA = {
           "note": "A school-entry face-matching analysis with a small source synthesis and independent changed-threshold response. Explain one decision and point to the evidence that shaped it.",
           "locked": true
         }
-      ]
+      ],
+      "closed": "Taught in September"
     },
     "s02": {
       "title": "Age assurance and policy judgment",
@@ -1124,72 +1491,78 @@ globalThis.JOURNEY_DATA = {
     "s06": {
       "title": "Media, culture and political participation",
       "sprint": 6,
-      "open": false,
+      "open": true,
       "stops": [
         {
           "id": "s06-brief",
           "type": "Learn",
           "title": "Who should decide what remains visible on a platform?",
-          "note": "Media forms/convergence, immersive media, source authenticity, policy enforcement and synthesis by theme. Explain the idea using one example from class.",
-          "locked": true
+          "note": "Kinds of media and what they can do, AR and VR, deepfakes, culture online, and election ads and rules. Explain the idea using one example from class.",
+          "opens": "2027-04-06"
         },
         {
           "id": "s06-0",
           "type": "Lab",
           "title": "Seven lenses on participation",
           "note": "",
-          "locked": true
+          "opens": "2027-04-06",
+          "href": "../concepts-command-lab/"
         },
         {
           "id": "s06-story-6",
           "type": "Case",
           "title": "Tidal announces ban on AI-generated music; 27 million tracks will be deleted",
           "note": "Find one claim. Which person would challenge it, and what evidence would help?",
-          "locked": true
+          "opens": "2027-04-06",
+          "href": "../newsroom/#story-6"
         },
         {
           "id": "s06-show",
           "type": "Show it",
           "title": "Share your work in class",
-          "note": "Moderation simulation, theme-based synthesis and changed-context policy analysis. Explain one decision and point to the evidence that shaped it.",
-          "locked": true
+          "note": "One 4-mark answer from each class: who makes culture, what you can trust, and who paid for a political post. Explain one decision and point to the evidence that shaped it.",
+          "opens": "2027-04-06"
         }
-      ]
+      ],
+      "opens": "2027-04-06"
     },
     "s07": {
       "title": "Infrastructure, environment and inequality",
       "sprint": 7,
-      "open": false,
+      "open": true,
       "stops": [
         {
           "id": "s07-brief",
           "type": "Learn",
-          "title": "Under what conditions should a community support a new digital infrastructure project?",
-          "note": "Energy/resource estimates, uncertainty, lifecycle impacts, geography, unequal access and scale. Explain the idea using one example from class.",
-          "locked": true
+          "title": "When should a community say yes to a big new technology project?",
+          "note": "How GPS and flood maps work, who gets left out when services move online, what happens to old devices, and farming with sensors. Explain the idea using one example from class.",
+          "opens": "2027-04-08"
         },
         {
           "id": "s07-story-16",
           "type": "Case",
           "title": "EverWind Fuels selects Montreal’s Hypertec to build Cape Breton data centre",
           "note": "Find one claim. Which person would challenge it, and what evidence would help?",
-          "locked": true
+          "opens": "2027-04-08",
+          "href": "../newsroom/#story-16"
         },
         {
           "id": "s07-story-5",
           "type": "Case",
           "title": "Google told to cease building Belgian datacentre over lack of planning permit",
           "note": "Find one claim. Which person would challenge it, and what evidence would help?",
-          "locked": true
+          "opens": "2027-04-08",
+          "href": "../newsroom/#story-5"
         },
         {
           "id": "s07-show",
           "type": "Show it",
           "title": "Share your work in class",
-          "note": "Transparent estimate, source synthesis and independent infrastructure recommendation. Explain one decision and point to the evidence that shaped it.",
-          "locked": true
+          "note": "One 4-mark answer from each class: maps, access and who makes the rules. Explain one decision and point to the evidence that shaped it.",
+          "opens": "2027-04-08"
         }
-      ]
+      ],
+      "opens": "2027-04-08"
     },
     "s08": {
       "title": "Practice inquiry and evidence communication",
@@ -1217,7 +1590,8 @@ globalThis.JOURNEY_DATA = {
           "note": "A short inquiry proposal, contrasting-source synthesis and feasibility defence. Explain one decision and point to the evidence that shaped it.",
           "locked": true
         }
-      ]
+      ],
+      "closed": "Replaced by your inquiry classes"
     },
     "s09": {
       "title": "Cumulative repair and Paper 1 diagnostic",
@@ -1252,7 +1626,8 @@ globalThis.JOURNEY_DATA = {
           "note": "One changed-case response, one theme synthesis and a defended parallel repair. Explain one decision and point to the evidence that shaped it.",
           "locked": true
         }
-      ]
+      ],
+      "closed": "Replaced by Paper 1 practice in class"
     },
     "s10": {
       "title": "Unfamiliar sources and Paper 2 diagnostic",
@@ -1280,173 +1655,104 @@ globalThis.JOURNEY_DATA = {
           "note": "Two complementary timed samples: source synthesis and changed-scenario analysis, followed by a short defence. Explain one decision and point to the evidence that shaped it.",
           "locked": true
         }
-      ]
-    },
-    "s11": {
-      "title": "IA inquiry and research",
-      "sprint": 11,
-      "open": false,
-      "stops": [
-        {
-          "id": "s11-brief",
-          "type": "Learn",
-          "title": "What evidence can sustain your own focused inquiry?",
-          "note": "Sustained individual research, essential-source selection, counter-evidence and a feasible analytical structure. Explain the idea using one example from class.",
-          "locked": true
-        },
-        {
-          "id": "s11-0",
-          "type": "Learn",
-          "title": "IA inquiry question starter",
-          "note": "",
-          "locked": true
-        },
-        {
-          "id": "s11-1",
-          "type": "Lab",
-          "title": "Four lenses for three sources",
-          "note": "",
-          "locked": true
-        },
-        {
-          "id": "s11-show",
-          "type": "Show it",
-          "title": "Share your work in class",
-          "note": "IA research checkpoint within the single inquiry project; do not create a second assessed IA. Explain one decision and point to the evidence that shaped it.",
-          "locked": true
-        }
-      ]
-    },
-    "s12": {
-      "title": "IA analysis and production",
-      "sprint": 12,
-      "open": false,
-      "stops": [
-        {
-          "id": "s12-brief",
-          "type": "Learn",
-          "title": "How will your evidence support an analytical multimedia explanation?",
-          "note": "Sustained causal analysis, implications, researched future developments and purposeful multimedia communication. Explain the idea using one example from class.",
-          "locked": true
-        },
-        {
-          "id": "s12-show",
-          "type": "Show it",
-          "title": "Share your work in class",
-          "note": "The inquiry draft and process evidence; formative checkpoints belong to the same IA. Explain one decision and point to the evidence that shaped it.",
-          "locked": true
-        }
-      ]
-    },
-    "s13": {
-      "title": "IA completion and exam transfer",
-      "sprint": 13,
-      "open": false,
-      "stops": [
-        {
-          "id": "s13-brief",
-          "type": "Learn",
-          "title": "Can you finish an authentic inquiry and then return to unfamiliar exam reasoning?",
-          "note": "Independent revision, final technical checks, authenticity and separating inquiry ownership from exam rehearsal. Explain the idea using one example from class.",
-          "locked": true
-        },
-        {
-          "id": "s13-show",
-          "type": "Show it",
-          "title": "Share your work in class",
-          "note": "Final inquiry submission package and authenticity record; one project, not three IA grades. Explain one decision and point to the evidence that shaped it.",
-          "locked": true
-        }
-      ]
+      ],
+      "closed": "Replaced by Paper 2 practice in class"
     },
     "s14": {
-      "title": "Paper 1 performance and Mock B",
+      "title": "Paper 1 practice",
       "sprint": 14,
-      "open": false,
+      "open": true,
       "stops": [
         {
           "id": "s14-brief",
           "type": "Learn",
-          "title": "Can you explain, apply and evaluate within the structure and time of Paper 1?",
-          "note": "Question selection, command terms, concise technical explanation and sustained evaluation under exam conditions. Explain the idea using one example from class.",
-          "locked": true
+          "title": "Can you answer all three parts of a Paper 1 question in the time you get?",
+          "note": "How to choose your questions, what each command term asks for, how to explain a system in a few clear sentences, and how to reach a judgement in time. Explain the idea using one example from class.",
+          "opens": "2027-04-20"
         },
         {
           "id": "s14-0",
           "type": "Learn",
           "title": "Paragraph planner",
           "note": "",
-          "locked": true
+          "opens": "2027-04-20",
+          "href": "../paper1-planner.txt"
         },
         {
           "id": "s14-1",
           "type": "Write",
           "title": "Thread · Paper 1 part (c)",
           "note": "",
-          "locked": true
+          "opens": "2027-04-20",
+          "href": "../thread/"
         },
         {
           "id": "s14-show",
           "type": "Show it",
           "title": "Share your work in class",
-          "note": "One complete Paper 1 Mock A and a short parallel repair, with sampled reasoning defence. Explain one decision and point to the evidence that shaped it.",
-          "locked": true
+          "note": "Practice Paper 1 in two parts, on 20 and 21 April. A second one follows on 3 and 4 May. Repair one answer after each. Explain one decision and point to the evidence that shaped it.",
+          "opens": "2027-04-20"
         }
-      ]
+      ],
+      "opens": "2027-04-20"
     },
     "s15": {
-      "title": "Paper 2 performance and Mock B",
+      "title": "Paper 2 practice",
       "sprint": 15,
-      "open": false,
+      "open": true,
       "stops": [
         {
           "id": "s15-brief",
           "type": "Learn",
-          "title": "Can you integrate sources into one argument under timed conditions?",
-          "note": "Source relationships, purpose/method limits, thematic organization and precise use of own knowledge. Explain the idea using one example from class.",
-          "locked": true
+          "title": "Can you use all four sources in one answer before time runs out?",
+          "note": "How sources agree or disagree, what each one can’t show, how to group your points by theme, and where your own knowledge fits. Explain the idea using one example from class.",
+          "opens": "2027-04-22"
         },
         {
           "id": "s15-0",
           "type": "Write",
           "title": "Thread · Paper 2",
           "note": "",
-          "locked": true
+          "opens": "2027-04-22",
+          "href": "../thread/"
         },
         {
           "id": "s15-1",
           "type": "Write",
           "title": "Lift · Paper 2 and evidence",
           "note": "",
-          "locked": true
+          "opens": "2027-04-22",
+          "href": "../lift/"
         },
         {
           "id": "s15-show",
           "type": "Show it",
           "title": "Share your work in class",
-          "note": "One complete Paper 2 Mock A; April 20 is rehearsal, not a second mock. Explain one decision and point to the evidence that shaped it.",
-          "locked": true
+          "note": "Practice Paper 2 in two parts, on 22 and 23 April. A second one follows on 5 and 6 May. Repair one answer after each. Explain one decision and point to the evidence that shaped it.",
+          "opens": "2027-04-22"
         }
-      ]
+      ],
+      "opens": "2027-04-22"
     },
     "s16": {
       "title": "Readiness and targeted final repair",
       "sprint": 16,
-      "open": false,
+      "open": true,
       "stops": [
         {
           "id": "s16-brief",
           "type": "Learn",
-          "title": "Is independent performance reliable across fresh papers?",
-          "note": "Independent repair, self-monitoring and focused final revision. Explain the idea using one example from class.",
-          "locked": true
+          "title": "Can you do it on your own, with a question you have never seen?",
+          "note": "How to fix your own answers, check your own work and choose what to review in class. Explain the idea using one example from class.",
+          "opens": "2027-04-26"
         },
         {
           "id": "s16-0",
           "type": "Write",
           "title": "Repair one answer",
           "note": "",
-          "locked": true
+          "opens": "2027-04-26",
+          "href": "../lift/"
         },
         {
           "id": "s16-city-tour",
@@ -1454,7 +1760,8 @@ globalThis.JOURNEY_DATA = {
           "title": "City Tour",
           "note": "Bellwater has gone dark. Explain how each place's digital system works to light its lamp again. A review of every course topic, one stop at a time.",
           "game": "city-tour",
-          "locked": true
+          "opens": "2027-04-26",
+          "href": "../games/city-tour/"
         },
         {
           "id": "s16-case-run",
@@ -1462,7 +1769,8 @@ globalThis.JOURNEY_DATA = {
           "title": "Case Run",
           "note": "Ten short cases for Paper 1 short answers. Work out what the question wants, mark a sample answer, find the second mark, then write your own.",
           "game": "case-run",
-          "locked": true
+          "opens": "2027-04-26",
+          "href": "../games/case-run/"
         },
         {
           "id": "s16-bellwater-gazette",
@@ -1470,16 +1778,18 @@ globalThis.JOURNEY_DATA = {
           "title": "Bellwater Gazette",
           "note": "You are the editor of the town paper. Check four sources, sort the evidence by theme, then write the lead story and print it.",
           "game": "bellwater-gazette",
-          "locked": true
+          "opens": "2027-04-26",
+          "href": "../games/bellwater-gazette/"
         },
         {
           "id": "s16-show",
           "type": "Show it",
           "title": "Share your work in class",
-          "note": "Parallel repair samples and a justified final study plan. Explain one decision and point to the evidence that shaped it.",
-          "locked": true
+          "note": "One repaired answer, your finished case pages and a timed plan for exam day. Explain one decision and point to the evidence that shaped it.",
+          "opens": "2027-04-26"
         }
-      ]
+      ],
+      "opens": "2027-04-26"
     }
   },
   "forms": [
@@ -1499,7 +1809,7 @@ globalThis.JOURNEY_DATA = {
       "code": "hospital-tech",
       "title": "Hospital · Who feels it?",
       "status": "Live · prefill",
-      "switch": ""
+      "switch": "sim-hospital-tech"
     },
     {
       "code": "ai-lab",
@@ -1581,12 +1891,14 @@ globalThis.JOURNEY_DATA = {
     {
       "id": "ia-workspace",
       "title": "Inquiry project workspace",
-      "visible": false
+      "visible": true,
+      "opens": "2027-01-05"
     },
     {
       "id": "ibds-26-s01",
       "title": "Sprint 01 · Mechanisms, evidence and power",
-      "visible": false
+      "visible": false,
+      "closed": "Taught in September"
     },
     {
       "id": "ibds-26-s02",
@@ -1606,62 +1918,74 @@ globalThis.JOURNEY_DATA = {
     {
       "id": "ibds-26-s05",
       "title": "Sprint 05 · AI, robots and human oversight",
-      "visible": false
+      "visible": false,
+      "closed": "In the Journey: AI and Robots"
     },
     {
       "id": "ibds-26-s06",
       "title": "Sprint 06 · Media, culture and political participation",
-      "visible": false
+      "visible": true,
+      "opens": "2027-04-06"
     },
     {
       "id": "ibds-26-s07",
       "title": "Sprint 07 · Infrastructure, environment and inequality",
-      "visible": false
+      "visible": true,
+      "opens": "2027-04-08"
     },
     {
       "id": "ibds-26-s08",
       "title": "Sprint 08 · Practice inquiry and evidence communication",
-      "visible": false
+      "visible": false,
+      "closed": "Replaced by your inquiry classes"
     },
     {
       "id": "ibds-26-s09",
       "title": "Sprint 09 · Cumulative repair and Paper 1 diagnostic",
-      "visible": false
+      "visible": false,
+      "closed": "Replaced by Paper 1 practice in class"
     },
     {
       "id": "ibds-26-s10",
       "title": "Sprint 10 · Unfamiliar sources and Paper 2 diagnostic",
-      "visible": false
+      "visible": false,
+      "closed": "Replaced by Paper 2 practice in class"
     },
     {
       "id": "ibds-26-s11",
       "title": "Sprint 11 · IA inquiry and research",
-      "visible": false
+      "visible": false,
+      "closed": "In the Journey: Inquiry project"
     },
     {
       "id": "ibds-26-s12",
       "title": "Sprint 12 · IA analysis and production",
-      "visible": false
+      "visible": false,
+      "closed": "In the Journey: Inquiry project"
     },
     {
       "id": "ibds-26-s13",
       "title": "Sprint 13 · IA completion and exam transfer",
-      "visible": false
+      "visible": false,
+      "closed": "In the Journey: Inquiry project"
     },
     {
       "id": "ibds-26-s14",
-      "title": "Sprint 14 · Paper 1 performance and Mock B",
-      "visible": false
+      "title": "Sprint 14 · Paper 1 practice",
+      "visible": true,
+      "opens": "2027-04-20"
     },
     {
       "id": "ibds-26-s15",
-      "title": "Sprint 15 · Paper 2 performance and Mock B",
-      "visible": false
+      "title": "Sprint 15 · Paper 2 practice",
+      "visible": true,
+      "opens": "2027-04-22"
     },
     {
       "id": "ibds-26-s16",
       "title": "Sprint 16 · Readiness and targeted final repair",
-      "visible": false
+      "visible": true,
+      "opens": "2027-04-26"
     },
     {
       "id": "game-opening-shift",
@@ -1762,29 +2086,41 @@ globalThis.JOURNEY_DATA = {
       "id": "journey-robots",
       "title": "Journey · Robots 3.7 route",
       "visible": true
+    },
+    {
+      "id": "sim-hospital-tech",
+      "title": "Journey · Hospital simulation and Health questions",
+      "visible": true,
+      "opens": "2027-04-14"
+    },
+    {
+      "id": "journey-april",
+      "title": "Journey · Short lessons route",
+      "visible": true,
+      "opens": "2027-04-06"
     }
   ],
   "flags": {
     "practice-library": true,
     "assessment-guide": true,
     "course-route": true,
-    "ia-workspace": false,
+    "ia-workspace": true,
     "ibds-26-s01": false,
     "ibds-26-s02": true,
     "ibds-26-s03": true,
     "ibds-26-s04": true,
     "ibds-26-s05": false,
-    "ibds-26-s06": false,
-    "ibds-26-s07": false,
+    "ibds-26-s06": true,
+    "ibds-26-s07": true,
     "ibds-26-s08": false,
     "ibds-26-s09": false,
     "ibds-26-s10": false,
     "ibds-26-s11": false,
     "ibds-26-s12": false,
     "ibds-26-s13": false,
-    "ibds-26-s14": false,
-    "ibds-26-s15": false,
-    "ibds-26-s16": false,
+    "ibds-26-s14": true,
+    "ibds-26-s15": true,
+    "ibds-26-s16": true,
     "game-opening-shift": true,
     "game-lantern-city": true,
     "game-clinic-3d": true,
@@ -1804,6 +2140,8 @@ globalThis.JOURNEY_DATA = {
     "lab-encryption": true,
     "journey-health": true,
     "journey-ai": true,
-    "journey-robots": true
+    "journey-robots": true,
+    "sim-hospital-tech": true,
+    "journey-april": true
   }
 };

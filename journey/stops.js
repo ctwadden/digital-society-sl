@@ -1,16 +1,39 @@
 export const SAVE_KEY = 'ibds.journey.v1';
 export const intervals = [2, 7, 30];
 export const plan = [
-  ['return','Jan 4','01-04','01-04','Re-entry','Find your way back through Bellwater.'],
+  ['return','Jan 4–8','01-04','01-08','Re-entry','Find your way back through Bellwater.'],
+  ['ia','Jan 5 – Mar 19','01-05','03-19','Inquiry project · IA','What can you show, and how sure can you be?'],
   ['education','Jan 11–22','01-11','01-22','Education · 4.5A','Who gets to learn when school moves online?'],
-  ['health','Jan 25 – Feb 19','01-25','02-19','Health · 4.4','Can a shorter wait leave patients further from care?'],
+  ['health','Jan 25 – Feb 16','01-25','02-16','Health · 4.4','Can a shorter wait leave patients further from care?'],
   ['exams','Jan 26–29','01-26','01-29','Exams','Trace a system from memory before you check your notes.'],
   ['ai','Feb 23 – Mar 15','02-23','03-15','AI · 3.6','Would you trust a sorter trained on just one neighbourhood?'],
   ['robots','Mar 22 – Apr 5','03-22','04-05','Robots · 3.7','Who takes responsibility when a delivery robot gets it wrong?'],
-  ['revision','Apr 6 – May 13','04-06','05-13','Short lessons, mocks and revision','Build an argument from sources, then repair one weak link.']
+  ['april','Apr 6–19','04-06','04-19','Short lessons and the hospital','Who gets a say when life moves online?'],
+  ['revision','Apr 20 – May 17','04-20','05-17','Exam practice and IB exams','Build an argument from sources, then repair one weak link.']
 ].map(([key,dates,start,end,title,question]) => ({key,dates,start:'2027-'+start,end:'2027-'+end,title,question}));
 export const finalIA = '2027-03-19';
-export const activeTerm = day => plan.filter(t => t.start <= day && day <= t.end).pop();
+// The 18 inquiry classes sit between the units. On those days the inquiry project is "here".
+export const iaDays = ['01-05','01-06','01-08','01-14','01-20','02-04','02-08','02-10','02-17','02-18','02-19','02-22',
+  '03-01','03-04','03-16','03-17','03-18','03-19'].map(d => '2027-'+d);
+export const activeTerm = day => iaDays.includes(day) ? plan.find(t => t.key === 'ia') :
+  plan.filter(t => t.key !== 'ia' && t.start <= day && day <= t.end).pop();
+// Opening dates. An item opens on its "opens" day (Halifax school day) and stays open.
+// data.js never gives a date to an item that is switched off, so a date can't unlock one.
+// A date that is empty or badly typed keeps the item shut.
+export const waiting = (item, day) => item?.opens !== undefined && (!validDay(item.opens) || item.opens > day);
+export function openFor(routes, course, day) {
+  for (const r of Object.values(routes)) {
+    if (r.opens !== undefined) r.open = !waiting(r,day);
+    for (const s of r.stops) if (s.opens !== undefined) s.locked = waiting(s,day);
+  }
+  for (const s of course) if (s.opens !== undefined) s.open = !waiting(s,day);
+}
+const names = 'January February March April May June July August September October November December'.split(' ');
+export function dayName(day) {
+  const d = new Date(day);
+  return ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][d.getUTCDay()]+' '+d.getUTCDate()+' '+names[d.getUTCMonth()];
+}
+export const closedText = (item, day) => waiting(item,day) && validDay(item.opens) ? 'Opens '+dayName(item.opens) : item?.closed || 'Not open yet';
 export const validDay = s => typeof s === 'string' && /^\d{4}-\d\d-\d\d$/.test(s)
   && Number.isFinite(Date.parse(s)) && new Date(s).toISOString().slice(0,10) === s;
 export function classDay(search='', now=new Date()) {
@@ -63,6 +86,7 @@ export function finished(stop, state, games, bank) {
   if (stop.quiz) return bank[stop.quiz].every(q => state.cards[q.id]);
   return !!(gameState(stop,games)?.finished || state.done[stop.id]);
 }
-export function nextStop(stops, state, games, bank, due) {
-  return due[0]?.stop || stops.find(s => !s.locked && !finished(s,state,games,bank));
+export function nextStop(stops, state, games, bank, due, day) {
+  const left = stops.filter(s => !s.locked && !finished(s,state,games,bank));
+  return due[0]?.stop || left.find(s => day && s.day === day) || left[0];
 }
