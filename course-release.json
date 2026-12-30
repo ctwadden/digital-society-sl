@@ -193,8 +193,8 @@
   "journey": [
     {
       "id": "journey-health",
-      "title": "Journey \u00b7 Health 4.4 route (Course Map sprint pending)",
-      "visible": false
+      "title": "Journey \u00b7 Health 4.4 route",
+      "visible": true
     }
   ]
 }

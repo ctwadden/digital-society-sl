@@ -78,9 +78,7 @@ function nextButton() {
     next ? next.title : fallback ? 'Review · '+fallback.title : 'Review calendar';
   return link(target,`<span>Next stop<small>${esc(label)}</small></span>${icon('right')}`,'jk-btn jk-gold next');
 }
-const pending = 'Course Map sprint pending';
 function mapping(key) {
-  if (key === 'health') return pending;
   if (key === 'revision') return 'Sprints 14–16';
   const n = routes[key]?.sprint;
   return n ? 'Sprint '+pad(n) : '';

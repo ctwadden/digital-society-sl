@@ -111,7 +111,8 @@ function checkManifest() {
     const html=read('../sprints/computers-networks-education/index.html');
     const external=[];
     for (const s of stops) for (const path of [s.href,s.pdf].filter(Boolean)) {
-      if (path.startsWith('https://')) {
+      if (path.startsWith('https://ctwadden.github.io/digital-society-3d/')) assert.equal(s.id,'health-learn');
+      else if (path.startsWith('https://')) {
         external.push(path);
         assert(html.includes('href="'+path+'"'),path);
       } else verify(path);
@@ -158,7 +159,9 @@ function checkManifest() {
     const mixed=compile(mix);
     const disabled=new Set([...gameList.map(g=>'../'+g.url),'../simulations/school-tech-plan/','../simulations/lab-policy/']);
     for (const s of all(mixed)) if(disabled.has(stops.find(o=>o.id===s.id)?.href)) assert(s.locked&&!s.href,s.id);
-    assert(mixed.routes.health.stops.find(s=>s.game).href);
+    // The Hospital sim and its quiz stay locked until April, even with the Health route open.
+    assert.deepEqual(open.routes.health.stops.filter(s=>s.locked).map(s=>s.id),['hospital-plan','health-check']);
+    assert.deepEqual(open.routes.health.stops.filter(s=>!s.locked).map(s=>s.id),['health-learn','health-watch','health-write']);
     // Health has its own switch (journey-health); it follows course-release.json.
     const healthOn=(config.journey||[]).find(j=>j.id==='journey-health')?.visible;
     if(healthOn===false) assert(data.routes.health.stops.every(s=>s.locked&&!s.href));

@@ -766,15 +766,14 @@ globalThis.JOURNEY_DATA = {
     "health": {
       "title": "Health · 4.4",
       "sprint": null,
-      "open": false,
+      "open": true,
       "stops": [
         {
           "id": "health-learn",
           "type": "Learn",
           "title": "Where does a reading go?",
-          "note": "",
-          "lesson": "health",
-          "locked": true
+          "note": "Follow one step count through seven stages in the 3D chapter. Then answer the Form your teacher posts in Classroom.",
+          "href": "https://ctwadden.github.io/digital-society-3d/textbook-3d/ib-ds/4-4-health-data/"
         },
         {
           "id": "hospital-plan",
@@ -789,7 +788,7 @@ globalThis.JOURNEY_DATA = {
           "type": "Case",
           "title": "Your watch is snitching",
           "note": "In Thread, choose “Your watch is snitching” in Practice set. Trace a step count from watch to insurer. Who can say no?",
-          "locked": true
+          "href": "../thread/"
         },
         {
           "id": "health-check",
@@ -804,8 +803,7 @@ globalThis.JOURNEY_DATA = {
           "type": "Write",
           "title": "Paper 2 · Q3 comparison",
           "note": "",
-          "writing": "health",
-          "locked": true
+          "writing": "health"
         }
       ]
     },
@@ -1756,8 +1754,8 @@ globalThis.JOURNEY_DATA = {
     },
     {
       "id": "journey-health",
-      "title": "Journey · Health 4.4 route (Course Map sprint pending)",
-      "visible": false
+      "title": "Journey · Health 4.4 route",
+      "visible": true
     }
   ],
   "flags": {
@@ -1798,6 +1796,6 @@ globalThis.JOURNEY_DATA = {
     "lab-attack-route": true,
     "lab-defence-layers": true,
     "lab-encryption": true,
-    "journey-health": false
+    "journey-health": true
   }
 };
