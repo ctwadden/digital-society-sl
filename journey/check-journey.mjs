@@ -89,6 +89,7 @@ function checkManifest() {
     assert.equal(open.routes.education.sprint,4);
     assert.equal(open.routes.ai.sprint,5);
     assert.deepEqual(open.routes.ai.stops.filter(s=>s.mission).map(s=>s.mission),[1,2,3,4,5]);
+    assert.deepEqual(open.routes.ai.stops.map(s=>s.id),['ai-mission-1','ai-mission-2','ai-mission-3','ai-learn','ai-mission-4','ai-mission-5','ai-check','ai-write']);
     assert.deepEqual(open.routes.education.stops.map(s=>s.type),['Learn','Game','Lab','Check','Write','Show it']);
     assert(open.routes.health.stops.some(s=>s.href==='../thread/'));
     assert.equal(Object.keys(prompts).length,4);
@@ -162,6 +163,14 @@ function checkManifest() {
     // The Hospital sim and its quiz stay locked until April, even with the Health route open.
     assert.deepEqual(open.routes.health.stops.filter(s=>s.locked).map(s=>s.id),['hospital-plan','health-check']);
     assert.deepEqual(open.routes.health.stops.filter(s=>!s.locked).map(s=>s.id),['health-learn','health-watch','health-write']);
+    // AI has its own switch (journey-ai), so it can open while Robots and the rest of sprint 05 stay closed.
+    const aiOnly=released();
+    aiOnly.sections.find(s=>s.id==='ibds-26-s05').visible=false;
+    const early=compile(aiOnly);
+    assert(early.routes.ai.open && early.routes.ai.stops.every(s=>!s.locked));
+    assert(!early.routes.robots.open && early.routes.robots.stops.every(s=>s.locked&&!s.href));
+    aiOnly.journey.find(s=>s.id==='journey-ai').visible=false;
+    assert(compile(aiOnly).routes.ai.stops.every(s=>s.locked&&!s.href));
     // Health has its own switch (journey-health); it follows course-release.json.
     const healthOn=(config.journey||[]).find(j=>j.id==='journey-health')?.visible;
     if(healthOn===false) assert(data.routes.health.stops.every(s=>s.locked&&!s.href));

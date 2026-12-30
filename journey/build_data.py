@@ -90,7 +90,7 @@ def build(config):
 
     def route(key, title, sprint=None, gate=None):
         if sprint:
-            gate = course[sprint-1]['id']
+            gate = gate or course[sprint-1]['id']
         routes[key] = dict(title=title, sprint=sprint, open=flags[gate] if gate else True, stops=[])
 
     def stop(key, sid, kind, title, url='', note='', *, active=True, pdf='', **props):
@@ -200,12 +200,12 @@ def build(config):
 
     route('education', 'Education · 4.5A', 4)
     route('health', 'Health · 4.4', gate='journey-health')
-    route('ai', 'AI · 3.6', 5)
+    route('ai', 'AI · 3.6', 5, gate='journey-ai')
     route('robots', 'Robots · 3.7', 5)
     for key, title in [('education', 'Who can join the lesson?'), ('health', 'Where does a reading go?'), ('ai', 'What did the model learn?')]:
         if key == 'health':
             stop(key, 'health-learn', 'Learn', title, HEALTH_CHAPTER, 'Follow one step count through seven stages in the 3D chapter. Then answer the Form your teacher posts in Classroom.')
-        else:
+        elif key != 'ai':  # The AI recap comes after mission 3, below.
             stop(key, key+'-learn', 'Learn', title, lesson=key)
         if key == 'education':
             game(key, 'school-tech-plan', 'school-plan', note='Plan four terms with $120,000. Compare the busiest minute with the capacity of both links. Keep one change you can defend.')
@@ -226,6 +226,8 @@ def build(config):
                 game(key, 'ai-lab', f'ai-mission-{i}', title=f'{i}. {name}', mission=i,
                      note=f'In AI Lab, choose mission {i} at {place}. {task} Finish both quick checks.' +
                      (' Then explore Hiring at the Harbour.' if i == 5 else ''))
+                if i == 3:  # Recap after the predictions, so the cards don't give the missions away.
+                    stop(key, 'ai-learn', 'Learn', title, lesson=key)
         stop(key, key+'-check', 'Check', 'Eight quick questions', quiz=key, active=key != 'health')
         stop(key, key+'-write', 'Write', {'education':'Paper 1 · Part (c)', 'health':'Paper 2 · Q3 comparison', 'ai':'Paper 2 · Q4 synthesis'}[key], writing=key)
     stop('education', 'education-panel', 'Show it', 'Pitch to the advisory panel', note='In class on Fri 22 Jan, your team pitches its app audit in 2 minutes. Cite one figure and one real case. Name who gains and who pays. Answer two panel challenges, then adapt your condition.')

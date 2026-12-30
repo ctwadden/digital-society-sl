@@ -35,13 +35,13 @@
   window.addEventListener('storage',e=>{
     if(e.key===Lab.key || e.key===null) {conflict=true;savedStatus();}
   });
-  const sessions=['1','1','2','2','3'];
+  const sessions=[1,1,1,2,2];
   function lobby(){
     const entry=s.screen==='entry';
     const next=missions.findIndex((_,i)=>!done(s,i));
     return `<div class="between">
-      ${heading('Bellwater AI Lab · Sprint 3','Train it, test it, question it')}
-      ${entry?'<span class="jk-chip">3 sessions · about 40 min each</span>':'<span class="jk-chip">'+completed(s)+' of 5 missions complete</span>'}
+      ${heading('Bellwater AI Lab · AI 3.6','Train it, test it, question it')}
+      ${entry?'<span class="jk-chip">2 classes · use the same device</span>':'<span class="jk-chip">'+completed(s)+' of 5 missions complete</span>'}
       </div>
       <div class="room-wrap"><div id="room" class="room jk-stage"></div>
       ${entry?'':`<nav class="doors" aria-label="Mission doors">${missions.map(([title,place],i)=>
@@ -53,7 +53,7 @@
         <p>Try five experiments before advising the plant. Leave out personal details. On a shared device, save a copy and restart when finished.</p></div>
         <div class="stack">${draft('before',beforeQuestion,s.before,2)}
         <div class="row">${btn('enter','Enter the lab →','primary',!s.before.trim())}<span class="small">Keep using this browser to resume.</span></div></div>
-      </section>`:`<section class="between jk-card"><div><div class="jk-kicker">${next<0?'Session 3 · Your recommendation':'Session '+sessions[next]+' · Choose a door'}</div>
+      </section>`:`<section class="between jk-card"><div><div class="jk-kicker">${next<0?'Class 2 · Your recommendation':'Class '+sessions[next]+' · Choose a door'}</div>
        <strong>${next<0?'All five experiments are in. Who should get an interview?':next<2?'Compare rules with learning from labels.':next<4?'Look for groups, then teach a robot a route.':'Trace an apple prediction, then advise the plant.'}</strong></div>
        ${next<0?btn('policy','Hiring at the Harbour →','gold'):btn('door:'+next,(s.phase[next]?'Resume':'Start')+' mission '+(next+1)+' →','primary')}</section>
        ${timeline()}`}
@@ -242,7 +242,7 @@
       ${select?btn('source:'+i,'Use this URL','soft jk-small'):''}</div></article>`).join('')}</div>`;
   }
   function policy(){
-    return `${heading('Session 3 · Dilemma','Hiring at the Harbour')}
+    return `${heading('Class 2 · Dilemma','Hiring at the Harbour')}
       <div class="policy-layout">
       <section class="jk-panel stack">
       <p>The fish plant wants a shortlist for interviews. Staff label work samples “ready” or “needs practice”. The screener links those labels to skills and work history. It predicts which new applicants look ready.</p>

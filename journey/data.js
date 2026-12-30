@@ -810,16 +810,8 @@ globalThis.JOURNEY_DATA = {
     "ai": {
       "title": "AI · 3.6",
       "sprint": 5,
-      "open": false,
+      "open": true,
       "stops": [
-        {
-          "id": "ai-learn",
-          "type": "Learn",
-          "title": "What did the model learn?",
-          "note": "",
-          "lesson": "ai",
-          "locked": true
-        },
         {
           "id": "ai-mission-1",
           "type": "Game",
@@ -827,7 +819,7 @@ globalThis.JOURNEY_DATA = {
           "note": "In AI Lab, choose mission 1 at Library desk. How much can a chat tell you? Finish both quick checks.",
           "game": "ai-lab",
           "mission": 1,
-          "locked": true
+          "href": "../simulations/ai-lab/"
         },
         {
           "id": "ai-mission-2",
@@ -836,7 +828,7 @@ globalThis.JOURNEY_DATA = {
           "note": "In AI Lab, choose mission 2 at Recycling depot. Can a sorter learn from your labels? Finish both quick checks.",
           "game": "ai-lab",
           "mission": 2,
-          "locked": true
+          "href": "../simulations/ai-lab/"
         },
         {
           "id": "ai-mission-3",
@@ -845,7 +837,14 @@ globalThis.JOURNEY_DATA = {
           "note": "In AI Lab, choose mission 3 at Library records. What can a dot tell you about a reader? Finish both quick checks.",
           "game": "ai-lab",
           "mission": 3,
-          "locked": true
+          "href": "../simulations/ai-lab/"
+        },
+        {
+          "id": "ai-learn",
+          "type": "Learn",
+          "title": "What did the model learn?",
+          "note": "",
+          "lesson": "ai"
         },
         {
           "id": "ai-mission-4",
@@ -854,7 +853,7 @@ globalThis.JOURNEY_DATA = {
           "note": "In AI Lab, choose mission 4 at Delivery route. Can the robot deliver without crossing the grass? Finish both quick checks.",
           "game": "ai-lab",
           "mission": 4,
-          "locked": true
+          "href": "../simulations/ai-lab/"
         },
         {
           "id": "ai-mission-5",
@@ -863,23 +862,21 @@ globalThis.JOURNEY_DATA = {
           "note": "In AI Lab, choose mission 5 at Orchard bench. What makes an apple look ripe? Finish both quick checks. Then explore Hiring at the Harbour.",
           "game": "ai-lab",
           "mission": 5,
-          "locked": true
+          "href": "../simulations/ai-lab/"
         },
         {
           "id": "ai-check",
           "type": "Check",
           "title": "Eight quick questions",
           "note": "",
-          "quiz": "ai",
-          "locked": true
+          "quiz": "ai"
         },
         {
           "id": "ai-write",
           "type": "Write",
           "title": "Paper 2 · Q4 synthesis",
           "note": "",
-          "writing": "ai",
-          "locked": true
+          "writing": "ai"
         }
       ]
     },
@@ -1756,6 +1753,11 @@ globalThis.JOURNEY_DATA = {
       "id": "journey-health",
       "title": "Journey · Health 4.4 route",
       "visible": true
+    },
+    {
+      "id": "journey-ai",
+      "title": "Journey · AI 3.6 route",
+      "visible": true
     }
   ],
   "flags": {
@@ -1796,6 +1798,7 @@ globalThis.JOURNEY_DATA = {
     "lab-attack-route": true,
     "lab-defence-layers": true,
     "lab-encryption": true,
-    "journey-health": true
+    "journey-health": true,
+    "journey-ai": true
   }
 };

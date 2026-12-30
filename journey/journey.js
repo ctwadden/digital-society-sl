@@ -36,6 +36,9 @@ const byID = new Map(all.map(s => [s.id,s]));
 const revision = ['s14','s15','s16'].flatMap(k => routes[k].stops);
 const stopsOf = key => key === 'revision' ? revision : routes[key]?.stops || [];
 const open = key => key === 'revision' ? revision.some(s => !s.locked) : routes[key]?.open;
+// A sprint shows as open on the map once any of its routes is open (AI opens before Robots).
+const live = s => s.open || s.routes.some(open);
+const routeLink = (k,label,css) => open(k) ? link('route/'+k,label+' '+icon('right'),css) : `<p>${heading(k)} ${closed}</p>`;
 const available = key => stopsOf(key).filter(s => !s.locked);
 const heading = key => key === 'revision' ? 'Mocks and revision' : routes[key].title;
 const roleOf = id => career(games).find(r => r.id === id);
@@ -136,17 +139,17 @@ const labels = [['Foundations',22,92],['Content districts',65,90],['Practice inq
 const trail = 'M170 486 Q195 429 290 420 T440 462 Q526 489 620 438 Q705 414 790 468 Q864 490 900 366 Q921 284 800 252 Q726 222 620 276 C555 310 508 329 440 324 S341 277 270 282 Q148 296 100 246 Q54 155 220 126 Q264 116 360 150 Q420 165 510 102 Q590 65 660 144 Q745 191 830 72';
 function mapPage() {
   if (!flags['course-route']) return unavailable();
-  const caption = s => 'Sprint '+pad(s.number)+' · '+s.title+' · '+(s.open?'Open':'Not open yet');
+  const caption = s => 'Sprint '+pad(s.number)+' · '+s.title+' · '+(live(s)?'Open':'Not open yet');
   main.innerHTML = `<div class="titlebar"><h1>Course map</h1><small>16 sprints · Choose a pin to see the route</small></div>
     <div class="columns world"><div class="island">
     <img src="art/bellwater.webp" loading="lazy" width="1536" height="1024" alt="Bellwater, from the harbour to the summit">
     <svg class="trail" viewBox="0 0 1000 600" preserveAspectRatio="none" aria-hidden="true"><path d="${trail}" stroke="#153d3e" stroke-width="10"/><path d="${trail}" stroke="#fff0cd" stroke-width="6" stroke-dasharray="5 9"/></svg>
     ${labels.map(([name,x,y])=>`<span class="region" style="left:${x}%;top:${y}%">${name}</span>`).join('')}
-    ${course.map((s,i)=>`<button class="node ${s.open?'released':''}" style="left:${points[i][0]}%;top:${points[i][1]}%" aria-label="${esc(caption(s))}" data-pin="${s.number}">${pad(s.number)}${s.open?'':icon('lock')}</button>`).join('')}
+    ${course.map((s,i)=>`<button class="node ${live(s)?'released':''}" style="left:${points[i][0]}%;top:${points[i][1]}%" aria-label="${esc(caption(s))}" data-pin="${s.number}">${pad(s.number)}${live(s)?'':icon('lock')}</button>`).join('')}
     </div><aside id="preview" class="jk-card" aria-live="polite"></aside></div>
     <h2 class="subhead">All sprints</h2><div class="catalogue">${course.map(s=>{
-      const label = '<b>'+pad(s.number)+'</b><span>'+esc(s.title)+'</span>'+(s.open?icon('chevron'):closed);
-      return s.open ? link('s'+pad(s.number),label,'catalog-row') : '<div class="catalog-row">'+label+'</div>';
+      const label = '<b>'+pad(s.number)+'</b><span>'+esc(s.title)+'</span>'+(live(s)?icon('chevron'):closed);
+      return live(s) ? link('s'+pad(s.number),label,'catalog-row') : '<div class="catalog-row">'+label+'</div>';
     }).join('')}</div>`;
   const pins = [...main.querySelectorAll('[data-pin]')];
   function preview(n) {
@@ -154,7 +157,7 @@ function mapPage() {
     const s = course[n-1];
     pins.forEach(b => b.setAttribute('aria-pressed', Number(b.dataset.pin)===n));
     $('#preview').innerHTML = `<span class="jk-kicker">Sprint ${pad(n)} · ${s.id}</span><h2>${esc(s.title)}</h2><p>${esc(s.brief)}</p>
-      ${s.open ? s.routes.map(k => link('route/'+k,(s.routes.length>1 ? heading(k) : 'Open sprint')+' '+icon('right'))).join('') : closed}`;
+      ${live(s) ? s.routes.map(k => routeLink(k,s.routes.length>1 ? heading(k) : 'Open sprint')).join('') : closed}`;
   }
   pins.forEach(b => { b.onclick = () => preview(Number(b.dataset.pin)); b.onfocus = b.onclick; });
   preview(selectedMap);
@@ -420,9 +423,9 @@ function render() {
   else if (key==='stop') stopPage(stop);
   else if (/^s\d\d$/.test(key)) {
     const s = course[Number(key.slice(1))-1];
-    if (!s?.open) unavailable();
+    if (!s || !live(s)) unavailable();
     else if (s.routes.length===1) routePage(key);
-    else main.innerHTML = `<section class="reader jk-panel">${back('map','Course map')}<h1>${esc(s.title)}</h1>${s.routes.map(k=>link('route/'+k,heading(k)+' '+icon('right'),'stop')).join('')}</section>`;
+    else main.innerHTML = `<section class="reader jk-panel">${back('map','Course map')}<h1>${esc(s.title)}</h1>${s.routes.map(k=>routeLink(k,heading(k),'stop')).join('')}</section>`;
   } else termPage();
   document.title = ($('h1')?.textContent || 'This term')+' · Digital Society';
   if (key==='content') main.focus();
