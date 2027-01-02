@@ -191,9 +191,5 @@ function report() {
     on('#sure', () => { S = { q: {}, ed: {}, learned: S.learned }; save(); home(); }); document.getElementById('sure').focus(); });
 }
 
-function teacher() {
-  const q = it => `<p><b>${esc(it.q)}</b></p><ul>${it.opts.map((o, k) => `<li>${k ? esc(o) : `<b>${esc(o)}</b>`}</li>`).join('')}</ul><p>${esc(it.why)}</p>`;
-  show(`<div class="teach"><h1>Bellwater Gazette: answers for teachers</h1><p>In the game, the choices are shuffled. The right one is in bold here. The editor's checks are our own, not an IB markscheme.</p>${EDITIONS.map(e => `<section class="jk-panel"><h2>Edition ${e.n}: ${esc(e.title)}</h2>${sources(e, true)}<h3>Fact check</h3>${e.checks.map(q).join('')}<h3>Theme board</h3>${e.themes.map((t, k) => `<p><b>${esc(t)}</b> ${e.clips.filter(c => c.theme === k).map(c => `${c.s}: ${esc(c.t)}`).join(' ')}</p>`).join('')}<h3>Link the evidence</h3>${e.links.map(q).join('')}<h3>Lead story</h3><p class="ask">${esc(e.write.q)} [${e.write.marks}]</p><p>${esc(e.write.part)}</p><ul>${e.write.points.map(p => `<li>${esc(p)}</li>`).join('')}</ul><p style="white-space:pre-wrap">${esc(e.write.model)}</p></section>`).join('')}</div>`);
-}
-if (new URLSearchParams(location.search).get('teacher') === '1') teacher(); else home();
+home();
 })();

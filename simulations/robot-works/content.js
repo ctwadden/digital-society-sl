@@ -17,8 +17,14 @@
       'If staff replace visits with robot chats, what might change?','The machine develops feelings','Human contact may fall','Video consent becomes automatic',
       'Consent means a free, informed choice that someone can take back. A daughter’s preference cannot replace Mrs. Doucette’s own choice. Compare whose time is saved with whose time together is lost.']
   ];
+  // For each prediction question: the choice that fits, why, and a note when the student's own build did not test it.
+  const outcomes=[
+    [1,'Fog hides detail, so a camera alone gets no clear image.',b=>b.options.includes('fog')&&!b.options.includes('slick')&&b.sensors.join()==='camera'?'':'Your run did not test this. It needs fog, a dry ramp and only a camera.'],
+    [2,'With both a slower arm and a force stop, a person can share the station.',b=>b.drive==='gentle'&&b.sensors.includes('force')?'':'Your run did not test this. Fit both parts to see it.'],
+    [0,'Telling people about a flight does not move its route.',b=>b.options.includes('notice')&&!b.options.includes('fence')&&b.route.slice(1,4).some(y=>y>0)?'':'Your run did not test this. It needs the notice, no geofence, and a route over a yard.'],
+    [1,'If chats replace visits, she gets less time with people.',b=>b.options.includes('visits')?'Your run kept all four visits, so it did not test this.':'']];
   const checks=[
-    ['In fog, which part can report a nearby shape?', ['Wheel motor','Lidar','Battery'],1,'Lidar times reflected light. The motor acts on the resulting command.'],
+    ['In fog, which part can report a nearby shape?', ['Wheel motor','Lidar','Battery'],1,'Lidar times reflected light. The motor acts on the resulting command. Thick fog weakens real lidar. This model leaves that out.'],
     ['A cart already has a camera. Which change adds redundancy in darkness?', ['Another identical camera','A faster motor','An ultrasonic sensor'],2,'A short sound echo works without light. Both ordinary cameras share the same weakness.'],
     ['Why did the plant slow its cobot?', ['To give it more time to stop near people','To make GPS work indoors','To replace the gripper'],0,'Lower speed limits how far the arm travels before a stop. The force sensor adds a way to trigger one.'],
     ['Which observation supports a change in work, even if headcount stays the same?', ['The paint changed','Packers now test seals and a technician maintains the arm','The battery is heavier'],1,'Following the tasks shows where work moved. Headcount alone hides that shift.'],
@@ -44,5 +50,5 @@
     ['Reflect and share','Give a conditional judgement','Weigh a benefit against a risk for someone. Try “It’s worth it if …, unless …”.']
   ];
   const before='In one sentence, what makes a robot a robot?';
-  Object.assign(Works,{brief,checks,cases,prompts,before});
+  Object.assign(Works,{brief,outcomes,checks,cases,prompts,before});
 })();

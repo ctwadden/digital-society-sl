@@ -56,5 +56,7 @@
     s.incident={build:structuredClone(last||starter(0)),mine:!!last,role:-1,line:-1,decision:''};
   }
   const done=(s,i)=>!!s.jobs[i].last&&s.answers.slice(i*2,i*2+2).every(x=>x>=0);
-  Object.assign(Works,{key,fresh,load,save,test,done,openIncident,equal});
+  // The exam question is about a change the student made, so one rebuild and retest comes first.
+  const retested=s=>s.jobs.some(j=>!!j.prior);
+  Object.assign(Works,{retested,key,fresh,load,save,test,done,openIncident,equal});
 })();

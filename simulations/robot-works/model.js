@@ -121,7 +121,7 @@
     return {log,shared,blocked,packed,result:packed+'/4 boxes in '+seconds+' s · '+(shared?'shared station':'cage required'),
       why:(shared?'A slow arm and a force stop let the worker reach in. The pause adds time.':'A cage blocks the worker’s reach. This plant requires slow joints AND a force stop for shared work.')+
       (packed<4?' Check box position with a camera or short echo. A slower arm, second check or touch correction helps with offsets.':' All four grips aligned.'),
-      effects:[['Packers',packed+' lifts moved to the arm. Workers check seals and handle '+(4-packed)+' missed boxes.'],['Technician','The plant needs a technician to check '+(shared?'the force stop.':'the cage lock.')],['Line lead',shared?'Staff can share the bench.':'Schedule downtime for access behind the cage.']]};
+      effects:[['Packers',packed+' lifts moved to the arm. Workers check seals and handle '+(4-packed)+' missed box'+(4-packed===1?'':'es')+'.'],['Technician','The plant needs a technician to check '+(shared?'the force stop.':'the cage lock.')],['Line lead',shared?'Staff can share the bench.':'Schedule downtime for access behind the cage.']]};
   }
   const yard=(x,y)=>x>=2&&x<=4&&y>0;
   function flightPath(b){

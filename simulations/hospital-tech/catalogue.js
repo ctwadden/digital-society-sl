@@ -12,6 +12,8 @@ export const people = {
   insurer:['Insurer','Health insurance representative','Can we see the records we need to check claims?',89,25]
 }
 export const categories = ['Care','Access','Security','Staff']
+// Quarter 1 offers these six. All 18 open from quarter 2.
+export const firstSix = ['video','records','phone','captions','mfa','training']
 const item = (category,title,cost,icon,definition,data,needs,delta) =>
   ({category,title,cost,icon,definition,data,needs,delta})
 export const cards = {

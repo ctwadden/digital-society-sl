@@ -101,9 +101,9 @@ function ask(c, step, frame, after) {
     const right = it.opts[+el.dataset.i] === it.right;
     app.querySelectorAll('.opt').forEach(b => { b.disabled = true; if (it.opts[+b.dataset.i] === it.right) { b.classList.add('right'); b.insertAdjacentHTML('beforeend', '<em>Right answer</em>'); } });
     if (!right) { el.classList.add('wrong'); el.insertAdjacentHTML('beforeend', '<em>Your answer</em>'); }
-    if (right) S.q[id] = !S.q[id] ? 'first' : S.q[id] === 'miss' ? 'fixed' : S.q[id]; else S.q[id] = 'miss';
+    if (right) S.q[id] = !S.q[id] ? 'first' : S.q[id] === 'miss' ? 'fixed' : S.q[id]; else if (S.q[id] !== 'first') S.q[id] = 'miss';
     save();
-    say(`<div class="jk-fb ${right ? 'ok' : 'no'}"><b>${right ? 'Right.' : 'Not yet.'}</b> ${esc(it.why)}${right ? '' : ' This one will come back later.'}</div><button type="button" class="jk-btn jk-primary" id="next">Next</button>`);
+    say(`<div class="jk-fb ${right ? 'ok' : 'no'}"><b>${right ? 'Right.' : 'Not yet.'}</b> ${esc(it.why)}${S.q[id] === 'miss' ? ' This one will come back later.' : ''}</div><button type="button" class="jk-btn jk-primary" id="next">Next</button>`);
     on('#next', () => after()); const b = document.getElementById('next'); b.focus({ preventScroll: true }); b.scrollIntoView({ block: 'nearest' });
   });
 }
@@ -165,25 +165,22 @@ function fix() {
 }
 
 function report() {
-  const did = CASES.filter(done), tot = k => did.filter(c => S.q[c.id + ':' + k] === 'first').length, marks = did.reduce((n, c) => n + own(c), 0);
+  const did = CASES.filter(done), tot = k => did.filter(c => S.q[c.id + ':' + k] === 'first').length, marks = did.reduce((n, c) => n + own(c), 0), first = did.reduce((n, c) => n + firsts(c), 0);
   const names = { term: 'working out what the question wants', mark: 'marking a sample answer', fix: 'finding the second mark' };
   const low = STEPS.filter(k => tot(k) < did.length).sort((a, b) => tot(a) - tot(b))[0];
   const line = c => `${c.place}: ${firsts(c)}/3 quick steps first try, own answer ${own(c)}/2${S.pace ? ', ' + clock(rec(c).secs) : ''}`;
-  show(`<div class="stage"><h1>My results</h1><div class="jk-panel"><p class="lead"><b>${did.length} of ${CASES.length} cases run.</b> Your own answers: ${marks} of ${did.length * 2} marks, marked by you.</p>
+  show(`<div class="stage"><h1>My results</h1><div class="jk-panel"><p class="lead"><b>First try: ${first} of ${did.length * 3} quick steps right.</b> ${did.length} of ${CASES.length} cases run.</p>
   <ul>${STEPS.map(k => `<li>${names[k].charAt(0).toUpperCase() + names[k].slice(1)}: ${tot(k)} of ${did.length} right first try</li>`).join('')}</ul>
-  ${low ? `<p><b>Practise next:</b> ${names[low]}.</p>` : ''}<p>This is practice, not a grade.</p></div><div id="send" style="margin-top:16px"></div>
+  ${low ? `<p><b>Practise next:</b> ${names[low]}.</p>` : ''}<p>Your own answers: ${marks} of ${did.length * 2} marks. You marked these yourself.</p><p>This is practice, not a grade.</p></div><div id="send" style="margin-top:16px"></div>
   <div class="row"><button type="button" class="jk-btn jk-soft" id="leave">Back to the map</button><button type="button" class="jk-btn jk-soft" id="reset">Start over</button></div><div id="fb" role="status"></div></div>`);
   leave();
   window.JKSend.mount(document.getElementById('send'), { lab: 'Case Run', form: SEND_FORM, fields: [
-    { key: 'cases', label: 'Cases run', value: () => `${did.length} of ${CASES.length}, own answers ${marks} of ${did.length * 2}` },
+    { key: 'cases', label: 'Cases run', value: () => `${did.length} of ${CASES.length}, quick steps right first try ${first} of ${did.length * 3}, own answers ${marks} of ${did.length * 2} (self-marked)` },
     { key: 'lines', label: 'My cases', value: () => did.map(line).join('\n') },
     { key: 'writing', label: 'My 2-mark answers', value: () => did.map(c => `${c.write.ask}\n${rec(c).text}`).join('\n\n') } ] });
   on('#reset', () => { say('<div class="jk-fb no">This clears every case and answer in this browser. <button type="button" class="jk-btn jk-soft jk-small" id="sure">Yes, clear it</button></div>');
     on('#sure', () => { S = { q: {}, cases: {}, learned: S.learned, pace: S.pace }; save(); home(); }); document.getElementById('sure').focus(); });
 }
 
-function teacher() {
-  show(`<div class="teach"><h1>Case Run: answers for teachers</h1><p>In the game, the choices are shuffled. The right one is in bold here. The marks follow our class rule of thumb, not an IB markscheme.</p>${CASES.map((c, i) => `<section class="jk-panel"><h2>${i + 1}. ${esc(c.place)} · ${esc(c.topic)}</h2><p class="case">${esc(c.text)}</p><p class="ask">${esc(c.ask)} [2]</p><p><b>${esc(TERMS[c.term].job)}.</b></p><p>Sample: ${esc(c.mark.ans)} <b>${c.mark.score} of 2.</b> ${esc(c.mark.why)}</p><p>1-mark answer: ${esc(c.fix.ans)}</p><ul>${c.fix.opts.map((o, k) => `<li>${k ? esc(o) : `<b>${esc(o)}</b>`}</li>`).join('')}</ul><p>${esc(c.fix.why)}</p><p class="ask">${esc(c.write.ask)} [2]</p><ul>${c.write.points.map(p => `<li>${esc(p)} [1]</li>`).join('')}</ul><p>One 2-mark answer: ${esc(c.write.model)}</p></section>`).join('')}</div>`);
-}
-if (new URLSearchParams(location.search).get('teacher') === '1') teacher(); else home();
+home();
 })();

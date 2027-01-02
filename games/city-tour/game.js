@@ -51,7 +51,7 @@ function home() {
   <div class="home"><div>${mapHtml(next)}</div>
   <div class="side">
     ${n === 0 ? `<p class="lead">Bellwater has gone dark. Each place runs on a digital system. Explain how it works, and its lamp comes back on.</p>
-    <div class="jk-ican">Each stop takes about 4 minutes: put the steps in order, answer 3 questions, then write one 2-mark answer. Work from memory first. That is what helps it stick.</div>`
+    <div class="jk-ican">Short on time? Pick your five weakest stops. Each stop takes about 4 minutes: put the steps in order, answer 3 questions, then write one 2-mark answer. Work from memory first. That is what helps it stick.</div>`
     : n === STOPS.length ? `<p class="lead"><b>Every lamp is lit.</b> ${m ? 'You still have questions to fix.' : 'You have visited every topic. Come back in a week and see what you still remember.'}</p>`
     : `<p class="lead">${n} ${n === 1 ? 'lamp is' : 'lamps are'} lit. Go where you feel least sure.</p>`}
     <div class="acts">
@@ -187,8 +187,5 @@ function report() {
   });
 }
 
-function teacher() {
-  show(`<div class="teach"><h1>City Tour: answers for teachers</h1><p>In the game, the choices are shuffled. The right one is in bold here.</p>${STOPS.map((s, i) => `<section class="jk-panel"><h2>${i + 1}. ${esc(s.place)} · ${esc(s.topic)} (${s.code})</h2><p><b>${esc(s.chain.title)}</b></p><ol>${s.chain.steps.map(t => `<li>${esc(t)}</li>`).join('')}</ol>${s.qs.map(q => `<p>${esc(q.stem)}</p><ul>${q.choices.map((c, k) => `<li>${k ? esc(c) : `<b>${esc(c)}</b>`}</li>`).join('')}</ul><p>${esc(q.why)}</p>`).join('')}<p><b>${esc(s.write.ask)} [2]</b></p><ul>${s.write.points.map(p => `<li>${esc(p)} [1]</li>`).join('')}</ul><p>One good answer: ${esc(s.write.model)}</p></section>`).join('')}</div>`);
-}
-if (new URLSearchParams(location.search).get('teacher') === '1') teacher(); else home();
+home();
 })();

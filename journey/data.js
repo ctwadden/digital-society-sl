@@ -1006,16 +1006,16 @@ globalThis.JOURNEY_DATA = {
           "id": "ia-class-8",
           "type": "Learn",
           "title": "Class 8 · Trends",
-          "note": "In class on Wed 10 February.\nFinish: your trends section.\nUse: guide 4.\nShow before you leave: your trend, its source and what it adds to your answer.",
+          "note": "In class on Wed 10 February.\nFinish: your trend and your future development, each with a source.\nUse: guide 4, steps 1, 2 and the start of 3.\nShow before you leave: your trend, its source and one “this makes my answer …” sentence.",
           "day": "2027-02-10",
           "group": "Build your draft · Classes 1 to 12",
           "opens": "2027-01-05"
         },
         {
           "id": "ia-class-9",
-          "type": "Show it",
-          "title": "Class 9 · Screens",
-          "note": "In class on Wed 17 February.\nFinish: about 7 of your 16 main screens.\nUse: guide 5, parts 2 and 3.\nShow before you leave: your finished screens, with a credit under each picture.",
+          "type": "Write",
+          "title": "Class 9 · Trends, then first screens",
+          "note": "In class on Wed 17 February.\nFinish: what your trends add to your answer. Then your first 2 or 3 screens, in Canva.\nUse: guide 4, steps 3 to 5. Then guide 5, parts 2 and 3.\nShow before you leave: your new insight, in one or two sentences.",
           "day": "2027-02-17",
           "group": "Build your draft · Classes 1 to 12",
           "opens": "2027-01-05"
@@ -1024,7 +1024,7 @@ globalThis.JOURNEY_DATA = {
           "id": "ia-class-10",
           "type": "Show it",
           "title": "Class 10 · Screens, image log, references",
-          "note": "In class on Thu 18 February.\nFinish: about 12 screens in total, your image log and your list of references.\nUse: guide 5, parts 2 and 3, and guide 2, part 4.\nShow before you leave: one finished screen, and your list in A to Z order.",
+          "note": "In class on Thu 18 February.\nFinish: about 8 screens in total, your image log and your list of references.\nUse: guide 5, parts 2 and 3, and guide 2, part 4.\nShow before you leave: one finished screen, and your list in A to Z order.",
           "day": "2027-02-18",
           "group": "Build your draft · Classes 1 to 12",
           "opens": "2027-01-05"
@@ -1042,7 +1042,7 @@ globalThis.JOURNEY_DATA = {
           "id": "ia-class-12",
           "type": "Show it",
           "title": "Class 12 · Hand in your draft",
-          "note": "In class on Mon 22 February.\nFinish: your last screens and fixes. Hand in the presentation draft at the end of class.\nUse: sheet 6.\nShow before you leave: “Turned in” on your screen.",
+          "note": "In class on Mon 22 February.\nFinish: your last screens (at least 12 in total) and fixes. Hand in the presentation draft at the end of class.\nUse: sheet 6.\nShow before you leave: “Turned in” on your screen.",
           "day": "2027-02-22",
           "group": "Build your draft · Classes 1 to 12",
           "opens": "2027-01-05"

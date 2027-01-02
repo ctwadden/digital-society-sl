@@ -75,7 +75,7 @@
     if(p===1) return top+[bot,sorter,cluster,robot,apple][i]()+
       `<div class="between"><span class="small" id="next-hint">${target()}</span>${btn('explain','What just happened? →','primary',!ready(s,i)||!!animation)}</div>`;
     if(p===2) return top+`<section class="jk-panel stack"><h2>What just happened?</h2>
-      <div class="jk-strip"><strong>You predicted</strong> · ${choices[s.predictions[i]]}</div>
+      <div class="jk-strip"><strong>You predicted</strong> · ${choices[s.predictions[i]]}<br><strong>Did it hold?</strong> ${held(i)}</div>
       ${debrief(i)}<div class="between">${btn('try','← Try again')}${btn('check','Two quick questions →','primary')}</div></section>`;
     const last=completed(s)===5;
     return top+`<div class="split">${[2*i,2*i+1].map(n=>{
@@ -92,6 +92,11 @@
       'Run k-means, name each group and choose how to use it.',
       !s.shortcut?'Find the shortcut. Try a park cost of 0.':!s.safe?'Find a detour. Try −6 per park tile.':'Train again with your new settings.',
       'Move at least one weight.'][s.mission];
+  }
+  function held(i){
+    if(i===2)return 'You expected “'+missions[2][4][s.predictions[2]+1]+'” and kept '+s.k+'. No number is the one right answer. Say what made '+s.k+' useful.';
+    const [right,why]=[[1,'A follow-up needs memory of the last reply, and a fixed rule has none.'],[1,'It trained only on downtown bins. Nothing there was like a net or a shell.'],,[0,'If crossing the park costs nothing, the short route earns more points.'],[0,'A strong redness signal times a negative weight pushes the score down.']][i];
+    return (s.predictions[i]===right?'Yes. ':'No. ')+why;
   }
   function debrief(i){
     const para=(obs,why,ask)=>`<div class="jk-ican">${obs}</div><p>${why}</p>${coach(ask)}`;
@@ -166,6 +171,7 @@
       <div class="between"><h2>Accuracy · ${acc(run)}</h2><span class="jk-chip">Training ${pct(run.training)}</span></div>
       <p class="small">Accuracy counts correct bins divided by all items. The test set checks new items the model never trained on.</p>
       <label class="jk-choice"><input type="checkbox" data-field="memory" ${s.memory?'checked':''}> Memorise every training item exactly</label>
+      <p class="small">Training score is <b>${pct(run.training)}</b> with memorise on or off. Compare the test scores.</p>
       ${s.memory?note('Only an exact match counts. Unseen combinations go to garbage. Compare training and test accuracy.','no'):
        '<div class="jk-strip">Nearest match · Downtown only <b>'+pct(base.accuracy)+'</b>'+(s.broaden?' → With harbour <b>'+pct(fixed.accuracy)+'</b>':'')+'</div>'}
       ${s.broaden?'<div class="small"><b>Added</b> · '+harbour.map(row=>row[0]+' → '+bins[row[5]]).join(' · ')+'</div>':btn('broaden','Add 4 labelled harbour examples →','primary',s.memory)}

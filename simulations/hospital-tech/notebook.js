@@ -12,11 +12,11 @@ export function caseCard(e){
 }
 export function auditTable(ai){
   return `<section class="audit"><div class="tag">AI triage · 100 fictional visits</div>
-    <h3>${ai.fp} false positives · ${ai.fn} false negatives</h3>
+    <h3>${ai.fp} false positive${ai.fp===1?'':'s'} · ${ai.fn} false negative${ai.fn===1?'':'s'}</h3>
     <p>A false positive marks a routine visit urgent. A false negative misses an urgent visit.</p>
     <table><thead><tr><th>In training data</th><th>False +</th><th>False −</th></tr></thead>
     <tbody>${ai.groups.map(([fp,fn],i)=>`<tr><td>${i?'Less represented':'Well represented'}</td><td>${fp}</td><td>${fn}</td></tr>`).join('')}</tbody></table>
-    <p>Each group has 40 routine and 10 urgent visits. ${ai.fp===3?'A nurse corrected three false alarms and two misses.':'A nurse could review rankings at the cost of staff time.'} Uneven training data can lead to uneven accuracy. Test this risk locally.</p></section>`
+    <p>Each group has 40 routine and 10 urgent visits. ${ai.fp===3?'A nurse corrected three false alarms and three misses.':'A nurse could review rankings at the cost of staff time.'} Uneven training data can lead to uneven accuracy. Test this risk locally.</p></section>`
 }
 export const reportNav=['Board report','1 · Explore','2 · Investigate','3 · Reflect & share']
 const label=id=>people[id][0]

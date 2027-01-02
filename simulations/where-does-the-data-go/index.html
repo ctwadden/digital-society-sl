@@ -14,7 +14,6 @@ header h1{font-size:22px;margin:0;color:var(--teal)}
 header .tag{font-size:14px;color:var(--grey)}
 .bar{flex:1;height:10px;background:#e5e7eb;border-radius:6px;overflow:hidden}
 .bar i{display:block;height:100%;background:var(--teal);transition:width .3s}
-.teacherpill{font-size:13px;background:#fde68a;padding:3px 8px;border-radius:10px}
 main{height:calc(100vh - 128px);overflow:hidden;padding:18px 32px}
 .step{display:none;height:100%}
 .step.on{display:grid;grid-template-columns:1fr 1.15fr;gap:28px}
@@ -67,8 +66,6 @@ select{font:inherit;font-size:15px;padding:4px 6px;border-radius:8px;border:1px 
 .card{border:2px solid var(--teal);border-radius:12px;padding:10px 14px;margin-bottom:10px;background:#fff;font-size:15px;white-space:pre-line}
 .goalbox{background:#fffbeb;border-radius:10px;padding:8px 12px;margin-bottom:8px}
 .sr{position:absolute;left:-9999px}
-.key{display:none;font-size:14px;color:#92400e;background:#fef3c7;border-radius:6px;padding:4px 8px;margin-top:6px}
-body.teacher .key{display:block}
 @media (max-height:800px){html,body{font-size:16px}.stage{min-height:96px}.stage .ico{font-size:24px}.step h2{font-size:24px}.policy{font-size:15px}}
 @media (max-width:700px){.step.on{display:block;height:auto}.step.on>div{overflow:visible;margin-bottom:18px}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
@@ -80,7 +77,6 @@ body.teacher .key{display:block}
   <span class="tag">Education 4.5A · StudyDock is a made-up app</span>
   <div class="bar" aria-hidden="true"><i id="prog"></i></div>
   <span id="stepno" class="tag" aria-live="polite"></span>
-  <span id="tpill" class="teacherpill" hidden>Teacher mode</span>
 </header>
 <main>
 
@@ -123,7 +119,6 @@ body.teacher .key{display:block}
       <b>Which stage made the auditor flag the cafeteria app?</b>
       <div class="opts" id="o2"></div>
       <div class="fb" id="f2" aria-live="polite"></div>
-      <div class="key">Key: Keep or delete (7 years, by a company outside the school).</div>
     </div>
   </div>
   <div class="panel" id="examples"></div>
@@ -167,7 +162,7 @@ body.teacher .key{display:block}
   <div>
     <h2 id="h5">5 · Your turn: audit the policy</h2>
     <div class="goalbox" id="goal"></div>
-    <p class="hint">For each stage, choose the sentence that tells you, or "Not stated". Then answer the Canada question. When every box is filled in, press Check.</p>
+    <p class="hint">For each stage, choose the sentence that tells you, or "Not stated". One sentence can answer two stages. Then answer the Canada question. When every box is filled in, press Check.</p>
     <table class="map" aria-label="Data map">
       <thead><tr><th>Stage</th><th>Policy sentence</th><th class="mark"></th></tr></thead>
       <tbody id="maprows"></tbody>
@@ -176,7 +171,6 @@ body.teacher .key{display:block}
       <select id="canada" aria-label="Stored in Canada?"><option value="">Choose…</option><option>Yes</option><option>No</option><option>Not stated</option></select></p>
     <button class="primary" id="checkmap">Check my map</button>
     <div class="fb" id="fmap" aria-live="polite"></div>
-    <div class="key" id="mapkey"></div>
   </div>
 </section>
 
@@ -209,8 +203,6 @@ body.teacher .key{display:block}
 
 <script>
 'use strict';
-const TEACHER = /[?&]teacher=1\b/.test(location.search);
-if (TEACHER) { document.body.classList.add('teacher'); document.getElementById('tpill').hidden = false; }
 const STAGES = [
   ['Collect', '✍', 'Collect: the app records the data. When, and how? (Typed by you, or gathered automatically.)'],
   ['Store', '🗄', 'Store: where the data is kept. Whose servers, in which country? That decides which laws apply (data residency).'],
@@ -260,7 +252,7 @@ const QUIZ = [
   ['"I deleted my chat from the screen, so it\'s gone." Is this true for StudyDock?', ['Yes, deleting removes it everywhere', 'Not necessarily: the AI partner may keep it up to 30 days', 'Yes, because it is encrypted', 'No, chats are never deleted'], 1, 'Deleted from your screen does not mean deleted from the partner\'s server (sentence 9).']
 ];
 const STORE = 'edu-data-lab-v1';
-const st = Object.assign({ step: 0, seen1: [], ex: false, notice: [false, false, false], quiz: [null, null, null, null, null], maps: {}, call: '' }, JSON.parse(localStorage.getItem(STORE) || '{}'));
+const st = Object.assign({ step: 0, seen1: [], ex: false, notice: [false, false, false], quiz: [null, null, null, null, null], maps: {}, checks: {}, call: '' }, JSON.parse(localStorage.getItem(STORE) || '{}'));
 const save = () => localStorage.setItem(STORE, JSON.stringify(st));
 const $ = id => document.getElementById(id);
 const el = (tag, attrs = {}, html = '') => { const e = document.createElement(tag); Object.entries(attrs).forEach(([k, v]) => e.setAttribute(k, v)); e.innerHTML = html; return e; };
@@ -326,7 +318,6 @@ function s3() {
       o.appendChild(b); });
     if (st.notice[i]) f.className = 'fb good', f.textContent = p.yes;
     d.appendChild(o); d.appendChild(f);
-    d.appendChild(el('div', { class: 'key' }, 'Key: ' + p.opts[p.right]));
     box.appendChild(d);
   });
 }
@@ -341,7 +332,7 @@ function s4() {
       else { if (st.quiz[i] !== true) st.quiz[i] = false; f.className = 'fb bad'; f.textContent = 'Not quite. Try again.'; }
       save(); nav(); }; o.appendChild(b); });
     if (st.quiz[i] === true) { f.className = 'fb good'; f.textContent = 'Yes. ' + why; }
-    d.appendChild(o); d.appendChild(f); d.appendChild(el('div', { class: 'key' }, 'Key: ' + opts[right]));
+    d.appendChild(o); d.appendChild(f);
     box.appendChild(d);
   });
 }
@@ -363,13 +354,13 @@ function s5() {
     td.appendChild(sel); tr.appendChild(td); tr.appendChild(el('td', { class: 'mark', id: 'mk' + i })); rows.appendChild(tr);
   });
   $('fmap').textContent = '';
-  $('mapkey').textContent = 'Key: ' + g.key.map((k, i) => STAGES[i][0] + ' ' + (k || 'Not stated')).join(' · ') + ' · Canada: ' + g.canada;
 }
 $('checkmap').onclick = () => {
   const g = goalNow(); if (!g) return;
   const picks = g.key.map((k, i) => $('sel' + i).value).concat($('canada').value);
   const empty = picks.filter(v => v === '').length;
   if (empty) { $('fmap').className = 'fb bad'; $('fmap').textContent = `Fill in every box first. ${empty} still empty.`; return; }
+  st.checks[g.id] = (st.checks[g.id] || 0) + 1; save();
   let right = 0; const notes = [];
   const miss = (name, i, why) => {
     const t = tries[i] = tries[i] || []; if (!t.includes(picks[i])) t.push(picks[i]);
@@ -384,7 +375,8 @@ $('checkmap').onclick = () => {
   const cOk = picks[5] === g.canada;
   if (!cOk) miss('Canada', 5, g.canada === 'No' ? 'sentence 4 says the United States.' : 'the policy never says where device identifiers are stored.');
   if (right === 5 && cOk) {
-    st.maps[g.id] = { item: g.item, canada: g.canada, at: new Date().toLocaleString('en-CA') }; save();
+    $('checkmap').disabled = true;
+    st.maps[g.id] = { item: g.item, canada: g.canada, checks: st.checks[g.id], at: new Date().toLocaleString('en-CA') }; save();
     $('fmap').className = 'fb good'; $('fmap').textContent = 'Map complete. Saved to your portfolio.';
     setTimeout(() => { s5(); nav(); }, 900);
   } else { $('fmap').className = 'fb bad'; $('fmap').innerHTML = `${right}/5 stages right${cOk ? '' : ', Canada answer not yet'}. Read the policy again, then change your answer:<br>` + notes.slice(0, 2).join('<br>'); }
@@ -393,7 +385,7 @@ $('checkmap').onclick = () => {
 function cardText(id) {
   const m = st.maps[id]; if (!m) return '';
   const d = DATA[m.item];
-  return `DATA MAP · StudyDock (made-up app) · ${d.name}\n` + STAGES.map((s, i) => `${s[0]}: ${d.v[i]}`).join('\n') + `\nStored in Canada? ${m.canada}\nNot stated: ${d.ns.length ? d.ns.map(i => STAGES[i][0]).join(', ') : 'none'}\nLeaves StudyDock at: ${d.out.length ? d.out.map(i => STAGES[i][0]).join(', ') : d.ns.length ? "can't tell: the policy doesn't say" : 'never, as far as the policy says'}`;
+  return `DATA MAP · StudyDock (made-up app) · ${d.name}\n` + STAGES.map((s, i) => `${s[0]}: ${d.v[i]}`).join('\n') + `\nStored in Canada? ${m.canada}\nNot stated: ${d.ns.length ? d.ns.map(i => STAGES[i][0]).join(', ') : 'none'}\nLeaves StudyDock at: ${d.out.length ? d.out.map(i => STAGES[i][0]).join(', ') : d.ns.length ? "can't tell: the policy doesn't say" : 'never, as far as the policy says'}${m.checks ? `\nChecks I needed to get it right: ${m.checks}` : ''}`;
 }
 function allCards() { return ['A', 'B'].map(cardText).filter(Boolean).join('\n\n') + (st.call ? `\n\nMy call on the AI helper: ${st.call}` : ''); }
 function s6() {
@@ -415,7 +407,7 @@ $('png').onclick = () => {
   const a = document.createElement('a'); a.download = 'studydock-data-map.png'; a.href = cv.toDataURL('image/png'); a.click();
 };
 
-// Navigation: a step can't be skipped until its prompts are answered (Teacher mode can jump).
+// Navigation: a step can't be skipped until its prompts are answered.
 const STEPS = ['s1', 's2', 's3', 's4', 's5', 's6'];
 const DONE = [() => st.seen1.length === 5, () => st.ex, () => st.notice.every(Boolean), () => st.quiz.every(q => q === true), () => !goalNow(), () => true];
 const WHY = ['Click all five stages.', 'Answer the question on the left.', 'Answer all three prompts.', 'Get all five right.', 'Finish Goals A and B.', ''];
@@ -426,14 +418,13 @@ function nav() {
   $('prog').style.width = ((i + 1) / STEPS.length * 100) + '%';
   $('stepno').textContent = `Step ${i + 1} of ${STEPS.length}`;
   $('back').disabled = i === 0;
-  const can = TEACHER || DONE[i]();
+  const can = DONE[i]();
   $('next').disabled = i === STEPS.length - 1 || !can;
   $('why').textContent = can || i === STEPS.length - 1 ? (i === STEPS.length - 1 ? 'Copy your card into the Form.' : '') : WHY[i];
 }
 function go(i) { st.step = Math.max(0, Math.min(STEPS.length - 1, i)); save(); RENDER[st.step](); nav(); $(STEPS[st.step]).querySelector('h2').focus?.(); }
 $('next').onclick = () => go(st.step + 1);
 $('back').onclick = () => go(st.step - 1);
-document.addEventListener('keydown', e => { if (TEACHER && e.altKey && /^[1-6]$/.test(e.key)) go(Number(e.key) - 1); });
 STEPS.forEach(s => $(s).querySelector('h2').setAttribute('tabindex', '-1'));
 go(st.step || 0);
 window.__lab = { st, go, DATA, GOALS, POLICY };  // for the automated check only

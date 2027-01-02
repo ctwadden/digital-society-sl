@@ -223,7 +223,9 @@
   window.JKExam = { open, questions: Q };
   if (/[?&]exam=1\b/.test(location.search)) {
     const id = location.pathname.split('/').filter(p => p && p !== 'index.html').pop();
-    const go = () => open(id);
-    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go); else go();
+    // Robot Works asks about the student's own change, so its question waits for one changed retest.
+    const go = () => { const w = window.Works; if (id === 'robot-works' && w && w.retested && !w.retested(w.load(localStorage).state)) return; open(id); };
+    if (id === 'robot-works' && document.readyState !== 'complete') addEventListener('load', go);
+    else if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go); else go();
   }
 })();

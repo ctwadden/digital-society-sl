@@ -1,6 +1,6 @@
 (() => {
   'use strict';
-  const {parts,jobs,brief,checks,optionNames,modes,roles,run,inspect,road,prompts,icon,course,done,workshop}=Works;
+  const {parts,jobs,brief,outcomes,checks,optionNames,modes,roles,run,inspect,road,prompts,icon,course,done,workshop}=Works;
   const $=sel=>document.querySelector(sel),main=$('#main');
   const {badge,svg}=JKIcons;
   const esc=value=>String(value).replace(/[&<>"]/g,k=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[k]));
@@ -74,7 +74,7 @@
     const r=run(i,j.last);
     if(p===2){runResult=r;return head+`<div id="playback" class="stack"></div>`;}
     if(p===3)return head+`<div class="grid split"><section class="stack">
-      ${scene(i,b,r.log.at(-1),r.target)}<div class="jk-strip">You predicted <b>“${lesson[3+j.predict]}”</b></div>
+      ${scene(i,b,r.log.at(-1),r.target)}<div class="jk-strip">You predicted <b>“${lesson[3+j.predict]}”</b><br><b>Did it hold?</b> ${j.predict===outcomes[i][0]?'Yes.':'No. Better answer: “'+lesson[3+outcomes[i][0]]+'”.'} ${outcomes[i][1]} ${outcomes[i][2](b)}</div>
       <h2>${r.result}</h2><p>${r.why}</p>${j.prior?`<details open><summary>Compare with the previous run</summary><p>${Works.buildRecord(i,j.prior)}</p><p>${Works.split(j.prior)}</p></details>`:''}
       ${logbook(r)}</section><section class="jk-panel stack"><div class="jk-kicker">What just happened?</div>
       ${r.effects?effects(r.effects):`<h2>Trace the last reading</h2>${cycle(r.log.at(-1),2,b)}`}
@@ -95,7 +95,7 @@
     const {split}=modes[b.auto];
     return `<div class="stack tight share"><strong>Who answers for a mistake?</strong><div class="bar" aria-hidden="true">${split.map((v,n)=>`<span class="c${n}" style="width:${v}%"></span>`).join('')}</div>
       <div class="legend">${roles.map((role,n)=>`<span><i class="c${n}"></i>${role} <b>${split[n]}%</b></span>`).join('')}</div>
-      <small>One possible split for debate. People still set the rules. This is no legal ruling.</small></div>`;
+      <small>These numbers are made up. One possible split for debate. People still set the rules. This is no legal ruling.</small></div>`;
   }
   function autoPanel(b){
     const m=modes[b.auto];
@@ -163,7 +163,7 @@
       <div><b>${n+1}. ${name}${stage===n?' · now':''}</b><p>${stage<n?'Waiting…':[row.sense,(b.auto===0?'Operator · ':parts[b.cpu].name+' · ')+row.think,row.act][n]}</p></div></div>`).join('')}</div>`;
   }
   function logbook(r){
-    return `<details><summary>Read the complete test log · ${r.log.length} cycles</summary><ol class="trace">${r.log.map(row=>`<li><b>${row.sense}</b><p>${row.think} → ${row.act}</p></li>`).join('')}</ol></details>`;
+    return `<details><summary>Read the complete test log · ${r.log.length} cycle${r.log.length===1?'':'s'}</summary><ol class="trace">${r.log.map(row=>`<li><b>${row.sense}</b><p>${row.think} → ${row.act}</p></li>`).join('')}</ol></details>`;
   }
   function halt(){clearTimeout(timer);playing=false;}
   function playback(focus=''){
@@ -235,7 +235,7 @@
       `<h2>Tracking page loaded</h2>${note('200 OK · HW-07 is at the wharf.','ok')}<p>Fixing the DNS name let the phone reach the server. The database never went down.</p>
       <p>Try explaining why the name lookup comes before the encrypted request.</p>${btn('resetweb','Trace again')}`
     ];
-    return heading('Service call · 20 minutes','The app says “Server not found”',badge('check',true))+
+    return heading('Service call','The app says “Server not found”',badge('check',true))+
       `<div class="grid split web"><section class="jk-card stack">
         <div class="phone"><span>Harbour tracking</span>${icon(0)}<b>${k===5?'At the wharf':k<2?'Server not found':'Loading HW-07…'}</b></div>
         <ol class="flow">${flow.map(([name,text],n)=>`<li class="${k>n?'passed':k===n?'current':''}"><span>${k>n?'✓':n+1}</span><b>${name}</b>${text}</li>`).join('')}</ol></section>
@@ -266,7 +266,8 @@
   function send(){
     return heading('Review your record','Ready to share?',btn('go:write','Edit notebook'))+
       `<p>Only tested builds appear below. Check your first idea, your final judgement and any missing answers before copying.</p>
-      <div id="send"></div><div class="jkx-end"><div><b>Last step: one exam question</b><span>Submit your Google Form first. This takes about 10 minutes.</span></div><button type="button" data-exam="robot-works">Open the question</button></div><div class="row">${btn('go:hub','Edit first idea')}${btn('go:incident','Review incident')}${btn('go:web','Web check')}</div>`;
+      ${Works.retested(s)?'':`<div class="jk-strip between"><div><b>Do this before you send your Form: one change and one retest</b><br>The last step is an exam question about a safety feature you added. Change one thing that affects safety, then run the test again.</div>${btn('retest','Change Job 1','primary')}</div>`}
+      <div id="send"></div>${Works.retested(s)?'<div class="jkx-end"><div><b>Last step: one exam question</b><span>Submit your Google Form first. This takes about 10 minutes.</span></div><button type="button" data-exam="robot-works">Open the question</button></div>':''}<div class="row">${btn('go:hub','Edit first idea')}${btn('go:incident','Review incident')}${btn('go:web','Web check')}</div>`;
   }
 
   function render(restore='',autoplay=false){
@@ -334,6 +335,7 @@
         }
         s.screen=a;break;
       case 'open':s.job=n;s.screen='job';break;
+      case 'retest':s.job=0;s.screen='job';s.jobs[0].phase=s.jobs[0].predict<0?0:1;break;
       case 'predict':j.predict=n;restore=act;break;
       case 'phase':j.phase=n;break;
       case 'stock':j.build=Works.starter(s.job);restore=act;break;

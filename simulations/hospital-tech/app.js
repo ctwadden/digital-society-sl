@@ -1,4 +1,4 @@
-import {people,goals,cards,categories,glossary} from './catalogue.js'
+import {people,goals,cards,categories,glossary,firstSix} from './catalogue.js'
 import {events} from './events.js'
 import {key,blank,decode,act,simulate,bought,quote,cost,reactions,quarters,steps,labels,unit,money} from './model.js'
 import {icon,portrait,face,button,esc} from './visuals.js'
@@ -100,7 +100,7 @@ function plan(){
   const bill=quote(s)
   const preview=simulate([...s.year,{ids:s.pick,choice:null}]).rounds.at(-1)
   map(preview.effects,s.pick.length?preview.effects.findLast(e=>e.id===s.pick.at(-1)&&e.side)?.person:round?.event.effects[0].person)
-  const items=Object.entries(cards).filter(([,c])=>c.category===category)
+  const items=Object.entries(cards).filter(([id,c])=>q===0?firstSix.includes(id):c.category===category)
   const rows=items.map(([id,c])=>{
     const inUse=bought(s).includes(id), added=s.pick.includes(id)
     const reason=inUse?'Already active':added?'':quote(s,[...s.pick,id]).reason
@@ -109,8 +109,8 @@ function plan(){
       ${inUse?icon('check'):button('toggle',icon(added?'check':'plus'),'add',id,`aria-label="${added?'Remove':'Add'} ${c.title}" aria-pressed="${added}" ${reason?`aria-disabled="true" title="${reason}"`:''}`)}</div>`
   }).join('')
   const choices=s.pick.map(id=>button('toggle',cards[id].title+' ×','chip',id,`aria-label="Remove ${cards[id].title} from plan"`)).join('')
-  return `${phaseTop('Plan your quarter','Pick 2–4 initiatives. Who else might feel each change?')}
-    <nav class="categories" aria-label="Initiatives">${categories.map((c,i)=>button('category',c,'',i,`aria-pressed="${category===i}"`)).join('')}</nav>
+  return `${phaseTop('Plan your quarter','Pick 2–4 initiatives. Who else might feel each change?'+(q===0?' Start with these six. All 18 open in quarter 2.':''))}
+    ${q===0?'':`<nav class="categories" aria-label="Initiatives">${categories.map((c,i)=>button('category',c,'',i,`aria-pressed="${category===i}"`)).join('')}</nav>`}
     <div class="scroll cards">${rows}</div>
     <footer><div class="row"><strong>${s.pick.length} selected · ${money(cost(s.pick))}</strong>
       <small>${bill.reserve?'Reserve '+money(bill.reserve):'Final quarter'}</small></div>
@@ -169,7 +169,7 @@ function ripples(){
     <div class="filter"><select id="filter" aria-label="Filter ripples by initiative"><option value="">All initiatives</option>
     ${round.ids.map(id=>`<option value="${id}" ${filter===id?'selected':''}>${title(id)}</option>`).join('')}</select></div>
     <div class="scroll">${round.ai&&(!filter||['nurse','ai'].includes(filter))?auditTable(round.ai):''}${rippleRows(rows)}</div>
-    <footer>${button('event','Respond to the event '+next,'primary full')}</footer>`
+    <footer><small>${rows.length} effects on ${new Set(rows.map(e=>e.person)).size} people. Scroll to read them all.</small>${button('event','Respond to the event '+next,'primary full')}</footer>`
 }
 function eventPage(){
   const e=events[q]
@@ -298,7 +298,7 @@ document.addEventListener('click',e=>{
       if(b.getAttribute('aria-disabled')==='true'){$('#reason').textContent=b.title;return}
       if(modal.open)modal.close()
       const remove=s.pick.includes(val)
-      const target=category===cards[val].category?`.add[data-val="${val}"]`:`[data-action="category"][aria-pressed="true"]`
+      const target=s.year.length===0||category===cards[val].category?`.add[data-val="${val}"]`:`[data-action="category"][aria-pressed="true"]`
       dispatch(action,val,target)
       announce(title(val)+(remove?' removed. ':' added. ')+s.pick.length+' selected. '+money(result.remaining-cost(s.pick))+' left.')
       break

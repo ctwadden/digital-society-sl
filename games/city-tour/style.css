@@ -43,7 +43,6 @@ textarea{width:100%;box-sizing:border-box;min-height:110px;padding:12px;border:2
 .tick input{width:22px;height:22px;flex:none;accent-color:var(--jk-teal)}
 .recap{width:100%;border-collapse:collapse;margin:0 0 12px}.recap th,.recap td{text-align:left;vertical-align:top;padding:9px 10px;border-bottom:1px solid var(--jk-line)}.recap th{width:34%}
 .row{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
-.teach section{margin:0 0 18px}.teach li{margin:3px 0}
 @media (max-width:900px){.home{grid-template-columns:1fr}}
 @media (max-width:560px){main{padding:14px 12px 24px}.pin i{width:20px;height:20px;font-size:11px;border-width:2px}.pin{min-width:26px;min-height:26px}.pin b{display:none}.stem{font-size:19px}}
 @media (forced-colors:active){.pin i,.dots .on{forced-color-adjust:none}}
